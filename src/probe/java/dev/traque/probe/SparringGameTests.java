@@ -258,7 +258,7 @@ public final class SparringGameTests {
     // Defence
 
     @GameTest(template = "room")
-    public static void guardStopsAllButTheCrush(GameTestHelper helper) {
+    public static void guardStopsAllButPartOfTheCrush(GameTestHelper helper) {
         var fight = new Fight(helper).wake();
         for (var move : List.of(SparringMove.SLAM, SparringMove.SPIN)) {
             fight.until(move, 10);
@@ -273,7 +273,9 @@ public final class SparringGameTests {
         fight.until(SparringMove.CRUSH, 10);
         fight.place(4.5, 2.8);
         helper.assertTrue(fight.hunter.asks(CombatAction.GUARD), "must guard");
-        helper.assertValueEqual(fight.loss(SparringMove.CRUSH), 12f, "health lost to the crush");
+        helper.assertTrue(Math.abs(fight.loss(SparringMove.CRUSH) - 3.6) < 0.01, "health lost to the crush");
+        helper.assertValueEqual(Combat.get(fight.hunter.player).stamina(), 64f, "stamina");
+        helper.assertValueEqual(fight.hunter.stance(), Stance.GUARDING, "stance");
         fight.end();
         helper.succeed();
     }
@@ -350,8 +352,7 @@ public final class SparringGameTests {
             fight.hunter.asks(CombatAction.PRIMARY);
             fight.hunter.asks(CombatAction.SECONDARY);
             helper.assertValueEqual(fight.hunter.stance(), Stance.TACKLING, "stance");
-            // Like the guard, the shoulder does nothing against a crushing blow.
-            float expected = move.move().damage() * (move.move().crushing() ? 1 : CombatRules.BRACED_DAMAGE);
+            float expected = move.move().damage() * CombatRules.BRACED_DAMAGE;
             helper.assertValueEqual(fight.loss(move), expected, "health lost to " + move);
             fight.end();
         }
@@ -386,8 +387,9 @@ public final class SparringGameTests {
                 player.setAbsorptionAmount(absorption);
                 player.setHealth(health);
                 player.invulnerableTime = 0;
-                while (fight.dummy.move() == SparringMove.CRUSH) fight.tick();
                 String when = " with " + health + " and " + absorption;
+                fight.until(SparringMove.CRUSH, 50);
+                helper.assertValueEqual(fight.hunter.stance(), Stance.DOWNED, "thrown" + when);
                 helper.assertValueEqual(player.getHealth(), Math.max(1, health - 12 + absorption), "health" + when);
                 helper.assertValueEqual(player.getAbsorptionAmount(), 0f, "absorption" + when);
                 fight.end();
@@ -429,6 +431,20 @@ public final class SparringGameTests {
         fight.until(SparringMove.SLAM, 1);
         helper.assertValueEqual(fight.loss(SparringMove.SLAM), 6f, "health lost without it");
         fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void onlyTheCrushThrows(GameTestHelper helper) {
+        for (var move : SparringMove.values()) {
+            var fight = new Fight(helper).wake();
+            fight.until(move, firstHit(move) - 1);
+            fight.place(4.5, 2.8);
+            fight.hunter.player.invulnerableTime = 0;
+            fight.ticks(2);
+            helper.assertValueEqual(fight.hunter.stance(), move == SparringMove.CRUSH ? Stance.DOWNED : Stance.DRAWN, "after " + move);
+            fight.end();
+        }
         helper.succeed();
     }
 

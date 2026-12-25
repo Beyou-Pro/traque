@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to clients: this player has a new stance. {@code yaw} is where the body faces during an attack. */
+/** Server to clients: this player has a new stance. {@code yaw} is where the body faces during an attack or a fall. */
 public record StanceChanged(int playerId, float yaw, CombatState state) implements CustomPacketPayload {
     public static final Type<StanceChanged> TYPE = new Type<>(Traque.id("stance_changed"));
     public static final StreamCodec<ByteBuf, StanceChanged> CODEC = StreamCodec.composite(

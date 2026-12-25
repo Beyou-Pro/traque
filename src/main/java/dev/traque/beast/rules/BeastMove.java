@@ -5,9 +5,9 @@ package dev.traque.beast.rules;
  *
  * @param lockFrom from this tick on, the creature no longer turns towards its target
  * @param hitsFrom first tick that hurts, {@code hitsTo} being the last one
- * @param crushing goes through the guard: it has to be avoided
+ * @param heavy    throws hunters to the ground, and goes partly through the guard
  */
-public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float damage, boolean crushing, Zone zone) {
+public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float damage, boolean heavy, Zone zone) {
 
     /**
      * A slice of a flat ring that turns around the creature while the attack hurts.

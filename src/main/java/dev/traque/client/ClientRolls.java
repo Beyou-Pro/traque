@@ -75,7 +75,9 @@ public final class ClientRolls {
     public static void onRefused(RollRefused message) {
         var player = Minecraft.getInstance().player;
         if (ClientActions.answered() && player != null) {
-            PlayerAnimations.stop(player);
+            if (Combat.get(player).stance() != message.state().stance()) {
+                PlayerAnimations.stop(player);
+            }
             ClientCombat.adopt(player, message.state());
         }
     }

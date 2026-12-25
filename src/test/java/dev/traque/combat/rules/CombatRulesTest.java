@@ -38,6 +38,7 @@ class CombatRulesTest {
         "DRAWN,     -,       SHEATHING, ROLLING, CHARGING, -,        SWEEPING,  COILING, GUARDING, -",
         "SHEATHING, -,       -,         ROLLING, -,        -,        -,         -,      -,        -",
         "ROLLING,   -,       -,         -,       -,        -,        -,         -,      -,        -",
+        "DOWNED,    -,       -,         -,       -,        -,        -,         -,      -,        -",
         "CHARGING,  -,       -,         ROLLING, -,        CLEAVING, TACKLING,  COILING, -,        -",
         "CLEAVING,  -,       -,         -,       -,        -,        -,         COILING, -,        -",
         "SWEEPING,  -,       -,         -,       -,        -,        -,         COILING, -,        -",
@@ -391,8 +392,8 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "ROLLING")
-    void onlyRollingIsInvulnerable(Stance stance) {
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"ROLLING", "DOWNED"})
+    void theOthersAreNotInvulnerable(Stance stance) {
         for (int tick = 0; tick < 70; tick++) {
             assertFalse(CombatRules.isInvulnerable(new CombatState(stance, tick, 100, false)));
         }
@@ -434,11 +435,33 @@ class CombatRulesTest {
     @EnumSource(Stance.class)
     void onlySheathedMovesAndActsFreely(Stance stance) {
         CombatState state = enter(stance);
-        boolean rooted = ATTACKS.contains(stance) || Attacks.isCharging(state) || stance == Stance.GUARDING;
+        boolean rooted = ATTACKS.contains(stance) || Attacks.isCharging(state) || stance == Stance.GUARDING || stance == Stance.DOWNED;
         assertEquals(rooted, CombatRules.isRooted(state));
         assertEquals(stance == Stance.SHEATHED ? 1 : rooted ? 0 : 0.6f, CombatRules.speedMultiplier(state));
         assertEquals(stance == Stance.SHEATHED, CombatRules.canSprint(state));
         assertEquals(stance == Stance.SHEATHED, CombatRules.canUseItems(state));
+    }
+
+    /** Nothing can be done on the ground, and the weapon ends where it was. */
+    @ParameterizedTest
+    @EnumSource(Stance.class)
+    void heavyBlowsThrowFromEveryStance(Stance stance) {
+        CombatState before = enter(stance).withStamina(40);
+        CombatState state = CombatRules.knockDown(before);
+        assertEquals(new CombatState(Stance.DOWNED, 0, 40, before.armed()), state);
+        double thrown = 0;
+        for (int tick = 0; tick < CombatRules.DOWNED_TICKS; tick++) {
+            assertEquals(Stance.DOWNED, state.stance());
+            assertTrue(CombatRules.isInvulnerable(state));
+            for (CombatAction action : CombatAction.values()) {
+                assertSame(state, CombatRules.tryStart(state, action));
+            }
+            thrown += CombatRules.thrown(state.ticks());
+            state = CombatRules.tick(state);
+        }
+        assertEquals(before.armed() ? Stance.DRAWN : Stance.SHEATHED, state.stance());
+        assertEquals(0, state.ticks());
+        assertEquals(2.7, thrown, 1e-6);
     }
 
     @Test
@@ -494,6 +517,9 @@ class CombatRulesTest {
                 busyTicks = next == state ? busyTicks : 0;
             } else if (state.stance() == Stance.GUARDING && random.nextInt(8) == 0) {
                 next = CombatRules.block(state, random.nextInt(20)).state();
+            } else if (random.nextInt(300) == 0) {
+                next = CombatRules.knockDown(state);
+                busyTicks = 0;
             } else {
                 next = CombatRules.tick(state);
                 busyTicks = next.stance() == state.stance() ? busyTicks + 1 : 0;
@@ -509,7 +535,7 @@ class CombatRulesTest {
                     || Set.of(Stance.CHARGING, Stance.CLEAVING, Stance.TACKLING).contains(state.stance()), where);
             assertTrue(state.opening() == 0
                     || Set.of(Stance.GUARDING, Stance.DRAWN).contains(state.stance()), where);
-            if (state.stance() != Stance.ROLLING) {
+            if (state.stance() != Stance.ROLLING && state.stance() != Stance.DOWNED) {
                 boolean weaponOut = state.stance() != Stance.SHEATHED && state.stance() != Stance.SHEATHING;
                 assertEquals(weaponOut, state.armed(), where);
             }
@@ -530,6 +556,7 @@ class CombatRulesTest {
             case DRAWN -> ticks(enter(Stance.DRAWING), 8);
             case SHEATHING -> CombatRules.tryStart(enter(Stance.DRAWN), SHEATHE);
             case ROLLING -> CombatRules.tryStart(CombatState.INITIAL, ROLL);
+            case DOWNED -> CombatRules.knockDown(enter(Stance.DRAWN));
             case CHARGING -> CombatRules.tryStart(enter(Stance.DRAWN), PRIMARY);
             case CLEAVING -> CombatRules.tryStart(enter(Stance.CHARGING), RELEASE);
             case SWEEPING -> CombatRules.tryStart(enter(Stance.DRAWN), SECONDARY);

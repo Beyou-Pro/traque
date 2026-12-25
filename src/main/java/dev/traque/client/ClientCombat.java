@@ -14,6 +14,7 @@ import dev.traque.net.GuardHit;
 import dev.traque.net.StanceChanged;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -39,6 +40,8 @@ public final class ClientCombat {
     static final KeyMapping SHEATHE_KEY = new KeyMapping("key.traque.sheathe",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, "key.categories.traque");
 
+    private static final int LANDING_DUST = 26;
+
     private ClientCombat() {}
 
     /** Sheathe and the inventory never answer at the same time, so they do not conflict. */
@@ -55,10 +58,14 @@ public final class ClientCombat {
         return pressed;
     }
 
-    /** Whether the weapon hangs on the back, including during a roll that started that way. */
+    /** Whether the weapon hangs on the back, including during a roll or a fall that started that way. */
     static boolean isOnBack(AbstractClientPlayer player) {
         CombatState state = Combat.get(player);
-        return state.stance() == Stance.SHEATHED || state.stance() == Stance.ROLLING && !state.armed();
+        return switch (state.stance()) {
+            case SHEATHED -> true;
+            case ROLLING, DOWNED -> !state.armed();
+            default -> false;
+        };
     }
 
     static AbstractClientPlayer findPlayer(int id) {
@@ -69,16 +76,22 @@ public final class ClientCombat {
     public static void onStanceChanged(StanceChanged message) {
         var player = findPlayer(message.playerId());
         boolean self = player instanceof LocalPlayer;
+        CombatState state = message.state();
+        boolean thrown = state.stance() == Stance.DOWNED;
         // Older than the action being predicted: the answer to that action will carry the right state.
-        if (player == null || self && ClientActions.isAwaitingAnswer()) {
+        // A fall stops everything: the server refuses all that is asked meanwhile.
+        if (player == null || self && !thrown && ClientActions.isAwaitingAnswer()) {
             return;
         }
-        CombatState state = message.state();
-        if (Swings.isSwinging(state)) {
+        if (Swings.isTurned(state)) {
             Swings.face(player, message.yaw());
         }
+        // The server closes the chests, but does not know about the player's own inventory.
+        if (self && thrown && Minecraft.getInstance().screen instanceof AbstractContainerScreen<?>) {
+            player.closeContainer();
+        }
         // An attack can follow the same attack, but our own was already started here.
-        boolean again = !self && state.ticks() == 0 && state.stance() == Combat.get(player).stance();
+        boolean again = (!self || thrown) && state.ticks() == 0 && state.stance() == Combat.get(player).stance();
         adopt(player, state);
         if (again) {
             PlayerAnimations.playFor(player, state);
@@ -154,22 +167,32 @@ public final class ClientCombat {
         if (event.getEntity() instanceof LocalPlayer player) {
             CombatState state = Combat.get(player);
             if (!Combat.isResting(state)) {
-                CombatState next = CombatRules.tick(state);
+                CombatState next = Combat.next(player, state);
                 if (Attacks.isCharging(state) && !Attacks.isCharging(next)) {
                     ClientSwings.begin(player, next);
+                } else if (state.stance() == Stance.DOWNED) {
+                    adopt(player, next);
                 } else {
                     Combat.store(player, next);
                 }
             }
-        } else if (event.getEntity() instanceof AbstractClientPlayer other && Attacks.isCharging(Combat.get(other))) {
-            // The charge level of the others comes from its ticks. The server tells when it ends.
-            CombatState next = CombatRules.tick(Combat.get(other));
-            if (Attacks.isCharging(next)) {
-                Combat.store(other, next);
+        } else if (event.getEntity() instanceof AbstractClientPlayer other) {
+            CombatState state = Combat.get(other);
+            // The charge level and the fall of the others follow their ticks. The server tells when they end.
+            if (Attacks.isCharging(state) || state.stance() == Stance.DOWNED) {
+                CombatState next = CombatRules.tick(state);
+                if (next.stance() == state.stance()) {
+                    Combat.store(other, next);
+                }
             }
         }
-        if (event.getEntity() instanceof AbstractClientPlayer player && Combat.get(player).stance() == Stance.DRAWN) {
-            PlayerAnimations.holdGuard(player);
+        if (event.getEntity() instanceof AbstractClientPlayer player) {
+            CombatState state = Combat.get(player);
+            if (state.stance() == Stance.DRAWN) {
+                PlayerAnimations.holdGuard(player);
+            } else if (state.stance() == Stance.DOWNED && state.ticks() == CombatRules.DOWNED_LANDS) {
+                GroundDust.burst(player, player.getX(), player.getZ(), LANDING_DUST);
+            }
         }
     }
 

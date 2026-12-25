@@ -9,14 +9,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** What a player with the weapon out cannot do. Runs on both sides; the server has the last word. */
+/** What a player with the weapon out, or on the ground, cannot do. Runs on both sides; the server has the last word. */
 @EventBusSubscriber(modid = Traque.ID)
 final class WeaponRestrictions {
     private WeaponRestrictions() {}
 
     /** Doors and chests stay usable with the weapon itself or an empty hand. */
     private static boolean forbids(Player player, ItemStack used) {
-        return handsBusy(player) && !used.isEmpty() && !used.is(Traque.HUNTERS_GREATSWORD);
+        return Knockdowns.isDown(player) || handsBusy(player) && !used.isEmpty() && !used.is(Traque.HUNTERS_GREATSWORD);
     }
 
     private static boolean handsBusy(Player player) {

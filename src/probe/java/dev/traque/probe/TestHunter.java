@@ -3,6 +3,7 @@ package dev.traque.probe;
 import com.mojang.authlib.GameProfile;
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
+import dev.traque.combat.Knockdowns;
 import dev.traque.combat.Swings;
 import dev.traque.combat.rules.Attacks;
 import dev.traque.combat.rules.CombatAction;
@@ -101,6 +102,7 @@ final class TestHunter {
     void fight(int count) {
         for (int i = 0; i < count; i++) {
             Swings.push(player);
+            Knockdowns.push(player);
             ticks(1);
         }
     }

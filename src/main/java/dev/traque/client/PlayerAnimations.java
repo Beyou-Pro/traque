@@ -16,6 +16,10 @@ public final class PlayerAnimations {
     private static final ResourceLocation SHEATHE = Traque.id("great_sword_sheathe");
     static final ResourceLocation ROLL = Traque.id("roll");
     static final ResourceLocation ROLL_ARMED = Traque.id("roll_armed");
+    private static final ResourceLocation DOWNED = Traque.id("downed");
+    private static final ResourceLocation DOWNED_ARMED = Traque.id("great_sword_downed");
+    /** The weapon on the back is under the hunter, who lies a little higher and on one side. */
+    private static final ResourceLocation DOWNED_ON_BACK = Traque.id("great_sword_downed_on_back");
     /** One per combo step. */
     private static final ResourceLocation[] CHARGES = {Traque.id("great_sword_charge"),
             Traque.id("great_sword_charge_heavy"), Traque.id("great_sword_charge_fall")};
@@ -59,6 +63,7 @@ public final class PlayerAnimations {
             case RISING -> fadeTo(player, UPSWING, 2);
             case GUARDING -> fadeTo(player, GUARD, 3);
             case KICKING -> fadeTo(player, KICK, 2);
+            case DOWNED -> fall(player, state);
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}
         }
@@ -71,6 +76,20 @@ public final class PlayerAnimations {
 
     static void play(AbstractClientPlayer player, ResourceLocation animation) {
         fadeTo(player, animation, 2);
+    }
+
+    /** Whoever starts watching later sees the hunter already on the ground. */
+    private static void fall(AbstractClientPlayer player, CombatState state) {
+        var layer = combatLayer(player);
+        if (layer != null) {
+            boolean onBack = player.getMainHandItem().is(Traque.HUNTERS_GREATSWORD);
+            var animation = state.armed() ? DOWNED_ARMED : onBack ? DOWNED_ON_BACK : DOWNED;
+            if (state.ticks() == 0) {
+                layer.fadeTo(animation, 2, false);
+            } else {
+                layer.startAt(animation, state.ticks());
+            }
+        }
     }
 
     private static void charge(AbstractClientPlayer player, ResourceLocation animation) {
@@ -116,6 +135,12 @@ public final class PlayerAnimations {
 
         private CombatLayer(AbstractClientPlayer player) {
             super(player, (controller, data, setter) -> PlayState.STOP);
+        }
+
+        private void startAt(ResourceLocation animation, int ticks) {
+            if (triggerAnimation(animation, ticks)) {
+                playing = animation;
+            }
         }
 
         private void fadeTo(ResourceLocation animation, int ticks, boolean slowStart) {

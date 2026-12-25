@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
+from make_greatsword import GRIP, PARTS
+
 SCALE = 0.9375  # the game draws players slightly smaller than their model
 GROUND = 24.0
 SHOULDER = {"right": np.array([-5.0, 2, 0]), "left": np.array([5.0, 2, 0])}
@@ -90,6 +92,10 @@ BACK_CENTRE, BACK_TILT = np.array([0.5, 6.5, 4.6]), -34
 GRIP_TO_CENTRE = 12.2
 BACK_BLADE = rz(math.radians(BACK_TILT))
 BACK_GRIP = BACK_CENTRE - BACK_BLADE @ np.array([0, GRIP_TO_CENTRE, 0])
+# Corners of the weapon from its grip; then the same ones on the back.
+WEAPON = [np.array([x, y, z]) - GRIP for _, low, high, _ in PARTS for x in (low[0], high[0]) for y in (low[1], high[1])
+          for z in (low[2], high[2])]
+PACK = [BACK_GRIP + BACK_BLADE @ corner for corner in WEAPON]
 
 DEFAULT = dict(lean=0, twist=0, tilt=0, lift=0, right_leg=0, left_leg=0, spread=0, tuck=0, head=0,
                right_hand=HAND["right"], left_hand=HAND["left"], hold=0, reach=4, blade=BACK_BLADE, back=0,
@@ -98,7 +104,9 @@ DEFAULT = dict(lean=0, twist=0, tilt=0, lift=0, right_leg=0, left_leg=0, spread=
                # Height of a planted foot above the ground, and a turn of the whole pose, feet included.
                right_up=0, left_up=0, turn=0,
                # Gap between the left hand and the middle of the blade, for a palm that pushes on its flat.
-               palm=0)
+               palm=0,
+               # With pack=1 the weapon on the back also has to stay above the ground.
+               pack=0)
 
 
 def pose(base=None, **changes):
@@ -168,6 +176,8 @@ def solve(p):
         add_legs(p, bones, body, offset)
         # Keep the lowest point of the player on the ground.
         low = max(point[1] for box in boxes(bones, body, np.zeros(3)).values() for point in box)
+        if p["pack"]:
+            low += p["pack"] * max(0, max((body @ (c - PIVOT) + PIVOT)[1] for c in PACK) - low)
         offset = np.array([p["shift"][0], -(low - GROUND), p["shift"][1]])
     bones["body"] = [np.radians([p["lean"], p["twist"], p["tilt"]]),
                      np.array([offset[0] * SCALE, -offset[1] * SCALE + p["lift"], offset[2] * SCALE])]
@@ -176,13 +186,15 @@ def solve(p):
 
 def add_legs(p, bones, body, offset):
     for side, sign in (("right", 1), ("left", -1)):
-        planted = body.T @ rz(math.radians(p["spread"] * sign)) @ rx(math.radians(p[side + "_leg"]))
+        planted = free = body.T @ rz(math.radians(p["spread"] * sign)) @ rx(math.radians(p[side + "_leg"]))
         if p["plant"]:
             hip = body @ (HIP[side] - PIVOT) + PIVOT + offset
             x, y, z = unit([p[side + "_foot"][0] - hip[0], GROUND - p[side + "_up"] - hip[1], p[side + "_foot"][1] - hip[2]])
             planted = body.T @ rz(math.atan2(-x, y)) @ rx(math.asin(z))
             if p[side + "_up"]:  # may rise past the hip
                 planted = body.T @ rx(math.atan2(z, y)) @ rz(math.asin(-x))
+            if p["plant"] < 1:
+                planted = slerp_matrix(free, planted, p["plant"])
         tucked = rx(math.radians(-118)) @ rz(math.radians(6 * sign))
         bones[side + "_leg"] = [euler(slerp_matrix(planted, tucked, p["tuck"])), np.zeros(3)]
 
@@ -520,6 +532,92 @@ KICK = [(0, BLOCK, None), (2.75, CHAMBER, "both"), (4, strike(CHAMBER, right_foo
 
 
 
+# ---- Thrown to the ground ----
+# The hunter faces the blow and falls on the back, feet towards it. "tilt" rolls a lying body: negative to its right.
+
+NEUTRAL_ITEM = rx(-math.pi / 2) @ ry(math.pi) @ ry(math.pi / 2)  # how the game holds an item in a hanging hand
+
+
+def feet(right, left, right_up=0, left_up=0):
+    return dict(plant=1, right_foot=np.array(right, float), left_foot=np.array(left, float), right_up=right_up, left_up=left_up)
+
+
+STANDING = pose(blade=NEUTRAL_ITEM, **feet((-1.9, 0), (1.9, 0)))
+ITEM_BESIDE = dict(tip=(-1, .02, -.12), edge=(0, 0, -1))  # flat on the ground, away from the body
+
+
+def hands(p, right=None, left=None):
+    """Directions of the arms as seen from the ground, not from the turned body."""
+    body = matrix(np.radians([p["lean"], p["twist"], p["tilt"]]))
+    out = pose(p)
+    for name, direction in (("right_hand", right), ("left_hand", left)):
+        if direction is not None:
+            out[name] = body.T @ np.array(direction, float)
+    return out
+
+
+def laid(p, tip, edge):
+    """The blade rests on the ground, as low as the hand that holds it lets it."""
+    bones = solve(p)
+    body = matrix(bones["body"][0])
+    grip = body @ (SHOULDER["right"] + matrix(bones["right_arm"][0]) @ HAND["right"] - PIVOT) + PIVOT
+    height = GROUND - grip[1] + bones["body"][1][1] / SCALE
+    for slope in np.arange(-.4, .4, .01):
+        turned = blade((tip[0], -slope, tip[2]), edge)
+        if max((turned @ corner)[1] for corner in WEAPON) <= height - .4:
+            break
+    return pose(p, blade=body.T @ turned)
+
+
+def thrown(weight, start, end):
+    """The same fall for every hunter. weight: 0 without weapon, 1 weapon in hand, 2 weapon on the back."""
+    free = dict(plant=0, hold=0, pack=float(weight == 2))
+    armed = weight == 1
+    # The weapon on the back is under the hunter, who ends up leaning on one side of it.
+    rest = -13 if weight == 2 else -3
+
+    def key(right, left, item=None, **changes):
+        item = item or ITEM_BESIDE
+        p = hands(strike(**{**free, **changes}, **item), right, left)
+        return laid(p, **item) if armed and item["tip"][1] >= 0 else p  # y goes down: this one is on the ground
+
+    # The chest is struck first: it goes back while the head, the arms and the feet are still in front.
+    struck = key((-3, 4, -9), (3.5, 3, -9), dict(tip=(-.75, -.6, .5), edge=(-.6, .2, -.8)) if armed else dict(tip=(-.5, .5, -.8), edge=(0, -.6, -.6)),
+                 lean=-14, head=24, right_leg=-16, left_leg=-28, spread=4, lift=1.5)
+    flying = key((-6, -1.5, -7), (6.5, -2.5, -6.5), dict(tip=(-.95, -.3, .15), edge=(-.2, .5, -.8)) if armed else dict(tip=(-.8, -.2, -.6), edge=(0, -.6, -.6)),
+                 lean=-50, head=30, right_leg=-40, left_leg=-56, spread=5, lift=6)
+    falling = key((-8.5, -.5, -4), (8.5, -1.5, -4), dict(tip=(-1, -.12, 0), edge=(0, .3, -1)),
+                  lean=-77, head=24, right_leg=-84, left_leg=-98, spread=6, lift=4.5)
+    landed = key((-9.5, .6, -1), (9.5, .3, -1), lean=-86, head=10, right_leg=-108, left_leg=-118, spread=7, tilt=rest / 2)
+    bounce = key((-9, -1.4, -1.5), (9, -2, -1.5), dict(tip=(-1, .06, -.1), edge=(0, 0, -1)),
+                 lean=-82, head=16, right_leg=-88, left_leg=-96, spread=9, tilt=rest / 2, lift=1.8)
+    down = key((-9.6, 1.1, 1.5), (9.6, 1.1, 2), lean=-86, head=6, right_leg=-83, left_leg=-84, spread=11, tilt=rest)
+    breath = pose(down, head=9)
+    # Rolls to the right, over the arm that will push.
+    curl = key((-9, 3.7, 0), (-2, 5, -8), lean=-74, twist=-6, tilt=-38, head=20, right_leg=-86, left_leg=-72, spread=3)
+    prop = key((-9, 3.4, 1), (-3, 7, -6.5), lean=-34, twist=-16, tilt=-40, head=14, right_leg=-74, left_leg=-62, spread=24)
+    # The lower leg sweeps back around the hip, close to the ground, until the hunter is on one knee.
+    sweep = key((-7, 7, -2), (1, 7, -7), lean=2, twist=-8, tilt=-24, head=4, right_leg=0, left_leg=-58, spread=60)
+    kneel = key((-4.5, 9, -1.5), (3.5, 6.5, -6.5), dict(tip=(-1, .04, .25), edge=(-.2, 0, -1)),
+                lean=36, twist=4, tilt=-12, head=-8, spread=8,
+                **{**feet((-2.6, 9), (3, -8)), "plant": 0, "right_leg": 54, "left_leg": -46})
+    push = key((-3, 9, -3), (2.5, 7, -7), dict(tip=(-.75, 0, .75), edge=(-.5, 0, -.5)),
+               lean=27, twist=4, tilt=-3, head=-8, **feet((-2.6, 7), (2.8, -6.5)))
+    if armed:
+        rise = strike(UNLOAD, lean=15, twist=2, hold=.6, pack=0.)
+    else:
+        rise = key((-2, 9.6, -2), (2, 9.8, -2.5), dict(tip=(-.2, .3, -1), edge=(0, -1, -.3)), lean=9,
+                   **feet((-2.2, 2.6), (2.2, -2.4)))
+    return [(0, start, None), (1.5, struck, "out"), (5, flying, "linear"), (8, falling, "linear"), (10, landed, "in"), (12, bounce, "out"), (14.5, down, "in"),
+            (20, breath, "both"), (25, down, "both"), (29, curl, "both"), (32, prop, "both"), (34.5, sweep, "linear"), (37, kneel, "out"), (39.5, push, "both"),
+            (42, rise, "both"), (44, end, "both")]
+
+
+DOWNED = thrown(0, STANDING, STANDING)
+DOWNED_ON_BACK = thrown(2, pose(STANDING, pack=1.), pose(STANDING, pack=1.))
+DOWNED_ARMED = thrown(1, STAND, STAND)
+
+
 def idle(t):
     b = wave(t, 60)
     return pose(GUARD, lean=GUARD["lean"] + 1.3 * b, twist=GUARD["twist"] + .8 * wave(t, 60, 1, .2),
@@ -562,6 +660,10 @@ ANIMATIONS = {
     "great_sword_guard": (guard, 44, 1, 4),
     "great_sword_guard_hit": (GUARD_HIT, 8, .25, "hold_on_last_frame"),
     "great_sword_kick": (KICK, 14, .25, "hold_on_last_frame"),
+    # The hunter is thrown to the ground: weapon in hand, weapon on the back, anything else.
+    "great_sword_downed": (DOWNED_ARMED, 44, .25, "hold_on_last_frame"),
+    "great_sword_downed_on_back": (DOWNED_ON_BACK, 44, .25, False),
+    "downed": (DOWNED, 44, .25, False),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }

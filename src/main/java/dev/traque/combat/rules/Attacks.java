@@ -45,7 +45,7 @@ public final class Attacks {
             case LEAPING -> LEAP;
             case RISING -> RISE;
             case KICKING -> KICK;
-            case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING, COILING, GUARDING -> null;
+            case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, DOWNED, CHARGING, COILING, GUARDING -> null;
         };
     }
 

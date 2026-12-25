@@ -70,6 +70,14 @@ final class SwingEffects {
         sound(player, SoundEvents.SHIELD_BREAK, 1, 0.7f);
     }
 
+    static void thrown(ServerPlayer player) {
+        sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 0.6f);
+    }
+
+    static void landed(ServerPlayer player) {
+        sound(player, SoundEvents.PLAYER_BIG_FALL, 0.8f, 0.8f);
+    }
+
     private static void soundAt(ServerPlayer player, Vec3 where, SoundEvent sound, float volume, float pitch) {
         player.serverLevel().playSound(null, where.x, where.y, where.z, sound, SoundSource.PLAYERS, volume, pitch);
     }

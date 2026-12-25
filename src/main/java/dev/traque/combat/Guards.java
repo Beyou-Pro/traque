@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class Guards {
     /** Like the pause the game gives after any damage: without it, a slime would empty the stamina in a second. */
     private static final int PAID_TICKS = 10;
-    private static final double PUSH = 0.2;
+    private static final double PUSH = 0.2, HEAVY_PUSH = 2 * PUSH;
     private static final double FRONT = Math.cos(Math.toRadians(CombatRules.GUARD_HALF_ANGLE));
 
     private Guards() {}
@@ -41,9 +41,13 @@ final class Guards {
         }
         if (state.stance() != Stance.GUARDING) {
             event.setAmount(event.getAmount() * CombatRules.BRACED_DAMAGE);
-        } else if (event.getAmount() >= 0 && isInFront(player, source.getSourcePosition())
-                && holds(player, state, event.getAmount(), source.getSourcePosition())) {
-            event.setCanceled(true);
+        } else if (event.getAmount() >= 0 && isInFront(player, source.getSourcePosition())) {
+            float through = through(player, state, event.getAmount(), source);
+            if (through > 0) {
+                event.setAmount(event.getAmount() * through);
+            } else {
+                event.setCanceled(true);
+            }
         }
     }
 
@@ -59,34 +63,52 @@ final class Guards {
         return length > 1e-4 && -Math.sin(yaw) * x + Math.cos(yaw) * z >= length * FRONT;
     }
 
-    private static boolean holds(ServerPlayer player, CombatState state, float damage, Vec3 from) {
+    /** The part of the blow that the guard lets through. */
+    private static float through(ServerPlayer player, CombatState state, float damage, DamageSource source) {
+        Vec3 from = source.getSourcePosition();
         Swing guard = player.getData(Traque.SWING);
+        float held = source.is(Knockdowns.HEAVY) ? CombatRules.HEAVY_THROUGH_GUARD : 0;
         boolean paid = guard.blocked() > 0 && state.ticks() - guard.blockedAt() < PAID_TICKS;
         if (paid && damage <= guard.blocked()) {
-            return true;
+            return guard.blockedAt() < CombatRules.PERFECT_GUARD_TICKS ? 0 : held;
         }
         var block = CombatRules.block(state, paid ? damage - guard.blocked() : damage);
         Combat.enter(player, block.state());
         if (!block.held()) {
             Combat.broadcast(player);
             SwingEffects.guardBroken(player);
-            return false;
+            return 1;
         }
         player.setData(Traque.SWING, guard.withBlock(state.ticks(), damage));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new GuardHit(player.getId(), block.state()));
         SwingEffects.guard(player, block.perfect());
-        if (!block.perfect()) {
-            Vec3 away = new Vec3(player.getX() - from.x, 0, player.getZ() - from.z).normalize().scale(PUSH);
-            player.setDeltaMovement(away.x, player.getDeltaMovement().y, away.z);
-            // Sends the push to the client, which moves its own player.
-            player.hurtMarked = true;
+        if (block.perfect()) {
+            return 0;
         }
-        return true;
+        Vec3 away = new Vec3(player.getX() - from.x, 0, player.getZ() - from.z).normalize()
+                .scale(source.is(Knockdowns.HEAVY) ? HEAVY_PUSH : PUSH);
+        player.setDeltaMovement(away.x, player.getDeltaMovement().y, away.z);
+        // Sends the push to the client, which moves its own player.
+        player.hurtMarked = true;
+        return held;
+    }
+
+    /** Whether the guard still up or the shoulder took a blow from there: no knockdown then. */
+    static boolean withstands(ServerPlayer player, CombatState state, DamageSource source) {
+        return isBlow(source)
+                && (CombatRules.isBraced(state) || state.stance() == Stance.GUARDING && isInFront(player, source.getSourcePosition()));
+    }
+
+    /** The shoulder, the guard and the throw have their own push. The ratios point towards the attacker. */
+    private static boolean isSteady(ServerPlayer player, double x, double z) {
+        CombatState state = Combat.get(player);
+        return state.stance() == Stance.DOWNED || CombatRules.isBraced(state)
+                || state.stance() == Stance.GUARDING && isInFront(player, player.position().add(x, 0, z));
     }
 
     @SubscribeEvent
     static void onKnockback(LivingKnockBackEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && CombatRules.isBraced(Combat.get(player))) {
+        if (event.getEntity() instanceof ServerPlayer player && isSteady(player, event.getRatioX(), event.getRatioZ())) {
             event.setCanceled(true);
         }
     }
@@ -96,7 +118,7 @@ final class Guards {
     static void onExplosion(ExplosionKnockbackEvent event) {
         if (event.getAffectedEntity() instanceof ServerPlayer player) {
             CombatState state = Combat.get(player);
-            if (CombatRules.isBraced(state)
+            if (state.stance() == Stance.DOWNED || CombatRules.isBraced(state)
                     || state.stance() == Stance.GUARDING && isInFront(player, event.getExplosion().center())) {
                 event.setKnockbackVelocity(Vec3.ZERO);
             }

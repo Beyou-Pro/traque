@@ -36,6 +36,9 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     public static final ResourceKey<DamageType> BLOW = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("sparring"));
     public static final ResourceKey<DamageType> CRUSHING = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("crushing"));
 
+    /** What a blow takes when there is nothing left to take. A power of two, so that no rounding remains. */
+    private static final float SCRATCH = 1 / 64f;
+
     private static final float TURN_PER_TICK = 6;
     private static final double GIVE_UP_DISTANCE = 10;
     private static final int GIVE_UP_TICKS = 60;
@@ -218,7 +221,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
                     && rules.hurts(moveTicks, x * cos + z * sin, z * cos - x * sin, player.getBbWidth() / 2,
                     bottom, bottom + player.getBbHeight()) && !isWallBefore(player)) {
                 touched.add(player.getId());
-                player.hurt(damageSources().source(rules.crushing() ? CRUSHING : BLOW, this), rules.damage());
+                player.hurt(damageSources().source(rules.heavy() ? CRUSHING : BLOW, this), rules.damage());
             }
         }
     }
@@ -236,6 +239,11 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
         if (event.getSource().getEntity() instanceof SparringDummy) {
             var player = event.getEntity();
             float most = Math.max(0, player.getHealth() - 1) + player.getAbsorptionAmount();
+            if (most < SCRATCH && event.getNewDamage() > 0) {
+                // It must still count as a blow, to throw a tired hunter too. The health ends where it was.
+                player.setHealth(player.getHealth() + SCRATCH);
+                most = SCRATCH;
+            }
             event.setNewDamage(Math.min(event.getNewDamage(), most));
         }
     }

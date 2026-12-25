@@ -41,6 +41,13 @@ public final class Combat {
         return state.stance() == Stance.SHEATHED && state.stamina() >= CombatRules.MAX_STAMINA;
     }
 
+    /** The state one tick later. Whoever gets up without the weapon in hand no longer has it out. */
+    public static CombatState next(Player player, CombatState state) {
+        CombatState next = CombatRules.tick(state);
+        return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN && !canFight(player)
+                ? new CombatState(Stance.SHEATHED, 0, next.stamina(), false) : next;
+    }
+
     /** Server side. Draws or sheathes if the player is able to, and tells whether it did. */
     public static boolean tryStart(ServerPlayer player, CombatAction action) {
         CombatState state = get(player);
@@ -87,14 +94,16 @@ public final class Combat {
         if (isResting(state)) {
             return;
         }
-        if (state.stance() != Stance.SHEATHED && !canFight(player)) {
+        if (state.stance() != Stance.SHEATHED && !canFight(player)
+                // Lying on the ground takes no weapon.
+                && (state.stance() != Stance.DOWNED || !player.isAlive() || player.isSpectator())) {
             putAway(player);
             return;
         }
         if (player.isSprinting() && !CombatRules.canSprint(state)) {
             player.setSprinting(false);
         }
-        CombatState next = CombatRules.tick(state);
+        CombatState next = next(player, state);
         if (next.stance() == state.stance()) {
             store(player, next);
         } else {

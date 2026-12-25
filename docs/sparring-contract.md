@@ -12,8 +12,7 @@
 - It goes back to sleep, upright, when its target is dead, gone, in spectator mode or further than 10 blocks for 60 ticks.
   It first finishes the attack it has begun.
   Another hunter hitting it does not change the target while there is one.
-- SLAM and SPIN can be guarded. CRUSH has the damage type `traque:crushing`, in the tag `bypasses_shield`: roll or step away.
-  The shoulder of the tackle does not soften it either.
+- SLAM and SPIN can be guarded. CRUSH has the damage type `traque:crushing`, a heavy blow (see below).
 - Each attack hurts a given player once. An attack avoided by the invulnerability of a roll can still hit later in the same
   move if the player stays in the zone. Walls stop the blows.
 - Training never kills: a blow leaves at least half a heart. Blows ignore the difficulty.
@@ -34,3 +33,25 @@
   multiplier) wins.
 - Damage numbers: orange and slightly bigger on a weak part, grey and smaller on a hard one, as today otherwise.
 - The training dummy has no parts.
+
+## Heavy blows (0.4.1)
+
+- A damage type in the tag `traque:heavy` is a heavy blow, for the dummy now and for beasts later. `traque:crushing` is in
+  it and leaves `bypasses_shield`. SLAM and SPIN are not heavy. No vanilla damage type is.
+- Taken without defence: full damage, and the hunter is thrown to the ground (`Stance.DOWNED`).
+- Guard: `HEAVY_THROUGH_GUARD` of the damage goes through, the guard costs stamina for the whole blow and pushes back twice
+  as far; no knockdown. Not enough stamina: the guard breaks, full damage and knockdown.
+- Perfect guard: nothing goes through, same opening as usual.
+- Tackle while braced: half damage, no push, no knockdown, the tackle goes on. This is the way through a heavy blow.
+- Roll at the right time: nothing at all.
+- A blow that does no damage (creative, invulnerable) throws nobody. A dead hunter is not thrown.
+
+## Thrown to the ground
+
+- `DOWNED` lasts `DOWNED_TICKS`: thrown backwards, facing the blow; on the back from `DOWNED_LANDS`; getting up from
+  `DOWNED_RISES`; then DRAWN or SHEATHED as before the blow. Any action or charge is lost.
+- No action nor movement meanwhile, no damage either, so that nobody is hit twice on the ground.
+- Works for every player, armed or not, whatever is in the hand. Changing item does not cancel it.
+- The throw covers about 3 blocks, low, stopped by walls. In water or while riding: damage only, no throw.
+- Chests and the inventory close. Buttons held through the fall start nothing at its end, except the guard key.
+- The body faces the blow (`Traque.SWING` yaw), the camera does not turn.

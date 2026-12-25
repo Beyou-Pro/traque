@@ -51,7 +51,9 @@ final class ProbeClient {
             Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED,
             // Wakes the sparring dummy, then guards its first blow
-            Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN);
+            Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN,
+            // Thrown by the heavy blow
+            Stance.DOWNED, Stance.DRAWN);
     /** One whole pattern. */
     private static final List<SparringMove> EXPECTED_MOVES = SparringMove.PATTERN;
     private static final int MOMENT = 4;
@@ -64,7 +66,9 @@ final class ProbeClient {
     private static SparringMove lastMove;
     private static boolean gateOpened;
     private static int together, sinceChange;
-    private static Vec3 rollFrom, chargedFrom;
+    private static Vec3 rollFrom, chargedFrom, thrownFrom;
+    private static float healthBefore;
+    private static int released;
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -83,7 +87,7 @@ final class ProbeClient {
         if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && MOVES.equals(EXPECTED_MOVES) && lastMove == null && gateOpened && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
-        } else if (together > 1700) {
+        } else if (together > 1750) {
             Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, moves {}, gate opened: {}", SEEN, HEALTH, MOVES, gateOpened);
             mc.stop();
         }
@@ -188,15 +192,11 @@ final class ProbeClient {
         if (move != null && (ticks == 12 || ticks == move.move().hitsFrom() - 1 || ticks == move.move().hitsTo() + 2)) {
             Screenshot.grab(mc.gameDirectory, ROLE + "-dummy-" + MOVES.size() + "-" + move + "-" + ticks + ".png", mc.getMainRenderTarget(), text -> {});
         }
-        if (!ROLE.equals("hunter") || move == null) return;
-        // The blows before this one pushed the hunter away: it walks back.
-        if (move == SparringMove.CRUSH) {
-            if (ticks == 1) Traque.LOGGER.info("PROBE hunter pushed {} blocks away", hunter.distanceTo(dummy));
-            mc.options.keyUp.setDown(ticks < 36 && hunter.distanceTo(dummy) > 2.5);
-            if (ticks == 44) {
-                check(hunter.isAlive() && hunter.getHealth() <= 10, "crushed, still alive: " + hunter.getHealth());
-            }
-        }
+        if (!ROLE.equals("hunter")) return;
+        if (Combat.get(mc.player).stance() == Stance.DOWNED) lieDown(mc);
+        if (released == mc.player.tickCount) mouse(0, false);
+        if (move == null) return;
+        if (move == SparringMove.CRUSH) heavy(mc, hunter, dummy, ticks);
         if (MOVES.size() == 1) {
             switch (ticks) {
                 case 21 -> key(GLFW.GLFW_KEY_R, true);
@@ -211,6 +211,35 @@ final class ProbeClient {
             check(hunter.getHealth() < hunter.getMaxHealth(), "hurt without a guard");
         } else if (MOVES.size() == 2 && ticks == 10) {
             check(mc.crosshairPickEntity instanceof CreaturePart<?>, "aims at a part: " + mc.crosshairPickEntity);
+        }
+    }
+
+    /** Everything is pressed on the ground. None of it may do anything, then or later. */
+    private static void lieDown(Minecraft mc) {
+        switch (sinceChange) {
+            case 3 -> check(mc.screen == null, "inventory closed by the throw");
+            case 12 -> mouse(0, true);
+            case 14 -> mouse(1, true);
+            case 16 -> mouse(1, false);
+            case 20 -> mc.options.keyJump.setDown(true);
+            case 25 -> mc.options.keyJump.setDown(false);
+            case 34 -> press(GLFW.GLFW_KEY_LEFT_ALT);
+            default -> {}
+        }
+        // The left button is still down when the hunter is up again.
+        if (Combat.get(mc.player).ticks() == 43) released = mc.player.tickCount + 6;
+    }
+
+    private static void heavy(Minecraft mc, AbstractClientPlayer hunter, SparringDummy dummy, int ticks) {
+        if (ticks == 1) Traque.LOGGER.info("PROBE hunter {} blocks away", hunter.distanceTo(dummy));
+        // The blows before this one pushed the hunter away: it walks back.
+        mc.options.keyUp.setDown(ticks < 36 && hunter.distanceTo(dummy) > 2.5);
+        if (ticks == 36) mc.setScreen(new InventoryScreen(mc.player));
+        if (ticks == 38) healthBefore = hunter.getHealth();
+        if (ticks == 44) {
+            // Players heal at most once meanwhile in a peaceful world.
+            float lost = healthBefore - hunter.getHealth();
+            check(lost <= 12 && lost > 10.9 && Combat.get(mc.player).stance() == Stance.DOWNED, "thrown by the heavy blow: lost " + lost);
         }
     }
 
@@ -276,7 +305,13 @@ final class ProbeClient {
             }
         }
         if (stance == Stance.ROLLING && sinceChange == 0) rollFrom = hunter.position();
-        if (sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + stance + "-" + sinceChange + ".png",
+        if (stance == Stance.DOWNED && sinceChange == 0) thrownFrom = hunter.position();
+        if (stance == Stance.DOWNED && sinceChange == 40) {
+            double thrown = thrownFrom.distanceTo(hunter.position());
+            Traque.LOGGER.info("PROBE {} {}: thrown {} blocks, body at {}", ROLE, Math.abs(thrown - 3) < 0.6 ? "ok" : "FAIL", thrown,
+                    hunter.getData(Traque.SWING).yaw());
+        }
+        if (stance == Stance.DOWNED && List.of(15, 30, 40).contains(sinceChange) || sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + stance + "-" + sinceChange + ".png",
                 mc.getMainRenderTarget(), text -> {});
         sinceChange++;
     }

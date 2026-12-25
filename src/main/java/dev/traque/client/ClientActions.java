@@ -122,6 +122,11 @@ final class ClientActions {
         guardWanted &= isHeld(ClientCombat.GUARD_KEY);
 
         CombatState state = Combat.get(player);
+        if (state.stance() == Stance.DOWNED) {
+            // Nothing pressed before or during the fall starts at its end. Only a guard key still down counts again.
+            wanted = null;
+            leftUnused = false;
+        }
         boolean locked = isLocked(state);
         // The upswing is the one move that cuts another one at its very beginning, so it cannot wait.
         boolean resting = !locked && rest > 0 && !(wanted == CombatAction.BOTH && state.ticks() <= CombatRules.BOTH_TICKS);
@@ -187,7 +192,7 @@ final class ClientActions {
     /** Whether the current move cannot be followed yet by what is wanted. */
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
-            case ROLLING -> true;
+            case ROLLING, DOWNED -> true;
             case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> CombatRules.tryStart(state,
                     wanted == CombatAction.BOTH ? CombatAction.BOTH : CombatAction.PRIMARY) == state;
             default -> false;

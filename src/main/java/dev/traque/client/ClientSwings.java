@@ -2,6 +2,7 @@ package dev.traque.client;
 
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
+import dev.traque.combat.Knockdowns;
 import dev.traque.combat.Swings;
 import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
@@ -42,6 +43,11 @@ public final class ClientSwings {
     @SubscribeEvent
     static void onBeforeTick(ClientTickEvent.Pre event) {
         var mc = Minecraft.getInstance();
+        if (mc.player != null && Knockdowns.isDown(mc.player)) {
+            ClientCombat.consumeAll(mc.options.keyAttack);
+            ClientCombat.consumeAll(mc.options.keyUse);
+            return;
+        }
         boolean weaponOut = isWeaponOut(mc.player);
         if (!weaponOut && (mc.player == null || !Combat.canFight(mc.player))) {
             return;
@@ -58,7 +64,7 @@ public final class ClientSwings {
     @SubscribeEvent
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         var mc = Minecraft.getInstance();
-        if (event.isUseItem() && isWeaponOut(mc.player)
+        if (Knockdowns.isDown(mc.player) || event.isUseItem() && isWeaponOut(mc.player)
                 && (Combat.get(mc.player).stance() == Stance.COILING || !isAimingAtUsableBlock(mc))) {
             event.setCanceled(true);
             event.setSwingHand(false);
@@ -103,11 +109,12 @@ public final class ClientSwings {
         }
     }
 
-    /** The attack itself carries the player forward. */
+    /** The attack itself carries the player forward, a heavy blow backwards. */
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Pre event) {
         if (event.getEntity() instanceof LocalPlayer player) {
             Swings.push(player);
+            Knockdowns.push(player);
         }
     }
 
@@ -140,6 +147,8 @@ public final class ClientSwings {
             input.leftImpulse = 0;
             input.forwardImpulse = 0;
             input.jumping = false;
+            // Sneaking would hold a thrown player back at the edge of a block.
+            input.shiftKeyDown &= !Knockdowns.isDown(event.getEntity());
         }
     }
 }

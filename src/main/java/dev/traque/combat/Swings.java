@@ -36,9 +36,14 @@ public final class Swings {
 
     private Swings() {}
 
-    /** Whether the player stands still and keeps facing the same way. */
+    /** Whether the player is making an attack. */
     public static boolean isSwinging(CombatState state) {
         return Attacks.move(state) != null;
+    }
+
+    /** Whether the body keeps facing the same way, kept in {@link Traque#SWING}, wherever the player looks. */
+    public static boolean isTurned(CombatState state) {
+        return isSwinging(state) || state.stance() == Stance.DOWNED;
     }
 
     public static boolean isMountainfall(CombatState state) {
@@ -123,6 +128,8 @@ public final class Swings {
                 SwingEffects.swing(player, now);
             }
             strike(player, now);
+        } else if (now.stance() == Stance.DOWNED && now.ticks() == CombatRules.DOWNED_LANDS) {
+            SwingEffects.landed(player);
         }
     }
 

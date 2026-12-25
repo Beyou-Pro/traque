@@ -86,7 +86,7 @@ class BeastMoveTest {
         assertTrue(move.hitsFrom() >= 20, "announced for a second");
         // The safe part of a roll lasts five ticks.
         assertTrue(IntStream.rangeClosed(0, move.ticks()).filter(tick -> hurts(move, tick, 0, 2, RADIUS)).count() <= 3);
-        assertEquals(sparring == SparringMove.CRUSH, move.crushing());
+        assertEquals(sparring == SparringMove.CRUSH, move.heavy());
     }
 
     @Test

@@ -27,6 +27,11 @@ public final class CombatRules {
     /** The shoulder takes this part of a blow, without being pushed back. */
     public static final float BRACED_DAMAGE = 0.5f;
 
+    /** What a heavy blow still does through the guard. A perfect guard stops it whole. */
+    public static final float HEAVY_THROUGH_GUARD = 0.3f;
+    /** On the ground from DOWNED_LANDS on, getting up from DOWNED_RISES on. */
+    public static final int DOWNED_TICKS = 44, DOWNED_LANDS = 10, DOWNED_RISES = 26;
+
     private static final float REGEN_PER_TICK = MAX_STAMINA / 80;
     private static final float GUARD_COST_PER_DAMAGE = 3, GUARD_MIN_COST = 10;
 
@@ -114,6 +119,7 @@ public final class CombatRules {
             case DRAWING -> DRAW_TICKS;
             case SHEATHING -> SHEATHE_TICKS;
             case ROLLING -> ROLL_TICKS;
+            case DOWNED -> DOWNED_TICKS;
             case CHARGING, COILING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN, GUARDING -> Integer.MAX_VALUE;
             case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> Attacks.move(state).ticks();
@@ -134,18 +140,29 @@ public final class CombatRules {
                 : new Block(state.withStamina(state.stamina() - cost), true, false);
     }
 
+    /** A heavy blow throws the hunter to the ground. The weapon stays where it was. */
+    public static CombatState knockDown(CombatState state) {
+        return new CombatState(DOWNED, 0, state.stamina(), state.armed());
+    }
+
+    /** Blocks a thrown hunter flies during this tick. The slide on the ground makes the rest of the three blocks. */
+    public static double thrown(int ticks) {
+        return ticks < DOWNED_LANDS ? 0.27 : 0;
+    }
+
     /** Whether the shoulder is forward and takes blows without flinching. */
     public static boolean isBraced(CombatState state) {
         return state.stance() == TACKLING && state.ticks() <= 10;
     }
 
     public static boolean isInvulnerable(CombatState state) {
-        return state.stance() == ROLLING && state.ticks() >= ROLL_SAFE_FROM && state.ticks() <= ROLL_SAFE_TO;
+        return state.stance() == DOWNED
+                || state.stance() == ROLLING && state.ticks() >= ROLL_SAFE_FROM && state.ticks() <= ROLL_SAFE_TO;
     }
 
     /** Whether the player can neither walk nor jump. */
     public static boolean isRooted(CombatState state) {
-        return state.stance() == GUARDING || Attacks.isCharging(state) || Attacks.move(state) != null;
+        return state.stance() == GUARDING || state.stance() == DOWNED || Attacks.isCharging(state) || Attacks.move(state) != null;
     }
 
     public static float speedMultiplier(CombatState state) {
