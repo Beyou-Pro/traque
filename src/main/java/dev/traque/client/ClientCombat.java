@@ -3,6 +3,8 @@ package dev.traque.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
+import dev.traque.combat.Swings;
+import dev.traque.combat.rules.Attacks;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
@@ -13,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,24 +57,22 @@ public final class ClientCombat {
 
     public static void onStanceChanged(StanceChanged message) {
         var player = findPlayer(message.playerId());
-        // Older than the roll being predicted: the answer to that roll will carry the right state.
-        if (player == null || player instanceof LocalPlayer && ClientRolls.isAwaitingAnswer()) {
+        // Older than the action being predicted: the answer to that action will carry the right state.
+        if (player == null || player instanceof LocalPlayer && ClientActions.isAwaitingAnswer()) {
             return;
         }
-        adopt(player, message.state());
+        CombatState state = message.state();
+        if (Swings.isSwinging(state)) {
+            Swings.face(player, message.yaw());
+        }
+        adopt(player, state);
     }
 
     static void adopt(AbstractClientPlayer player, CombatState state) {
         Stance before = Combat.get(player).stance();
         Combat.store(player, state);
-        if (state.stance() == before) {
-            return;
-        }
-        switch (state.stance()) {
-            case DRAWING -> PlayerAnimations.play(player, PlayerAnimations.DRAW);
-            case SHEATHING -> PlayerAnimations.play(player, PlayerAnimations.SHEATHE);
-            case SHEATHED -> PlayerAnimations.stop(player);
-            case DRAWN, ROLLING -> {}
+        if (state.stance() != before) {
+            PlayerAnimations.playFor(player, state.stance());
         }
     }
 
@@ -94,7 +95,18 @@ public final class ClientCombat {
         if (event.getEntity() instanceof LocalPlayer player) {
             CombatState state = Combat.get(player);
             if (!Combat.isResting(state)) {
-                Combat.store(player, CombatRules.tick(state));
+                CombatState next = CombatRules.tick(state);
+                if (Attacks.isCharging(state) && !Attacks.isCharging(next)) {
+                    ClientSwings.begin(player, next);
+                } else {
+                    Combat.store(player, next);
+                }
+            }
+        } else if (event.getEntity() instanceof AbstractClientPlayer other && Attacks.isCharging(Combat.get(other))) {
+            // The charge level of the others comes from its ticks. The server tells when it ends.
+            CombatState next = CombatRules.tick(Combat.get(other));
+            if (Attacks.isCharging(next)) {
+                Combat.store(other, next);
             }
         }
         if (event.getEntity() instanceof AbstractClientPlayer player && Combat.get(player).stance() == Stance.DRAWN) {
@@ -124,15 +136,30 @@ public final class ClientCombat {
     @SubscribeEvent
     static void onFov(ComputeFovModifierEvent event) {
         var player = event.getPlayer();
-        var ours = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Combat.SPEED_MODIFIER);
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         float walking = player.getAbilities().getWalkingSpeed();
-        if (ours == null || walking == 0) {
+        if (!speed.hasModifier(Combat.SPEED_MODIFIER) || walking == 0) {
             return;
         }
-        float ratio = (float) player.getAttributeValue(Attributes.MOVEMENT_SPEED) / walking;
-        float without = ratio / (float) (1 + ours.amount());
+        float ratio = (float) speed.getValue() / walking;
+        float without = (float) speedWithoutOurs(speed) / walking;
         float raw = event.getFovModifier() * (without + 1) / (ratio + 1);
         float effect = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
         event.setNewFovModifier(Mth.lerp(effect, 1, raw));
+    }
+
+    /** Added up again from the start: our modifier can be a multiplication by zero, which cannot be undone. */
+    private static double speedWithoutOurs(AttributeInstance speed) {
+        double added = speed.getBaseValue(), scale = 1, factor = 1;
+        for (var modifier : speed.getModifiers()) {
+            if (!modifier.is(Combat.SPEED_MODIFIER)) {
+                switch (modifier.operation()) {
+                    case ADD_VALUE -> added += modifier.amount();
+                    case ADD_MULTIPLIED_BASE -> scale += modifier.amount();
+                    case ADD_MULTIPLIED_TOTAL -> factor *= 1 + modifier.amount();
+                }
+            }
+        }
+        return added * scale * factor;
     }
 }

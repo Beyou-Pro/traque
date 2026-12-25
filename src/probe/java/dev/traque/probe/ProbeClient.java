@@ -6,27 +6,45 @@ import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** The hunter presses the real keys: draw, roll, sheathe. The watcher checks that it sees all of it. */
+/** The hunter presses the real keys and mouse buttons for every move. The watcher checks that it sees all of it. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 final class ProbeClient {
     private static final String ROLE = System.getProperty("traque.probe", "");
-    private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED, Stance.DRAWING, Stance.DRAWN,
-            Stance.ROLLING, Stance.DRAWN, Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
+    /** Without the stances that only last a moment between two others. */
+    private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED,
+            // Drawn, then a tap
+            Stance.DRAWING, Stance.DRAWN, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            // Three cleaves in a row
+            Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            // Sheathed, drawn again, a tap, a charge held too long, roll, sheathed
+            Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.DRAWN, Stance.CLEAVING, Stance.DRAWN,
+            Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
+    private static final int MOMENT = 4;
+    /** Tap; three cleaves at level 1; tap; cleave held too long. */
+    private static final List<Float> EXPECTED_HEALTH =
+            List.of(1000f, 990f, 974f, 958f, 942f, 932f, 908f);
     private static final List<Stance> SEEN = new ArrayList<>();
+    private static final List<Float> HEALTH = new ArrayList<>();
     private static int together, sinceChange;
-    private static Vec3 rollFrom;
+    private static Vec3 rollFrom, chargedFrom;
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -42,29 +60,91 @@ final class ProbeClient {
         if (ROLE.equals("hunter")) pressKeys();
         follow(mc, hunter);
         if (!ROLE.equals("watcher")) return;
-        if (SEEN.equals(EXPECTED) && sinceChange > 20) {
+        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
-        } else if (together > 900 || SEEN.size() > EXPECTED.size()) {
-            Traque.LOGGER.error("PROBE FAIL: saw {}", SEEN);
+        } else if (together > 1050) {
+            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}", SEEN, HEALTH);
             mc.stop();
         }
     }
 
     private static void pressKeys() {
-        if (together == 120) press(GLFW.GLFW_KEY_R);
-        if (together == 160) press(GLFW.GLFW_KEY_LEFT_ALT);
-        // Walk while asking for a sprint, then roll to the right.
-        var options = Minecraft.getInstance().options;
-        options.keyUp.setDown(together >= 135 && together < 152);
-        options.keySprint.setDown(together >= 135 && together < 152);
-        if (together == 148) {
-            boolean sprinting = Minecraft.getInstance().player.isSprinting();
-            Traque.LOGGER.info("PROBE hunter {}: no sprint with the weapon out", sprinting ? "FAIL" : "ok");
+        var mc = Minecraft.getInstance();
+        var options = mc.options;
+        switch (together) {
+            case 100, 615, 645, 940 -> press(GLFW.GLFW_KEY_R);
+            case 120 -> {
+                mc.setWindowActive(true);
+                mouse(0, true);
+            }
+            case 126 -> mouse(0, false);
+            // Three cleaves in a row. The next click comes early and stays down.
+            case 180 -> mouse(0, true);
+            case 182 -> {
+                chargedFrom = mc.player.position();
+                options.keyUp.setDown(true);
+                options.keyJump.setDown(true);
+            }
+            case 190 -> {
+                options.keyUp.setDown(false);
+                options.keyJump.setDown(false);
+                check(mc.player.position().distanceTo(chargedFrom) < 0.01, "no step nor jump while charging");
+            }
+            case 195 -> mouse(0, false);
+            case 200 -> mouse(0, true);
+            case 226 -> mouse(0, false);
+            case 236 -> mouse(0, true);
+            // The button stays down, only the screen ends this charge.
+            case 262 -> mc.setScreen(new ChatScreen(""));
+            case 275 -> {
+                mc.setScreen(null);
+                mouse(0, false);
+            }
+            case 660 -> mouse(0, true);
+            case 661 -> mouse(0, false);
+            // Held until the forced release: does not charge again.
+            case 700 -> mouse(0, true);
+            case 845 -> mouse(0, false);
+            // Walk while asking for a sprint, then roll to the right.
+            case 885 -> {
+                options.keyDown.setDown(true);
+                options.keySprint.setDown(true);
+            }
+            case 895 -> {
+                check(!mc.player.isSprinting(), "no sprint with the weapon out");
+                options.keyDown.setDown(false);
+                options.keySprint.setDown(false);
+            }
+            case 903 -> options.keyRight.setDown(true);
+            case 905 -> press(GLFW.GLFW_KEY_LEFT_ALT);
+            case 909 -> options.keyRight.setDown(false);
+            default -> {}
         }
-        options.keyRight.setDown(together >= 198 && together < 204);
-        if (together == 200) press(GLFW.GLFW_KEY_LEFT_ALT);
-        if (together == 240) press(GLFW.GLFW_KEY_R);
+    }
+
+    private static void check(boolean right, String what) {
+        Traque.LOGGER.info("PROBE hunter {}: {}", right ? "ok" : "FAIL", what);
+    }
+
+    /** Goes through the same method as a real click. */
+    private static void mouse(int button, boolean down) {
+        var mc = Minecraft.getInstance();
+        try {
+            var onPress = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
+            onPress.setAccessible(true);
+            onPress.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, down ? 1 : 0, 0);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onFov(ComputeFovModifierEvent event) {
+        float zoom = event.getNewFovModifier();
+        if (ROLE.equals("hunter") && !(Math.abs(zoom - 1) < 0.02)) {
+            Traque.LOGGER.error("PROBE FAIL: field of view x{} while {}", zoom, Combat.get(event.getPlayer()).stance());
+        }
     }
 
     private static void press(int key) {
@@ -72,8 +152,17 @@ final class ProbeClient {
     }
 
     private static void follow(Minecraft mc, AbstractClientPlayer hunter) {
+        for (var golem : mc.level.getEntitiesOfClass(IronGolem.class, hunter.getBoundingBox().inflate(8))) {
+            if (HEALTH.isEmpty() || HEALTH.getLast() != golem.getHealth()) {
+                HEALTH.add(golem.getHealth());
+                Traque.LOGGER.info("PROBE {} sees the golem at {} health", ROLE, golem.getHealth());
+            }
+        }
         Stance stance = Combat.get(hunter).stance();
         if (SEEN.isEmpty() || SEEN.getLast() != stance) {
+            if (!SEEN.isEmpty() && sinceChange <= MOMENT && (SEEN.getLast() == Stance.DRAWN || SEEN.getLast() == Stance.CHARGING)) {
+                SEEN.removeLast();
+            }
             SEEN.add(stance);
             sinceChange = 0;
             Traque.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, stance, hunter.getX(), Combat.get(hunter).stamina());

@@ -1,0 +1,49 @@
+package dev.traque.combat;
+
+import dev.traque.combat.rules.CombatState;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
+
+/** Sounds and particles of the attacks, sent by the server so that everyone around notices them. */
+final class SwingEffects {
+    private SwingEffects() {}
+
+    /** A chime that rises with each level, and a hiss when the charge fades. The glow is drawn by the clients. */
+    static void charge(ServerPlayer player, int level, boolean fading) {
+        if (fading) {
+            sound(player, SoundEvents.FIRE_EXTINGUISH, 0.25f, 0.7f);
+            return;
+        }
+        switch (level) {
+            case 1 -> sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 0.6f);
+            case 2 -> sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.95f);
+            default -> {
+                sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
+                sound(player, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.35f, 1.5f);
+            }
+        }
+    }
+
+    static void swing(ServerPlayer player, CombatState state) {
+        sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge());
+    }
+
+    static void impact(ServerPlayer player, Vec3 where, CombatState state) {
+        soundAt(player, where, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f + 0.1f * state.charge(), 0.9f - 0.12f * state.charge());
+        player.serverLevel().sendParticles(ParticleTypes.CRIT, where.x, where.y, where.z,
+                5 + 5 * state.charge(), 0.2, 0.2, 0.2, 0.3);
+    }
+
+    private static void soundAt(ServerPlayer player, Vec3 where, SoundEvent sound, float volume, float pitch) {
+        player.serverLevel().playSound(null, where.x, where.y, where.z, sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    private static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                sound, SoundSource.PLAYERS, volume, pitch);
+    }
+}

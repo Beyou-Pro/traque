@@ -92,7 +92,9 @@ BACK_BLADE = rz(math.radians(BACK_TILT))
 BACK_GRIP = BACK_CENTRE - BACK_BLADE @ np.array([0, GRIP_TO_CENTRE, 0])
 
 DEFAULT = dict(lean=0, twist=0, tilt=0, lift=0, right_leg=0, left_leg=0, spread=0, tuck=0, head=0,
-               right_hand=HAND["right"], left_hand=HAND["left"], hold=0, reach=4, blade=BACK_BLADE, back=0)
+               right_hand=HAND["right"], left_hand=HAND["left"], hold=0, reach=4, blade=BACK_BLADE, back=0,
+               # Attacks only. With plant=1 the feet stay on these (x, z) spots, whatever the body does above them.
+               plant=0, right_foot=np.zeros(2), left_foot=np.zeros(2), shift=np.zeros(2), gaze=0)
 
 
 def pose(base=None, **changes):
@@ -147,18 +149,31 @@ def solve(p):
     miss = np.linalg.norm(target) - np.linalg.norm(HAND["left"])
     bones["left_arm"] = [euler(left), unit(target) * max(-1.0, min(2.5, miss)) * p["hold"]]
 
+    if p["head"] or p["gaze"]:
+        # gaze=1 keeps the face towards the target while the body turns under it.
+        look = slerp_matrix(np.eye(3), body.T, p["gaze"]) @ rx(math.radians(p["head"]))
+        bones["head"] = [euler(look), np.zeros(3)]
+
+    offset = np.zeros(3)
+    for _ in range(4 if p["plant"] else 1):
+        add_legs(p, bones, body, offset)
+        # Keep the lowest point of the player on the ground.
+        low = max(point[1] for box in boxes(bones, body, np.zeros(3)).values() for point in box)
+        offset = np.array([p["shift"][0], -(low - GROUND), p["shift"][1]])
+    bones["body"] = [np.radians([p["lean"], p["twist"], p["tilt"]]),
+                     np.array([offset[0] * SCALE, -offset[1] * SCALE + p["lift"], offset[2] * SCALE])]
+    return bones
+
+
+def add_legs(p, bones, body, offset):
     for side, sign in (("right", 1), ("left", -1)):
         planted = body.T @ rz(math.radians(p["spread"] * sign)) @ rx(math.radians(p[side + "_leg"]))
+        if p["plant"]:
+            hip = body @ (HIP[side] - PIVOT) + PIVOT + offset
+            x, y, z = unit([p[side + "_foot"][0] - hip[0], GROUND - hip[1], p[side + "_foot"][1] - hip[2]])
+            planted = body.T @ rz(math.atan2(-x, y)) @ rx(math.asin(z))
         tucked = rx(math.radians(-118)) @ rz(math.radians(6 * sign))
         bones[side + "_leg"] = [euler(slerp_matrix(planted, tucked, p["tuck"])), np.zeros(3)]
-    if p["head"]:
-        bones["head"] = [np.array([math.radians(p["head"]), 0, 0]), np.zeros(3)]
-
-    # Keep the lowest point of the player on the ground.
-    low = max(point[1] for box in boxes(bones, body, np.zeros(3)).values() for point in box)
-    bones["body"] = [np.radians([p["lean"], p["twist"], p["tilt"]]),
-                     np.array([0, (low - GROUND) * SCALE - p["lift"], 0])]
-    return bones
 
 
 BOXES = {
@@ -226,8 +241,83 @@ ROLL = [(0, pose(blade=BALL["blade"]), None), (1.5, READY, "out"), (3.5, pose(**
 ROLL_ARMED = [(0, GUARD, None), *ROLL[1:-1], (12, pose(GUARD, lean=360 + GUARD["lean"]), "both")]
 
 
+# ---- Attacks ----
+
+def foot(p, side):
+    """Where the sole rests, in x and z."""
+    bones = solve(p)
+    body = matrix(bones["body"][0])
+    sole = matrix(bones[side + "_leg"][0]) @ np.array([0, 12, 0]) + HIP[side]
+    return (body @ (sole - PIVOT) + PIVOT)[[0, 2]]
+
+
+def strike(base=None, tip=None, edge=None, **changes):
+    """A pose whose blade is given as seen from the ground, not from the turned body."""
+    p = pose(base, **changes)
+    if tip is not None:
+        p["blade"] = matrix(np.radians([p["lean"], p["twist"], p["tilt"]])).T @ blade(tip, edge)
+    return p
+
+
+STAND = pose(GUARD, plant=1, right_foot=foot(GUARD, "right"), left_foot=foot(GUARD, "left"))
+WIDE = dict(right_foot=np.array([-4.8, 10.6]), left_foot=np.array([3.6, -7.8]))
+
+# The blade slides off the shoulder and trails low behind the hip, like something being towed.
+UNLOAD = strike(STAND, lean=9, twist=4, gaze=.6, shift=np.array([0, .6]), right_foot=np.array([-3.4, 6.5]),
+                left_foot=WIDE["left_foot"], right_hand=(1, 7.5, -7), tip=(-.62, -.62, .75), edge=(-1, -.2, -.5))
+LOADED = strike(STAND, **WIDE, lean=24, twist=54, tilt=-4, gaze=.85, shift=np.array([0, 2.4]),
+                right_hand=(1.5, 8, -5.5), tip=(-.3, .16, 1), edge=(-.75, -.7, 0))
+CHARGE = [(0, STAND, None), (6, UNLOAD, "both"), (11, strike(LOADED, lean=26.5, twist=57, shift=np.array([0, 2.8])), "both"),
+          (12, LOADED, "both")]
+
+
 def wave(t, length, times=1, shift=0.0):
     return math.sin(2 * math.pi * (times * t / length + shift))
+
+
+def strain(keys):
+    """Plays the wind-up, then breathes and trembles, more at each charge level, until the load is too much."""
+    end, held = keys[-1][:2]
+
+    def source(t):
+        if t <= end:
+            return at(keys, t)
+        effort = min(1, (t - end) / 24)
+        breath, tremble = wave(t - end, 24), (.25 + .75 * effort) * wave(t - end, 24, 6) + .3 * effort * wave(t - end, 24, 10)
+        sag = EASE["both"](min(1, max(0, (t - 48) / 8)))
+        return pose(held, lean=held["lean"] + 1.6 * breath + 3 * sag, twist=held["twist"] + 1.2 * tremble,
+                    shift=held["shift"] + np.array([0, .35 * breath]),
+                    blade=rx(math.radians(1.1 * tremble + 1.2 * breath)) @ held["blade"])
+    return source
+
+
+# Until the forced release. The strike has its own fast sampling.
+CHARGE_FRAMES = [i / 2 for i in range(24)] + list(range(12, 73))
+
+
+# The front foot stamps forward under the falling blade.
+STAMP = dict(right_foot=np.array([-3.4, 7]), left_foot=np.array([2.6, -8.8]))
+
+# The hands leave first and drag the blade up behind the head; it then falls over in three ticks.
+SINK = strike(LOADED, lean=30, twist=60, shift=np.array([0, 3]), tip=(-.25, .16, 1), edge=(-.75, -.7, 0))
+HOIST = strike(STAND, **WIDE, lean=-2, twist=24, gaze=.8, shift=np.array([0, 1.6]), right_hand=(3.5, -5, -7),
+               reach=3, tip=(-.2, .0, 1), edge=(-.3, -1, 0))
+APEX = strike(STAND, **WIDE, lean=-9, twist=6, gaze=.6, shift=np.array([0, 0.]), right_hand=(4, -9, -3),
+              reach=2, tip=(-.05, -.35, .94), edge=(0, -1, -.3))
+FALL = strike(STAND, **STAMP, lean=10, twist=-4, gaze=.6, shift=np.array([0, -1.4]), right_hand=(4, -4, -9),
+              reach=3, tip=(0, -.82, -.57), edge=(0, .57, -.82))
+IMPACT = strike(STAND, **STAMP, lean=30, twist=-9, gaze=.5, shift=np.array([0, -2.2]), right_hand=(4, 5.6, -8),
+                tip=(.02, .23, -1), edge=(0, 1, .23))
+CRUSH = strike(IMPACT, lean=36, shift=np.array([0, -2.7]), right_hand=(4, 6.4, -7), tip=(.02, .2, -1), edge=(0, 1, .2))
+STUCK = strike(IMPACT, lean=32, shift=np.array([0, -2.3]), tip=(.02, .21, -1), edge=(0, 1, .21))
+PRY = strike(IMPACT, lean=20, twist=-3, shift=np.array([0, -.2]), right_hand=(4, 6.6, -7), tip=(.02, .23, -1), edge=(-.2, 1, .23))
+CARRY = strike(STAND, right_foot=np.array([-3.2, 5.4]), left_foot=np.array([2.6, -5]), lean=2, twist=2, gaze=.4,
+               shift=np.array([0, .9]), right_hand=(3, 4, -9), tip=(-.25, -.85, -.5), edge=(-.7, .3, -.4))
+SHOULDER_DIP = pose(DIP, plant=1, right_foot=STAND["right_foot"], left_foot=STAND["left_foot"], gaze=.2)
+
+CLEAVE = [(0, LOADED, None), (2, SINK, "both"), (3.6, HOIST, "in"), (5, APEX, "linear"), (6.6, FALL, "in"),
+          (8, IMPACT, "linear"), (9, CRUSH, "out"), (10.5, STUCK, "both"), (13, STUCK, "linear"), (16, PRY, "both"),
+          (20, CARRY, "both"), (23, SHOULDER_DIP, "both"), (26, STAND, "both")]
 
 
 def idle(t):
@@ -252,11 +342,13 @@ def sample(source, tick):
 
 
 ANIMATIONS = {
-    # name: (source, ticks, sampling step in ticks, loop). "hold" keeps the last pose until something else plays.
+    # name: (source, ticks, sampling step in ticks or list of ticks, loop). "hold" keeps the last pose until something else plays.
     "great_sword_draw": (DRAW, 8, .25, "hold_on_last_frame"),
     "great_sword_sheathe": (SHEATHE, 16, .5, False),
     "great_sword_idle": (idle, 60, 5, True),
     "great_sword_walk": (walk, 16, 1, True),
+    "great_sword_charge": (strain(CHARGE), 72, CHARGE_FRAMES, "hold_on_last_frame"),
+    "great_sword_cleave": (CLEAVE, 26, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }
@@ -264,8 +356,7 @@ ANIMATIONS = {
 
 def bake(source, ticks, step, loop):
     frames = []
-    for i in range(round(ticks / step) + 1):
-        tick = i * step
+    for tick in step if isinstance(step, list) else [i * step for i in range(round(ticks / step) + 1)]:
         frames.append((tick, solve(sample(source, 0 if loop is True and tick == ticks else tick))))
     names = {name for _, bones in frames for name in bones}
     out = {}
@@ -274,9 +365,9 @@ def bake(source, ticks, step, loop):
         turns = [bones.get(name, (np.zeros(3),))[0] for _, bones in frames]
         if name != "body":
             # Held animations are unrolled from their end, so that they finish on the very angles the idle starts with.
-            order = range(len(turns)) if loop in (True, False) else range(len(turns) - 1, -1, -1)
+            order = range(len(turns)) if loop != "hold_on_last_frame" else range(len(turns) - 1, -1, -1)
             for i, previous in zip(order[1:], order):
-                turns[i] = nearest(turns[i], turns[previous])
+                turns[i] = nearest(turns[i], turns[previous], name)
         for (tick, bones), angles in zip(frames, turns):
             offset = bones.get(name, (0, np.zeros(3)))[1]
             key = str(round(tick / 20, 4))
@@ -291,11 +382,49 @@ def bake(source, ticks, step, loop):
     return {"loop": loop, **result} if loop else result
 
 
-def nearest(angles, last):
+MAX_REACH = 3.2
+
+
+def blade_ends(p):
+    """Hilt and tip in blocks from the feet: x to the left, y up, z forward."""
+    bones = solve(p)
+    offset = bones["body"][1] * [1, -1, 1]
+    arm = matrix(bones["right_arm"][0])
+    grip = SHOULDER["right"] + arm @ (HAND["right"] + bones["right_item"][1])
+    ends = []
+    for point in (grip, grip + p["blade"] @ np.array([0, 31, 0])):
+        x, y, z = (matrix(bones["body"][0]) @ (point - PIVOT) + PIVOT) * SCALE + offset
+        ends.append(np.array([x, GROUND * SCALE - y, -z]) / 16)
+    return ends
+
+
+def check_reach(name, source, ticks):
+    reach = max(math.hypot(tip[0], tip[2]) for _, tip in
+                (blade_ends(sample(source, i / 4)) for i in range(ticks * 4 + 1)))
+    assert reach <= MAX_REACH, f"{name} reaches {reach:.2f} blocks"
+
+
+def nearest(angles, last, bone):
     """Same orientation, written with the angles closest to the previous ones, so that nothing spins between keys."""
-    twin = np.array([angles[0] + math.pi, math.pi - angles[1], angles[2] + math.pi])
-    options = [a - 2 * math.pi * np.round((a - last) / (2 * math.pi)) for a in (angles, twin)]
+    options = [angles]
+    if bone != "right_item":
+        options.append(np.array([angles[0] + math.pi, math.pi - angles[1], angles[2] + math.pi]))
+    options = [a - 2 * math.pi * np.round((a - last) / (2 * math.pi)) for a in options]
     return min(options, key=lambda a: float(np.abs(a - last).sum()))
+
+
+def follow(animation, previous, tick):
+    """The blade makes a full turn from guard to guard. Until this tick, count its angles from where the previous
+    animation stopped, then switch to those of the guard: both ends can be faded without a spin."""
+    for name, bone in animation["bones"].items():
+        turns = bone["rotation"]
+        last = np.radians(list(previous["bones"][name]["rotation"].values())[-1])
+        for key in list(turns):
+            if float(key) * 20 >= tick:
+                turns[key] = {"vector": turns[key], "easing": "constant"}
+                break
+            last = nearest(np.radians(turns[key]), last, name)
+            turns[key] = [round(float(v), 2) + 0.0 for v in np.degrees(last)]
 
 
 def unwind(animation, tick):
@@ -311,8 +440,12 @@ def unwind(animation, tick):
 def main():
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque") / "player_animations"
     folder.mkdir(parents=True, exist_ok=True)
+    baked = {}
     for name, spec in ANIMATIONS.items():
-        animation = bake(*spec)
+        check_reach(name, *spec[:2])
+        animation = baked[name] = bake(*spec)
+        if name == "great_sword_cleave":
+            follow(animation, baked["great_sword_charge"], 12)
         if name.startswith("roll"):
             unwind(animation, 9.5)
         text = json.dumps({"format_version": "1.8.0", "animations": {name: animation}})

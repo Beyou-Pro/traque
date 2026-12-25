@@ -69,8 +69,12 @@ public final class Combat {
         }
     }
 
+    static StanceChanged message(ServerPlayer player) {
+        return new StanceChanged(player.getId(), player.getData(Traque.SWING).yaw(), get(player));
+    }
+
     private static void broadcast(ServerPlayer player) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new StanceChanged(player.getId(), get(player)));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, message(player));
     }
 
     private static void putAway(ServerPlayer player) {
@@ -94,9 +98,13 @@ public final class Combat {
         if (next.stance() == state.stance()) {
             store(player, next);
         } else {
+            if (Swings.isSwinging(next)) {
+                Swings.face(player, player.getYRot());
+            }
             enter(player, next);
             broadcast(player);
         }
+        Swings.tick(player, state, next);
     }
 
     @SubscribeEvent
@@ -118,7 +126,7 @@ public final class Combat {
     static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher
                 && get(target).stance() != Stance.SHEATHED) {
-            PacketDistributor.sendToPlayer(watcher, new StanceChanged(target.getId(), get(target)));
+            PacketDistributor.sendToPlayer(watcher, message(target));
         }
     }
 }

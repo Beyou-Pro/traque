@@ -19,11 +19,11 @@ class DrawPacketsTest {
     @ParameterizedTest
     @EnumSource(Stance.class)
     void stanceChanged(Stance stance) {
-        assertSurvives(StanceChanged.CODEC, new StanceChanged(123_456, new CombatState(stance, 300, 62.5f, true)));
+        assertSurvives(StanceChanged.CODEC, new StanceChanged(123_456, -135.5f, new CombatState(stance, 300, 62.5f, true, 3)));
     }
 
     @Test
     void stanceChangedUnarmed() {
-        assertSurvives(StanceChanged.CODEC, new StanceChanged(0, CombatState.INITIAL));
+        assertSurvives(StanceChanged.CODEC, new StanceChanged(0, 0, CombatState.INITIAL));
     }
 }

@@ -4,25 +4,28 @@ import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
-import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
-import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import dev.traque.Traque;
+import dev.traque.combat.rules.Stance;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 
 /** Plays our animations on players. An animation that does not exist is skipped silently. */
 public final class PlayerAnimations {
-    static final ResourceLocation DRAW = Traque.id("great_sword_draw");
-    static final ResourceLocation SHEATHE = Traque.id("great_sword_sheathe");
+    private static final ResourceLocation DRAW = Traque.id("great_sword_draw");
+    private static final ResourceLocation SHEATHE = Traque.id("great_sword_sheathe");
     static final ResourceLocation ROLL = Traque.id("roll");
     static final ResourceLocation ROLL_ARMED = Traque.id("roll_armed");
+    private static final ResourceLocation CHARGE = Traque.id("great_sword_charge");
+    private static final ResourceLocation CLEAVE = Traque.id("great_sword_cleave");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
     private static final ResourceLocation COMBAT_LAYER = Traque.id("combat");
     private static final int COMBAT_PRIORITY = 1500;
     private static final int GUARD_FADE_TICKS = 4;
+    /** From the end of a move into the next charge. */
+    private static final int CHAIN_FADE_TICKS = 5;
     private static final float WALKING_SPEED = 0.05f;
 
     private PlayerAnimations() {}
@@ -31,30 +34,43 @@ public final class PlayerAnimations {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(COMBAT_LAYER, COMBAT_PRIORITY, CombatLayer::new);
     }
 
+    /** Plays the animation of a stance that just began. Rolls and the ready pose are played by their own callers. */
+    static void playFor(AbstractClientPlayer player, Stance stance) {
+        switch (stance) {
+            case DRAWING -> play(player, DRAW);
+            case SHEATHING -> play(player, SHEATHE);
+            case CHARGING -> fadeTo(player, CHARGE, CHAIN_FADE_TICKS);
+            case CLEAVING -> fadeTo(player, CLEAVE, 2);
+            case SHEATHED -> stop(player);
+            case DRAWN, ROLLING -> {}
+        }
+    }
+
     static void play(AbstractClientPlayer player, ResourceLocation animation) {
+        fadeTo(player, animation, 2);
+    }
+
+    private static void fadeTo(AbstractClientPlayer player, ResourceLocation animation, int ticks) {
         var layer = combatLayer(player);
-        if (layer != null && PlayerAnimResources.hasAnimation(animation)) {
-            layer.guard = null;
-            layer.triggerAnimation(animation);
+        if (layer != null) {
+            layer.fadeTo(animation, ticks);
         }
     }
 
     static void stop(AbstractClientPlayer player) {
         var layer = combatLayer(player);
         if (layer != null) {
-            layer.guard = null;
+            layer.playing = null;
             layer.stopTriggeredAnimation();
         }
     }
 
-    /** Called every tick while the weapon is out: fades into the standing or walking guard when it changes. */
+    /** Called every tick while the weapon is out: fades into the standing or walking pose when it changes. */
     static void holdGuard(AbstractClientPlayer player) {
         var layer = combatLayer(player);
         var wanted = player.walkAnimation.speed() > WALKING_SPEED ? WALK : IDLE;
-        if (layer != null && !wanted.equals(layer.guard)) {
-            layer.guard = wanted;
-            layer.replaceAnimationWithFade(
-                    AbstractFadeModifier.standardFadeIn(GUARD_FADE_TICKS, EasingType.LINEAR), wanted);
+        if (layer != null && !wanted.equals(layer.playing)) {
+            layer.fadeTo(wanted, GUARD_FADE_TICKS);
         }
     }
 
@@ -63,11 +79,20 @@ public final class PlayerAnimations {
     }
 
     private static final class CombatLayer extends PlayerAnimationController {
-        /** The guard being played, null during any other animation. */
-        private ResourceLocation guard;
+        /** The last animation started, null once stopped. */
+        private ResourceLocation playing;
 
         private CombatLayer(AbstractClientPlayer player) {
             super(player, (controller, data, setter) -> PlayState.STOP);
+        }
+
+        private void fadeTo(ResourceLocation animation, int ticks) {
+            if (PlayerAnimResources.hasAnimation(animation)) {
+                playing = animation;
+                var fade = PoseFade.from(this, ticks);
+                removeModifierIf(modifier -> modifier instanceof PoseFade);
+                replaceAnimationWithFade(fade, animation);
+            }
         }
     }
 }

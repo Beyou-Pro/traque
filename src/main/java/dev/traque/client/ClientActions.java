@@ -1,0 +1,127 @@
+package dev.traque.client;
+
+import dev.traque.Traque;
+import dev.traque.combat.Combat;
+import dev.traque.combat.rules.CombatAction;
+import dev.traque.combat.rules.CombatRules;
+import dev.traque.combat.rules.CombatState;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+/** What the player pressed: remembered for a moment, started here at once, then answered by the server. */
+@EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
+final class ClientActions {
+    private static final int REMEMBERED_TICKS = 8;
+    /** Both clocks drift by a tick or two, so a chained action waits a little to not reach the server too early. */
+    private static final int REST_TICKS = 2;
+
+    private static CombatAction wanted;
+    private static int remembered;
+    private static int rest;
+
+    private static int unanswered;
+
+    /** The left button is down and still has a charge to give. */
+    private static boolean leftUnused;
+
+    private ClientActions() {}
+
+    /** Starts this action now, or as soon as the current one allows it. */
+    static void want(CombatAction action) {
+        wanted = action;
+        remembered = REMEMBERED_TICKS;
+    }
+
+    static void pressLeft() {
+        leftUnused = true;
+        want(CombatAction.PRIMARY);
+    }
+
+    /** An open screen or a lost window counts as letting go. */
+    private static boolean isHeld(KeyMapping key) {
+        var mc = Minecraft.getInstance();
+        return key.isDown() && mc.screen == null && mc.isWindowActive();
+    }
+
+    // Answers of the server
+
+    static void sent() {
+        unanswered++;
+    }
+
+    static boolean isAwaitingAnswer() {
+        return unanswered > 0;
+    }
+
+    /** Counts one answer, and tells whether the server has now answered everything. */
+    static boolean answered() {
+        unanswered = Math.max(0, unanswered - 1);
+        return unanswered == 0;
+    }
+
+    // Every tick
+
+    @SubscribeEvent
+    static void onClientTick(ClientTickEvent.Post event) {
+        if (ClientCombat.consumeAll(ClientRolls.ROLL_KEY)) {
+            want(CombatAction.ROLL);
+        }
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            wanted = null;
+            return;
+        }
+        boolean leftHeld = isHeld(Minecraft.getInstance().options.keyAttack);
+        leftUnused &= leftHeld;
+
+        CombatState state = Combat.get(player);
+        boolean locked = isLocked(state);
+        boolean resting = !locked && rest > 0;
+        rest = locked ? REST_TICKS : Math.max(0, rest - 1);
+        if (wanted != null) {
+            if (!resting && (!locked && start(player, wanted) || --remembered <= 0)) {
+                wanted = null;
+            }
+        } else if (!locked && !resting && leftUnused && ClientSwings.isWeaponOut(player)) {
+            start(player, CombatAction.PRIMARY);
+        }
+        ClientSwings.letGo(player, leftHeld);
+    }
+
+    /** Whether there is nothing left to wait for. */
+    private static boolean start(LocalPlayer player, CombatAction action) {
+        if (action == CombatAction.ROLL) {
+            return ClientRolls.tryRoll(player);
+        }
+        if (!ClientSwings.tryStart(player, action)) {
+            return false;
+        }
+        if (action == CombatAction.PRIMARY) {
+            leftUnused = false;
+        }
+        return true;
+    }
+
+    /** Whether the current move cannot be followed yet by what is wanted. */
+    private static boolean isLocked(CombatState state) {
+        return switch (state.stance()) {
+            case ROLLING -> true;
+            case CLEAVING -> CombatRules.tryStart(state, CombatAction.PRIMARY) == state;
+            default -> false;
+        };
+    }
+
+    @SubscribeEvent
+    static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        wanted = null;
+        unanswered = 0;
+        rest = 0;
+        leftUnused = false;
+    }
+}

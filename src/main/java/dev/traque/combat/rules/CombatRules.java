@@ -1,5 +1,7 @@
 package dev.traque.combat.rules;
 
+import static dev.traque.combat.rules.Stance.*;
+
 /** Pure combat rules: no Minecraft class here, so they can be tested alone. */
 public final class CombatRules {
     public static final float MAX_STAMINA = 100;
@@ -19,55 +21,71 @@ public final class CombatRules {
     public static CombatState tryStart(CombatState state, CombatAction action) {
         Stance stance = state.stance();
         float stamina = state.stamina();
+        boolean free = stance == DRAWN || canCancel(state);
         return switch (action) {
-            case DRAW -> stance == Stance.SHEATHED
-                    ? new CombatState(Stance.DRAWING, 0, stamina, true) : state;
-            case SHEATHE -> stance == Stance.DRAWN
-                    ? new CombatState(Stance.SHEATHING, 0, stamina, false) : state;
-            case ROLL -> canRoll(state)
+            case DRAW -> stance == SHEATHED ? new CombatState(DRAWING, 0, stamina, true) : state;
+            case SHEATHE -> stance == DRAWN ? new CombatState(SHEATHING, 0, stamina, false) : state;
+            case ROLL -> stamina >= ROLL_COST
+                    && (free || stance == SHEATHED || stance == SHEATHING || Attacks.isCharging(state))
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
-                    ? new CombatState(Stance.ROLLING, 0, stamina - ROLL_COST, stance != Stance.SHEATHED) : state;
+                    ? new CombatState(ROLLING, 0, stamina - ROLL_COST, stance != SHEATHED) : state;
+            case PRIMARY -> free ? new CombatState(CHARGING, 0, stamina, true) : state;
+            case RELEASE -> Attacks.isCharging(state) ? strike(state.ticks(), stamina) : state;
         };
     }
 
-    private static boolean canRoll(CombatState state) {
-        return state.stance() != Stance.DRAWING && state.stance() != Stance.ROLLING && state.stamina() >= ROLL_COST;
+    /** Whether the current attack is far enough to be cut short by another action. */
+    private static boolean canCancel(CombatState state) {
+        var move = Attacks.move(state);
+        return move != null && state.ticks() >= move.cancelFrom();
+    }
+
+    /** The blow that ends a charge. */
+    private static CombatState strike(int chargedTicks, float stamina) {
+        return new CombatState(CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks));
     }
 
     /** The state one tick later. */
     public static CombatState tick(CombatState state) {
-        float stamina = state.stance() == Stance.ROLLING
-                ? state.stamina() : Math.min(MAX_STAMINA, state.stamina() + REGEN_PER_TICK);
+        boolean paused = state.stance() == ROLLING || Attacks.isCharging(state);
+        float stamina = paused ? state.stamina() : Math.min(MAX_STAMINA, state.stamina() + REGEN_PER_TICK);
         int ticks = state.ticks() + 1;
-        if (ticks >= duration(state.stance())) {
-            return new CombatState(state.armed() ? Stance.DRAWN : Stance.SHEATHED, 0, stamina, state.armed());
+        if (ticks >= duration(state)) {
+            return Attacks.isCharging(state) ? strike(ticks, stamina)
+                    : new CombatState(state.armed() ? DRAWN : SHEATHED, 0, stamina, state.armed());
         }
-        return new CombatState(state.stance(), ticks, stamina, state.armed());
+        return new CombatState(state.stance(), ticks, stamina, state.armed(), state.charge());
     }
 
-    private static int duration(Stance stance) {
-        return switch (stance) {
+    private static int duration(CombatState state) {
+        return switch (state.stance()) {
             case DRAWING -> DRAW_TICKS;
             case SHEATHING -> SHEATHE_TICKS;
             case ROLLING -> ROLL_TICKS;
+            case CHARGING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN -> Integer.MAX_VALUE;
+            case CLEAVING -> Attacks.move(state).ticks();
         };
     }
 
     public static boolean isInvulnerable(CombatState state) {
-        return state.stance() == Stance.ROLLING
-                && state.ticks() >= ROLL_SAFE_FROM && state.ticks() <= ROLL_SAFE_TO;
+        return state.stance() == ROLLING && state.ticks() >= ROLL_SAFE_FROM && state.ticks() <= ROLL_SAFE_TO;
+    }
+
+    /** Whether the player can neither walk nor jump. */
+    public static boolean isRooted(CombatState state) {
+        return Attacks.isCharging(state) || Attacks.move(state) != null;
     }
 
     public static float speedMultiplier(CombatState state) {
-        return state.stance() == Stance.SHEATHED ? 1 : DRAWN_SPEED;
+        return state.stance() == SHEATHED ? 1 : isRooted(state) ? 0 : DRAWN_SPEED;
     }
 
     public static boolean canSprint(CombatState state) {
-        return state.stance() == Stance.SHEATHED;
+        return state.stance() == SHEATHED;
     }
 
     public static boolean canUseItems(CombatState state) {
-        return state.stance() == Stance.SHEATHED;
+        return state.stance() == SHEATHED;
     }
 }

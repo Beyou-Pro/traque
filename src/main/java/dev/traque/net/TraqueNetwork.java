@@ -1,15 +1,18 @@
 package dev.traque.net;
 
+import dev.traque.client.CameraKick;
 import dev.traque.client.ClientCombat;
 import dev.traque.client.ClientRolls;
+import dev.traque.client.ClientSwings;
 import dev.traque.combat.Combat;
 import dev.traque.combat.Rolls;
+import dev.traque.combat.Swings;
 import dev.traque.combat.rules.CombatAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class TraqueNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
 
     private TraqueNetwork() {}
 
@@ -30,5 +33,13 @@ public final class TraqueNetwork {
                 (message, context) -> ClientRolls.onStarted(message));
         registrar.playToClient(RollRefused.TYPE, RollRefused.CODEC,
                 (message, context) -> ClientRolls.onRefused(message));
+
+        // Attacks
+        registrar.playToServer(AttackRequest.TYPE, AttackRequest.CODEC, (message, context) ->
+                Swings.answer((ServerPlayer) context.player(), message));
+        registrar.playToClient(AttackAnswer.TYPE, AttackAnswer.CODEC,
+                (message, context) -> ClientSwings.onAnswer(message));
+        registrar.playToClient(Impact.TYPE, Impact.CODEC,
+                (message, context) -> CameraKick.onImpact(message));
     }
 }

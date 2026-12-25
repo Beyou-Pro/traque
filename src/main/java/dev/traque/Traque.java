@@ -1,6 +1,7 @@
 package dev.traque;
 
 import com.mojang.logging.LogUtils;
+import dev.traque.combat.Swing;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.dummy.TrainingDummies;
 import dev.traque.net.TraqueNetwork;
@@ -38,6 +39,10 @@ public final class Traque {
     /** Flat unit vector of the last roll, zero before the first one. Not saved. */
     public static final Supplier<AttachmentType<Vec3>> ROLL_DIRECTION =
             ATTACHMENTS.register("roll_direction", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
+
+    /** The last attack. Not saved. */
+    public static final Supplier<AttachmentType<Swing>> SWING =
+            ATTACHMENTS.register("swing", () -> AttachmentType.builder(() -> new Swing(0)).build());
 
     public Traque(IEventBus modBus) {
         ITEMS.register(modBus);

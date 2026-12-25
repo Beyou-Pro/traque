@@ -18,8 +18,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -31,43 +29,18 @@ public final class ClientRolls {
     static final KeyMapping ROLL_KEY = new KeyMapping("key.traque.roll",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.traque");
 
-    /** Both clocks drift by a tick or two, so a chained roll waits a little to not reach the server too early. */
-    private static final int REST_TICKS = 2;
-
-    private static int unanswered;
-    private static int rest;
-
     private ClientRolls() {}
 
-    static boolean isAwaitingAnswer() {
-        return unanswered > 0;
-    }
-
-    @SubscribeEvent
-    static void onClientTick(ClientTickEvent.Post event) {
-        var player = Minecraft.getInstance().player;
-        boolean pressed = ClientCombat.consumeAll(ROLL_KEY);
-        if (player == null) {
-            return;
-        }
-        if (Combat.get(player).stance() == Stance.ROLLING) {
-            rest = REST_TICKS;
-        } else if (rest > 0) {
-            rest--;
-        } else if (pressed) {
-            tryRoll(player);
-        }
-    }
-
-    private static void tryRoll(LocalPlayer player) {
+    static boolean tryRoll(LocalPlayer player) {
         CombatState next = Rolls.start(player);
         if (next == Combat.get(player)) {
-            return;
+            return false;
         }
         Vec3 direction = wantedDirection(player);
         begin(player, direction, next);
-        unanswered++;
+        ClientActions.sent();
         PacketDistributor.sendToServer(new RollRequest((float) direction.x, (float) direction.z));
+        return true;
     }
 
     private static Vec3 wantedDirection(LocalPlayer player) {
@@ -89,7 +62,7 @@ public final class ClientRolls {
         var player = ClientCombat.findPlayer(message.playerId());
         if (player instanceof LocalPlayer) {
             // Already rolling here: keep our own clock, take what the server decided.
-            if (answered()) {
+            if (ClientActions.answered()) {
                 CombatState mine = Combat.get(player);
                 Combat.store(player, new CombatState(
                         mine.stance(), mine.ticks(), message.state().stamina(), message.state().armed()));
@@ -101,16 +74,10 @@ public final class ClientRolls {
 
     public static void onRefused(RollRefused message) {
         var player = Minecraft.getInstance().player;
-        if (answered() && player != null) {
+        if (ClientActions.answered() && player != null) {
             PlayerAnimations.stop(player);
             ClientCombat.adopt(player, message.state());
         }
-    }
-
-    /** Whether the server has now answered every roll. */
-    private static boolean answered() {
-        unanswered = Math.max(0, unanswered - 1);
-        return unanswered == 0;
     }
 
     @SubscribeEvent
@@ -129,11 +96,5 @@ public final class ClientRolls {
             input.jumping = false;
             input.shiftKeyDown = false;
         }
-    }
-
-    @SubscribeEvent
-    static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        unanswered = 0;
-        rest = 0;
     }
 }

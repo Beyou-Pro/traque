@@ -2,6 +2,9 @@ package dev.traque.client;
 
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
+import dev.traque.combat.Swings;
+import dev.traque.combat.rules.Attacks;
+import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +15,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
-/** Draws a rolling player facing the roll. Only while drawing: the camera and the real rotation do not move. */
+/**
+ * Draws a player facing the roll, or the attack that is locked in its direction. While charging the
+ * body follows the view. Only while drawing: the camera and the real rotation do not move.
+ */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 final class RollFacing {
     private static Player turned;
@@ -24,20 +30,34 @@ final class RollFacing {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onRender(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
-        if (Combat.get(player).stance() != Stance.ROLLING) {
+        CombatState state = Combat.get(player);
+        float yaw;
+        if (Swings.isSwinging(state)) {
+            yaw = player.getData(Traque.SWING).yaw();
+        } else if (state.stance() == Stance.ROLLING) {
+            Vec3 direction = player.getData(Traque.ROLL_DIRECTION);
+            if (direction == Vec3.ZERO) {
+                return;
+            }
+            yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
+        } else if (Attacks.isCharging(state)) {
+            save(player);
+            player.yBodyRot = player.yHeadRot;
+            player.yBodyRotO = player.yHeadRotO;
+            return;
+        } else {
             return;
         }
-        Vec3 direction = player.getData(Traque.ROLL_DIRECTION);
-        if (direction == Vec3.ZERO) {
-            return;
-        }
+        save(player);
+        player.yBodyRot = player.yBodyRotO = player.yHeadRot = player.yHeadRotO = yaw;
+    }
+
+    private static void save(Player player) {
         turned = player;
         body = player.yBodyRot;
         bodyBefore = player.yBodyRotO;
         head = player.yHeadRot;
         headBefore = player.yHeadRotO;
-        float yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
-        player.yBodyRot = player.yBodyRotO = player.yHeadRot = player.yHeadRotO = yaw;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

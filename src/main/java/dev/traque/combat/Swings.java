@@ -1,0 +1,191 @@
+package dev.traque.combat;
+
+import dev.traque.Traque;
+import dev.traque.combat.rules.Attacks;
+import dev.traque.combat.rules.CombatAction;
+import dev.traque.combat.rules.CombatRules;
+import dev.traque.combat.rules.CombatState;
+import dev.traque.net.AttackAnswer;
+import dev.traque.net.AttackRequest;
+import dev.traque.net.Impact;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** The attacks. The server decides who is hit, from the path of the blade and never from the client. */
+public final class Swings {
+    private static final double BLADE_THICKNESS = 0.35;
+    private static final double CHEST_HEIGHT = 0.65;
+    /** Added to the push the game gives to any hurt entity. */
+    private static final double KNOCKBACK_PER_CHARGE = 0.25;
+
+    private Swings() {}
+
+    /** Whether the player stands still and keeps facing the same way. */
+    public static boolean isSwinging(CombatState state) {
+        return Attacks.move(state) != null;
+    }
+
+    private static boolean isAttack(CombatAction action) {
+        return switch (action) {
+            case PRIMARY, RELEASE -> true;
+            case DRAW, SHEATHE, ROLL -> false;
+        };
+    }
+
+    /** The state after the attack action, or the current one when it cannot start. Same answer on both sides. */
+    public static CombatState start(Player player, CombatAction action) {
+        CombatState state = Combat.get(player);
+        boolean able = isAttack(action) && Combat.canFight(player)
+                && (action == CombatAction.RELEASE || !player.isPassenger() && !player.isSleeping());
+        return able ? CombatRules.tryStart(state, action) : state;
+    }
+
+    /** Begins a new swing in that direction. */
+    public static void face(Player player, float yaw) {
+        player.setData(Traque.SWING, new Swing(Mth.wrapDegrees(yaw)));
+    }
+
+    /** Server side. Every request gets exactly one answer, the client counts on it. */
+    public static void answer(ServerPlayer player, AttackRequest request) {
+        CombatState state = Combat.get(player);
+        CombatState next = Float.isFinite(request.yaw()) ? start(player, request.action()) : state;
+        boolean accepted = next != state;
+        if (accepted) {
+            face(player, request.yaw());
+            Combat.enter(player, next);
+            PacketDistributor.sendToPlayersTrackingEntity(player, Combat.message(player));
+        }
+        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next));
+    }
+
+    /** Server side, once per tick of an active player. */
+    static void tick(ServerPlayer player, CombatState before, CombatState now) {
+        if (Attacks.isCharging(now)) {
+            int level = Attacks.chargeLevel(now.ticks());
+            if (level != Attacks.chargeLevel(before.ticks())) {
+                SwingEffects.charge(player, level, level < Attacks.chargeLevel(before.ticks()));
+            }
+        } else if (Attacks.isHitting(now)) {
+            if (!Attacks.isHitting(before)) {
+                SwingEffects.swing(player, now);
+            }
+            strike(player, now);
+        }
+    }
+
+    /** Hurts what the blade meets between the previous tick and this one. */
+    private static void strike(ServerPlayer player, CombatState state) {
+        Swing swing = player.getData(Traque.SWING);
+        Vec3[] path = path(player.position(), swing.yaw(), state);
+        AABB reach = new AABB(path[0], path[1]);
+        for (int i = 2; i < path.length; i += 2) {
+            reach = reach.minmax(new AABB(path[i], path[i + 1]));
+        }
+        boolean impact = false;
+        for (Entity target : player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e))) {
+            Entity whole = whole(target);
+            if (swing.touched().contains(whole.getId()) || !meets(path, target.getBoundingBox())) {
+                continue;
+            }
+            Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
+            Vec3 contact = nearest(target.getBoundingBox(), chest);
+            if (isWallBetween(player, chest, contact)) {
+                continue;
+            }
+            swing.touched().add(whole.getId());
+            if (hurt(player, target, whole, swing.yaw(), state)) {
+                SwingEffects.impact(player, contact, state);
+                impact = true;
+            }
+        }
+        if (impact) {
+            PacketDistributor.sendToPlayer(player, new Impact(state.charge()));
+        }
+    }
+
+    /** Hilt and tip of the blade, in pairs, close enough together that nothing fits in between. */
+    private static Vec3[] path(Vec3 feet, float yaw, CombatState state) {
+        double from = state.ticks() - 1;
+        Attacks.Blade first = Attacks.blade(state, from);
+        Attacks.Blade last = Attacks.blade(state, from + 1);
+        double travel = new Vec3(first.tipX(), first.tipY(), first.tipZ())
+                .distanceTo(new Vec3(last.tipX(), last.tipY(), last.tipZ()));
+        int steps = 1 + Mth.ceil(travel / BLADE_THICKNESS);
+        double sin = Math.sin(yaw * Mth.DEG_TO_RAD), cos = Math.cos(yaw * Mth.DEG_TO_RAD);
+        Vec3[] path = new Vec3[2 * (steps + 1)];
+        for (int i = 0; i <= steps; i++) {
+            Attacks.Blade blade = Attacks.blade(state, from + (double) i / steps);
+            path[2 * i] = toWorld(feet, sin, cos, blade.hiltX(), blade.hiltY(), blade.hiltZ());
+            path[2 * i + 1] = toWorld(feet, sin, cos, blade.tipX(), blade.tipY(), blade.tipZ());
+        }
+        return path;
+    }
+
+    private static Vec3 toWorld(Vec3 feet, double sin, double cos, double left, double up, double forward) {
+        return feet.add(left * cos - forward * sin, up, left * sin + forward * cos);
+    }
+
+    private static boolean meets(Vec3[] path, AABB body) {
+        AABB thick = body.inflate(BLADE_THICKNESS / 2);
+        for (int i = 0; i < path.length; i += 2) {
+            if (thick.contains(path[i]) || thick.clip(path[i], path[i + 1]).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Vec3 nearest(AABB body, Vec3 point) {
+        return new Vec3(Mth.clamp(point.x, body.minX, body.maxX), Mth.clamp(point.y, body.minY, body.maxY),
+                Mth.clamp(point.z, body.minZ, body.maxZ));
+    }
+
+    private static boolean isWallBetween(ServerPlayer player, Vec3 chest, Vec3 contact) {
+        return player.level().clip(new ClipContext(chest, contact, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
+                .getType() != HitResult.Type.MISS;
+    }
+
+    /** Large creatures are made of several parts, but a swing hurts them once. */
+    private static Entity whole(Entity target) {
+        return target instanceof PartEntity<?> part ? part.getParent() : target;
+    }
+
+    private static boolean canHurt(ServerPlayer player, Entity target) {
+        Entity whole = whole(target);
+        if (!(whole instanceof LivingEntity) || !whole.isAlive() || !whole.isAttackable() || whole.isSpectator()
+                || whole instanceof ArmorStand stand && stand.isMarker()) {
+            return false;
+        }
+        if (whole instanceof Player other) {
+            return player.canHarmPlayer(other);
+        }
+        boolean own = whole instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID());
+        return !own && !player.isAlliedTo(whole);
+    }
+
+    private static boolean hurt(ServerPlayer player, Entity target, Entity whole, float yaw, CombatState state) {
+        // Each target is reached once per swing, so what is left here comes from an earlier blow.
+        target.invulnerableTime = 0;
+        whole.invulnerableTime = 0;
+        if (!target.hurt(player.damageSources().playerAttack(player), Attacks.damage(state))) {
+            return false;
+        }
+        player.setLastHurtMob(whole);
+        if (state.charge() > 0 && whole instanceof LivingEntity living) {
+            living.knockback(KNOCKBACK_PER_CHARGE * state.charge(),
+                    Math.sin(yaw * Mth.DEG_TO_RAD), -Math.cos(yaw * Mth.DEG_TO_RAD));
+        }
+        return true;
+    }
+}

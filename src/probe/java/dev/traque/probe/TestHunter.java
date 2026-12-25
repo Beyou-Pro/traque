@@ -2,6 +2,14 @@ package dev.traque.probe;
 
 import com.mojang.authlib.GameProfile;
 import dev.traque.Traque;
+import dev.traque.combat.Combat;
+import dev.traque.combat.Swings;
+import dev.traque.combat.rules.Attacks;
+import dev.traque.combat.rules.CombatAction;
+import dev.traque.combat.rules.CombatRules;
+import dev.traque.combat.rules.CombatState;
+import dev.traque.combat.rules.Stance;
+import dev.traque.net.AttackRequest;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -13,8 +21,11 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 import java.util.ArrayList;
@@ -53,10 +64,42 @@ final class TestHunter {
         packets();
     }
 
+    static TestHunter drawn(GameTestHelper helper, BlockPos where) {
+        var hunter = new TestHunter(helper, where);
+        Combat.tryStart(hunter.player, CombatAction.DRAW);
+        hunter.ticks(CombatRules.DRAW_TICKS);
+        helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance");
+        hunter.packets();
+        return hunter;
+    }
+
+    Stance stance() {
+        return Combat.get(player).stance();
+    }
+
+    /** Sends the request of a client, and tells whether the server accepted it. */
+    boolean asks(CombatAction action) {
+        var before = Combat.get(player);
+        Swings.answer(player, new AttackRequest(action, player.getYRot()));
+        return Combat.get(player) != before;
+    }
+
+    /** A golem has 100 health, no armour, and does not move. */
+    IronGolem golem(double x, double z) {
+        var golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(x, 2, z));
+        golem.setNoGravity(true);
+        return golem;
+    }
+
     void ticks(int count) {
         for (int i = 0; i < count; i++) {
             player.doTick();
         }
+    }
+
+    /** Timings of an attack, whatever they become. */
+    static Attacks.Move move(Stance stance) {
+        return Attacks.move(new CombatState(stance, 0, 100, true));
     }
 
     /** How many Traque packets were sent to this player since the last call. */

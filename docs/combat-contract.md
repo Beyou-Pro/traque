@@ -11,5 +11,39 @@
 - Speed x0.6, no sprint and no item use in every stance except SHEATHED. ROLLING moves the player itself.
 - Changing the held item away from the weapon returns to SHEATHED at once.
 - Animation ids: `traque:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `traque:roll` (weapon on the back) and `traque:roll_armed`.
-- Training dummy: entity and item `traque:training_dummy`.
 - Item id: `traque:hunters_greatsword`. All names, shapes, textures and motions are original to Traque.
+
+# Attacks
+
+`combat/rules` holds every number (timings, damage, blade paths). This page says what the player gets.
+All names, motions, sounds and shapes are original to Traque.
+
+## Controls
+
+| Input | Weapon on the back | Weapon out |
+|---|---|---|
+| Left mouse | Vanilla | Hold to charge, release to cleave. A tap is a level 0 cleave |
+| R | Draws | Sheathes |
+| Left Alt | Roll | Roll |
+
+- A mouse button still held when a move can be followed starts the next one: holding is never "too early".
+- With any screen open the keys keep their vanilla meaning.
+
+## Moves
+
+- CHARGE: levels 1, 2, 3 after 12, 24, 36 ticks, back to 2 after 48, forced release at 70.
+  The player cannot walk nor jump; the body turns with the view.
+- Any attack can be followed by a roll or another attack from its `cancelFrom` tick.
+- One swing hurts a given target once. Walls between the player and the target stop the hit.
+
+## Aura
+
+Third person, on every charging player: a small, soft, translucent glow hugging the body.
+Nothing at level 0, white at level 1, yellow at level 2, red at level 3, yellow again when the charge is overheld.
+It replaces the charge particles; the chimes stay. In first person, a few motes of the same colour instead.
+
+## Animation ids (`traque:`)
+
+`great_sword_charge` (12 ticks then holds), `great_sword_cleave` (26).
+
+- Training dummy: entity and item `traque:training_dummy`.
