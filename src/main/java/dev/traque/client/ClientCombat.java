@@ -10,6 +10,7 @@ import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
 import dev.traque.net.DrawRequest;
+import dev.traque.net.GuardHit;
 import dev.traque.net.StanceChanged;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -29,9 +30,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** The sheathe key, the local copy of the state, and what the stance forbids. */
+/** The sheathe and guard keys, the local copy of the state, and what the stance forbids. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class ClientCombat {
+    static final KeyMapping GUARD_KEY = new KeyMapping("key.traque.guard",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.traque");
     /** On the same key as the inventory: one works with the weapon out, the other with the weapon on the back. */
     static final KeyMapping SHEATHE_KEY = new KeyMapping("key.traque.sheathe",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, "key.categories.traque");
@@ -82,9 +85,26 @@ public final class ClientCombat {
         }
     }
 
+    /** The stance stays the same here: what changed is the stamina, or the opening of a perfect guard. */
+    public static void onGuardHit(GuardHit message) {
+        var player = findPlayer(message.playerId());
+        if (player == null) {
+            return;
+        }
+        if (!(player instanceof LocalPlayer) || !ClientActions.isAwaitingAnswer()) {
+            adopt(player, message.state());
+        }
+        if (Combat.get(player).stance() == Stance.GUARDING) {
+            PlayerAnimations.guardHit(player);
+        }
+    }
+
     static void adopt(AbstractClientPlayer player, CombatState state) {
         Stance before = Combat.get(player).stance();
         Combat.store(player, state);
+        if (player instanceof LocalPlayer && before == Stance.GUARDING && state.stance() == Stance.DRAWN) {
+            ClientActions.guardBroken();
+        }
         if (state.stance() != before) {
             PlayerAnimations.playFor(player, state);
         }
@@ -94,8 +114,15 @@ public final class ClientCombat {
     @SubscribeEvent
     static void onBeforeTick(ClientTickEvent.Pre event) {
         boolean sheathe = consumeAll(SHEATHE_KEY);
+        boolean guard = consumeAll(GUARD_KEY);
         var mc = Minecraft.getInstance();
-        if (sheathe && mc.player != null && !isOnBack(mc.player)) {
+        if (!sheathe && !guard || mc.player == null) {
+            return;
+        }
+        if (guard && Combat.canFight(mc.player)) {
+            ClientActions.pressGuard();
+        }
+        if (sheathe && !isOnBack(mc.player)) {
             ClientActions.want(CombatAction.SHEATHE);
             if (mc.options.keyInventory.getKey().equals(SHEATHE_KEY.getKey())) {
                 consumeAll(mc.options.keyInventory);

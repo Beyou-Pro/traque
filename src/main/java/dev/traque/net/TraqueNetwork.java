@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class TraqueNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
 
     private TraqueNetwork() {}
 
@@ -41,5 +41,9 @@ public final class TraqueNetwork {
                 (message, context) -> ClientSwings.onAnswer(message));
         registrar.playToClient(Impact.TYPE, Impact.CODEC,
                 (message, context) -> CameraKick.onImpact(message));
+
+        // Guard
+        registrar.playToClient(GuardHit.TYPE, GuardHit.CODEC,
+                (message, context) -> ClientCombat.onGuardHit(message));
     }
 }

@@ -16,7 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /**
- * Draws a player facing the roll, or the attack that is locked in its direction. While charging the
+ * Draws a player facing the roll, or the attack that is locked in its direction. While charging or guarding the
  * body follows the view. Only while drawing: the camera and the real rotation do not move.
  */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
@@ -40,7 +40,7 @@ final class RollFacing {
                 return;
             }
             yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
-        } else if (Attacks.isCharging(state)) {
+        } else if (Attacks.isCharging(state) || state.stance() == Stance.GUARDING) {
             save(player);
             player.yBodyRot = player.yHeadRot;
             player.yBodyRotO = player.yHeadRotO;

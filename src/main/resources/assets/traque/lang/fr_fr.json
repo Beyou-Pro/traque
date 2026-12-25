@@ -3,6 +3,7 @@
   "item.traque.hunters_greatsword": "Grande épée du chasseur",
   "item.traque.training_dummy": "Mannequin d'entraînement",
   "key.categories.traque": "Traque",
+  "key.traque.guard": "Garde",
   "key.traque.roll": "Roulade",
   "key.traque.sheathe": "Rengainer",
   "message.traque.training_summary": "Dégâts : %s   Coups : %s   Par seconde : %s"

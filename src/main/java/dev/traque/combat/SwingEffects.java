@@ -57,6 +57,18 @@ final class SwingEffects {
                 5 + 5 * state.charge(), 0.2, 0.2, 0.2, 0.3);
     }
 
+    /** A dull shock, or a clear ring over it when the guard is perfect. */
+    static void guard(ServerPlayer player, boolean perfect) {
+        sound(player, SoundEvents.SHIELD_BLOCK, 0.9f, perfect ? 1.2f : 0.7f);
+        if (perfect) {
+            sound(player, SoundEvents.BELL_BLOCK, 1, 1.7f);
+        }
+    }
+
+    static void guardBroken(ServerPlayer player) {
+        sound(player, SoundEvents.SHIELD_BREAK, 1, 0.7f);
+    }
+
     private static void soundAt(ServerPlayer player, Vec3 where, SoundEvent sound, float volume, float pitch) {
         player.serverLevel().playSound(null, where.x, where.y, where.z, sound, SoundSource.PLAYERS, volume, pitch);
     }

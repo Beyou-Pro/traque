@@ -13,7 +13,7 @@
 - Animation ids: `traque:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `traque:roll` (weapon on the back) and `traque:roll_armed`.
 - Item id: `traque:hunters_greatsword`. All names, shapes, textures and motions are original to Traque.
 
-# Attacks
+# Attacks and guard
 
 `combat/rules` holds every number (timings, damage, blade paths, forward steps). This page says what the player gets.
 All names, motions, sounds and shapes are original to Traque.
@@ -25,12 +25,13 @@ All names, motions, sounds and shapes are original to Traque.
 | Left mouse | Draws; the click counts, and a held button charges as soon as the weapon is out | Hold to charge, release to cleave. A tap is a level 0 cleave |
 | Right mouse | Vanilla | Sweep. During a charge: tackle. On a door, chest, button...: used as before |
 | Both, within 3 ticks | - | Hold both to charge the upswing, let go of either to strike. A tap is a level 0 upswing |
+| R held | Draws, then guards | Guard |
 | E | Inventory | Sheathes, the inventory does not open |
 | Left Alt | Roll | Roll |
 
 - The first button starts its own move at once (no input delay). The second one within 3 ticks turns it into the upswing.
-- A mouse button still held when a move can be followed starts the next one: holding is never "too early".
-- With any screen open the keys keep their vanilla meaning. Keys can be rebound (E: "Sheathe").
+- A mouse button or R still held when a move can be followed starts the next one: holding is never "too early".
+- With any screen open the keys keep their vanilla meaning. Keys can be rebound (E: "Sheathe", R: "Guard").
 
 ## Moves
 
@@ -41,7 +42,11 @@ All names, motions, sounds and shapes are original to Traque.
 - Main combo: cleave, heavy cleave, mountainfall (`combo` 0, 1, 2). Each can be charged. Then it starts over.
 - Running combo: sweep, tackle, bounding sweep. Three right clicks.
 - Tackle out of a charge: the next charge is one combo step further. Half damage and no push while the shoulder is forward.
-- Any attack can be followed by a roll or another attack from its `cancelFrom` tick.
+- Guard: 120 degrees in front, no walking, no stamina refill. A blow costs 3 stamina per damage, at least 10.
+  Without enough stamina the guard falls and the blow lands.
+- Perfect guard: a blow within the first 5 ticks costs nothing and opens 40 ticks (`opening`) during which the left
+  mouse, R held or not, starts a charge of the mountainfall straight away.
+- Any attack can be followed by a roll, the guard or another attack from its `cancelFrom` tick.
 - One swing hurts a given target once. Walls between the player and the target stop the hit.
 
 ## Aura
@@ -54,6 +59,7 @@ It replaces the charge particles; the chimes stay. In first person, a few motes 
 
 `great_sword_charge` (12 ticks then holds), `great_sword_charge_heavy`, `great_sword_charge_fall` (same, combo 1 and 2),
 `great_sword_cleave` (26), `great_sword_cleave_heavy` (30), `great_sword_cleave_fall` (48), `great_sword_sweep` (18),
-`great_sword_tackle` (18), `great_sword_bound` (26), `great_sword_charge_upswing` (12 then holds), `great_sword_upswing` (24).
+`great_sword_tackle` (18), `great_sword_bound` (26), `great_sword_charge_upswing` (12 then holds), `great_sword_upswing` (24), `great_sword_guard` (4 then holds),
+`great_sword_guard_hit` (8, back to the guard pose).
 
 - Training dummy: entity and item `traque:training_dummy`.

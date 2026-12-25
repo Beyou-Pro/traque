@@ -113,8 +113,8 @@ public final class ComboGameTests {
         hunter.asks(CombatAction.BOTH);
         helper.assertValueEqual(hunter.player.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "speed");
         hunter.ticks(36);
-        helper.assertFalse(hunter.asks(CombatAction.PRIMARY) || hunter.asks(CombatAction.SECONDARY),
-                "only the release and the roll leave it");
+        helper.assertFalse(hunter.asks(CombatAction.PRIMARY) || hunter.asks(CombatAction.SECONDARY)
+                || hunter.asks(CombatAction.GUARD), "only the release and the roll leave it");
         attack(helper, hunter, CombatAction.RELEASE, Stance.RISING);
         assertLost(helper, golem, 42, "fully charged");
         golem.setHealth(golem.getMaxHealth());

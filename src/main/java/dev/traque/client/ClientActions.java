@@ -37,6 +37,8 @@ final class ClientActions {
     private static int leftPressedAt = -100, rightPressedAt = -100;
     /** The left button is down and still has a charge to give. */
     private static boolean leftUnused;
+    /** The guard key is down, and the guard was not broken since. */
+    private static boolean guardWanted;
 
     private ClientActions() {}
 
@@ -61,7 +63,17 @@ final class ClientActions {
     /** Compares the two presses: a button that is only still down does not count. */
     private static boolean isBoth(LocalPlayer player, int otherPressedAt) {
         int since = player.tickCount - otherPressedAt;
-        return since >= 0 && since <= BOTH_TICKS;
+        return since >= 0 && since <= BOTH_TICKS && !guardWanted;
+    }
+
+    static void pressGuard() {
+        guardWanted = true;
+        want(CombatAction.GUARD);
+    }
+
+    /** A guard that fell is not raised again by a key that simply stayed down. */
+    static void guardBroken() {
+        guardWanted = false;
     }
 
     /** An open screen or a lost window counts as letting go. */
@@ -107,6 +119,7 @@ final class ClientActions {
         boolean leftHeld = isHeld(Minecraft.getInstance().options.keyAttack);
         boolean bothHeld = leftHeld && isHeld(Minecraft.getInstance().options.keyUse);
         leftUnused &= leftHeld;
+        guardWanted &= isHeld(ClientCombat.GUARD_KEY);
 
         CombatState state = Combat.get(player);
         boolean locked = isLocked(state);
@@ -120,10 +133,18 @@ final class ClientActions {
             if (!resting && (!locked && start(player, wanted) || --remembered <= 0)) {
                 wanted = null;
             }
-        } else if (!locked && !resting && leftUnused && ClientSwings.isWeaponOut(player)) {
-            start(player, CombatAction.PRIMARY);
+        } else if (!locked && !resting && ClientSwings.isWeaponOut(player)) {
+            startHeld(player, state.stance());
         }
-        ClientSwings.letGo(player, leftHeld, bothHeld);
+        ClientSwings.letGo(player, leftHeld, bothHeld, guardWanted);
+    }
+
+    private static void startHeld(LocalPlayer player, Stance stance) {
+        if (leftUnused) {
+            start(player, CombatAction.PRIMARY);
+        } else if (guardWanted && stance != Stance.GUARDING) {
+            start(player, CombatAction.GUARD);
+        }
     }
 
     /** Whether there is nothing left to wait for. */
@@ -133,6 +154,10 @@ final class ClientActions {
         }
         if (action == CombatAction.SHEATHE) {
             return ClientCombat.trySheathe(player);
+        }
+        // A short press on the guard key only draws.
+        if (action == CombatAction.GUARD && askedToDraw && !guardWanted) {
+            return true;
         }
         CombatState state = Combat.get(player);
         if (state.stance() == Stance.SHEATHED) {
@@ -170,5 +195,6 @@ final class ClientActions {
         unanswered = 0;
         rest = 0;
         leftUnused = false;
+        guardWanted = false;
     }
 }

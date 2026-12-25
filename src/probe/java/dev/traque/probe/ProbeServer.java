@@ -5,8 +5,11 @@ import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -25,6 +28,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 final class ProbeServer {
     private static IronGolem golem;
     private static int golemTicks;
+    private static boolean guarded, lowered, struck;
 
     @SubscribeEvent
     static void onJoin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -62,6 +66,14 @@ final class ProbeServer {
             golem.discard();
             level.setBlockAndUpdate(gateInFrontOf(player),
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
+        }
+        guarded |= state.stance() == Stance.GUARDING;
+        // The first guard is only looked at, the second one is struck.
+        lowered |= guarded && state.stance() == Stance.DRAWN;
+        if (lowered && !struck && state.stance() == Stance.GUARDING && state.ticks() >= 2) {
+            struck = true;
+            var type = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.MOB_ATTACK);
+            player.hurt(new DamageSource(type, golem.position()), 5);
         }
     }
 }

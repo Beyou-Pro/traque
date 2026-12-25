@@ -96,7 +96,9 @@ DEFAULT = dict(lean=0, twist=0, tilt=0, lift=0, right_leg=0, left_leg=0, spread=
                # Attacks only. With plant=1 the feet stay on these (x, z) spots, whatever the body does above them.
                plant=0, right_foot=np.zeros(2), left_foot=np.zeros(2), shift=np.zeros(2), gaze=0,
                # Height of a planted foot above the ground, and a turn of the whole pose, feet included.
-               right_up=0, left_up=0, turn=0)
+               right_up=0, left_up=0, turn=0,
+               # Gap between the left hand and the middle of the blade, for a palm that pushes on its flat.
+               palm=0)
 
 
 def pose(base=None, **changes):
@@ -150,7 +152,7 @@ def solve(p):
     bones["right_item"] = [np.array([-e[0], -e[2], -e[1]]), right.T @ (wanted - grip)]
 
     # The left hand holds the grip a little closer to the blade; the shoulder gives a bit if it is too far.
-    target = wanted + p["blade"] @ np.array([0, p["reach"], 0]) - SHOULDER["left"]
+    target = wanted + p["blade"] @ np.array([0, p["reach"], 0]) + np.array([0, 0, p["palm"]]) - SHOULDER["left"]
     free = slerp_direction(p["left_hand"], target, p["hold"])
     left = aim(HAND["left"], free)
     miss = np.linalg.norm(target) - np.linalg.norm(HAND["left"])
@@ -490,6 +492,23 @@ UPSWING = [(0, COILED, None), (2, strike(COILED, **lunge(45, 64, -4), shift=np.a
            (6, SCRAPE, "linear"), (8, HEAVE_UP, "linear"), (10, SOAR, "linear"), (12, HANG, "out"), (15, SAG, "in"), (17, SAG, "out"),
            (24, STAND, "both")]
 
+# The flat of the blade is the shield: right hand on the grip, left palm behind the far end of the blade.
+BLOCK = strike(STAND, right_foot=np.array([-4, 5.6]), left_foot=np.array([3.4, -4.6]), lean=9, twist=6, gaze=.8, shift=np.array([0, .8]),
+               right_hand=(-4.6, 7.2, -7.8), reach=22, palm=3.2, tip=(.93, -.36, -.1), edge=(.36, .93, 0))
+
+
+def guard(t):
+    if t <= 4:
+        return at([(0, strike(BLOCK, lean=5, shift=np.array([0, .2]), right_hand=(-4.6, 6.2, -8.4)), None),
+                   (2, strike(BLOCK, lean=12, shift=np.array([0, 1.2])), "out"), (4, BLOCK, "both")], t)
+    breath = wave(t - 4, 40)
+    return pose(BLOCK, lean=BLOCK["lean"] + .7 * breath, right_hand=np.array(BLOCK["right_hand"]) + np.array([0, .2, 0]) * breath)
+
+
+JOLT = strike(BLOCK, lean=-9, twist=13, shift=np.array([0, 3.4]), right_hand=(-4.6, 7, -6.2), tip=(.91, -.41, .03), edge=(.41, .91, .1))
+GUARD_HIT = [(0, BLOCK, None), (1.25, JOLT, "out"), (3, strike(JOLT, lean=-5, shift=np.array([0, 3])), "both"),
+             (6, strike(BLOCK, lean=11, shift=np.array([0, .5])), "both"), (8, BLOCK, "both")]
+
 
 def idle(t):
     b = wave(t, 60)
@@ -518,6 +537,7 @@ ANIMATIONS = {
     "great_sword_sheathe": (SHEATHE, 16, .5, False),
     "great_sword_idle": (idle, 60, 5, True),
     "great_sword_walk": (walk, 16, 1, True),
+    # A number is the tick the loop goes back to.
     "great_sword_charge": (strain(CHARGE), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_charge_heavy": (strain(CHARGE_HEAVY), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_charge_fall": (strain(CHARGE_FALL), 72, CHARGE_FRAMES, "hold_on_last_frame"),
@@ -529,6 +549,8 @@ ANIMATIONS = {
     "great_sword_tackle": (TACKLE, 18, .25, "hold_on_last_frame"),
     "great_sword_bound": (BOUND, 26, .25, "hold_on_last_frame"),
     "great_sword_upswing": (UPSWING, 24, .25, "hold_on_last_frame"),
+    "great_sword_guard": (guard, 44, 1, 4),
+    "great_sword_guard_hit": (GUARD_HIT, 8, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }
@@ -559,6 +581,8 @@ def bake(source, ticks, step, loop):
         if any(any(v) for v in position.values()):
             out[name]["position"] = position
     result = {"animation_length": ticks / 20, "bones": out}
+    if type(loop) is int:
+        return {"loopTick": loop / 20, **result}
     return {"loop": loop, **result} if loop else result
 
 

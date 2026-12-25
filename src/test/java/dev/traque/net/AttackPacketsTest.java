@@ -20,14 +20,17 @@ class AttackPacketsTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void attackAnswer(boolean accepted) {
-        assertSurvives(AttackAnswer.CODEC, new AttackAnswer(accepted, new CombatState(Stance.CLEAVING, 7, 40, true, 3, 2)));
+        assertSurvives(AttackAnswer.CODEC, new AttackAnswer(accepted, new CombatState(Stance.CLEAVING, 7, 40, true, 3, 2, 0)));
     }
 
     @Test
-    void everyChargeAndCombo() {
+    void everyChargeComboAndOpening() {
         for (int charge = 0; charge <= 3; charge++) {
             for (int combo = 0; combo <= 2; combo++) {
-                assertSurvives(CombatCodecs.STATE, new CombatState(Stance.CLEAVING, 7, 40, true, charge, combo));
+                for (int opening : new int[] {0, 1, 40}) {
+                    assertSurvives(CombatCodecs.STATE,
+                            new CombatState(Stance.GUARDING, 7, 40, true, charge, combo, opening));
+                }
             }
         }
     }
@@ -35,5 +38,10 @@ class AttackPacketsTest {
     @Test
     void impact() {
         assertSurvives(Impact.CODEC, new Impact(3));
+    }
+
+    @Test
+    void guardHit() {
+        assertSurvives(GuardHit.CODEC, new GuardHit(7, new CombatState(Stance.GUARDING, 3, 42.5f, true, 0, 0, 40)));
     }
 }

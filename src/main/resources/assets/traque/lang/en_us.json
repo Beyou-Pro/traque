@@ -3,6 +3,7 @@
   "item.traque.hunters_greatsword": "Hunter's Greatsword",
   "item.traque.training_dummy": "Training Dummy",
   "key.categories.traque": "Traque",
+  "key.traque.guard": "Guard",
   "key.traque.roll": "Roll",
   "key.traque.sheathe": "Sheathe",
   "message.traque.training_summary": "Damage: %s   Hits: %s   Per second: %s"

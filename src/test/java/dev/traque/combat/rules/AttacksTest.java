@@ -37,7 +37,7 @@ class AttacksTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SHEATHED", "DRAWING", "DRAWN", "SHEATHING", "ROLLING", "CHARGING"})
+    @EnumSource(names = {"SHEATHED", "DRAWING", "DRAWN", "SHEATHING", "ROLLING", "CHARGING", "GUARDING"})
     void otherStancesNeverHurt(Stance stance) {
         for (int tick = 0; tick < 70; tick++) {
             CombatState state = state(stance, tick, 0, 0);
@@ -153,7 +153,7 @@ class AttacksTest {
     }
 
     private static CombatState state(Stance stance, int ticks, int charge, int combo) {
-        return new CombatState(stance, ticks, 100, true, charge, combo);
+        return new CombatState(stance, ticks, 100, true, charge, combo, 0);
     }
 
     /** Degrees above the horizon in front, past 90 when the blade points backwards. */

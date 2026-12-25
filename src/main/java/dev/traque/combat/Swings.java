@@ -43,7 +43,7 @@ public final class Swings {
 
     private static boolean isAttack(CombatAction action) {
         return switch (action) {
-            case PRIMARY, RELEASE, SECONDARY, BOTH -> true;
+            case PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER -> true;
             case DRAW, SHEATHE, ROLL -> false;
         };
     }
@@ -52,7 +52,7 @@ public final class Swings {
     public static CombatState start(Player player, CombatAction action) {
         CombatState state = Combat.get(player);
         boolean able = isAttack(action) && Combat.canFight(player)
-                && (action == CombatAction.RELEASE || !player.isPassenger() && !player.isSleeping());
+                && (action == CombatAction.RELEASE || action == CombatAction.LOWER || !player.isPassenger() && !player.isSleeping());
         return able ? CombatRules.tryStart(state, action) : state;
     }
 
@@ -86,7 +86,7 @@ public final class Swings {
     }
 
     private static CombatState oneTickBefore(CombatState state) {
-        return new CombatState(state.stance(), state.ticks() - 1, state.stamina(), state.armed(), state.charge(), state.combo());
+        return new CombatState(state.stance(), state.ticks() - 1, state.stamina(), state.armed(), state.charge(), state.combo(), 0);
     }
 
     /** Server side. Every request gets exactly one answer, the client counts on it. */

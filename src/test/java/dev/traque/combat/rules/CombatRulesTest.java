@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -22,27 +23,28 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Expected numbers are written out here, never read from the constants in CombatRules and Attacks. */
 class CombatRulesTest {
     private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.RISING);
-    private static final Set<Stance> RESTING = EnumSet.of(Stance.SHEATHED, Stance.DRAWN);
+    private static final Set<Stance> RESTING = EnumSet.of(Stance.SHEATHED, Stance.DRAWN, Stance.GUARDING);
 
     /** Every stance at tick 0 with every action, in the order of CombatAction: the stance it starts, - if refused. */
     @ParameterizedTest
     @CsvSource({
-        // from,    DRAW,    SHEATHE,   ROLL,    PRIMARY,  RELEASE,  SECONDARY, BOTH
-        "SHEATHED,  DRAWING, -,         ROLLING, -,        -,        -,         -",
-        "DRAWING,   -,       -,         -,       -,        -,        -,         -",
-        "DRAWN,     -,       SHEATHING, ROLLING, CHARGING, -,        SWEEPING,  COILING",
-        "SHEATHING, -,       -,         ROLLING, -,        -,        -,         -",
-        "ROLLING,   -,       -,         -,       -,        -,        -,         -",
-        "CHARGING,  -,       -,         ROLLING, -,        CLEAVING, TACKLING,  COILING",
-        "CLEAVING,  -,       -,         -,       -,        -,        -,         COILING",
-        "SWEEPING,  -,       -,         -,       -,        -,        -,         COILING",
-        "TACKLING,  -,       -,         -,       -,        -,        -,         COILING",
-        "LEAPING,   -,       -,         -,       -,        -,        -,         COILING",
-        "COILING,   -,       -,         ROLLING, -,        RISING,   -,         -",
-        "RISING,    -,       -,         -,       -,        -,        -,         -",
+        // from,    DRAW,    SHEATHE,   ROLL,    PRIMARY,  RELEASE,  SECONDARY, BOTH,   GUARD,    LOWER
+        "SHEATHED,  DRAWING, -,         ROLLING, -,        -,        -,         -,      -,        -",
+        "DRAWING,   -,       -,         -,       -,        -,        -,         -,      -,        -",
+        "DRAWN,     -,       SHEATHING, ROLLING, CHARGING, -,        SWEEPING,  COILING, GUARDING, -",
+        "SHEATHING, -,       -,         ROLLING, -,        -,        -,         -,      -,        -",
+        "ROLLING,   -,       -,         -,       -,        -,        -,         -,      -,        -",
+        "CHARGING,  -,       -,         ROLLING, -,        CLEAVING, TACKLING,  COILING, -,        -",
+        "CLEAVING,  -,       -,         -,       -,        -,        -,         COILING, -,        -",
+        "SWEEPING,  -,       -,         -,       -,        -,        -,         COILING, -,        -",
+        "TACKLING,  -,       -,         -,       -,        -,        -,         COILING, -,        -",
+        "LEAPING,   -,       -,         -,       -,        -,        -,         COILING, -,        -",
+        "COILING,   -,       -,         ROLLING, -,        RISING,   -,         -,      -,        -",
+        "RISING,    -,       -,         -,       -,        -,        -,         -,      -,        -",
+        "GUARDING,  -,       -,         ROLLING, -,        -,        -,         -,      -,        -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
-        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH),
+        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER),
                 List.of(CombatAction.values()));
         Stance from = row.get(0, Stance.class);
         for (CombatAction action : CombatAction.values()) {
@@ -64,7 +66,7 @@ class CombatRulesTest {
     void attacksCanBeCutShortOnlyFromTheirCancelTick(
             Stance attack, int combo, int cancelFrom, int duration, String secondary) {
         boolean startedByOneClick = Set.of(Stance.CLEAVING, Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING).contains(attack);
-        CombatState start = new CombatState(attack, 0, 100, true, 0, combo);
+        CombatState start = new CombatState(attack, 0, 100, true, 0, combo, 0);
         for (int tick = 0; tick < duration; tick++) {
             CombatState state = ticks(start, tick);
             assertEquals(attack, state.stance());
@@ -76,6 +78,8 @@ class CombatRulesTest {
             check(state, RELEASE, "-");
             check(state, SECONDARY, open ? secondary : "-");
             check(state, BOTH, open || startedByOneClick && tick <= 3 ? "COILING" : "-");
+            check(state, GUARD, open ? "GUARDING" : "-");
+            check(state, LOWER, "-");
         }
         assertEquals(new CombatState(Stance.DRAWN, 0, 100, true), ticks(start, duration));
     }
@@ -90,6 +94,7 @@ class CombatRulesTest {
             check(state, BOTH, tick <= 3 ? "COILING" : "-");
             check(state, PRIMARY, "-");
             check(state, SHEATHE, "-");
+            check(state, GUARD, "-");
         }
     }
 
@@ -117,9 +122,9 @@ class CombatRulesTest {
         int[] cancelFrom = {14, 18, 34};
         for (int step : new int[] {0, 1, 2, 0, 1}) {
             state = CombatRules.tryStart(state, PRIMARY);
-            assertEquals(new CombatState(Stance.CHARGING, 0, 100, true, 0, step), state);
+            assertEquals(new CombatState(Stance.CHARGING, 0, 100, true, 0, step, 0), state);
             state = CombatRules.tryStart(ticks(state, 24), RELEASE);
-            assertEquals(new CombatState(Stance.CLEAVING, 0, 100, true, 2, step), state);
+            assertEquals(new CombatState(Stance.CLEAVING, 0, 100, true, 2, step, 0), state);
             state = ticks(state, cancelFrom[step]);
         }
     }
@@ -130,14 +135,14 @@ class CombatRulesTest {
         CombatState coiling = ticks(enter(Stance.COILING), held);
         assertEquals(0, CombatRules.speedMultiplier(coiling));
         CombatState upswing = CombatRules.tryStart(coiling, RELEASE);
-        assertEquals(new CombatState(Stance.RISING, 0, 100, true, charge, 0), upswing);
+        assertEquals(new CombatState(Stance.RISING, 0, 100, true, charge, 0, 0), upswing);
         assertEquals(damage, Attacks.damage(upswing));
     }
 
     @Test
     void upswingLeavesByItselfWhenHeldTooLong() {
         CombatState upswing = ticks(enter(Stance.COILING), 70);
-        assertEquals(new CombatState(Stance.RISING, 0, 100, true, 2, 0), upswing);
+        assertEquals(new CombatState(Stance.RISING, 0, 100, true, 2, 0, 0), upswing);
     }
 
     @Test
@@ -160,9 +165,9 @@ class CombatRulesTest {
     @CsvSource({"0, 1", "1, 2", "2, 2"})
     void tackleOutOfAChargeMovesTheComboOneStepFurther(int charging, int next) {
         CombatState tackle = CombatRules.tryStart(
-                new CombatState(Stance.CHARGING, 20, 100, true, 0, charging), SECONDARY);
-        assertEquals(new CombatState(Stance.TACKLING, 0, 100, true, 0, next), tackle);
-        assertEquals(new CombatState(Stance.CHARGING, 0, 100, true, 0, next),
+                new CombatState(Stance.CHARGING, 20, 100, true, 0, charging, 0), SECONDARY);
+        assertEquals(new CombatState(Stance.TACKLING, 0, 100, true, 0, next, 0), tackle);
+        assertEquals(new CombatState(Stance.CHARGING, 0, 100, true, 0, next, 0),
                 CombatRules.tryStart(ticks(tackle, 10), PRIMARY));
     }
 
@@ -180,7 +185,7 @@ class CombatRulesTest {
 
     @Test
     void upswingForgetsTheCombo() {
-        CombatState charging = new CombatState(Stance.CHARGING, 3, 60, true, 0, 2);
+        CombatState charging = new CombatState(Stance.CHARGING, 3, 60, true, 0, 2, 0);
         assertEquals(new CombatState(Stance.COILING, 0, 60, true), CombatRules.tryStart(charging, BOTH));
     }
 
@@ -189,7 +194,7 @@ class CombatRulesTest {
     void releaseCarriesTheChargeUntilTheCleaveEnds(int heldTicks, int charge) {
         CombatState cleave = CombatRules.tryStart(ticks(enter(Stance.CHARGING), heldTicks), RELEASE);
         for (int tick = 0; tick < 26; tick++) {
-            assertEquals(new CombatState(Stance.CLEAVING, tick, 100, true, charge, 0), cleave);
+            assertEquals(new CombatState(Stance.CLEAVING, tick, 100, true, charge, 0, 0), cleave);
             cleave = CombatRules.tick(cleave);
         }
         assertEquals(new CombatState(Stance.DRAWN, 0, 100, true), cleave);
@@ -198,20 +203,114 @@ class CombatRulesTest {
     @ParameterizedTest
     @ValueSource(ints = {0, 1, 2})
     void chargeIsReleasedByItselfAtSeventyTicks(int combo) {
-        CombatState before = ticks(new CombatState(Stance.CHARGING, 0, 100, true, 0, combo), 69);
-        assertEquals(new CombatState(Stance.CHARGING, 69, 100, true, 0, combo), before);
-        assertEquals(new CombatState(Stance.CLEAVING, 0, 100, true, 2, combo), CombatRules.tick(before));
+        CombatState before = ticks(new CombatState(Stance.CHARGING, 0, 100, true, 0, combo, 0), 69);
+        assertEquals(new CombatState(Stance.CHARGING, 69, 100, true, 0, combo, 0), before);
+        assertEquals(new CombatState(Stance.CLEAVING, 0, 100, true, 2, combo, 0), CombatRules.tick(before));
     }
 
     @Test
     void staminaStandsStillWhileCharging() {
-        CombatState charging = withStamina(enter(Stance.CHARGING), 40);
+        CombatState charging = enter(Stance.CHARGING).withStamina(40);
         for (int tick = 0; tick < 70; tick++) {
             assertEquals(Stance.CHARGING, charging.stance());
             charging = CombatRules.tick(charging);
             assertEquals(40, charging.stamina());
         }
         assertEquals(41.25f, CombatRules.tick(charging).stamina(), 0.001f);
+    }
+
+    @Test
+    void staminaStandsStillWhileGuarding() {
+        assertEquals(40, ticks(enter(Stance.GUARDING).withStamina(40), 200).stamina());
+    }
+
+    @Test
+    void guardLowersFromTickTen() {
+        CombatState guard = enter(Stance.GUARDING);
+        assertSame(guard, CombatRules.tryStart(guard, LOWER));
+        CombatState early = ticks(guard, 9);
+        assertSame(early, CombatRules.tryStart(early, LOWER));
+        assertEquals(new CombatState(Stance.DRAWN, 0, 100, true), CombatRules.tryStart(ticks(guard, 10), LOWER));
+        check(ticks(guard, 500), LOWER, "DRAWN");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 10", "1, 10", "3, 10", "4, 12", "10, 30", "20, 60"})
+    void guardCostsThreeStaminaPerDamageAndAtLeastTen(float damage, float cost) {
+        CombatState guard = ticks(enter(Stance.GUARDING), 5);
+        assertEquals(new CombatRules.Block(guard.withStamina(100 - cost), true, false), CombatRules.block(guard, damage));
+        // The last drop of stamina still holds.
+        assertEquals(new CombatRules.Block(guard.withStamina(0), true, false),
+                CombatRules.block(guard.withStamina(cost), damage));
+    }
+
+    @Test
+    void guardFallsWithoutEnoughStamina() {
+        CombatState tired = ticks(enter(Stance.GUARDING), 5).withStamina(Math.nextDown(30f));
+        assertEquals(new CombatRules.Block(new CombatState(Stance.DRAWN, 0, 0, true), false, false),
+                CombatRules.block(tired, 10));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, true", "4, true", "5, false", "6, false"})
+    void guardIsPerfectDuringItsFirstFiveTicks(int tick, boolean perfect) {
+        CombatState guard = ticks(enter(Stance.GUARDING), tick);
+        CombatRules.Block block = CombatRules.block(guard, 5);
+        assertTrue(block.held());
+        assertEquals(perfect, block.perfect());
+        assertEquals(perfect ? 100 : 85, block.state().stamina());
+        assertEquals(perfect ? 40 : 0, block.state().opening());
+        assertEquals(tick, block.state().ticks());
+    }
+
+    @Test
+    void perfectGuardNeedsNoStamina() {
+        assertEquals(new CombatRules.Block(new CombatState(Stance.GUARDING, 0, 0, true, 0, 0, 40), true, true),
+                CombatRules.block(enter(Stance.GUARDING).withStamina(0), 1000));
+    }
+
+    @Test
+    void openingLeadsToTheLastCleaveForFortyTicks() {
+        CombatState guard = perfectGuard();
+        CombatState fall = new CombatState(Stance.CHARGING, 0, 100, true, 0, 2, 0);
+        assertEquals(fall, CombatRules.tryStart(guard, PRIMARY));
+        assertEquals(fall, CombatRules.tryStart(ticks(guard, 39), PRIMARY));
+        check(ticks(guard, 40), PRIMARY, "-");
+    }
+
+    @Test
+    void openingKeepsRunningOnceTheGuardIsLowered() {
+        CombatState drawn = CombatRules.tryStart(ticks(perfectGuard(), 10), LOWER);
+        assertEquals(new CombatState(Stance.DRAWN, 0, 100, true, 0, 0, 30), drawn);
+        assertEquals(2, CombatRules.tryStart(ticks(drawn, 29), PRIMARY).combo());
+        assertEquals(0, CombatRules.tryStart(ticks(drawn, 30), PRIMARY).combo());
+        assertEquals(29, CombatRules.tryStart(ticks(drawn, 1), GUARD).opening());
+    }
+
+    @Test
+    void openingIsUsedOnce() {
+        CombatState cleave = CombatRules.tryStart(CombatRules.tryStart(perfectGuard(), PRIMARY), RELEASE);
+        assertEquals(2, cleave.combo());
+        assertEquals(new CombatState(Stance.CHARGING, 0, 100, true),
+                CombatRules.tryStart(ticks(cleave, 34), PRIMARY));
+    }
+
+    @Test
+    void openingIsLostByDoingSomethingElse() {
+        CombatState guard = perfectGuard();
+        CombatState drawn = CombatRules.tryStart(ticks(guard, 10), LOWER);
+        assertEquals(0, CombatRules.tryStart(guard, ROLL).opening());
+        for (CombatAction action : List.of(ROLL, SHEATHE, SECONDARY, BOTH)) {
+            CombatState next = CombatRules.tryStart(drawn, action);
+            assertNotSame(drawn, next);
+            assertEquals(0, next.opening(), action.name());
+        }
+        assertEquals(0, CombatRules.block(ticks(guard, 5).withStamina(0), 1).state().opening());
+    }
+
+    @Test
+    void anOrdinaryBlockKeepsTheOpening() {
+        assertEquals(35, CombatRules.block(ticks(perfectGuard(), 5), 1).state().opening());
     }
 
     @Test
@@ -232,6 +331,7 @@ class CombatRulesTest {
         "DRAWN,     ROLL,      12, DRAWN",
         "SHEATHING, ROLL,      12, DRAWN",
         "CHARGING,  ROLL,      12, DRAWN",
+        "GUARDING,  ROLL,      12, DRAWN",
         "CHARGING,  RELEASE,   26, DRAWN",
         "DRAWN,     SECONDARY, 18, DRAWN",
         "CHARGING,  SECONDARY, 18, DRAWN",
@@ -251,7 +351,7 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SHEATHED", "DRAWN"})
+    @EnumSource(names = {"SHEATHED", "DRAWN", "GUARDING"})
     void restingStancesLastUntilAnAction(Stance stance) {
         CombatState later = ticks(enter(stance), 10_000);
         assertEquals(stance, later.stance());
@@ -259,12 +359,12 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SHEATHED", "DRAWN", "SHEATHING", "CHARGING"})
+    @EnumSource(names = {"SHEATHED", "DRAWN", "SHEATHING", "CHARGING", "GUARDING"})
     void rollNeedsTwentyFiveStamina(Stance from) {
-        CombatState tired = withStamina(enter(from), Math.nextDown(25f));
+        CombatState tired = enter(from).withStamina(Math.nextDown(25f));
         assertSame(tired, CombatRules.tryStart(tired, ROLL));
 
-        CombatState rolling = CombatRules.tryStart(withStamina(enter(from), 25), ROLL);
+        CombatState rolling = CombatRules.tryStart(enter(from).withStamina(25), ROLL);
         assertEquals(Stance.ROLLING, rolling.stance());
         assertEquals(0, rolling.stamina());
     }
@@ -272,9 +372,9 @@ class CombatRulesTest {
     @Test
     void drawAndSheatheNeedNoStamina() {
         assertEquals(new CombatState(Stance.DRAWING, 0, 0, true),
-                CombatRules.tryStart(withStamina(enter(Stance.SHEATHED), 0), DRAW));
+                CombatRules.tryStart(enter(Stance.SHEATHED).withStamina(0), DRAW));
         assertEquals(new CombatState(Stance.SHEATHING, 0, 0, false),
-                CombatRules.tryStart(withStamina(enter(Stance.DRAWN), 0), SHEATHE));
+                CombatRules.tryStart(enter(Stance.DRAWN).withStamina(0), SHEATHE));
     }
 
     @ParameterizedTest
@@ -294,7 +394,7 @@ class CombatRulesTest {
     @ParameterizedTest
     @EnumSource(names = {"SHEATHED", "DRAWN"})
     void emptyStaminaIsFullAfterEightyTicks(Stance stance) {
-        CombatState empty = withStamina(enter(stance), 0);
+        CombatState empty = enter(stance).withStamina(0);
         assertEquals(50, ticks(empty, 40).stamina(), 0.001f);
         assertTrue(ticks(empty, 79).stamina() < 100);
         assertEquals(100, ticks(empty, 80).stamina());
@@ -302,9 +402,9 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"ROLLING", "CHARGING", "COILING"})
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"ROLLING", "CHARGING", "COILING", "GUARDING"})
     void staminaRegeneratesInEveryOtherStance(Stance stance) {
-        assertEquals(1.25f, CombatRules.tick(withStamina(enter(stance), 0)).stamina(), 0.001f);
+        assertEquals(1.25f, CombatRules.tick(enter(stance).withStamina(0)).stamina(), 0.001f);
     }
 
     @Test
@@ -320,14 +420,14 @@ class CombatRulesTest {
     @ParameterizedTest
     @ValueSource(floats = {99, 99.99f, 100})
     void staminaStopsAtTheMaximum(float stamina) {
-        assertEquals(100, CombatRules.tick(withStamina(CombatState.INITIAL, stamina)).stamina());
+        assertEquals(100, CombatRules.tick(CombatState.INITIAL.withStamina(stamina)).stamina());
     }
 
     @ParameterizedTest
     @EnumSource(Stance.class)
     void onlySheathedMovesAndActsFreely(Stance stance) {
         CombatState state = enter(stance);
-        boolean rooted = ATTACKS.contains(stance) || Attacks.isCharging(state);
+        boolean rooted = ATTACKS.contains(stance) || Attacks.isCharging(state) || stance == Stance.GUARDING;
         assertEquals(rooted, CombatRules.isRooted(state));
         assertEquals(stance == Stance.SHEATHED ? 1 : rooted ? 0 : 0.6f, CombatRules.speedMultiplier(state));
         assertEquals(stance == Stance.SHEATHED, CombatRules.canSprint(state));
@@ -340,8 +440,10 @@ class CombatRulesTest {
             for (int tick = 0; tick < 70; tick++) {
                 for (float stamina : new float[] {0, 24.9f, 25, 99.5f, 100}) {
                     for (int steps = 0; steps < 12; steps++) {
-                        boolean armed = stance != Stance.SHEATHED && stance != Stance.SHEATHING;
-                        checkEveryAction(new CombatState(stance, tick, stamina, armed, steps % 4, steps / 4));
+                        for (int opening : new int[] {0, 1, 40}) {
+                            boolean armed = stance != Stance.SHEATHED && stance != Stance.SHEATHING;
+                            checkEveryAction(new CombatState(stance, tick, stamina, armed, steps % 4, steps / 4, opening));
+                        }
                     }
                 }
             }
@@ -366,6 +468,7 @@ class CombatRulesTest {
         assertTrue(state.stamina() >= 0 && state.stamina() <= 100, state::toString);
         assertTrue(state.combo() >= 0 && state.combo() <= 2, state::toString);
         assertTrue(state.charge() >= 0 && state.charge() <= 3, state::toString);
+        assertTrue(state.opening() >= 0 && state.opening() <= 40, state::toString);
     }
 
     @ParameterizedTest
@@ -373,6 +476,7 @@ class CombatRulesTest {
     void randomInputNeverBreaksOrFreezesTheState(long seed) {
         Random random = new Random(seed);
         Set<Stance> seen = EnumSet.noneOf(Stance.class);
+        Set<Integer> cleaveCombos = new HashSet<>();
         CombatState state = CombatState.INITIAL;
         int busyTicks = 0;
         for (int step = 0; step < 100_000; step++) {
@@ -381,6 +485,8 @@ class CombatRulesTest {
             if (random.nextInt(step % 2000 < 1000 ? 4 : 60) == 0) {
                 next = CombatRules.tryStart(state, CombatAction.values()[random.nextInt(CombatAction.values().length)]);
                 busyTicks = next == state ? busyTicks : 0;
+            } else if (state.stance() == Stance.GUARDING && random.nextInt(8) == 0) {
+                next = CombatRules.block(state, random.nextInt(20)).state();
             } else {
                 next = CombatRules.tick(state);
                 busyTicks = next.stance() == state.stance() ? busyTicks + 1 : 0;
@@ -394,13 +500,19 @@ class CombatRulesTest {
             assertTrue(state.charge() == 0 || Set.of(Stance.CLEAVING, Stance.RISING).contains(state.stance()), where);
             assertTrue(state.combo() == 0
                     || Set.of(Stance.CHARGING, Stance.CLEAVING, Stance.TACKLING).contains(state.stance()), where);
+            assertTrue(state.opening() == 0
+                    || Set.of(Stance.GUARDING, Stance.DRAWN).contains(state.stance()), where);
             if (state.stance() != Stance.ROLLING) {
                 boolean weaponOut = state.stance() != Stance.SHEATHED && state.stance() != Stance.SHEATHING;
                 assertEquals(weaponOut, state.armed(), where);
             }
             seen.add(state.stance());
+            if (state.stance() == Stance.CLEAVING) {
+                cleaveCombos.add(state.combo());
+            }
         }
         assertEquals(EnumSet.allOf(Stance.class), seen);
+        assertEquals(Set.of(0, 1, 2), cleaveCombos);
     }
 
     /** Reaches the stance through play, at tick 0 and with full stamina (except the cost of ROLLING). */
@@ -418,7 +530,13 @@ class CombatRulesTest {
             case LEAPING -> CombatRules.tryStart(ticks(enter(Stance.TACKLING), 10), SECONDARY);
             case COILING -> CombatRules.tryStart(enter(Stance.DRAWN), BOTH);
             case RISING -> CombatRules.tryStart(enter(Stance.COILING), RELEASE);
+            case GUARDING -> CombatRules.tryStart(enter(Stance.DRAWN), GUARD);
         };
+    }
+
+    /** At tick 0 of the guard, with the whole opening ahead. */
+    private static CombatState perfectGuard() {
+        return CombatRules.block(enter(Stance.GUARDING), 10).state();
     }
 
     private static CombatState ticks(CombatState state, int count) {
@@ -426,9 +544,5 @@ class CombatRulesTest {
             state = CombatRules.tick(state);
         }
         return state;
-    }
-
-    private static CombatState withStamina(CombatState state, float stamina) {
-        return new CombatState(state.stance(), state.ticks(), stamina, state.armed());
     }
 }

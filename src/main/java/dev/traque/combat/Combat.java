@@ -73,7 +73,7 @@ public final class Combat {
         return new StanceChanged(player.getId(), player.getData(Traque.SWING).yaw(), get(player));
     }
 
-    private static void broadcast(ServerPlayer player) {
+    static void broadcast(ServerPlayer player) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, message(player));
     }
 

@@ -92,11 +92,14 @@ public final class ClientSwings {
         PlayerAnimations.playFor(player, state);
     }
 
-    /** Ends the charge that nothing holds any more. */
-    static void letGo(LocalPlayer player, boolean leftHeld, boolean bothHeld) {
+    /** Ends the charge or the guard that nothing holds any more, as soon as the rules allow it. */
+    static void letGo(LocalPlayer player, boolean leftHeld, boolean bothHeld, boolean guardHeld) {
         CombatState state = Combat.get(player);
         if (state.stance() == Stance.CHARGING && !leftHeld || state.stance() == Stance.COILING && !bothHeld) {
             tryStart(player, CombatAction.RELEASE);
+        } else if (state.stance() == Stance.GUARDING && !guardHeld
+                && state.ticks() >= CombatRules.GUARD_MIN_TICKS + ClientActions.REST_TICKS) {
+            tryStart(player, CombatAction.LOWER);
         }
     }
 
@@ -123,7 +126,7 @@ public final class ClientSwings {
         } else if (mine.stance() == real.stance()) {
             // Already swinging here: keep our own clock, take what the server decided.
             Combat.store(player, new CombatState(mine.stance(), mine.ticks(), real.stamina(), real.armed(),
-                    real.charge(), real.combo()));
+                    real.charge(), real.combo(), real.opening()));
             if (mine.combo() != real.combo()) {
                 PlayerAnimations.playFor(player, real);
             }

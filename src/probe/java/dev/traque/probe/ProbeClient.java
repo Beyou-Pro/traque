@@ -40,14 +40,17 @@ final class ProbeClient {
             Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.DRAWN,
             // Both buttons
             Stance.COILING, Stance.RISING, Stance.DRAWN,
+            // Guard, then a perfect guard and its answer
+            Stance.GUARDING, Stance.DRAWN,
+            Stance.GUARDING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
-    /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; tap; tackle, heavy cleave held too long. */
+    /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; mountainfall; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 866f, 861f, 831f);
+            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 858f, 848f, 843f, 813f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static boolean gateOpened;
@@ -115,6 +118,16 @@ final class ProbeClient {
             case 401 -> mouse(1, true);
             case 417 -> mouse(1, false);
             case 419 -> mouse(0, false);
+            case 460 -> key(GLFW.GLFW_KEY_R, true);
+            case 505 -> key(GLFW.GLFW_KEY_R, false);
+            // The server strikes a perfect blow at this guard.
+            case 530 -> key(GLFW.GLFW_KEY_R, true);
+            case 542 -> {
+                check(Combat.get(mc.player).opening() > 0, "the client knows about its perfect guard");
+                mouse(0, true);
+            }
+            case 547 -> key(GLFW.GLFW_KEY_R, false);
+            case 550 -> mouse(0, false);
             case 615, 645, 940 -> press(GLFW.GLFW_KEY_E);
             case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
             case 650 -> {
@@ -153,6 +166,11 @@ final class ProbeClient {
 
     private static void check(boolean right, String what) {
         Traque.LOGGER.info("PROBE hunter {}: {}", right ? "ok" : "FAIL", what);
+    }
+
+    private static void key(int key, boolean down) {
+        if (down) press(key);
+        KeyMapping.set(InputConstants.Type.KEYSYM.getOrCreate(key), down);
     }
 
     /** Goes through the same method as a real click. */
