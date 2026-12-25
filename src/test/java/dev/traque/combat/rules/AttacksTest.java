@@ -26,7 +26,7 @@ class AttacksTest {
     @ParameterizedTest
     @CsvSource({
         "CLEAVING, 0, 26, 5, 8", "CLEAVING, 1, 30, 7, 10", "CLEAVING, 2, 48, 17, 20", "SWEEPING, 0, 18, 4, 8",
-        "TACKLING, 1, 18, 3, 7", "LEAPING, 0, 26, 7, 11", "RISING, 0, 24, 6, 10",
+        "TACKLING, 1, 18, 3, 7", "LEAPING, 0, 26, 7, 11", "RISING, 0, 24, 6, 10", "KICKING, 0, 14, 4, 6",
     })
     void hitsOnlyInsideTheWindow(Stance attack, int combo, int duration, int from, int to) {
         assertEquals(duration, Attacks.move(state(attack, 0, 0, combo)).ticks());
@@ -53,7 +53,7 @@ class AttacksTest {
         "CLEAVING, 0, 0, 10", "CLEAVING, 0, 1, 16", "CLEAVING, 0, 2, 24", "CLEAVING, 0, 3, 36",
         "CLEAVING, 1, 0, 12", "CLEAVING, 1, 1, 20", "CLEAVING, 1, 2, 30", "CLEAVING, 1, 3, 44",
         "CLEAVING, 2, 0, 18", "CLEAVING, 2, 1, 32", "CLEAVING, 2, 2, 50", "CLEAVING, 2, 3, 75",
-        "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5", "LEAPING, 0, 0, 15", "RISING, 0, 0, 12",
+        "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5", "LEAPING, 0, 0, 15", "RISING, 0, 0, 12", "KICKING, 0, 0, 2",
     })
     void damageTable(Stance attack, int combo, int charge, float damage) {
         assertEquals(damage, Attacks.damage(state(attack, 6, charge, combo)));
@@ -62,7 +62,7 @@ class AttacksTest {
     @ParameterizedTest
     @CsvSource({
         "CLEAVING, 0, 0", "CLEAVING, 1, 0.6", "CLEAVING, 2, 1.2", "SWEEPING, 0, 0", "TACKLING, 1, 1.5",
-        "LEAPING, 0, 2.52", "RISING, 0, 0",
+        "LEAPING, 0, 2.52", "RISING, 0, 0", "KICKING, 0, 0",
     })
     void blocksCarriedForward(Stance attack, int combo, double blocks) {
         double total = 0;
@@ -93,15 +93,16 @@ class AttacksTest {
         }
     }
 
-    @Test
-    void shoulderIsPushedForward() {
-        CombatState state = state(Stance.TACKLING, 0, 0, 0);
-        assertEquals(0, Attacks.blade(state, 3).tipZ(), 1e-9);
-        assertEquals(1.2, Attacks.blade(state, 7).tipZ(), 1e-9);
-        double last = 0;
-        for (double ticks = 3; ticks <= 7; ticks += STEP) {
+    @ParameterizedTest
+    @CsvSource({"TACKLING, 3, 7, 1, 0, 1.2", "KICKING, 4, 6, 0.6, 0.4, 1.5"})
+    void shoulderAndFootArePushedForward(Stance attack, int from, int to, double width, double near, double far) {
+        CombatState state = state(attack, 0, 0, 0);
+        assertEquals(near, Attacks.blade(state, from).tipZ(), 1e-9);
+        assertEquals(far, Attacks.blade(state, to).tipZ(), 1e-9);
+        double last = near;
+        for (double ticks = from; ticks <= to; ticks += STEP) {
             Blade bar = Attacks.blade(state, ticks);
-            assertEquals(1, bar.tipX() - bar.hiltX(), 1e-9);
+            assertEquals(width, bar.tipX() - bar.hiltX(), 1e-9);
             assertEquals(bar.hiltZ(), bar.tipZ());
             assertTrue(bar.tipZ() >= last, "never comes back");
             last = bar.tipZ();

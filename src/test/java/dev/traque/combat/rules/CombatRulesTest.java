@@ -22,8 +22,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Expected numbers are written out here, never read from the constants in CombatRules and Attacks. */
 class CombatRulesTest {
-    private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.RISING);
+    private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.KICKING);
     private static final Set<Stance> RESTING = EnumSet.of(Stance.SHEATHED, Stance.DRAWN, Stance.GUARDING);
+
+    static {
+        ATTACKS.remove(Stance.GUARDING);
+    }
 
     /** Every stance at tick 0 with every action, in the order of CombatAction: the stance it starts, - if refused. */
     @ParameterizedTest
@@ -41,7 +45,8 @@ class CombatRulesTest {
         "LEAPING,   -,       -,         -,       -,        -,        -,         COILING, -,        -",
         "COILING,   -,       -,         ROLLING, -,        RISING,   -,         -,      -,        -",
         "RISING,    -,       -,         -,       -,        -,        -,         -,      -,        -",
-        "GUARDING,  -,       -,         ROLLING, -,        -,        -,         -,      -,        -",
+        "GUARDING,  -,       -,         ROLLING, KICKING,  -,        -,         -,      -,        -",
+        "KICKING,   -,       -,         -,       -,        -,        -,         -,      -,        -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
         assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER),
@@ -62,6 +67,7 @@ class CombatRulesTest {
         "TACKLING, 1, 10, 18, LEAPING",
         "LEAPING,  0, 17, 26, SWEEPING",
         "RISING,   0, 15, 24, SWEEPING",
+        "KICKING,  0, 9,  14, SWEEPING",
     })
     void attacksCanBeCutShortOnlyFromTheirCancelTick(
             Stance attack, int combo, int cancelFrom, int duration, String secondary) {
@@ -155,7 +161,7 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SWEEPING", "LEAPING", "RISING"})
+    @EnumSource(names = {"SWEEPING", "LEAPING", "RISING", "KICKING"})
     void otherAttacksStartTheMainComboOver(Stance attack) {
         CombatState state = ticks(enter(attack), 17);
         assertEquals(0, CombatRules.tryStart(state, PRIMARY).combo());
@@ -270,12 +276,12 @@ class CombatRulesTest {
     }
 
     @Test
-    void openingLeadsToTheLastCleaveForFortyTicks() {
+    void openingTurnsTheKickIntoTheLastCleaveForFortyTicks() {
         CombatState guard = perfectGuard();
         CombatState fall = new CombatState(Stance.CHARGING, 0, 100, true, 0, 2, 0);
         assertEquals(fall, CombatRules.tryStart(guard, PRIMARY));
         assertEquals(fall, CombatRules.tryStart(ticks(guard, 39), PRIMARY));
-        check(ticks(guard, 40), PRIMARY, "-");
+        check(ticks(guard, 40), PRIMARY, "KICKING");
     }
 
     @Test
@@ -336,6 +342,7 @@ class CombatRulesTest {
         "DRAWN,     SECONDARY, 18, DRAWN",
         "CHARGING,  SECONDARY, 18, DRAWN",
         "COILING,   RELEASE,   24, DRAWN",
+        "GUARDING,  PRIMARY,   14, DRAWN",
     })
     void stanceEndsExactlyOnTime(Stance from, CombatAction action, int duration, Stance end) {
         CombatState started = CombatRules.tryStart(enter(from), action);
@@ -531,6 +538,7 @@ class CombatRulesTest {
             case COILING -> CombatRules.tryStart(enter(Stance.DRAWN), BOTH);
             case RISING -> CombatRules.tryStart(enter(Stance.COILING), RELEASE);
             case GUARDING -> CombatRules.tryStart(enter(Stance.DRAWN), GUARD);
+            case KICKING -> CombatRules.tryStart(enter(Stance.GUARDING), PRIMARY);
         };
     }
 

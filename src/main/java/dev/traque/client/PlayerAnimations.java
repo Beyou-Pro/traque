@@ -28,6 +28,7 @@ public final class PlayerAnimations {
     private static final ResourceLocation UPSWING = Traque.id("great_sword_upswing");
     private static final ResourceLocation GUARD = Traque.id("great_sword_guard");
     private static final ResourceLocation GUARD_HIT = Traque.id("great_sword_guard_hit");
+    private static final ResourceLocation KICK = Traque.id("great_sword_kick");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
@@ -57,6 +58,7 @@ public final class PlayerAnimations {
             case COILING -> fadeTo(player, CHARGE_UPSWING, 4);
             case RISING -> fadeTo(player, UPSWING, 2);
             case GUARDING -> fadeTo(player, GUARD, 3);
+            case KICKING -> fadeTo(player, KICK, 2);
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}
         }

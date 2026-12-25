@@ -40,17 +40,17 @@ final class ProbeClient {
             Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.DRAWN,
             // Both buttons
             Stance.COILING, Stance.RISING, Stance.DRAWN,
-            // Guard, then a perfect guard and its answer
-            Stance.GUARDING, Stance.DRAWN,
+            // Guard and kick, then a perfect guard and its answer
+            Stance.GUARDING, Stance.KICKING, Stance.GUARDING, Stance.DRAWN,
             Stance.GUARDING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
-    /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; mountainfall; tap; tackle, heavy cleave held too long. */
+    /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; kick; mountainfall; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 858f, 848f, 843f, 813f);
+            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 874f, 856f, 846f, 841f, 811f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static boolean gateOpened;
@@ -119,6 +119,8 @@ final class ProbeClient {
             case 417 -> mouse(1, false);
             case 419 -> mouse(0, false);
             case 460 -> key(GLFW.GLFW_KEY_R, true);
+            case 475 -> mouse(0, true);
+            case 477 -> mouse(0, false);
             case 505 -> key(GLFW.GLFW_KEY_R, false);
             // The server strikes a perfect blow at this guard.
             case 530 -> key(GLFW.GLFW_KEY_R, true);

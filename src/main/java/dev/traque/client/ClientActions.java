@@ -167,6 +167,11 @@ final class ClientActions {
             }
             return false;
         }
+        // The guard comes first when its key is held, so that the click is a kick and not a charge.
+        if (action == CombatAction.PRIMARY && guardWanted && state.stance() != Stance.GUARDING && state.opening() == 0) {
+            ClientSwings.tryStart(player, CombatAction.GUARD);
+            return false;
+        }
         if (!ClientSwings.tryStart(player, action)) {
             return false;
         }
@@ -183,7 +188,7 @@ final class ClientActions {
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
             case ROLLING -> true;
-            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING -> CombatRules.tryStart(state,
+            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> CombatRules.tryStart(state,
                     wanted == CombatAction.BOTH ? CombatAction.BOTH : CombatAction.PRIMARY) == state;
             default -> false;
         };

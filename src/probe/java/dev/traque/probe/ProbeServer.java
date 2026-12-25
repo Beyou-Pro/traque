@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 final class ProbeServer {
     private static IronGolem golem;
     private static int golemTicks;
-    private static boolean guarded, lowered, struck;
+    private static boolean kicked, lowered, struck;
 
     @SubscribeEvent
     static void onJoin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -67,9 +67,9 @@ final class ProbeServer {
             level.setBlockAndUpdate(gateInFrontOf(player),
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
         }
-        guarded |= state.stance() == Stance.GUARDING;
-        // The first guard is only looked at, the second one is struck.
-        lowered |= guarded && state.stance() == Stance.DRAWN;
+        kicked |= state.stance() == Stance.KICKING;
+        // The guard after the kick starts anew, so wait for the one after it.
+        lowered |= kicked && state.stance() == Stance.DRAWN;
         if (lowered && !struck && state.stance() == Stance.GUARDING && state.ticks() >= 2) {
             struck = true;
             var type = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.MOB_ATTACK);

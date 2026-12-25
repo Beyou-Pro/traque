@@ -40,13 +40,14 @@ final class SwingEffects {
             case LEAPING -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.5f);
             case RISING -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.1f - 0.1f * state.charge());
             case TACKLING -> sound(player, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.9f, 0.7f);
+            case KICKING -> sound(player, SoundEvents.PLAYER_ATTACK_WEAK, 0.8f, 0.8f);
             default -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
         }
     }
 
     static void impact(ServerPlayer player, Vec3 where, CombatState state) {
-        if (state.stance() == Stance.TACKLING) {
-            soundAt(player, where, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, 0.7f);
+        if (state.stance() == Stance.TACKLING || state.stance() == Stance.KICKING) {
+            soundAt(player, where, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, state.stance() == Stance.KICKING ? 1.1f : 0.7f);
         } else {
             soundAt(player, where, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f + 0.1f * state.charge(), 0.9f - 0.12f * state.charge());
         }

@@ -509,6 +509,16 @@ JOLT = strike(BLOCK, lean=-9, twist=13, shift=np.array([0, 3.4]), right_hand=(-4
 GUARD_HIT = [(0, BLOCK, None), (1.25, JOLT, "out"), (3, strike(JOLT, lean=-5, shift=np.array([0, 3])), "both"),
              (6, strike(BLOCK, lean=11, shift=np.array([0, .5])), "both"), (8, BLOCK, "both")]
 
+# A push kick under the raised blade. The left foot carries the weight.
+PIVOT_FOOT = np.array([1.6, -.6])
+CHAMBER = strike(BLOCK, left_foot=PIVOT_FOOT, right_foot=np.array([-2.4, -5]), right_up=6, lean=-6, twist=10, shift=np.array([.6, 1]),
+                 right_hand=(-5.4, 5.6, -7.8), tip=(.89, -.45, -.04), edge=(.45, .89, 0))
+SHOVE = strike(BLOCK, left_foot=PIVOT_FOOT, right_foot=np.array([-1.4, -14]), right_up=13.5, lean=-20, twist=16, tilt=-3, gaze=.8,
+               shift=np.array([.6, -3.4]), right_hand=(-6, 4.4, -8), tip=(.86, -.51, -.04), edge=(.51, .86, 0))
+KICK = [(0, BLOCK, None), (2.75, CHAMBER, "both"), (4, strike(CHAMBER, right_foot=np.array([-2, -9]), right_up=10, lean=-12, shift=np.array([.6, -.6])), "in"),
+        (5.5, SHOVE, "out"), (7, SHOVE, "linear"), (9.5, CHAMBER, "both"), (14, BLOCK, "both")]
+
+
 
 def idle(t):
     b = wave(t, 60)
@@ -551,6 +561,7 @@ ANIMATIONS = {
     "great_sword_upswing": (UPSWING, 24, .25, "hold_on_last_frame"),
     "great_sword_guard": (guard, 44, 1, 4),
     "great_sword_guard_hit": (GUARD_HIT, 8, .25, "hold_on_last_frame"),
+    "great_sword_kick": (KICK, 14, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }

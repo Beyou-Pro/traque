@@ -18,6 +18,7 @@ public final class Attacks {
     private static final Move TACKLE = new Move(18, 3, 7, 10);
     private static final Move LEAP = new Move(26, 7, 11, 17);
     private static final Move RISE = new Move(24, 6, 10, 15);
+    private static final Move KICK = new Move(14, 4, 6, 9);
 
     private static final float[][] CLEAVE_DAMAGE = {{10, 16, 24, 36}, {12, 20, 30, 44}, {18, 32, 50, 75}};
 
@@ -43,6 +44,7 @@ public final class Attacks {
             case TACKLING -> TACKLE;
             case LEAPING -> LEAP;
             case RISING -> RISE;
+            case KICKING -> KICK;
             case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING, COILING, GUARDING -> null;
         };
     }
@@ -57,7 +59,7 @@ public final class Attacks {
         return ticks > OVERHELD_TICKS ? MAX_CHARGE - 1 : Math.min(MAX_CHARGE, ticks / CHARGE_LEVEL_TICKS);
     }
 
-    /** Whether the blade or the shoulder can hurt during this tick. */
+    /** Whether the blade, the shoulder or the foot can hurt during this tick. */
     public static boolean isHitting(CombatState state) {
         Move move = move(state);
         return move != null && state.ticks() >= move.hitsFrom() && state.ticks() <= move.hitsTo();
@@ -71,6 +73,7 @@ public final class Attacks {
             case TACKLING -> 5;
             case LEAPING -> 15;
             case RISING -> RISE_DAMAGE[Math.clamp(state.charge(), 0, MAX_CHARGE)];
+            case KICKING -> 2;
             default -> 0;
         };
     }
@@ -93,7 +96,7 @@ public final class Attacks {
     /**
      * What hurts, with {@code ticks} fractional so that callers can sample between two ticks.
      * It crosses its whole path between the first and the last hit tick, and waits at either end otherwise.
-     * For the tackle it is a short bar across the body, pushed forward.
+     * For the tackle and the kick it is a short bar across the body, pushed forward.
      * Outside an attack the blade points straight ahead.
      */
     public static Blade blade(CombatState state, double ticks) {
@@ -106,6 +109,7 @@ public final class Attacks {
             case SWEEPING -> flat(SWEEP_HALF_ANGLE * (2 * progress - 1));
             case LEAPING -> flat(LEAP_HALF_ANGLE * (2 * progress - 1));
             case TACKLING -> bar(0.5, 1.1, 1.2 * progress);
+            case KICKING -> bar(0.3, 0.9, 0.4 + 1.1 * progress);
             default -> flat(0);
         };
     }

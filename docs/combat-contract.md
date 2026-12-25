@@ -26,6 +26,7 @@ All names, motions, sounds and shapes are original to Traque.
 | Right mouse | Vanilla | Sweep. During a charge: tackle. On a door, chest, button...: used as before |
 | Both, within 3 ticks | - | Hold both to charge the upswing, let go of either to strike. A tap is a level 0 upswing |
 | R held | Draws, then guards | Guard |
+| R held + left mouse | - | Kick |
 | E | Inventory | Sheathes, the inventory does not open |
 | Left Alt | Roll | Roll |
 
@@ -60,6 +61,6 @@ It replaces the charge particles; the chimes stay. In first person, a few motes 
 `great_sword_charge` (12 ticks then holds), `great_sword_charge_heavy`, `great_sword_charge_fall` (same, combo 1 and 2),
 `great_sword_cleave` (26), `great_sword_cleave_heavy` (30), `great_sword_cleave_fall` (48), `great_sword_sweep` (18),
 `great_sword_tackle` (18), `great_sword_bound` (26), `great_sword_charge_upswing` (12 then holds), `great_sword_upswing` (24), `great_sword_guard` (4 then holds),
-`great_sword_guard_hit` (8, back to the guard pose).
+`great_sword_guard_hit` (8, back to the guard pose), `great_sword_kick` (14, starts and ends in the guard pose).
 
 - Training dummy: entity and item `traque:training_dummy`.

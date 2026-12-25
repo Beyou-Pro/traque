@@ -49,6 +49,9 @@ public final class CombatRules {
                 if (state.opening() > 0 && (free || stance == GUARDING)) {
                     yield begin(CHARGING, stamina, Attacks.LAST_COMBO);
                 }
+                if (stance == GUARDING) {
+                    yield begin(KICKING, stamina, 0);
+                }
                 yield free ? begin(CHARGING, stamina, nextCombo(state)) : state;
             }
             case RELEASE -> Attacks.isCharging(state) ? strike(state, state.ticks(), stamina) : state;
@@ -113,7 +116,7 @@ public final class CombatRules {
             case ROLLING -> ROLL_TICKS;
             case CHARGING, COILING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN, GUARDING -> Integer.MAX_VALUE;
-            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING -> Attacks.move(state).ticks();
+            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> Attacks.move(state).ticks();
         };
     }
 

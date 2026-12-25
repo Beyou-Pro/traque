@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The guard and the braced shoulder. The hunter looks towards +z. */
+/** The guard, the kick and the braced shoulder. The hunter looks towards +z. */
 @GameTestHolder(Traque.ID)
 @PrefixGameTestTemplate(false)
 public final class GuardGameTests {
@@ -133,7 +133,8 @@ public final class GuardGameTests {
         var hunter = guarding(helper, 0);
         blow(hunter, 0, 5);
         hunter.ticks(CombatRules.OPENING_TICKS);
-        helper.assertFalse(hunter.asks(CombatAction.PRIMARY), "the opening is over");
+        hunter.asks(CombatAction.PRIMARY);
+        helper.assertValueEqual(hunter.stance(), Stance.KICKING, "stance once the opening is over");
         hunter.succeed();
     }
 
@@ -150,6 +151,24 @@ public final class GuardGameTests {
             hunter.leave();
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void kickPushesAndReturnsToTheGuard(GameTestHelper helper) {
+        var hunter = guarding(helper, 3);
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(4.5, 2, 5.6));
+        var move = TestHunter.move(Stance.KICKING, 0);
+        helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must kick");
+        helper.assertValueEqual(hunter.stance(), Stance.KICKING, "stance");
+        hunter.fight(move.cancelFrom() - 1);
+        helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "the kick must hurt");
+        double push = zombie.getDeltaMovement().z;
+        helper.assertTrue(push > 0.5, "pushed by " + push);
+        helper.assertFalse(hunter.asks(CombatAction.GUARD), "too early to guard");
+        hunter.fight(1);
+        helper.assertTrue(hunter.asks(CombatAction.GUARD), "must guard again");
+        helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must kick again");
+        hunter.succeed();
     }
 
     @GameTest(template = "room")

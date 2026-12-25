@@ -28,7 +28,7 @@ public final class Swings {
     private static final double BLADE_THICKNESS = 0.35;
     private static final double CHEST_HEIGHT = 0.65;
     /** Added to the push the game gives to any hurt entity. */
-    private static final double KNOCKBACK_PER_CHARGE = 0.25, MOUNTAINFALL_KNOCKBACK = 0.5;
+    private static final double KNOCKBACK_PER_CHARGE = 0.25, MOUNTAINFALL_KNOCKBACK = 0.5, KICK_KNOCKBACK = 0.4;
 
     private Swings() {}
 
@@ -224,6 +224,7 @@ public final class Swings {
     }
 
     private static double knockback(CombatState state) {
-        return KNOCKBACK_PER_CHARGE * state.charge() + (isMountainfall(state) ? MOUNTAINFALL_KNOCKBACK : 0);
+        return state.stance() == Stance.KICKING ? KICK_KNOCKBACK
+                : KNOCKBACK_PER_CHARGE * state.charge() + (isMountainfall(state) ? MOUNTAINFALL_KNOCKBACK : 0);
     }
 }
