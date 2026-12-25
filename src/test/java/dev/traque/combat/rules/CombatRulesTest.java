@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Expected numbers are written out here, never read from the constants in CombatRules and Attacks. */
 class CombatRulesTest {
-    private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.TACKLING);
+    private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.LEAPING);
     private static final Set<Stance> RESTING = EnumSet.of(Stance.SHEATHED, Stance.DRAWN);
 
     /** Every stance at tick 0 with every action, in the order of CombatAction: the stance it starts, - if refused. */
@@ -37,6 +37,7 @@ class CombatRulesTest {
         "CLEAVING,  -,       -,         -,       -,        -,        -",
         "SWEEPING,  -,       -,         -,       -,        -,        -",
         "TACKLING,  -,       -,         -,       -,        -,        -",
+        "LEAPING,   -,       -,         -,       -,        -,        -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
         assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY),
@@ -54,7 +55,8 @@ class CombatRulesTest {
         "CLEAVING, 1, 18, 30, SWEEPING",
         "CLEAVING, 2, 34, 48, SWEEPING",
         "SWEEPING, 0, 11, 18, TACKLING",
-        "TACKLING, 1, 10, 18, SWEEPING",
+        "TACKLING, 1, 10, 18, LEAPING",
+        "LEAPING,  0, 17, 26, SWEEPING",
     })
     void attacksCanBeCutShortOnlyFromTheirCancelTick(
             Stance attack, int combo, int cancelFrom, int duration, String secondary) {
@@ -125,9 +127,10 @@ class CombatRulesTest {
         assertEquals(0, CombatRules.tryStart(drawn, PRIMARY).combo());
     }
 
-    @Test
-    void sweepStartsTheMainComboOver() {
-        CombatState state = ticks(enter(Stance.SWEEPING), 17);
+    @ParameterizedTest
+    @EnumSource(names = {"SWEEPING", "LEAPING"})
+    void otherAttacksStartTheMainComboOver(Stance attack) {
+        CombatState state = ticks(enter(attack), 17);
         assertEquals(0, CombatRules.tryStart(state, PRIMARY).combo());
     }
 
@@ -142,15 +145,15 @@ class CombatRulesTest {
     }
 
     @Test
-    void twoRightClicksThenOver() {
+    void threeRightClicksThenOver() {
         CombatState state = enter(Stance.DRAWN);
         List<Stance> moves = new ArrayList<>();
-        for (int wait : new int[] {11, 10, 11, 10}) {
+        for (int wait : new int[] {11, 10, 17, 11, 10}) {
             state = CombatRules.tryStart(state, SECONDARY);
             moves.add(state.stance());
             state = ticks(state, wait);
         }
-        assertEquals(List.of(Stance.SWEEPING, Stance.TACKLING, Stance.SWEEPING, Stance.TACKLING), moves);
+        assertEquals(List.of(Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.SWEEPING, Stance.TACKLING), moves);
     }
 
     @ParameterizedTest
@@ -383,6 +386,7 @@ class CombatRulesTest {
             case CLEAVING -> CombatRules.tryStart(enter(Stance.CHARGING), RELEASE);
             case SWEEPING -> CombatRules.tryStart(enter(Stance.DRAWN), SECONDARY);
             case TACKLING -> CombatRules.tryStart(enter(Stance.CHARGING), SECONDARY);
+            case LEAPING -> CombatRules.tryStart(ticks(enter(Stance.TACKLING), 10), SECONDARY);
         };
     }
 

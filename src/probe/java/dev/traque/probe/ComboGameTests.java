@@ -11,6 +11,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -50,7 +51,7 @@ public final class ComboGameTests {
     }
 
     @GameTest(template = "room")
-    public static void tackleAfterASweep(GameTestHelper helper) {
+    public static void runningCombo(GameTestHelper helper) {
         var hunter = TestHunter.drawn(helper, CENTER);
         var golem = hunter.golem(4.5, 6.7);
         helper.assertTrue(hunter.asks(CombatAction.SECONDARY), "must sweep");
@@ -60,6 +61,8 @@ public final class ComboGameTests {
         assertLost(helper, golem, 7, "sweep");
         attack(helper, hunter, CombatAction.SECONDARY, Stance.TACKLING);
         assertLost(helper, golem, 7 + 5, "tackle");
+        attack(helper, hunter, CombatAction.SECONDARY, Stance.LEAPING);
+        assertLost(helper, golem, 7 + 5 + 15, "bounding sweep");
         helper.assertTrue(hunter.player.getZ() + 0.3 <= golem.getBoundingBox().minZ, "went through the golem");
         Rolls.answer(hunter.player, new RollRequest(1, 0));
         helper.assertValueEqual(hunter.stance(), Stance.ROLLING, "a roll can follow");
@@ -76,6 +79,31 @@ public final class ComboGameTests {
             helper.assertValueEqual(Combat.get(hunter.player).combo(), step, "next step");
         }
         hunter.succeed();
+    }
+
+    /** From a pillar, the hunter must not fly further than on the ground. A roll covers three blocks. */
+    @GameTest(template = "room")
+    public static void leapGoesForwardAndNoFurtherOffALedge(GameTestHelper helper) {
+        for (boolean ledge : new boolean[] {false, true}) {
+            var start = new BlockPos(4, ledge ? 4 : 2, 1);
+            if (ledge) {
+                helper.setBlock(start.below(), Blocks.STONE);
+                helper.setBlock(start.below(2), Blocks.STONE);
+            }
+            var hunter = TestHunter.drawn(helper, start);
+            attack(helper, hunter, CombatAction.SECONDARY, Stance.SWEEPING);
+            hunter.asks(CombatAction.SECONDARY);
+            hunter.ticks(TestHunter.move(Stance.TACKLING, 0).cancelFrom());
+            double from = hunter.player.getZ();
+            helper.assertTrue(hunter.asks(CombatAction.SECONDARY), "must leap");
+            // The view turns away, the leap does not.
+            hunter.player.setYRot(90);
+            hunter.fight(TestHunter.move(Stance.LEAPING, 0).ticks());
+            double distance = hunter.player.getZ() - from;
+            helper.assertTrue(Math.abs(distance - 7 * 0.36) < 0.1, "leapt " + distance + " blocks, ledge: " + ledge);
+            hunter.leave();
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "room")

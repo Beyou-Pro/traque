@@ -16,6 +16,7 @@ public final class Attacks {
     private static final Move[] CLEAVES = {new Move(26, 5, 8, 14), new Move(30, 7, 10, 18), new Move(48, 17, 20, 34)};
     private static final Move SWEEP = new Move(18, 4, 8, 11);
     private static final Move TACKLE = new Move(18, 3, 7, 10);
+    private static final Move LEAP = new Move(26, 7, 11, 17);
 
     private static final float[][] CLEAVE_DAMAGE = {{10, 16, 24, 36}, {12, 20, 30, 44}, {18, 32, 50, 75}};
 
@@ -24,7 +25,7 @@ public final class Attacks {
     private static final double SHOULDER_HEIGHT = 1.4, WAIST_HEIGHT = 1;
     /** Angles above the horizon in front of the player: past 90 degrees the blade is behind. */
     private static final double BEHIND = Math.toRadians(135), GROUND = -Math.asin((SHOULDER_HEIGHT - 0.05) / TIP);
-    private static final double SWEEP_HALF_ANGLE = Math.toRadians(80);
+    private static final double SWEEP_HALF_ANGLE = Math.toRadians(80), LEAP_HALF_ANGLE = Math.toRadians(100);
 
     private Attacks() {}
 
@@ -37,6 +38,7 @@ public final class Attacks {
             case CLEAVING -> CLEAVES[Math.clamp(state.combo(), 0, LAST_COMBO)];
             case SWEEPING -> SWEEP;
             case TACKLING -> TACKLE;
+            case LEAPING -> LEAP;
             case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING -> null;
         };
     }
@@ -63,6 +65,7 @@ public final class Attacks {
             case CLEAVING -> CLEAVE_DAMAGE[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)];
             case SWEEPING -> 7;
             case TACKLING -> 5;
+            case LEAPING -> 15;
             default -> 0;
         };
     }
@@ -77,6 +80,7 @@ public final class Attacks {
                 default -> 0;
             };
             case TACKLING -> ticks >= 1 && ticks <= 6 ? 0.25 : 0;
+            case LEAPING -> ticks >= 2 && ticks <= 8 ? 0.36 : 0;
             default -> 0;
         };
     }
@@ -94,6 +98,7 @@ public final class Attacks {
         return switch (state.stance()) {
             case CLEAVING -> upright(BEHIND + (GROUND - BEHIND) * progress);
             case SWEEPING -> flat(SWEEP_HALF_ANGLE * (2 * progress - 1));
+            case LEAPING -> flat(LEAP_HALF_ANGLE * (2 * progress - 1));
             case TACKLING -> bar(0.5, 1.1, 1.2 * progress);
             default -> flat(0);
         };

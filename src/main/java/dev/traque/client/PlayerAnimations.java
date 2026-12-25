@@ -23,6 +23,7 @@ public final class PlayerAnimations {
             Traque.id("great_sword_cleave_heavy"), Traque.id("great_sword_cleave_fall")};
     private static final ResourceLocation SWEEP = Traque.id("great_sword_sweep");
     private static final ResourceLocation TACKLE = Traque.id("great_sword_tackle");
+    private static final ResourceLocation BOUND = Traque.id("great_sword_bound");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
@@ -48,6 +49,7 @@ public final class PlayerAnimations {
             case CLEAVING -> fadeTo(player, CLEAVES[state.combo()], 2);
             case SWEEPING -> fadeTo(player, SWEEP, 3);
             case TACKLING -> fadeTo(player, TACKLE, 3);
+            case LEAPING -> fadeTo(player, BOUND, 3);
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}
         }

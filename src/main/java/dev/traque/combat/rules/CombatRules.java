@@ -38,7 +38,7 @@ public final class CombatRules {
                 if (stance == CHARGING || stance == SWEEPING && free) {
                     yield begin(TACKLING, stamina, Math.min(state.combo() + 1, Attacks.LAST_COMBO));
                 }
-                yield free ? begin(SWEEPING, stamina, 0) : state;
+                yield free ? begin(stance == TACKLING ? LEAPING : SWEEPING, stamina, 0) : state;
             }
         };
     }
@@ -86,7 +86,7 @@ public final class CombatRules {
             case ROLLING -> ROLL_TICKS;
             case CHARGING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN -> Integer.MAX_VALUE;
-            case CLEAVING, SWEEPING, TACKLING -> Attacks.move(state).ticks();
+            case CLEAVING, SWEEPING, TACKLING, LEAPING -> Attacks.move(state).ticks();
         };
     }
 

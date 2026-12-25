@@ -442,13 +442,28 @@ RAM = strike(STAND, right_foot=np.array([-3.4, 10.4]), left_foot=np.array([1.8, 
              right_hand=(2.5, 7.5, -6.5), tip=(-.32, -.22, 1), edge=(-.8, -.5, -.2))
 RAMMED = strike(RAM, right_foot=np.array([-3.4, 10]), left_foot=np.array([2.2, -8.6]), **lunge(41, 74), shift=np.array([0, -4.2]),
                 tip=(-.3, .06, 1), edge=(-.8, -.5, -.2))
-# Landing: the weight goes back and winds the blade low behind.
+# Landing: the weight goes back and winds the blade low behind, ready to leap.
 WOUND = strike(RAMMED, right_foot=np.array([-3.8, 7.4]), left_foot=np.array([3, -5.6]), **lunge(27, 62), gaze=.85, shift=np.array([0, 1.4]),
                right_hand=(2, 7.4, -6.6), **flat(-150, .1))
 TACKLE = [(0, strike(STAND, lean=11, twist=8, gaze=.5, right_hand=(3, 4.6, -8.4), tip=(-.4, -.85, .1), edge=(-.8, .3, -.4)), None),
           (2, COIL, "both"), (4, RAM, "in"), (6, RAMMED, "linear"), (7.5, strike(RAMMED, **lunge(39, 74)), "both"), (11, WOUND, "both"),
           (15, strike(STAND, lean=9, twist=16, gaze=.5, right_hand=(2.6, 6, -7.6), tip=(-.6, -.45, .7), edge=(-.9, .1, -.4)), "both"),
           (18, STAND, "both")]
+
+# A long flat leap, then one wide cut that lands with it.
+CROUCH = strike(WOUND, **lunge(34, 66), shift=np.array([0, .6]), **flat(-146, .12))
+AIRBORNE = strike(WIND, right_foot=np.array([-3.4, 11]), left_foot=np.array([3.4, -10]), lean=22, twist=58, tilt=-6, gaze=.8, lift=8,
+                  shift=np.array([0, -1.6]), right_hand=(2.5, 4.4, -8.6), **flat(-138, .06))
+SWOOP = strike(AIRBORNE, right_foot=np.array([-3.4, 9.5]), left_foot=np.array([3.4, -9]), lift=5.5, twist=50, right_hand=(3, 4.4, -8.6), **flat(-100, .06))
+TOUCH = strike(WIND, right_foot=np.array([-4, 9]), left_foot=np.array([4, -9]), lean=26, twist=-4, tilt=0, gaze=.7, shift=np.array([0, -1.6]),
+               right_hand=(3.4, 2.6, -9.4), **flat(0, .04))
+CARVE = strike(WIND, right_foot=np.array([-3.4, 7]), left_foot=np.array([4.8, -9.4]), lean=26, twist=-58, tilt=8, gaze=.65, shift=np.array([.8, -2]),
+               right_hand=(4, 3, -9), **flat(100, .02))
+SKID = strike(CARVE, right_foot=np.array([-3.4, 6.2]), lean=29, twist=-74, shift=np.array([1, -2.2]), **flat(134, -.02))
+SKID_HELD = strike(SKID, lean=26, twist=-68, **flat(126, -.04))
+RISE_UP = strike(LIFT, right_foot=np.array([-3.4, 5.4]), left_foot=np.array([3.4, -5.4]), lean=8, twist=-26, shift=np.array([.3, 0]))
+BOUND = [(0, WOUND, None), (2, CROUCH, "out"), (4.5, AIRBORNE, "out"), (7, SWOOP, "in"), (9.25, TOUCH, "linear"), (11, CARVE, "linear"), (13, SKID, "out"),
+         (16.5, SKID_HELD, "both"), (20.5, RISE_UP, "both"), (23.5, SHOULDER_DIP, "both"), (26, STAND, "both")]
 
 
 def idle(t):
@@ -486,6 +501,7 @@ ANIMATIONS = {
     "great_sword_cleave_fall": (CLEAVE_FALL, 48, .25, "hold_on_last_frame"),
     "great_sword_sweep": (SWEEP, 18, .25, "hold_on_last_frame"),
     "great_sword_tackle": (TACKLE, 18, .25, "hold_on_last_frame"),
+    "great_sword_bound": (BOUND, 26, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }

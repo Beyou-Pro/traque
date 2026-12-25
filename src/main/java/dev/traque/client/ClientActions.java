@@ -138,7 +138,7 @@ final class ClientActions {
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
             case ROLLING -> true;
-            case CLEAVING, SWEEPING, TACKLING -> CombatRules.tryStart(state, CombatAction.PRIMARY) == state;
+            case CLEAVING, SWEEPING, TACKLING, LEAPING -> CombatRules.tryStart(state, CombatAction.PRIMARY) == state;
             default -> false;
         };
     }

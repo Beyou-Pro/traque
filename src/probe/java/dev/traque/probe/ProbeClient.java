@@ -36,16 +36,16 @@ final class ProbeClient {
             Stance.DRAWING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Main combo
             Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
-            // Two right clicks
-            Stance.SWEEPING, Stance.TACKLING, Stance.DRAWN,
+            // Three right clicks
+            Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.DRAWN,
             // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
-    /** Tap; three cleaves at level 1; sweep, tackle; tap; tackle, heavy cleave held too long. */
+    /** Tap; three cleaves at level 1; sweep, tackle, bound; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 900f, 895f, 865f);
+            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 885f, 880f, 850f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static boolean gateOpened;
@@ -106,9 +106,9 @@ final class ProbeClient {
                 mc.setScreen(null);
                 mouse(0, false);
             }
-            // Two right clicks, the last one a little too early.
-            case 330, 339 -> mouse(1, true);
-            case 332, 341 -> mouse(1, false);
+            // Three right clicks, the last two a little too early.
+            case 330, 339, 350 -> mouse(1, true);
+            case 332, 341, 352 -> mouse(1, false);
             case 615, 645, 940 -> press(GLFW.GLFW_KEY_E);
             case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
             case 650 -> {
