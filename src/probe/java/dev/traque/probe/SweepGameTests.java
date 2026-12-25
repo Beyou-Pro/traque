@@ -27,7 +27,7 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public final class SweepGameTests {
     private static final BlockPos CENTER = new BlockPos(4, 2, 4);
-    private static final Attacks.Move SWEEP = TestHunter.move(Stance.SWEEPING);
+    private static final Attacks.Move SWEEP = TestHunter.move(Stance.SWEEPING, 0);
 
     private static void assertLost(GameTestHelper helper, LivingEntity target, float expected, String what) {
         helper.assertValueEqual(target.getMaxHealth() - target.getHealth(), expected, "health lost, " + what);

@@ -5,6 +5,7 @@ import dev.traque.combat.rules.Attacks;
 import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
+import dev.traque.combat.rules.Stance;
 import dev.traque.net.AttackAnswer;
 import dev.traque.net.AttackRequest;
 import dev.traque.net.Impact;
@@ -27,13 +28,17 @@ public final class Swings {
     private static final double BLADE_THICKNESS = 0.35;
     private static final double CHEST_HEIGHT = 0.65;
     /** Added to the push the game gives to any hurt entity. */
-    private static final double KNOCKBACK_PER_CHARGE = 0.25;
+    private static final double KNOCKBACK_PER_CHARGE = 0.25, MOUNTAINFALL_KNOCKBACK = 0.5;
 
     private Swings() {}
 
     /** Whether the player stands still and keeps facing the same way. */
     public static boolean isSwinging(CombatState state) {
         return Attacks.move(state) != null;
+    }
+
+    public static boolean isMountainfall(CombatState state) {
+        return state.stance() == Stance.CLEAVING && state.combo() == Attacks.LAST_COMBO;
     }
 
     private static boolean isAttack(CombatAction action) {
@@ -54,6 +59,34 @@ public final class Swings {
     /** Begins a new swing in that direction. */
     public static void face(Player player, float yaw) {
         player.setData(Traque.SWING, new Swing(Mth.wrapDegrees(yaw)));
+    }
+
+    /** Carries an attacking player forward for one tick. Collisions and gravity stay the game's own. */
+    public static void push(Player player) {
+        CombatState state = Combat.get(player);
+        if (!isSwinging(state) || !Combat.canFight(player) || player.isPassenger() || player.isFallFlying()
+                || player.getAbilities().flying) {
+            return;
+        }
+        double step = Attacks.advance(state);
+        // One more push of zero at the end, or the player would slide on, and fly off a ledge.
+        if (step > 0 || state.ticks() > 0 && Attacks.advance(oneTickBefore(state)) > 0) {
+            float yaw = player.getData(Traque.SWING).yaw() * Mth.DEG_TO_RAD;
+            double x = -Math.sin(yaw) * step, z = Math.cos(yaw) * step;
+            boolean stopped = step > 0 && isBodyAhead(player, x, z);
+            player.setDeltaMovement(stopped ? 0 : x, player.getDeltaMovement().y, stopped ? 0 : z);
+        }
+    }
+
+    /** The game lets players walk through creatures, but an attack that ends behind its target makes no sense. */
+    private static boolean isBodyAhead(Player player, double x, double z) {
+        AABB now = player.getBoundingBox(), then = now.move(x, 0, z);
+        return !player.level().getEntities(player, then, other -> other instanceof LivingEntity && other.isPickable()
+                && !other.getBoundingBox().intersects(now)).isEmpty();
+    }
+
+    private static CombatState oneTickBefore(CombatState state) {
+        return new CombatState(state.stance(), state.ticks() - 1, state.stamina(), state.armed(), state.charge(), state.combo());
     }
 
     /** Server side. Every request gets exactly one answer, the client counts on it. */
@@ -182,10 +215,15 @@ public final class Swings {
             return false;
         }
         player.setLastHurtMob(whole);
-        if (state.charge() > 0 && whole instanceof LivingEntity living) {
-            living.knockback(KNOCKBACK_PER_CHARGE * state.charge(),
+        double knockback = knockback(state);
+        if (knockback > 0 && whole instanceof LivingEntity living) {
+            living.knockback(knockback,
                     Math.sin(yaw * Mth.DEG_TO_RAD), -Math.cos(yaw * Mth.DEG_TO_RAD));
         }
         return true;
+    }
+
+    private static double knockback(CombatState state) {
+        return KNOCKBACK_PER_CHARGE * state.charge() + (isMountainfall(state) ? MOUNTAINFALL_KNOCKBACK : 0);
     }
 }

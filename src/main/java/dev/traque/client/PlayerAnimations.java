@@ -6,7 +6,7 @@ import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import dev.traque.Traque;
-import dev.traque.combat.rules.Stance;
+import dev.traque.combat.rules.CombatState;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 
@@ -16,8 +16,11 @@ public final class PlayerAnimations {
     private static final ResourceLocation SHEATHE = Traque.id("great_sword_sheathe");
     static final ResourceLocation ROLL = Traque.id("roll");
     static final ResourceLocation ROLL_ARMED = Traque.id("roll_armed");
-    private static final ResourceLocation CHARGE = Traque.id("great_sword_charge");
-    private static final ResourceLocation CLEAVE = Traque.id("great_sword_cleave");
+    /** One per combo step. */
+    private static final ResourceLocation[] CHARGES = {Traque.id("great_sword_charge"),
+            Traque.id("great_sword_charge_heavy"), Traque.id("great_sword_charge_fall")};
+    private static final ResourceLocation[] CLEAVES = {Traque.id("great_sword_cleave"),
+            Traque.id("great_sword_cleave_heavy"), Traque.id("great_sword_cleave_fall")};
     private static final ResourceLocation SWEEP = Traque.id("great_sword_sweep");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
@@ -36,12 +39,12 @@ public final class PlayerAnimations {
     }
 
     /** Plays the animation of a stance that just began. Rolls and the ready pose are played by their own callers. */
-    static void playFor(AbstractClientPlayer player, Stance stance) {
-        switch (stance) {
+    static void playFor(AbstractClientPlayer player, CombatState state) {
+        switch (state.stance()) {
             case DRAWING -> play(player, DRAW);
             case SHEATHING -> play(player, SHEATHE);
-            case CHARGING -> fadeTo(player, CHARGE, CHAIN_FADE_TICKS);
-            case CLEAVING -> fadeTo(player, CLEAVE, 2);
+            case CHARGING -> fadeTo(player, CHARGES[state.combo()], CHAIN_FADE_TICKS);
+            case CLEAVING -> fadeTo(player, CLEAVES[state.combo()], 2);
             case SWEEPING -> fadeTo(player, SWEEP, 3);
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}

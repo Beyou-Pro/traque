@@ -8,14 +8,15 @@ public final class Attacks {
     public static final int OVERHELD_TICKS = 48;
     /** Held this long, the cleave starts by itself. */
     public static final int FORCED_RELEASE_TICKS = 70;
+    public static final int LAST_COMBO = 2;
 
     /** Hits from one tick to the other included. From {@code cancelFrom}, another action can cut the move short. */
     public record Move(int ticks, int hitsFrom, int hitsTo, int cancelFrom) {}
 
-    private static final Move CLEAVE = new Move(26, 5, 8, 14);
+    private static final Move[] CLEAVES = {new Move(26, 5, 8, 14), new Move(30, 7, 10, 18), new Move(48, 17, 20, 34)};
     private static final Move SWEEP = new Move(18, 4, 8, 11);
 
-    private static final float[] CLEAVE_DAMAGE = {10, 16, 24, 36};
+    private static final float[][] CLEAVE_DAMAGE = {{10, 16, 24, 36}, {12, 20, 30, 44}, {18, 32, 50, 75}};
 
     // Distances from the body, along the blade. The tip is where the visible blade ends.
     private static final double HILT = 0.6, TIP = 2.6;
@@ -32,7 +33,7 @@ public final class Attacks {
     /** The attack being made, or null outside an attack. */
     public static Move move(CombatState state) {
         return switch (state.stance()) {
-            case CLEAVING -> CLEAVE;
+            case CLEAVING -> CLEAVES[Math.clamp(state.combo(), 0, LAST_COMBO)];
             case SWEEPING -> SWEEP;
             case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING -> null;
         };
@@ -57,8 +58,21 @@ public final class Attacks {
     /** Damage of the current attack, 0 outside an attack. */
     public static float damage(CombatState state) {
         return switch (state.stance()) {
-            case CLEAVING -> CLEAVE_DAMAGE[Math.clamp(state.charge(), 0, MAX_CHARGE)];
+            case CLEAVING -> CLEAVE_DAMAGE[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)];
             case SWEEPING -> 7;
+            default -> 0;
+        };
+    }
+
+    /** Blocks the attack itself carries the player forward during this tick. */
+    public static double advance(CombatState state) {
+        int ticks = state.ticks();
+        return switch (state.stance()) {
+            case CLEAVING -> switch (state.combo()) {
+                case 1 -> ticks >= 2 && ticks <= 5 ? 0.15 : 0;
+                case 2 -> ticks >= 9 && ticks <= 14 ? 0.2 : 0;
+                default -> 0;
+            };
             default -> 0;
         };
     }

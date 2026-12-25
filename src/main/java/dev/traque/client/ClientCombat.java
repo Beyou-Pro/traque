@@ -78,7 +78,7 @@ public final class ClientCombat {
         boolean again = !self && state.ticks() == 0 && state.stance() == Combat.get(player).stance();
         adopt(player, state);
         if (again) {
-            PlayerAnimations.playFor(player, state.stance());
+            PlayerAnimations.playFor(player, state);
         }
     }
 
@@ -86,7 +86,7 @@ public final class ClientCombat {
         Stance before = Combat.get(player).stance();
         Combat.store(player, state);
         if (state.stance() != before) {
-            PlayerAnimations.playFor(player, state.stance());
+            PlayerAnimations.playFor(player, state);
         }
     }
 

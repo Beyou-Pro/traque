@@ -22,6 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The mouse with the weapon in hand. Attacks start at once on this client, then follow the answer of the server. */
@@ -87,13 +88,21 @@ public final class ClientSwings {
     static void begin(LocalPlayer player, CombatState state) {
         Swings.face(player, player.getYRot());
         Combat.store(player, state);
-        PlayerAnimations.playFor(player, state.stance());
+        PlayerAnimations.playFor(player, state);
     }
 
     /** Ends the charge that nothing holds any more. */
     static void letGo(LocalPlayer player, boolean leftHeld) {
         if (Combat.get(player).stance() == Stance.CHARGING && !leftHeld) {
             tryStart(player, CombatAction.RELEASE);
+        }
+    }
+
+    /** The attack itself carries the player forward. */
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof LocalPlayer player) {
+            Swings.push(player);
         }
     }
 
@@ -111,7 +120,11 @@ public final class ClientSwings {
             ClientCombat.adopt(player, real);
         } else if (mine.stance() == real.stance()) {
             // Already swinging here: keep our own clock, take what the server decided.
-            Combat.store(player, new CombatState(mine.stance(), mine.ticks(), real.stamina(), real.armed(), real.charge()));
+            Combat.store(player, new CombatState(mine.stance(), mine.ticks(), real.stamina(), real.armed(),
+                    real.charge(), real.combo()));
+            if (mine.combo() != real.combo()) {
+                PlayerAnimations.playFor(player, real);
+            }
         }
     }
 

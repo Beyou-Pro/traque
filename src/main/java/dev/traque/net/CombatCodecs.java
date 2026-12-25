@@ -21,8 +21,10 @@ final class CombatCodecs {
             ByteBufCodecs.VAR_INT, CombatState::ticks,
             ByteBufCodecs.FLOAT, CombatState::stamina,
             ByteBufCodecs.BOOL, CombatState::armed,
-            ByteBufCodecs.VAR_INT, CombatState::charge,
-            CombatState::new);
+            // One number for both steps.
+            ByteBufCodecs.VAR_INT, state -> state.charge() + 4 * state.combo(),
+            (stance, ticks, stamina, armed, steps) ->
+                    new CombatState(stance, ticks, stamina, armed, steps & 3, steps >> 2));
 
     private CombatCodecs() {}
 }

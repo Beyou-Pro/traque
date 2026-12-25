@@ -20,13 +20,15 @@ class AttackPacketsTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void attackAnswer(boolean accepted) {
-        assertSurvives(AttackAnswer.CODEC, new AttackAnswer(accepted, new CombatState(Stance.CLEAVING, 7, 40, true, 3)));
+        assertSurvives(AttackAnswer.CODEC, new AttackAnswer(accepted, new CombatState(Stance.CLEAVING, 7, 40, true, 3, 2)));
     }
 
     @Test
-    void everyCharge() {
+    void everyChargeAndCombo() {
         for (int charge = 0; charge <= 3; charge++) {
-            assertSurvives(CombatCodecs.STATE, new CombatState(Stance.CLEAVING, 7, 40, true, charge));
+            for (int combo = 0; combo <= 2; combo++) {
+                assertSurvives(CombatCodecs.STATE, new CombatState(Stance.CLEAVING, 7, 40, true, charge, combo));
+            }
         }
     }
 

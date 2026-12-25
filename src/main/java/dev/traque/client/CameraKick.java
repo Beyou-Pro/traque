@@ -1,6 +1,8 @@
 package dev.traque.client;
 
 import dev.traque.Traque;
+import dev.traque.combat.Combat;
+import dev.traque.combat.Swings;
 import dev.traque.net.Impact;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -13,7 +15,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class CameraKick {
     private static final int DURATION_TICKS = 5;
-    private static final float DEGREES = 0.8f, DEGREES_PER_CHARGE = 0.6f;
+    private static final float DEGREES = 0.8f, DEGREES_PER_CHARGE = 0.6f, MOUNTAINFALL = 1.6f;
 
     private static float strength;
     private static int ticksLeft;
@@ -22,6 +24,10 @@ public final class CameraKick {
 
     public static void onImpact(Impact message) {
         strength = DEGREES + DEGREES_PER_CHARGE * message.charge();
+        var player = Minecraft.getInstance().player;
+        if (player != null && Swings.isMountainfall(Combat.get(player))) {
+            strength *= MOUNTAINFALL;
+        }
         ticksLeft = DURATION_TICKS;
     }
 

@@ -29,10 +29,19 @@ public final class CombatRules {
                     && (free || stance == SHEATHED || stance == SHEATHING || Attacks.isCharging(state))
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
                     ? new CombatState(ROLLING, 0, stamina - ROLL_COST, stance != SHEATHED) : state;
-            case PRIMARY -> free ? new CombatState(CHARGING, 0, stamina, true) : state;
-            case RELEASE -> Attacks.isCharging(state) ? strike(state.ticks(), stamina) : state;
-            case SECONDARY -> free ? new CombatState(SWEEPING, 0, stamina, true) : state;
+            case PRIMARY -> free ? begin(CHARGING, stamina, nextCombo(state)) : state;
+            case RELEASE -> Attacks.isCharging(state) ? strike(state, state.ticks(), stamina) : state;
+            case SECONDARY -> free ? begin(SWEEPING, stamina, 0) : state;
         };
+    }
+
+    private static CombatState begin(Stance stance, float stamina, int combo) {
+        return new CombatState(stance, 0, stamina, true, 0, combo);
+    }
+
+    /** Step of a cleave charged from here. */
+    private static int nextCombo(CombatState state) {
+        return state.stance() == CLEAVING ? (state.combo() + 1) % (Attacks.LAST_COMBO + 1) : 0;
     }
 
     /** Whether the current attack is far enough to be cut short by another action. */
@@ -42,8 +51,8 @@ public final class CombatRules {
     }
 
     /** The blow that ends a charge. */
-    private static CombatState strike(int chargedTicks, float stamina) {
-        return new CombatState(CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks));
+    private static CombatState strike(CombatState state, int chargedTicks, float stamina) {
+        return new CombatState(CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks), state.combo());
     }
 
     /** The state one tick later. */
@@ -52,10 +61,10 @@ public final class CombatRules {
         float stamina = paused ? state.stamina() : Math.min(MAX_STAMINA, state.stamina() + REGEN_PER_TICK);
         int ticks = state.ticks() + 1;
         if (ticks >= duration(state)) {
-            return Attacks.isCharging(state) ? strike(ticks, stamina)
+            return Attacks.isCharging(state) ? strike(state, ticks, stamina)
                     : new CombatState(state.armed() ? DRAWN : SHEATHED, 0, stamina, state.armed());
         }
-        return new CombatState(state.stance(), ticks, stamina, state.armed(), state.charge());
+        return new CombatState(state.stance(), ticks, stamina, state.armed(), state.charge(), state.combo());
     }
 
     private static int duration(CombatState state) {

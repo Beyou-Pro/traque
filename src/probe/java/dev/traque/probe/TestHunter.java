@@ -97,9 +97,17 @@ final class TestHunter {
         }
     }
 
+    /** What the attacking client does on each tick, with the real physics. */
+    void fight(int count) {
+        for (int i = 0; i < count; i++) {
+            Swings.push(player);
+            ticks(1);
+        }
+    }
+
     /** Timings of an attack, whatever they become. */
-    static Attacks.Move move(Stance stance) {
-        return Attacks.move(new CombatState(stance, 0, 100, true));
+    static Attacks.Move move(Stance stance, int combo) {
+        return Attacks.move(new CombatState(stance, 0, 100, true, 0, combo));
     }
 
     /** How many Traque packets were sent to this player since the last call. */

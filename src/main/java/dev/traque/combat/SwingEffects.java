@@ -34,11 +34,17 @@ final class SwingEffects {
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
             return;
         }
-        sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge());
+        sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge() - 0.15f * state.combo());
+        if (Swings.isMountainfall(state)) {
+            sound(player, SoundEvents.MACE_SMASH_AIR, 0.6f, 0.7f);
+        }
     }
 
     static void impact(ServerPlayer player, Vec3 where, CombatState state) {
         soundAt(player, where, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f + 0.1f * state.charge(), 0.9f - 0.12f * state.charge());
+        if (Swings.isMountainfall(state)) {
+            soundAt(player, where, SoundEvents.MACE_SMASH_GROUND, 0.5f + 0.15f * state.charge(), 0.8f);
+        }
         player.serverLevel().sendParticles(ParticleTypes.CRIT, where.x, where.y, where.z,
                 5 + 5 * state.charge(), 0.2, 0.2, 0.2, 0.3);
     }

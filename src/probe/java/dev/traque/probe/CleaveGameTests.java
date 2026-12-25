@@ -27,7 +27,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class CleaveGameTests {
     private static final BlockPos CENTER = new BlockPos(4, 2, 4);
-    private static final Attacks.Move CLEAVE = TestHunter.move(Stance.CLEAVING);
+    private static final Attacks.Move CLEAVE = TestHunter.move(Stance.CLEAVING, 0);
 
     /** Charges for that long, releases, and waits for the end of the cleave. */
     private static void cleave(GameTestHelper helper, TestHunter hunter, int chargeTicks) {

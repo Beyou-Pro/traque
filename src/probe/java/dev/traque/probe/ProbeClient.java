@@ -34,7 +34,7 @@ final class ProbeClient {
     private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED,
             // Drawn by a click that stays down
             Stance.DRAWING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
-            // Three cleaves in a row
+            // Main combo
             Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Right click
             Stance.SWEEPING, Stance.DRAWN,
@@ -45,7 +45,7 @@ final class ProbeClient {
     private static final int MOMENT = 4;
     /** Tap; three cleaves at level 1; sweep; tap; cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 958f, 942f, 935f, 925f, 901f);
+            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 905f, 881f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static boolean gateOpened;
@@ -84,7 +84,7 @@ final class ProbeClient {
                 mouse(0, true);
             }
             case 136 -> mouse(0, false);
-            // Three cleaves in a row. The next click comes early and stays down.
+            // Main combo. The next click comes early and stays down.
             case 180 -> mouse(0, true);
             case 182 -> {
                 chargedFrom = mc.player.position();

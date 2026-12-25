@@ -5,7 +5,7 @@ An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, delibera
 - Build: `./gradlew build`
 - Play: `./gradlew runClient`, take the Hunter's Greatsword (combat tab), then left click to draw, E to sheathe, Left Alt to roll.
   Weapon out: left mouse to charge and cleave, right to sweep.
-  Every control: `docs/combat-contract.md`
+  Every control and combo: `docs/combat-contract.md`
 - Unit tests: `./gradlew test`
 - In-game tests: `./gradlew runGameTestServer`
 - Two-player check: `./gradlew runProbeServer`, then `runProbeHunter` and `runProbeWatcher`

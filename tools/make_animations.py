@@ -94,7 +94,9 @@ BACK_GRIP = BACK_CENTRE - BACK_BLADE @ np.array([0, GRIP_TO_CENTRE, 0])
 DEFAULT = dict(lean=0, twist=0, tilt=0, lift=0, right_leg=0, left_leg=0, spread=0, tuck=0, head=0,
                right_hand=HAND["right"], left_hand=HAND["left"], hold=0, reach=4, blade=BACK_BLADE, back=0,
                # Attacks only. With plant=1 the feet stay on these (x, z) spots, whatever the body does above them.
-               plant=0, right_foot=np.zeros(2), left_foot=np.zeros(2), shift=np.zeros(2), gaze=0)
+               plant=0, right_foot=np.zeros(2), left_foot=np.zeros(2), shift=np.zeros(2), gaze=0,
+               # Height of a planted foot above the ground, and a turn of the whole pose, feet included.
+               right_up=0, left_up=0, turn=0)
 
 
 def pose(base=None, **changes):
@@ -130,6 +132,11 @@ def at(keys, tick):
 
 def solve(p):
     """Bone angles (radians) and offsets for a pose."""
+    heading = ry(math.radians(p["turn"]))
+    if p["turn"]:
+        spin = heading[np.ix_([0, 2], [0, 2])]
+        turned = {key: spin @ p[key] for key in ("right_foot", "left_foot", "shift")}
+        p = pose(p, **turned, twist=p["twist"] + p["turn"], turn=0)
     body = matrix(np.radians([p["lean"], p["twist"], p["tilt"]]))
     bones = {}
 
@@ -151,7 +158,7 @@ def solve(p):
 
     if p["head"] or p["gaze"]:
         # gaze=1 keeps the face towards the target while the body turns under it.
-        look = slerp_matrix(np.eye(3), body.T, p["gaze"]) @ rx(math.radians(p["head"]))
+        look = slerp_matrix(np.eye(3), body.T @ heading, p["gaze"]) @ rx(math.radians(p["head"]))
         bones["head"] = [euler(look), np.zeros(3)]
 
     offset = np.zeros(3)
@@ -170,8 +177,10 @@ def add_legs(p, bones, body, offset):
         planted = body.T @ rz(math.radians(p["spread"] * sign)) @ rx(math.radians(p[side + "_leg"]))
         if p["plant"]:
             hip = body @ (HIP[side] - PIVOT) + PIVOT + offset
-            x, y, z = unit([p[side + "_foot"][0] - hip[0], GROUND - hip[1], p[side + "_foot"][1] - hip[2]])
+            x, y, z = unit([p[side + "_foot"][0] - hip[0], GROUND - p[side + "_up"] - hip[1], p[side + "_foot"][1] - hip[2]])
             planted = body.T @ rz(math.atan2(-x, y)) @ rx(math.asin(z))
+            if p[side + "_up"]:  # may rise past the hip
+                planted = body.T @ rx(math.atan2(z, y)) @ rz(math.asin(-x))
         tucked = rx(math.radians(-118)) @ rz(math.radians(6 * sign))
         bones[side + "_leg"] = [euler(slerp_matrix(planted, tucked, p["tuck"])), np.zeros(3)]
 
@@ -341,6 +350,85 @@ SWEEP = [(0, STAND, None), (3, WIND, "both"), (4, OPEN, "in"), (6, ACROSS, "line
          (9.5, PAST, "out"), (13, LIFT, "both"), (16, SHOULDER_DIP, "both"), (18, STAND, "both")]
 
 
+# Second cleave: the weapon swings up over the left shoulder, then comes down across the body with a step in.
+MIRROR = dict(right_foot=np.array([-3.4, -7.6]), left_foot=np.array([4.8, 10.2]))
+LUNGE = dict(right_foot=np.array([-3.4, -10]), left_foot=np.array([4, 9]))
+
+# It starts as the first cleave ends: folded over the planted blade. The weapon is dragged back, then heaved up.
+DRAG = strike(PRY, right_foot=np.array([-3.4, 2]), left_foot=np.array([3.6, -2]), lean=24, twist=8, shift=np.array([0, 3]), right_hand=(4, 7.4, -6),
+              tip=(-.04, .24, -1), edge=(0, -1, -.24))
+CROSS = strike(STAND, **MIRROR, lean=2, twist=-22, tilt=2, gaze=.7, shift=np.array([0, 1.4]), right_hand=(6, -3, -8),
+               reach=3, tip=(.35, -.9, -.1), edge=(-.2, -.2, 1))
+HEAVY_LOADED = strike(STAND, **MIRROR, lean=20, twist=-52, tilt=6, gaze=.85, shift=np.array([.6, 2.6]),
+                      right_hand=(6.5, -1.4, -7.6), reach=3, tip=(.2, -.6, .78), edge=(-.1, -.78, -.6))
+CHARGE_HEAVY = [(0, mix(STUCK, PRY, .4), None), (3, DRAG, "both"),
+                (5.5, strike(CROSS, twist=-8, right_hand=(5, 1, -9), tip=(.2, -.75, -.65), edge=(-.2, -.65, .75)), "in"),
+                (7.5, CROSS, "linear"),
+                (10.5, strike(HEAVY_LOADED, lean=23, twist=-56, shift=np.array([.6, 3.2]), tip=(.2, -.45, .87), edge=(-.1, -.87, -.45)), "both"),
+                (12, HEAVY_LOADED, "both")]
+
+# The hips unwind first and the weapon is still behind when the foot lands.
+HEAVY_SINK = strike(HEAVY_LOADED, lean=25, twist=-60, shift=np.array([.6, 3.4]), tip=(.18, -.3, .95), edge=(-.1, -.95, -.3))
+HEAVY_STEP = strike(HEAVY_LOADED, right_foot=np.array([-3.2, -9]), left_foot=np.array([4, 9]), right_up=2.5, lean=4, twist=-18,
+                    shift=np.array([0, 0]), right_hand=(6.5, -5, -7), tip=(.26, -.2, .94), edge=(-.1, -1, -.2))
+HEAVY_APEX = strike(STAND, **LUNGE, lean=-4, twist=-4, tilt=3, gaze=.7, shift=np.array([0, -.6]), right_hand=(5.5, -8.5, -4),
+                    reach=2, tip=(.26, -.55, .8), edge=(0, -.8, -.55))
+HEAVY_FALL = strike(STAND, **LUNGE, lean=18, twist=8, gaze=.6, shift=np.array([0, -1.8]), right_hand=(4, -4, -9), reach=3,
+                    tip=(.1, -.84, -.54), edge=(-.1, .54, -.84))
+HEAVY_IMPACT = strike(STAND, **LUNGE, lean=38, twist=20, tilt=-4, gaze=.6, shift=np.array([-.4, -3]), right_hand=(4, 5.2, -8.4),
+                      tip=(-.06, .2, -1), edge=(-.1, 1, .2))
+HEAVY_CRUSH = strike(HEAVY_IMPACT, lean=48, twist=25, shift=np.array([-.4, -4]), right_hand=(4, 5.4, -8), tip=(-.07, .12, -1), edge=(-.1, 1, .12))
+HEAVY_STUCK = strike(HEAVY_IMPACT, lean=44, twist=23, shift=np.array([-.4, -3.4]), right_hand=(4, 5.4, -8), tip=(-.07, .14, -1), edge=(-.1, 1, .14))
+HEAVY_PRY = strike(HEAVY_IMPACT, right_foot=np.array([-3, -6]), left_foot=np.array([3.4, 6.5]), lean=24, twist=12, tilt=0,
+                   shift=np.array([0, 1.6]), right_hand=(4, 6.8, -7), tip=(-.05, .22, -1), edge=(-.3, 1, .22))
+HEAVY_CARRY = strike(CARRY, right_foot=np.array([-3.2, 2]), left_foot=np.array([3, -1]), right_up=1.5)
+
+CLEAVE_HEAVY = [(0, HEAVY_LOADED, None), (2.5, HEAVY_SINK, "both"), (5, HEAVY_STEP, "in"), (7, HEAVY_APEX, "linear"),
+                (8.6, HEAVY_FALL, "in"), (10, HEAVY_IMPACT, "linear"), (11, HEAVY_CRUSH, "out"), (12.5, HEAVY_STUCK, "both"),
+                (16.5, HEAVY_STUCK, "linear"), (20, HEAVY_PRY, "both"), (24, HEAVY_CARRY, "both"), (27, SHOULDER_DIP, "both"),
+                (30, STAND, "both")]
+
+# Third cleave: the blade stands upright like a mast, a full turn of the body winds it, a hop throws it down.
+BRACE = dict(right_foot=np.array([-6.4, 9]), left_foot=np.array([5.4, -8]))
+HOP = dict(right_foot=np.array([-5, 5]), left_foot=np.array([4.6, -2]))
+SQUAT = dict(right_foot=np.array([-6.4, 5.5]), left_foot=np.array([5.4, -8]))
+
+FALL_LOADED = strike(STAND, **BRACE, lean=9, twist=50, tilt=-4, gaze=.85, shift=np.array([-.6, 2.4]), right_hand=(3.6, -3, -9),
+                     reach=2.5, tip=(-.16, -.96, .24), edge=(0, -.24, -.96))
+CHARGE_FALL = [(0, mix(HEAVY_STUCK, HEAVY_PRY, .5), None),
+               (3, strike(HEAVY_PRY, right_foot=np.array([-4, 1]), left_foot=np.array([4, 1]), lean=26, twist=4, shift=np.array([0, 3.4]), right_hand=(4, 7.4, -6),
+                          tip=(-.05, .24, -1), edge=(-.2, 1, .24)), "both"),
+               (6, strike(FALL_LOADED, lean=8, twist=16, right_hand=(3.6, 3, -9), tip=(-.1, -.75, -.65), edge=(0, .65, -.75)), "in"),
+               (9.5, strike(FALL_LOADED, lean=-3, twist=42, right_hand=(3.6, -5, -8.6), tip=(-.16, -.9, .4), edge=(0, -.4, -.9)), "both"),
+               (12, FALL_LOADED, "both")]
+
+FALL_SINK = strike(FALL_LOADED, lean=14, twist=58, shift=np.array([-.6, 2.4]), right_hand=(3.6, 1, -9), tip=(-.45, -.62, .64), edge=(-.6, -.4, -.7))
+# During the turn the blade trails behind the right shoulder.
+TRAIL = dict(right_hand=(2.5, .5, -9), reach=3, tip=(-.72, -.5, .48), edge=(-.55, -.1, -.83))
+WHIRL = strike(STAND, right_foot=np.array([-3.4, 3.5]), left_foot=np.array([3.4, -3.5]), lean=12, twist=30, gaze=.4, **TRAIL)
+FALL_RISE = strike(STAND, **HOP, lean=-2, twist=16, gaze=.5, lift=4.5, right_hand=(3.6, -6, -7.5), reach=2.5,
+                   tip=(-.3, -.6, .74), edge=(-.2, -.75, -.6), turn=-330)
+FALL_APEX = strike(STAND, **HOP, lean=-15, twist=2, gaze=.6, lift=8.5, right_hand=(4, -9, -2.6), reach=2,
+                   tip=(-.03, -.55, .84), edge=(0, -.84, -.55), turn=-360)
+FALL_DROP = strike(STAND, right_foot=np.array([-6, 4]), left_foot=np.array([5, -6]), lean=16, twist=-3, gaze=.6, lift=4, right_hand=(4, -4.5, -9), reach=3,
+                   tip=(0, -.8, -.6), edge=(0, .6, -.8), turn=-360)
+FALL_IMPACT = strike(STAND, **SQUAT, lean=44, twist=-6, gaze=.55, shift=np.array([0, -1.6]), right_hand=(4, 4.6, -8.6),
+                     tip=(.02, .14, -1), edge=(0, 1, .14), turn=-360)
+FALL_CRUSH = strike(FALL_IMPACT, right_foot=np.array([-7.4, 6.4]), left_foot=np.array([6.4, -8.8]), lean=53, shift=np.array([0, -1.2]),
+                    right_hand=(4, 4.6, -8.6), tip=(.02, .08, -1), edge=(0, 1, .08))
+FALL_STUCK = strike(FALL_CRUSH, lean=48, tip=(.02, .1, -1), edge=(0, 1, .1))
+FALL_PANT = strike(FALL_STUCK, lean=44, gaze=.3)
+FALL_PRY = strike(FALL_IMPACT, right_foot=np.array([-4.4, 6.4]), left_foot=np.array([3.4, -7]), lean=20, twist=4, shift=np.array([0, .8]),
+                  right_hand=(4, 6.6, -7), tip=(.02, .23, -1), edge=(-.2, 1, .23))
+
+CLEAVE_FALL = [(0, FALL_LOADED, None), (4, FALL_SINK, "both"), (6.5, pose(WHIRL, turn=-45), "in"),
+               (8.25, pose(WHIRL, turn=-130, right_up=2), "linear"), (9.75, pose(WHIRL, turn=-215, left_up=2), "linear"),
+               (11.25, pose(WHIRL, turn=-290), "linear"), (13.5, FALL_RISE, "linear"), (17, FALL_APEX, "out"), (18.6, FALL_DROP, "in"),
+               (20, FALL_IMPACT, "linear"), (21.5, FALL_CRUSH, "out"), (24, FALL_STUCK, "both"), (30, FALL_PANT, "both"),
+               (35, FALL_PRY, "both"), (40, pose(CARRY, turn=-360), "both"), (44, pose(SHOULDER_DIP, turn=-360), "both"),
+               (48, pose(STAND, turn=-360), "both")]
+
+
 def idle(t):
     b = wave(t, 60)
     return pose(GUARD, lean=GUARD["lean"] + 1.3 * b, twist=GUARD["twist"] + .8 * wave(t, 60, 1, .2),
@@ -369,7 +457,11 @@ ANIMATIONS = {
     "great_sword_idle": (idle, 60, 5, True),
     "great_sword_walk": (walk, 16, 1, True),
     "great_sword_charge": (strain(CHARGE), 72, CHARGE_FRAMES, "hold_on_last_frame"),
+    "great_sword_charge_heavy": (strain(CHARGE_HEAVY), 72, CHARGE_FRAMES, "hold_on_last_frame"),
+    "great_sword_charge_fall": (strain(CHARGE_FALL), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_cleave": (CLEAVE, 26, .25, "hold_on_last_frame"),
+    "great_sword_cleave_heavy": (CLEAVE_HEAVY, 30, .25, "hold_on_last_frame"),
+    "great_sword_cleave_fall": (CLEAVE_FALL, 48, .25, "hold_on_last_frame"),
     "great_sword_sweep": (SWEEP, 18, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
@@ -449,12 +541,12 @@ def follow(animation, previous, tick):
             turns[key] = [round(float(v), 2) + 0.0 for v in np.degrees(last)]
 
 
-def unwind(animation, tick):
+def unwind(animation, tick, turn):
     """A full turn is the same pose as none: go back to 0 there, so that a later fade does not spin backwards."""
     turns = animation["bones"]["body"]["rotation"]
     for key in list(turns):
         if float(key) * 20 >= tick:
-            turns[key] = [round(turns[key][0] - 360, 2), *turns[key][1:]]
+            turns[key] = [round(angle - full, 2) for angle, full in zip(turns[key], turn)]
     first = next(key for key in turns if float(key) * 20 >= tick)
     turns[first] = {"vector": turns[first], "easing": "constant"}
 
@@ -469,7 +561,9 @@ def main():
         if name == "great_sword_cleave":
             follow(animation, baked["great_sword_charge"], 12)
         if name.startswith("roll"):
-            unwind(animation, 9.5)
+            unwind(animation, 9.5, (360, 0, 0))
+        if name == "great_sword_cleave_fall":
+            unwind(animation, 18, (0, -360, 0))
         text = json.dumps({"format_version": "1.8.0", "animations": {name: animation}})
         # One line per bone channel.
         text = text.replace('"rotation": {', '\n      "rotation": {').replace('"position": {', '\n      "position": {')

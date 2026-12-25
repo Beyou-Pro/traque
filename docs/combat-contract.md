@@ -15,7 +15,7 @@
 
 # Attacks
 
-`combat/rules` holds every number (timings, damage, blade paths). This page says what the player gets.
+`combat/rules` holds every number (timings, damage, blade paths, forward steps). This page says what the player gets.
 All names, motions, sounds and shapes are original to Traque.
 
 ## Controls
@@ -34,6 +34,7 @@ All names, motions, sounds and shapes are original to Traque.
 
 - CHARGE: levels 1, 2, 3 after 12, 24, 36 ticks, back to 2 after 48, forced release at 70.
   The player cannot walk nor jump; the body turns with the view.
+- Main combo: cleave, heavy cleave, mountainfall (`combo` 0, 1, 2). Each can be charged. Then it starts over.
 - Any attack can be followed by a roll or another attack from its `cancelFrom` tick.
 - One swing hurts a given target once. Walls between the player and the target stop the hit.
 
@@ -45,6 +46,7 @@ It replaces the charge particles; the chimes stay. In first person, a few motes 
 
 ## Animation ids (`traque:`)
 
-`great_sword_charge` (12 ticks then holds), `great_sword_cleave` (26), `great_sword_sweep` (18).
+`great_sword_charge` (12 ticks then holds), `great_sword_charge_heavy`, `great_sword_charge_fall` (same, combo 1 and 2),
+`great_sword_cleave` (26), `great_sword_cleave_heavy` (30), `great_sword_cleave_fall` (48), `great_sword_sweep` (18).
 
 - Training dummy: entity and item `traque:training_dummy`.
