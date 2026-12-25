@@ -15,9 +15,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.function.Supplier;
+
 final class TrainingDummyItem extends Item {
-    TrainingDummyItem(Properties properties) {
+    private final Supplier<? extends EntityType<? extends TrainingDummy>> dummies;
+
+    TrainingDummyItem(Supplier<? extends EntityType<? extends TrainingDummy>> dummies, Properties properties) {
         super(properties);
+        this.dummies = dummies;
     }
 
     /** Stands the dummy on the floor of the clicked space, facing the player. */
@@ -31,13 +36,13 @@ final class TrainingDummyItem extends Item {
             return InteractionResult.FAIL;
         }
         double x = space.getX() + 0.5, y = below.getY() + floor.max(Direction.Axis.Y), z = space.getZ() + 0.5;
-        var box = TrainingDummies.ENTITY.get().getDimensions().makeBoundingBox(x, y, z);
+        var box = dummies.get().getDimensions().makeBoundingBox(x, y, z);
         if (!level.noCollision(null, box) || !level.getEntities(null, box).isEmpty()) {
             return InteractionResult.FAIL;
         }
         ItemStack stack = context.getItemInHand();
         if (level instanceof ServerLevel server) {
-            var dummy = TrainingDummies.ENTITY.get().create(server,
+            var dummy = dummies.get().create(server,
                     EntityType.createDefaultStackConfig(server, stack, context.getPlayer()),
                     space, MobSpawnType.SPAWN_EGG, false, false);
             if (dummy == null) {

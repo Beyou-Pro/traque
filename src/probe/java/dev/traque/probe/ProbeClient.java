@@ -2,8 +2,10 @@ package dev.traque.probe;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.traque.Traque;
+import dev.traque.beast.rules.SparringMove;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
+import dev.traque.dummy.SparringDummy;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -46,13 +48,19 @@ final class ProbeClient {
             // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
-            Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
+            Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED,
+            // Wakes the sparring dummy, then guards its first blow
+            Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN);
+    /** One whole pattern. */
+    private static final List<SparringMove> EXPECTED_MOVES = SparringMove.PATTERN;
     private static final int MOMENT = 4;
     /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; kick; mountainfall; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
             List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 874f, 856f, 846f, 841f, 811f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
+    private static final List<SparringMove> MOVES = new ArrayList<>();
+    private static SparringMove lastMove;
     private static boolean gateOpened;
     private static int together, sinceChange;
     private static Vec3 rollFrom, chargedFrom;
@@ -71,11 +79,11 @@ final class ProbeClient {
         if (ROLE.equals("hunter")) pressKeys();
         follow(mc, hunter);
         if (!ROLE.equals("watcher")) return;
-        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && gateOpened && sinceChange > 20) {
+        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && MOVES.equals(EXPECTED_MOVES) && lastMove == null && gateOpened && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
-        } else if (together > 1050) {
-            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, gate opened: {}", SEEN, HEALTH, gateOpened);
+        } else if (together > 1700) {
+            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, moves {}, gate opened: {}", SEEN, HEALTH, MOVES, gateOpened);
             mc.stop();
         }
     }
@@ -162,7 +170,46 @@ final class ProbeClient {
             case 903 -> options.keyRight.setDown(true);
             case 905 -> press(GLFW.GLFW_KEY_LEFT_ALT);
             case 909 -> options.keyRight.setDown(false);
+            case 1000 -> mouse(0, true);
+            case 1001 -> mouse(0, false);
             default -> {}
+        }
+    }
+
+    private static void spar(Minecraft mc, AbstractClientPlayer hunter, SparringDummy dummy) {
+        var move = dummy.move();
+        int ticks = (int) dummy.moveTicks(0);
+        if (move != lastMove) {
+            lastMove = move;
+            if (move != null) MOVES.add(move);
+            Traque.LOGGER.info("PROBE {} sees the dummy play {} at tick {}, game time {}", ROLE, move, ticks, mc.level.getGameTime());
+        }
+        if (move != null && (ticks == 12 || ticks == move.move().hitsFrom() - 1 || ticks == move.move().hitsTo() + 2)) {
+            Screenshot.grab(mc.gameDirectory, ROLE + "-dummy-" + MOVES.size() + "-" + move + "-" + ticks + ".png", mc.getMainRenderTarget(), text -> {});
+        }
+        if (!ROLE.equals("hunter") || move == null) return;
+        // The blows before this one pushed the hunter away: it walks back.
+        if (move == SparringMove.CRUSH) {
+            if (ticks == 1) Traque.LOGGER.info("PROBE hunter pushed {} blocks away", hunter.distanceTo(dummy));
+            mc.options.keyUp.setDown(ticks < 36 && hunter.distanceTo(dummy) > 2.5);
+            if (ticks == 44) {
+                check(hunter.isAlive() && hunter.getHealth() <= 10, "crushed, still alive: " + hunter.getHealth());
+            }
+        }
+        if (MOVES.size() == 1) {
+            switch (ticks) {
+                case 21 -> key(GLFW.GLFW_KEY_R, true);
+                case 30 -> {
+                    check(Combat.get(mc.player).opening() > 0, "perfect guard against the dummy");
+                    check(hunter.getHealth() == hunter.getMaxHealth(), "not hurt behind the guard");
+                }
+                case 38 -> key(GLFW.GLFW_KEY_R, false);
+                default -> {}
+            }
+        } else if (MOVES.size() == 2 && ticks == 30) {
+            check(hunter.getHealth() < hunter.getMaxHealth(), "hurt without a guard");
+        } else if (MOVES.size() == 2 && ticks == 10) {
+            check(mc.crosshairPickEntity == dummy, "aims at the dummy: " + mc.crosshairPickEntity);
         }
     }
 
@@ -211,6 +258,8 @@ final class ProbeClient {
             gateOpened = true;
             Traque.LOGGER.info("PROBE {} sees the gate open", ROLE);
         }
+        mc.level.getEntitiesOfClass(SparringDummy.class, hunter.getBoundingBox().inflate(8), dummy -> true)
+                .stream().findFirst().ifPresent(dummy -> spar(mc, hunter, dummy));
         Stance stance = Combat.get(hunter).stance();
         if (SEEN.isEmpty() || SEEN.getLast() != stance) {
             if (!SEEN.isEmpty() && sinceChange <= MOMENT && (SEEN.getLast() == Stance.DRAWN || SEEN.getLast() == Stance.CHARGING)) {

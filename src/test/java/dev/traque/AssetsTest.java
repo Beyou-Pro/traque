@@ -18,7 +18,7 @@ class AssetsTest {
     private static final String ROOT = "/assets/traque/";
 
     @ParameterizedTest
-    @ValueSource(strings = {"hunters_greatsword", "hunters_greatsword_on_back"})
+    @ValueSource(strings = {"hunters_greatsword", "hunters_greatsword_on_back", "training_dummy", "sparring_dummy"})
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
         if (model.has("textures")) {

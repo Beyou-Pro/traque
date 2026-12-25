@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -27,7 +28,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** A target that never moves nor dies, and tells hunters how hard they hit. */
-public final class TrainingDummy extends LivingEntity {
+public class TrainingDummy extends LivingEntity {
     private HitSeries series = new HitSeries();
     private UUID lastAttacker;
 
@@ -97,6 +98,10 @@ public final class TrainingDummy extends LivingEntity {
 
     // Pick up
 
+    protected Item item() {
+        return TrainingDummies.ITEM.get();
+    }
+
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()
@@ -112,7 +117,7 @@ public final class TrainingDummy extends LivingEntity {
     }
 
     private ItemStack asItem() {
-        var stack = new ItemStack(TrainingDummies.ITEM.get());
+        var stack = new ItemStack(item());
         if (hasCustomName()) {
             stack.set(DataComponents.CUSTOM_NAME, getCustomName());
         }
@@ -121,7 +126,7 @@ public final class TrainingDummy extends LivingEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(TrainingDummies.ITEM.get());
+        return new ItemStack(item());
     }
 
     // Never moves

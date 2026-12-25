@@ -32,7 +32,7 @@ import java.util.List;
 public final class DummyGameTests {
     private static final BlockPos PLAYER = new BlockPos(4, 2, 2), DUMMY = new BlockPos(4, 2, 4);
 
-    private static InteractionResult useItem(GameTestHelper helper, TestHunter hunter, BlockPos floor) {
+    static InteractionResult useItem(GameTestHelper helper, TestHunter hunter, BlockPos floor) {
         var block = helper.absolutePos(floor);
         var top = new BlockHitResult(block.getCenter().add(0, 0.5, 0), Direction.UP, block, false);
         return hunter.player.gameMode.useItemOn(hunter.player, helper.getLevel(),

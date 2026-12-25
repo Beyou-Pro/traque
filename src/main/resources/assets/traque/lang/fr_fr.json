@@ -1,6 +1,8 @@
 {
+  "entity.traque.sparring_dummy": "Mannequin de combat",
   "entity.traque.training_dummy": "Mannequin d'entraînement",
   "item.traque.hunters_greatsword": "Grande épée du chasseur",
+  "item.traque.sparring_dummy": "Mannequin de combat",
   "item.traque.training_dummy": "Mannequin d'entraînement",
   "key.categories.traque": "Traque",
   "key.traque.guard": "Garde",

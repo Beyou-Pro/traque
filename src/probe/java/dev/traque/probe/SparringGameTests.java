@@ -1,0 +1,473 @@
+package dev.traque.probe;
+
+import dev.traque.Traque;
+import dev.traque.beast.rules.BeastMove;
+import dev.traque.beast.rules.SparringMove;
+import dev.traque.combat.Combat;
+import dev.traque.combat.Rolls;
+import dev.traque.combat.rules.CombatAction;
+import dev.traque.combat.rules.CombatRules;
+import dev.traque.combat.rules.Stance;
+import dev.traque.dummy.SparringChanged;
+import dev.traque.dummy.SparringDummy;
+import dev.traque.dummy.TrainingDummies;
+import dev.traque.net.RollRequest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** The dummy that hits back. Each test plays the ticks itself, in the order of the server: dummy, then player. */
+@GameTestHolder(Traque.ID)
+@PrefixGameTestTemplate(false)
+public final class SparringGameTests {
+    private static final Vec3 DUMMY = new Vec3(4.5, 2, 5);
+    private static final BlockPos HUNTER = new BlockPos(4, 2, 2);
+
+    /** A hunter in front of the dummy, 2.2 blocks away. They face each other. */
+    private static final class Fight {
+        final GameTestHelper helper;
+        final TestHunter hunter;
+        final SparringDummy dummy;
+
+        Fight(GameTestHelper helper) {
+            this.helper = helper;
+            hunter = TestHunter.drawn(helper, HUNTER);
+            place(4.5, 2.8);
+            // Too hungry to heal, so that every loss of health can be read.
+            hunter.player.getFoodData().setFoodLevel(10);
+            dummy = spawn(helper);
+        }
+
+        void place(double x, double z) {
+            var at = helper.absoluteVec(new Vec3(x, 2, z));
+            hunter.player.setPos(at.x, at.y, at.z);
+        }
+
+        Fight wake() {
+            dummy.hurt(hunter.player.damageSources().playerAttack(hunter.player), 1);
+            helper.assertTrue(dummy.isAwake(), "must wake up");
+            return this;
+        }
+
+        void tick() {
+            dummy.tick();
+            Rolls.push(hunter.player);
+            hunter.fight(1);
+        }
+
+        void ticks(int count) {
+            for (int i = 0; i < count; i++) tick();
+        }
+
+        /** Until the dummy has just played this tick of this attack, before the player's own tick. */
+        void until(SparringMove move, int tick) {
+            for (int i = 0; i < 1000; i++) {
+                if (dummy.move() == move && dummy.moveTicks(0) >= tick) return;
+                tick();
+            }
+            helper.fail("never reached tick " + tick + " of " + move);
+        }
+
+        /** The health this attack takes, from now to its end. */
+        float loss(SparringMove move) {
+            hunter.player.setHealth(hunter.player.getMaxHealth());
+            hunter.player.invulnerableTime = 0;
+            while (dummy.move() == move) tick();
+            return hunter.player.getMaxHealth() - hunter.player.getHealth();
+        }
+
+        void roll(double x, double z) {
+            Rolls.answer(hunter.player, new RollRequest((float) x, (float) z));
+            helper.assertValueEqual(hunter.stance(), Stance.ROLLING, "stance");
+        }
+
+        void end() {
+            dummy.discard();
+            hunter.leave();
+        }
+    }
+
+    private static SparringDummy spawn(GameTestHelper helper) {
+        var dummy = TrainingDummies.SPARRING.get().create(helper.getLevel());
+        var at = helper.absoluteVec(DUMMY);
+        dummy.moveTo(at.x, at.y, at.z, 180, 0);
+        helper.getLevel().addFreshEntity(dummy);
+        return dummy;
+    }
+
+    // Behaviour
+
+    @GameTest(template = "room")
+    public static void sleepsUntilAPlayerHurtsIt(GameTestHelper helper) {
+        var fight = new Fight(helper);
+        var pig = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(1.5, 2, 1.5));
+        fight.dummy.hurt(fight.dummy.damageSources().mobAttack(pig), 3);
+        fight.dummy.invulnerableTime = 0;
+        fight.dummy.hurt(fight.hunter.player.damageSources().playerAttack(fight.hunter.player), 0);
+        fight.ticks(100);
+        helper.assertFalse(fight.dummy.isAwake(), "must sleep");
+        fight.hunter.player.setGameMode(GameType.CREATIVE);
+        fight.wake();
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void repeatsItsPatternOnTime(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        var player = fight.hunter.player;
+        List<String> seen = new ArrayList<>(), expected = new ArrayList<>();
+        int start = 0;
+        for (int step = 0; step < 7; step++) {
+            var move = SparringMove.at(step);
+            start += SparringMove.REST_TICKS;
+            // The spin comes from behind and passes in front in its third tick.
+            int hit = move.move().hitsFrom() + (move == SparringMove.SPIN ? 2 : 0);
+            expected.add(move + " at " + start);
+            expected.add(move.move().damage() + " at " + (start + hit));
+            start += move.move().ticks();
+        }
+        SparringMove last = null;
+        for (int tick = 1; tick < start; tick++) {
+            fight.place(4.5, 2.8);
+            player.setHealth(20);
+            player.invulnerableTime = 0;
+            fight.dummy.tick();
+            if (fight.dummy.move() != last) {
+                last = fight.dummy.move();
+                if (last != null) seen.add(last + " at " + tick);
+            }
+            if (player.getHealth() < 20) seen.add(20 - player.getHealth() + " at " + tick);
+            fight.hunter.ticks(1);
+        }
+        helper.assertValueEqual(seen, expected, "attacks and blows");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void turnsSlowlyThenNoLonger(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.until(SparringMove.SLAM, 0);
+        fight.place(6.7, 5);
+        float last = fight.dummy.getYRot();
+        for (int tick = 1; tick <= SparringMove.SLAM.move().ticks(); tick++) {
+            fight.dummy.tick();
+            float yaw = fight.dummy.getYRot();
+            float turned = Math.abs(Mth.degreesDifference(last, yaw));
+            boolean free = tick >= 1 && tick <= 15;
+            helper.assertTrue(Math.abs(turned - (free ? 6 : 0)) < 0.01, "turned by " + turned + " at " + tick);
+            helper.assertValueEqual(fight.dummy.yBodyRot, yaw, "body");
+            last = yaw;
+            // Right behind it, once it cannot follow any more.
+            if (tick == SparringMove.SLAM.move().lockFrom() - 1) fight.place(2.3, 5);
+        }
+        helper.assertValueEqual(fight.hunter.player.getHealth(), 20f, "health of who stepped aside");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void fallsAsleepWithoutATarget(GameTestHelper helper) {
+        for (String reason : List.of("spectator", "dead", "gone")) {
+            var fight = new Fight(helper).wake();
+            fight.until(SparringMove.SLAM, 20);
+            switch (reason) {
+                case "spectator" -> fight.hunter.player.setGameMode(GameType.SPECTATOR);
+                case "dead" -> fight.hunter.player.setHealth(0);
+                default -> fight.hunter.leave();
+            }
+            for (int tick = 21; tick < SparringMove.SLAM.move().ticks(); tick++) {
+                fight.dummy.tick();
+                helper.assertTrue(fight.dummy.move() == SparringMove.SLAM, "must finish its move: " + reason);
+            }
+            fight.dummy.tick();
+            fight.dummy.tick();
+            helper.assertFalse(fight.dummy.isAwake(), "must sleep: " + reason);
+            helper.assertTrue(fight.dummy.move() == null, "no more attack: " + reason);
+            fight.dummy.discard();
+            if (!reason.equals("gone")) fight.hunter.leave();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void givesUpOnWhoStaysFar(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.place(4.5, -5.5);
+        for (int i = 0; i < 59; i++) fight.dummy.tick();
+        fight.place(4.5, -4.5);
+        fight.dummy.tick();
+        fight.place(4.5, -5.5);
+        // The first attack ends at tick 70, the second one at tick 140. By then it has waited for 80 ticks.
+        for (int i = 61; i <= 140; i++) {
+            helper.assertTrue(fight.dummy.isAwake(), "asleep at " + i);
+            fight.dummy.tick();
+        }
+        fight.dummy.tick();
+        helper.assertFalse(fight.dummy.isAwake(), "must sleep");
+        fight.place(4.5, 2.8);
+        fight.wake().until(SparringMove.SLAM, 1);
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void keepsItsTarget(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        var other = new TestHunter(helper, new BlockPos(1, 2, 5));
+        fight.dummy.invulnerableTime = 0;
+        fight.dummy.hurt(other.player.damageSources().playerAttack(other.player), 5);
+        fight.ticks(20);
+        helper.assertTrue(Math.abs(Mth.degreesDifference(fight.dummy.getYRot(), 180)) < 1, "still faces the first hunter");
+        other.leave();
+        fight.end();
+        helper.succeed();
+    }
+
+    // Defence
+
+    @GameTest(template = "room")
+    public static void guardStopsAllButTheCrush(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        for (var move : List.of(SparringMove.SLAM, SparringMove.SPIN)) {
+            fight.until(move, 10);
+            fight.place(4.5, 2.8);
+            helper.assertTrue(fight.hunter.asks(CombatAction.GUARD), "must guard");
+            helper.assertValueEqual(fight.loss(move), 0f, "health lost to " + move);
+            float cost = 100 - Combat.get(fight.hunter.player).stamina();
+            helper.assertValueEqual(cost, Math.max(10, move.move().damage() * 3), "stamina, paid once");
+            helper.assertTrue(fight.hunter.asks(CombatAction.LOWER), "must lower the guard");
+            fight.ticks(20);
+        }
+        fight.until(SparringMove.CRUSH, 10);
+        fight.place(4.5, 2.8);
+        helper.assertTrue(fight.hunter.asks(CombatAction.GUARD), "must guard");
+        helper.assertValueEqual(fight.loss(SparringMove.CRUSH), 12f, "health lost to the crush");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void perfectGuardOpensTheMountainfall(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.until(SparringMove.SLAM, SparringMove.SLAM.move().hitsFrom() - 3);
+        fight.hunter.asks(CombatAction.GUARD);
+        fight.ticks(4);
+        helper.assertTrue(Combat.get(fight.hunter.player).opening() > 0, "must open");
+        helper.assertValueEqual(Combat.get(fight.hunter.player).stamina(), 100f, "stamina");
+        helper.assertTrue(fight.hunter.asks(CombatAction.PRIMARY), "must charge");
+        helper.assertValueEqual(Combat.get(fight.hunter.player).combo(), 2, "step");
+        // The blow was stopped: leaving the guard at once does not make it hurt.
+        helper.assertValueEqual(fight.loss(SparringMove.SLAM), 0f, "health lost");
+        fight.end();
+        helper.succeed();
+    }
+
+    /** The first tick of the attack that hurts a hunter in front. */
+    private static int firstHit(SparringMove move) {
+        BeastMove rules = move.move();
+        int tick = 0;
+        while (!rules.hurts(tick, 0, 2.2, 0.3, 0, 1.8)) tick++;
+        return tick;
+    }
+
+    @GameTest(template = "room")
+    public static void rollsAvoidEveryAttack(GameTestHelper helper) {
+        for (var move : SparringMove.values()) {
+            for (Vec3 way : List.of(new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 0, 1))) {
+                var fight = new Fight(helper).wake();
+                fight.until(move, firstHit(move) - 4);
+                fight.place(4.5, 2.8);
+                fight.roll(way.x, way.z);
+                helper.assertValueEqual(fight.loss(move), 0f, "health lost to " + move + " rolling to " + way);
+                fight.end();
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Without leaving the zone, only the safe part of the roll counts. */
+    @GameTest(template = "room")
+    public static void aBadlyTimedRollDoesNot(GameTestHelper helper) {
+        for (var move : SparringMove.values()) {
+            for (int early : new int[] {1, 4, 9}) {
+                var fight = new Fight(helper).wake();
+                fight.until(move, firstHit(move) - early);
+                fight.hunter.player.setHealth(20);
+                fight.hunter.player.invulnerableTime = 0;
+                fight.roll(1, 0);
+                while (fight.dummy.move() == move) {
+                    fight.place(4.5, 2.8);
+                    fight.dummy.tick();
+                    fight.hunter.ticks(1);
+                }
+                float expected = early == 4 ? 0 : move.move().damage();
+                helper.assertValueEqual(20 - fight.hunter.player.getHealth(), expected,
+                        "health lost to " + move + " rolling " + early + " ticks before");
+                fight.end();
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void shoulderHalvesTheBlow(GameTestHelper helper) {
+        for (var move : SparringMove.values()) {
+            var fight = new Fight(helper).wake();
+            fight.until(move, firstHit(move) - 5);
+            fight.place(4.5, 2.8);
+            fight.hunter.asks(CombatAction.PRIMARY);
+            fight.hunter.asks(CombatAction.SECONDARY);
+            helper.assertValueEqual(fight.hunter.stance(), Stance.TACKLING, "stance");
+            // Like the guard, the shoulder does nothing against a crushing blow.
+            float expected = move.move().damage() * (move.move().crushing() ? 1 : CombatRules.BRACED_DAMAGE);
+            helper.assertValueEqual(fight.loss(move), expected, "health lost to " + move);
+            fight.end();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void bodyStopsATackle(GameTestHelper helper) {
+        var fight = new Fight(helper);
+        fight.place(4.5, 3.4);
+        fight.hunter.asks(CombatAction.PRIMARY);
+        fight.hunter.asks(CombatAction.SECONDARY);
+        fight.hunter.fight(12);
+        double gap = fight.dummy.getZ() - 0.6 - fight.hunter.player.getZ() - 0.3;
+        helper.assertTrue(gap > -0.01 && gap < 0.3, "stopped " + gap + " blocks before it");
+        helper.assertValueEqual(fight.dummy.series().hits(), 1, "hits");
+        fight.end();
+        helper.succeed();
+    }
+
+    // Blows
+
+    @GameTest(template = "room")
+    public static void neverKills(GameTestHelper helper) {
+        for (float health : new float[] {20, 5, 1.5f, 1}) {
+            for (float absorption : new float[] {0, 4}) {
+                var fight = new Fight(helper).wake();
+                var player = fight.hunter.player;
+                fight.until(SparringMove.CRUSH, 30);
+                fight.place(4.5, 2.8);
+                player.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(absorption);
+                player.setAbsorptionAmount(absorption);
+                player.setHealth(health);
+                player.invulnerableTime = 0;
+                while (fight.dummy.move() == SparringMove.CRUSH) fight.tick();
+                String when = " with " + health + " and " + absorption;
+                helper.assertValueEqual(player.getHealth(), Math.max(1, health - 12 + absorption), "health" + when);
+                helper.assertValueEqual(player.getAbsorptionAmount(), 0f, "absorption" + when);
+                fight.end();
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void armourProtects(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.hunter.player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        fight.until(SparringMove.SLAM, 1);
+        float loss = fight.loss(SparringMove.SLAM);
+        helper.assertTrue(loss > 3 && loss < 6, "lost " + loss);
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void creativePlayersAreNotHurt(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.hunter.player.setGameMode(GameType.CREATIVE);
+        fight.until(SparringMove.SLAM, 1);
+        helper.assertValueEqual(fight.loss(SparringMove.SLAM), 0f, "health lost");
+        helper.assertTrue(fight.dummy.isAwake(), "still aims at them");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void wallsStopTheBlows(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.place(4.5, 2.6);
+        for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(4, y, 3), Blocks.STONE);
+        fight.until(SparringMove.SLAM, 1);
+        helper.assertValueEqual(fight.loss(SparringMove.SLAM), 0f, "health lost behind a wall");
+        for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(4, y, 3), Blocks.AIR);
+        fight.until(SparringMove.SLAM, 1);
+        helper.assertValueEqual(fight.loss(SparringMove.SLAM), 6f, "health lost without it");
+        fight.end();
+        helper.succeed();
+    }
+
+    // World
+
+    @GameTest(template = "room")
+    public static void isPlacedAndPickedUp(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, HUNTER);
+        var player = hunter.player;
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TrainingDummies.SPARRING_ITEM.get()));
+        helper.assertTrue(DummyGameTests.useItem(helper, hunter, new BlockPos(4, 1, 5)).consumesAction(), "must place");
+        SparringDummy dummy = null;
+        for (Entity entity : helper.getLevel().getAllEntities()) {
+            if (entity instanceof SparringDummy found && found.distanceTo(player) < 5) dummy = found;
+        }
+        helper.assertTrue(dummy != null, "must stand there");
+        helper.assertTrue(Math.abs(Mth.degreesDifference(dummy.getYRot(), 180)) < 0.01, "faces the player");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "item used");
+        player.setShiftKeyDown(true);
+        player.interactOn(dummy, InteractionHand.MAIN_HAND);
+        helper.assertTrue(dummy.isRemoved(), "must be picked up");
+        helper.assertTrue(player.getMainHandItem().is(TrainingDummies.SPARRING_ITEM.get()), "item");
+        hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void sleepsAfterAReload(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.until(SparringMove.SLAM, 20);
+        var saved = new CompoundTag();
+        helper.assertTrue(fight.dummy.save(saved), "must be saved");
+        fight.dummy.discard();
+        var again = (SparringDummy) EntityType.loadEntityRecursive(saved, helper.getLevel(), entity -> entity);
+        helper.getLevel().addFreshEntity(again);
+        helper.assertFalse(again.isAwake(), "must sleep");
+        helper.assertValueEqual(again.position(), helper.absoluteVec(DUMMY), "position");
+        again.discard();
+        fight.hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void newcomersLearnTheCurrentTick(GameTestHelper helper) {
+        var fight = new Fight(helper);
+        fight.hunter.packets();
+        fight.dummy.startSeenByPlayer(fight.hunter.player);
+        helper.assertValueEqual(fight.hunter.packets(), 0, "packets about a sleeping dummy");
+        fight.wake().until(SparringMove.SLAM, 13);
+        fight.hunter.packets();
+        fight.dummy.startSeenByPlayer(fight.hunter.player);
+        helper.assertValueEqual(fight.hunter.payloads(SparringChanged.class),
+                List.of(new SparringChanged(fight.dummy.getId(), true, SparringMove.SLAM, 13)), "messages");
+        fight.end();
+        helper.succeed();
+    }
+}

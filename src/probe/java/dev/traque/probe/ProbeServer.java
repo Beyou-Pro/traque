@@ -3,6 +3,8 @@ package dev.traque.probe;
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
+import dev.traque.dummy.SparringDummy;
+import dev.traque.dummy.TrainingDummies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -23,10 +25,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Puts the armed hunter side-on, in front of the watcher, then gives it a golem to hit and a gate to open. */
+/** Puts the armed hunter side-on, in front of the watcher, then gives it a golem to hit, a gate to open and a sparring dummy. */
 @EventBusSubscriber(modid = Traque.ID)
 final class ProbeServer {
     private static IronGolem golem;
+    private static SparringDummy dummy;
     private static int golemTicks;
     private static boolean kicked, lowered, struck;
 
@@ -66,6 +69,11 @@ final class ProbeServer {
             golem.discard();
             level.setBlockAndUpdate(gateInFrontOf(player),
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
+        }
+        if (dummy == null && golemTicks > 800 && state.stance() == Stance.SHEATHED) {
+            dummy = TrainingDummies.SPARRING.get().create(level);
+            dummy.moveTo(player.getX() - 2.3, player.getY(), player.getZ(), -90, 0);
+            level.addFreshEntity(dummy);
         }
         kicked |= state.stance() == Stance.KICKING;
         // The guard after the kick starts anew, so wait for the one after it.

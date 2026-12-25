@@ -116,6 +116,12 @@ final class TestHunter {
                 && custom.payload().type().id().getNamespace().equals(Traque.ID)).count();
     }
 
+    /** The Traque packets of this kind sent to this player since the last call. */
+    <T> List<T> payloads(Class<T> kind) {
+        return sent().stream().filter(sent -> sent instanceof ClientboundCustomPayloadPacket)
+                .map(sent -> ((ClientboundCustomPayloadPacket) sent).payload()).filter(kind::isInstance).map(kind::cast).toList();
+    }
+
     /** The action bar lines sent to this player since the last call. */
     List<Component> actionBar() {
         return sent().stream().filter(sent -> sent instanceof ClientboundSystemChatPacket chat && chat.overlay())

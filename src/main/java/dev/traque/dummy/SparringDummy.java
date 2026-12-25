@@ -1,0 +1,255 @@
+package dev.traque.dummy;
+
+import dev.traque.Traque;
+import dev.traque.beast.rules.BeastMove;
+import dev.traque.beast.rules.SparringMove;
+import dev.traque.combat.Combat;
+import dev.traque.combat.rules.CombatRules;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+
+/** A training dummy that hits back, always with the same attacks. Asleep until a player hits it. */
+public final class SparringDummy extends TrainingDummy {
+    public static final ResourceKey<DamageType> BLOW = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("sparring"));
+    public static final ResourceKey<DamageType> CRUSHING = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("crushing"));
+
+    private static final float TURN_PER_TICK = 6;
+    private static final double GIVE_UP_DISTANCE = 10;
+    private static final int GIVE_UP_TICKS = 60;
+    /** Where the blows come from. A wall below this height does not stop them. */
+    private static final double SHOULDER_HEIGHT = 1.4;
+
+    private boolean awake;
+    @Nullable
+    private SparringMove move;
+    /** Since the attack began, or since the last one ended. */
+    private int moveTicks;
+
+    // Server only
+    private ServerPlayer target;
+    private int step, farTicks;
+    private final IntSet touched = new IntOpenHashSet();
+
+    public SparringDummy(EntityType<? extends SparringDummy> type, Level level) {
+        super(type, level);
+    }
+
+    /** The current attack, or null at rest or asleep. */
+    @Nullable
+    public SparringMove move() {
+        return move;
+    }
+
+    /** Ticks since the current attack began, 0 without one. */
+    public float moveTicks(float partialTick) {
+        return move == null ? 0 : moveTicks + partialTick;
+    }
+
+    public boolean isAwake() {
+        return awake;
+    }
+
+    @Override
+    protected Item item() {
+        return TrainingDummies.SPARRING_ITEM.get();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (awake) {
+            if (level().isClientSide) {
+                if (move != null && ++moveTicks >= move.move().ticks()) {
+                    rest();
+                }
+            } else {
+                fight();
+            }
+        }
+    }
+
+    // Attacks
+
+    /** An attack always goes to its end, even when there is nobody left to aim at. */
+    private void fight() {
+        boolean lost = hasLostTarget();
+        if (lost && move == null) {
+            sleep();
+            return;
+        }
+        moveTicks++;
+        if (move == null) {
+            turn();
+            if (moveTicks >= SparringMove.REST_TICKS) {
+                begin(SparringMove.at(step++));
+            }
+            return;
+        }
+        BeastMove rules = move.move();
+        if (moveTicks >= rules.ticks()) {
+            rest();
+            return;
+        }
+        if (moveTicks < rules.lockFrom() && !lost) {
+            turn();
+        }
+        if (moveTicks == rules.hitsFrom()) {
+            playSound(landingSound(move), 1, move == SparringMove.SPIN ? 0.5f : 0.8f);
+        }
+        if (rules.isHitting(moveTicks)) {
+            strike(rules);
+        }
+    }
+
+    private boolean hasLostTarget() {
+        if (target == null || !target.isAlive() || target.isRemoved() || target.isSpectator() || target.level() != level()) {
+            return true;
+        }
+        farTicks = distanceToSqr(target) > GIVE_UP_DISTANCE * GIVE_UP_DISTANCE ? farTicks + 1 : 0;
+        return farTicks >= GIVE_UP_TICKS;
+    }
+
+    private void begin(SparringMove next) {
+        move = next;
+        moveTicks = 0;
+        touched.clear();
+        switch (next) {
+            case SLAM -> playSound(SoundEvents.BARREL_OPEN, 1, 0.6f);
+            case SPIN -> playSound(SoundEvents.CHAIN_PLACE, 1.2f, 0.6f);
+            case CRUSH -> playSound(SoundEvents.RAID_HORN.value(), 1, 0.7f);
+        }
+        tellClients();
+    }
+
+    private static SoundEvent landingSound(SparringMove move) {
+        return switch (move) {
+            case SLAM -> SoundEvents.MACE_SMASH_GROUND;
+            case SPIN -> SoundEvents.PLAYER_ATTACK_SWEEP;
+            case CRUSH -> SoundEvents.MACE_SMASH_GROUND_HEAVY;
+        };
+    }
+
+    /** Clients do the same by themselves at the end of an attack. */
+    private void rest() {
+        move = null;
+        moveTicks = 0;
+    }
+
+    private void wake(ServerPlayer player) {
+        awake = true;
+        target = player;
+        step = 0;
+        farTicks = 0;
+        rest();
+        tellClients();
+    }
+
+    private void sleep() {
+        awake = false;
+        target = null;
+        rest();
+        tellClients();
+    }
+
+    private void turn() {
+        double x = target.getX() - getX(), z = target.getZ() - getZ();
+        if (x * x + z * z > 1e-4) {
+            float wanted = (float) Math.toDegrees(Math.atan2(-x, z));
+            setYRot(Mth.approachDegrees(getYRot(), wanted, TURN_PER_TICK));
+            setYHeadRot(getYRot());
+            setYBodyRot(getYRot());
+        }
+    }
+
+    /** The whole dummy turns at once, on both sides. */
+    @Override
+    protected float tickHeadTurn(float yaw, float animStep) {
+        yBodyRot = getYRot();
+        return animStep;
+    }
+
+    private void strike(BeastMove rules) {
+        double sin = Math.sin(getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(getYRot() * Mth.DEG_TO_RAD);
+        for (Player player : level().players()) {
+            double x = player.getX() - getX(), z = player.getZ() - getZ(), bottom = player.getY() - getY();
+            // A roll only avoids the blow while it is safe: this one can still hit a moment later.
+            if (!touched.contains(player.getId()) && player.isAlive() && !CombatRules.isInvulnerable(Combat.get(player))
+                    && rules.hurts(moveTicks, x * cos + z * sin, z * cos - x * sin, player.getBbWidth() / 2,
+                    bottom, bottom + player.getBbHeight()) && !isWallBefore(player)) {
+                touched.add(player.getId());
+                player.hurt(damageSources().source(rules.crushing() ? CRUSHING : BLOW, this), rules.damage());
+            }
+        }
+    }
+
+    private boolean isWallBefore(Player player) {
+        Vec3 shoulder = position().add(0, SHOULDER_HEIGHT, 0);
+        AABB box = player.getBoundingBox();
+        Vec3 chest = new Vec3(player.getX(), Mth.clamp(shoulder.y, box.minY, box.maxY), player.getZ());
+        return level().clip(new ClipContext(shoulder, chest, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getType() != HitResult.Type.MISS;
+    }
+
+    /** Training never kills. Called once armour and effects have been counted, absorption comes next. */
+    static void onBlow(LivingDamageEvent.Pre event) {
+        if (event.getSource().getEntity() instanceof SparringDummy) {
+            var player = event.getEntity();
+            float most = Math.max(0, player.getHealth() - 1) + player.getAbsorptionAmount();
+            event.setNewDamage(Math.min(event.getNewDamage(), most));
+        }
+    }
+
+    // Network
+
+    private SparringChanged message() {
+        return new SparringChanged(getId(), awake, move, moveTicks);
+    }
+
+    private void tellClients() {
+        PacketDistributor.sendToPlayersTrackingEntity(this, message());
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (awake) {
+            PacketDistributor.sendToPlayer(player, message());
+        }
+    }
+
+    /** Client side. */
+    void follow(SparringChanged message) {
+        awake = message.awake();
+        move = message.move();
+        moveTicks = message.ticks();
+    }
+
+    // Hits
+
+    @Override
+    public void onDamageTaken(DamageContainer hit) {
+        super.onDamageTaken(hit);
+        if (!awake && hit.getNewDamage() > 0 && hit.getSource().getEntity() instanceof ServerPlayer player) {
+            wake(player);
+        }
+    }
+}

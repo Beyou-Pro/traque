@@ -9,11 +9,16 @@ public final class DummyClient {
     private DummyClient() {}
 
     public static void install(IEventBus modBus) {
-        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
-                event.registerEntityRenderer(TrainingDummies.ENTITY.get(), TrainingDummyRenderer::new));
-        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
-                event.registerLayerDefinition(TrainingDummyModel.LAYER, TrainingDummyModel::createBodyLayer));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+            event.registerEntityRenderer(TrainingDummies.ENTITY.get(), TrainingDummyRenderer::new);
+            event.registerEntityRenderer(TrainingDummies.SPARRING.get(), SparringDummyRenderer::new);
+        });
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
+            event.registerLayerDefinition(TrainingDummyModel.LAYER, TrainingDummyModel::createBodyLayer);
+            event.registerLayerDefinition(SparringDummyModel.LAYER, SparringDummyModel::createBodyLayer);
+        });
         NeoForge.EVENT_BUS.addListener(DamageNumbers::onTick);
         NeoForge.EVENT_BUS.addListener(DamageNumbers::onRender);
+        NeoForge.EVENT_BUS.addListener(SparringMotion::onTick);
     }
 }
