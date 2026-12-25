@@ -27,7 +27,7 @@ public final class TraqueClient {
 
     @SubscribeEvent
     static void onRegisterKeys(RegisterKeyMappingsEvent event) {
-        event.register(ClientCombat.DRAW_KEY);
+        event.register(ClientCombat.SHEATHE_KEY);
         event.register(ClientRolls.ROLL_KEY);
     }
 

@@ -5,6 +5,7 @@ import dev.traque.combat.Combat;
 import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
+import dev.traque.combat.rules.Stance;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,11 +19,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 final class ClientActions {
     private static final int REMEMBERED_TICKS = 8;
+    /** Long enough for the answer of a slow server and the whole draw. */
+    private static final int REMEMBERED_WHILE_DRAWING = 40;
     /** Both clocks drift by a tick or two, so a chained action waits a little to not reach the server too early. */
-    private static final int REST_TICKS = 2;
+    static final int REST_TICKS = 2;
 
     private static CombatAction wanted;
     private static int remembered;
+    private static boolean askedToDraw;
     private static int rest;
 
     private static int unanswered;
@@ -36,6 +40,7 @@ final class ClientActions {
     static void want(CombatAction action) {
         wanted = action;
         remembered = REMEMBERED_TICKS;
+        askedToDraw = false;
     }
 
     static void pressLeft() {
@@ -98,6 +103,16 @@ final class ClientActions {
     private static boolean start(LocalPlayer player, CombatAction action) {
         if (action == CombatAction.ROLL) {
             return ClientRolls.tryRoll(player);
+        }
+        if (action == CombatAction.SHEATHE) {
+            return ClientCombat.trySheathe(player);
+        }
+        if (Combat.get(player).stance() == Stance.SHEATHED) {
+            if (action != CombatAction.SECONDARY && !askedToDraw && ClientCombat.tryDraw(player)) {
+                askedToDraw = true;
+                remembered = REMEMBERED_WHILE_DRAWING;
+            }
+            return false;
         }
         if (!ClientSwings.tryStart(player, action)) {
             return false;

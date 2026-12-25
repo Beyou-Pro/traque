@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** The hunter presses the real keys and mouse buttons for every move. The watcher checks that it sees all of it. */
@@ -30,14 +32,14 @@ final class ProbeClient {
     private static final String ROLE = System.getProperty("traque.probe", "");
     /** Without the stances that only last a moment between two others. */
     private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED,
-            // Drawn, then a tap
-            Stance.DRAWING, Stance.DRAWN, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            // Drawn by a click that stays down
+            Stance.DRAWING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Three cleaves in a row
             Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Right click
             Stance.SWEEPING, Stance.DRAWN,
-            // Sheathed, drawn again, a tap, a charge held too long, roll, sheathed
-            Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.DRAWN, Stance.CLEAVING, Stance.DRAWN,
+            // Sheathed, inventory, drawn by a tap, a charge held too long, roll, sheathed
+            Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
@@ -77,12 +79,11 @@ final class ProbeClient {
         var mc = Minecraft.getInstance();
         var options = mc.options;
         switch (together) {
-            case 100, 615, 645, 940 -> press(GLFW.GLFW_KEY_R);
             case 120 -> {
                 mc.setWindowActive(true);
                 mouse(0, true);
             }
-            case 126 -> mouse(0, false);
+            case 136 -> mouse(0, false);
             // Three cleaves in a row. The next click comes early and stays down.
             case 180 -> mouse(0, true);
             case 182 -> {
@@ -107,6 +108,15 @@ final class ProbeClient {
             }
             case 330 -> mouse(1, true);
             case 332 -> mouse(1, false);
+            case 615, 645, 940 -> press(GLFW.GLFW_KEY_E);
+            case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
+            case 650 -> {
+                var sheathe = Arrays.stream(options.keyMappings).filter(key -> key.getName().equals("key.traque.sheathe")).findFirst().get();
+                check(sheathe.getKey().equals(options.keyInventory.getKey()) && !sheathe.same(options.keyInventory)
+                        && !options.keyInventory.same(sheathe) && options.keyInventory.same(options.keyInventory), "no false key conflict");
+                check(mc.screen instanceof InventoryScreen, "the inventory opens with the weapon on the back");
+                mc.setScreen(null);
+            }
             case 660 -> mouse(0, true);
             case 661 -> mouse(0, false);
             // Held until the forced release: does not charge again.

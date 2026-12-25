@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The mouse while the weapon is out. Attacks start at once on this client, then follow the answer of the server. */
+/** The mouse with the weapon in hand. Attacks start at once on this client, then follow the answer of the server. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class ClientSwings {
     /** Blocks that open or switch without having a menu. */
@@ -41,13 +41,14 @@ public final class ClientSwings {
     @SubscribeEvent
     static void onBeforeTick(ClientTickEvent.Pre event) {
         var mc = Minecraft.getInstance();
-        if (!isWeaponOut(mc.player)) {
+        boolean weaponOut = isWeaponOut(mc.player);
+        if (!weaponOut && (mc.player == null || !Combat.canFight(mc.player))) {
             return;
         }
         if (ClientCombat.consumeAll(mc.options.keyAttack)) {
             ClientActions.pressLeft();
         }
-        if (!isAimingAtUsableBlock(mc) && ClientCombat.consumeAll(mc.options.keyUse)) {
+        if (weaponOut && !isAimingAtUsableBlock(mc) && ClientCombat.consumeAll(mc.options.keyUse)) {
             ClientActions.want(CombatAction.SECONDARY);
         }
     }

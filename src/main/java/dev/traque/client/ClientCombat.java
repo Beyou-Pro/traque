@@ -5,6 +5,7 @@ import dev.traque.Traque;
 import dev.traque.combat.Combat;
 import dev.traque.combat.Swings;
 import dev.traque.combat.rules.Attacks;
+import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
@@ -28,13 +29,20 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** Draw and sheathe on the client: the key, the local copy of the state, and what the stance forbids. */
+/** The sheathe key, the local copy of the state, and what the stance forbids. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class ClientCombat {
-    static final KeyMapping DRAW_KEY = new KeyMapping("key.traque.draw",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.traque");
+    /** On the same key as the inventory: one works with the weapon out, the other with the weapon on the back. */
+    static final KeyMapping SHEATHE_KEY = new KeyMapping("key.traque.sheathe",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, "key.categories.traque");
 
     private ClientCombat() {}
+
+    /** Sheathe and the inventory never answer at the same time, so they do not conflict. */
+    public static boolean shareOneKey(KeyMapping one, KeyMapping other) {
+        KeyMapping inventory = Minecraft.getInstance().options.keyInventory;
+        return one == SHEATHE_KEY && other == inventory || one == inventory && other == SHEATHE_KEY;
+    }
 
     static boolean consumeAll(KeyMapping key) {
         boolean pressed = false;
@@ -82,17 +90,35 @@ public final class ClientCombat {
         }
     }
 
+    /** Before the game reads its own keys, so that the inventory does not open while the weapon is out. */
     @SubscribeEvent
-    static void onClientTick(ClientTickEvent.Post event) {
-        var player = Minecraft.getInstance().player;
-        if (!consumeAll(DRAW_KEY) || player == null || !Combat.canFight(player)) {
-            return;
+    static void onBeforeTick(ClientTickEvent.Pre event) {
+        boolean sheathe = consumeAll(SHEATHE_KEY);
+        var mc = Minecraft.getInstance();
+        if (sheathe && mc.player != null && !isOnBack(mc.player)) {
+            ClientActions.want(CombatAction.SHEATHE);
+            if (mc.options.keyInventory.getKey().equals(SHEATHE_KEY.getKey())) {
+                consumeAll(mc.options.keyInventory);
+            }
         }
-        switch (Combat.get(player).stance()) {
-            case SHEATHED -> PacketDistributor.sendToServer(new DrawRequest(true));
-            case DRAWN -> PacketDistributor.sendToServer(new DrawRequest(false));
-            default -> {}
+    }
+
+    static boolean tryDraw(LocalPlayer player) {
+        if (!Combat.canFight(player)) {
+            return false;
         }
+        PacketDistributor.sendToServer(new DrawRequest(true));
+        return true;
+    }
+
+    static boolean trySheathe(LocalPlayer player) {
+        CombatState state = Combat.get(player);
+        // The attack that just ended here may last a tick or two more on the server, which would refuse.
+        if (state.stance() != Stance.DRAWN || state.ticks() < ClientActions.REST_TICKS) {
+            return false;
+        }
+        PacketDistributor.sendToServer(new DrawRequest(false));
+        return true;
     }
 
     /** Same clock as the server, so stamina needs no packet while it refills. */
@@ -132,7 +158,9 @@ public final class ClientCombat {
     @SubscribeEvent
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         var player = Minecraft.getInstance().player;
-        if (event.isAttack() && player != null && !CombatRules.canUseItems(Combat.get(player))) {
+        // On the back too: the left button draws, it never hits nor mines.
+        if (event.isAttack() && player != null
+                && (Combat.canFight(player) || !CombatRules.canUseItems(Combat.get(player)))) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }

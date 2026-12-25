@@ -22,13 +22,13 @@ All names, motions, sounds and shapes are original to Traque.
 
 | Input | Weapon on the back | Weapon out |
 |---|---|---|
-| Left mouse | Vanilla | Hold to charge, release to cleave. A tap is a level 0 cleave |
+| Left mouse | Draws; the click counts, and a held button charges as soon as the weapon is out | Hold to charge, release to cleave. A tap is a level 0 cleave |
 | Right mouse | Vanilla | Sweep. On a door, chest, button...: used as before |
-| R | Draws | Sheathes |
+| E | Inventory | Sheathes, the inventory does not open |
 | Left Alt | Roll | Roll |
 
 - A mouse button still held when a move can be followed starts the next one: holding is never "too early".
-- With any screen open the keys keep their vanilla meaning.
+- With any screen open the keys keep their vanilla meaning. Keys can be rebound (E: "Sheathe").
 
 ## Moves
 
