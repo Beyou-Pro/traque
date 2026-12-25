@@ -79,7 +79,7 @@ public final class ClientSwings {
             return false;
         }
         begin(player, next);
-        ClientActions.sent();
+        ClientActions.sent(next.stance());
         PacketDistributor.sendToServer(new AttackRequest(action, player.getYRot()));
         return true;
     }
@@ -113,7 +113,7 @@ public final class ClientSwings {
         }
         CombatState mine = Combat.get(player);
         CombatState real = message.state();
-        if (!message.accepted()) {
+        if (!message.accepted() || !ClientActions.wasPredicted(real.stance())) {
             if (mine.stance() != real.stance()) {
                 PlayerAnimations.stop(player);
             }

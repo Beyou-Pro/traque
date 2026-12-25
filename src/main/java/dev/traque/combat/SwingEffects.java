@@ -30,18 +30,24 @@ final class SwingEffects {
     }
 
     static void swing(ServerPlayer player, CombatState state) {
-        if (state.stance() == Stance.SWEEPING) {
-            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
-            return;
-        }
-        sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge() - 0.15f * state.combo());
-        if (Swings.isMountainfall(state)) {
-            sound(player, SoundEvents.MACE_SMASH_AIR, 0.6f, 0.7f);
+        switch (state.stance()) {
+            case CLEAVING -> {
+                sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge() - 0.15f * state.combo());
+                if (Swings.isMountainfall(state)) {
+                    sound(player, SoundEvents.MACE_SMASH_AIR, 0.6f, 0.7f);
+                }
+            }
+            case TACKLING -> sound(player, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.9f, 0.7f);
+            default -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
         }
     }
 
     static void impact(ServerPlayer player, Vec3 where, CombatState state) {
-        soundAt(player, where, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f + 0.1f * state.charge(), 0.9f - 0.12f * state.charge());
+        if (state.stance() == Stance.TACKLING) {
+            soundAt(player, where, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, 0.7f);
+        } else {
+            soundAt(player, where, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f + 0.1f * state.charge(), 0.9f - 0.12f * state.charge());
+        }
         if (Swings.isMountainfall(state)) {
             soundAt(player, where, SoundEvents.MACE_SMASH_GROUND, 0.5f + 0.15f * state.charge(), 0.8f);
         }

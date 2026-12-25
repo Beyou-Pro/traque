@@ -22,14 +22,15 @@ public final class PlayerAnimations {
     private static final ResourceLocation[] CLEAVES = {Traque.id("great_sword_cleave"),
             Traque.id("great_sword_cleave_heavy"), Traque.id("great_sword_cleave_fall")};
     private static final ResourceLocation SWEEP = Traque.id("great_sword_sweep");
+    private static final ResourceLocation TACKLE = Traque.id("great_sword_tackle");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
     private static final ResourceLocation COMBAT_LAYER = Traque.id("combat");
     private static final int COMBAT_PRIORITY = 1500;
     private static final int GUARD_FADE_TICKS = 4;
-    /** From the end of a move into the next charge. */
-    private static final int CHAIN_FADE_TICKS = 5;
+    /** From the end of a move into the next charge. The blade is behind after a tackle, so it has a longer way to go. */
+    private static final int CHAIN_FADE_TICKS = 5, TACKLE_FADE_TICKS = 8;
     private static final float WALKING_SPEED = 0.05f;
 
     private PlayerAnimations() {}
@@ -43,9 +44,10 @@ public final class PlayerAnimations {
         switch (state.stance()) {
             case DRAWING -> play(player, DRAW);
             case SHEATHING -> play(player, SHEATHE);
-            case CHARGING -> fadeTo(player, CHARGES[state.combo()], CHAIN_FADE_TICKS);
+            case CHARGING -> charge(player, CHARGES[state.combo()]);
             case CLEAVING -> fadeTo(player, CLEAVES[state.combo()], 2);
             case SWEEPING -> fadeTo(player, SWEEP, 3);
+            case TACKLING -> fadeTo(player, TACKLE, 3);
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}
         }
@@ -55,10 +57,19 @@ public final class PlayerAnimations {
         fadeTo(player, animation, 2);
     }
 
+    private static void charge(AbstractClientPlayer player, ResourceLocation animation) {
+        var layer = combatLayer(player);
+        if (layer != null && TACKLE.equals(layer.playing)) {
+            layer.fadeTo(animation, TACKLE_FADE_TICKS, true);
+        } else {
+            fadeTo(player, animation, CHAIN_FADE_TICKS);
+        }
+    }
+
     private static void fadeTo(AbstractClientPlayer player, ResourceLocation animation, int ticks) {
         var layer = combatLayer(player);
         if (layer != null) {
-            layer.fadeTo(animation, ticks);
+            layer.fadeTo(animation, ticks, false);
         }
     }
 
@@ -75,7 +86,7 @@ public final class PlayerAnimations {
         var layer = combatLayer(player);
         var wanted = player.walkAnimation.speed() > WALKING_SPEED ? WALK : IDLE;
         if (layer != null && !wanted.equals(layer.playing)) {
-            layer.fadeTo(wanted, GUARD_FADE_TICKS);
+            layer.fadeTo(wanted, GUARD_FADE_TICKS, false);
         }
     }
 
@@ -91,10 +102,10 @@ public final class PlayerAnimations {
             super(player, (controller, data, setter) -> PlayState.STOP);
         }
 
-        private void fadeTo(ResourceLocation animation, int ticks) {
+        private void fadeTo(ResourceLocation animation, int ticks, boolean slowStart) {
             if (PlayerAnimResources.hasAnimation(animation)) {
                 playing = animation;
-                var fade = PoseFade.from(this, ticks);
+                var fade = PoseFade.from(this, ticks, slowStart);
                 removeModifierIf(modifier -> modifier instanceof PoseFade);
                 replaceAnimationWithFade(fade, animation);
             }

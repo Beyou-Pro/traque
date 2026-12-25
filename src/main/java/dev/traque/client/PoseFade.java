@@ -18,13 +18,16 @@ final class PoseFade extends AbstractFadeModifier {
     private static final String[] BONES = {"body", "head", "right_arm", "left_arm", "right_leg", "left_leg", "right_item"};
 
     private final Map<String, PlayerAnimBone> from = new HashMap<>();
+    private final boolean slowStart;
 
-    private PoseFade(int ticks) {
+    private PoseFade(int ticks, boolean slowStart) {
         super(ticks);
+        this.slowStart = slowStart;
     }
 
-    static PoseFade from(PlayerAnimationController layer, int ticks) {
-        var fade = new PoseFade(ticks);
+    /** @param slowStart lingers in the old pose, for a weapon that needs time to leave the ground */
+    static PoseFade from(PlayerAnimationController layer, int ticks, boolean slowStart) {
+        var fade = new PoseFade(ticks, slowStart);
         if (layer.isActive()) {
             for (String name : BONES) {
                 if (layer.getBoneSnapshot(name) != null) {
@@ -75,7 +78,7 @@ final class PoseFade extends AbstractFadeModifier {
 
     @Override
     protected float getAlpha(String bone, float progress) {
-        return progress;
+        return slowStart ? progress * progress : progress;
     }
 
     @Override

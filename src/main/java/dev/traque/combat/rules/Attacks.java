@@ -15,6 +15,7 @@ public final class Attacks {
 
     private static final Move[] CLEAVES = {new Move(26, 5, 8, 14), new Move(30, 7, 10, 18), new Move(48, 17, 20, 34)};
     private static final Move SWEEP = new Move(18, 4, 8, 11);
+    private static final Move TACKLE = new Move(18, 3, 7, 10);
 
     private static final float[][] CLEAVE_DAMAGE = {{10, 16, 24, 36}, {12, 20, 30, 44}, {18, 32, 50, 75}};
 
@@ -35,6 +36,7 @@ public final class Attacks {
         return switch (state.stance()) {
             case CLEAVING -> CLEAVES[Math.clamp(state.combo(), 0, LAST_COMBO)];
             case SWEEPING -> SWEEP;
+            case TACKLING -> TACKLE;
             case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING -> null;
         };
     }
@@ -49,7 +51,7 @@ public final class Attacks {
         return ticks > OVERHELD_TICKS ? MAX_CHARGE - 1 : Math.min(MAX_CHARGE, ticks / CHARGE_LEVEL_TICKS);
     }
 
-    /** Whether the blade can hurt during this tick. */
+    /** Whether the blade or the shoulder can hurt during this tick. */
     public static boolean isHitting(CombatState state) {
         Move move = move(state);
         return move != null && state.ticks() >= move.hitsFrom() && state.ticks() <= move.hitsTo();
@@ -60,6 +62,7 @@ public final class Attacks {
         return switch (state.stance()) {
             case CLEAVING -> CLEAVE_DAMAGE[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)];
             case SWEEPING -> 7;
+            case TACKLING -> 5;
             default -> 0;
         };
     }
@@ -73,13 +76,15 @@ public final class Attacks {
                 case 2 -> ticks >= 9 && ticks <= 14 ? 0.2 : 0;
                 default -> 0;
             };
+            case TACKLING -> ticks >= 1 && ticks <= 6 ? 0.25 : 0;
             default -> 0;
         };
     }
 
     /**
-     * The blade, with {@code ticks} fractional so that callers can sample between two ticks.
+     * What hurts, with {@code ticks} fractional so that callers can sample between two ticks.
      * It crosses its whole path between the first and the last hit tick, and waits at either end otherwise.
+     * For the tackle it is a short bar across the body, pushed forward.
      * Outside an attack the blade points straight ahead.
      */
     public static Blade blade(CombatState state, double ticks) {
@@ -89,6 +94,7 @@ public final class Attacks {
         return switch (state.stance()) {
             case CLEAVING -> upright(BEHIND + (GROUND - BEHIND) * progress);
             case SWEEPING -> flat(SWEEP_HALF_ANGLE * (2 * progress - 1));
+            case TACKLING -> bar(0.5, 1.1, 1.2 * progress);
             default -> flat(0);
         };
     }
@@ -101,5 +107,9 @@ public final class Attacks {
     private static Blade flat(double angle) {
         double left = Math.sin(angle), forward = Math.cos(angle);
         return new Blade(HILT * left, WAIST_HEIGHT, HILT * forward, TIP * left, WAIST_HEIGHT, TIP * forward);
+    }
+
+    private static Blade bar(double halfWidth, double height, double forward) {
+        return new Blade(-halfWidth, height, forward, halfWidth, height, forward);
     }
 }

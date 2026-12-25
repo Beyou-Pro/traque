@@ -36,16 +36,16 @@ final class ProbeClient {
             Stance.DRAWING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Main combo
             Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
-            // Right click
-            Stance.SWEEPING, Stance.DRAWN,
-            // Sheathed, inventory, drawn by a tap, a charge held too long, roll, sheathed
+            // Two right clicks
+            Stance.SWEEPING, Stance.TACKLING, Stance.DRAWN,
+            // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
-            Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
-    /** Tap; three cleaves at level 1; sweep; tap; cleave held too long. */
+    /** Tap; three cleaves at level 1; sweep, tackle; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 905f, 881f);
+            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 900f, 895f, 865f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static boolean gateOpened;
@@ -106,8 +106,9 @@ final class ProbeClient {
                 mc.setScreen(null);
                 mouse(0, false);
             }
-            case 330 -> mouse(1, true);
-            case 332 -> mouse(1, false);
+            // Two right clicks, the last one a little too early.
+            case 330, 339 -> mouse(1, true);
+            case 332, 341 -> mouse(1, false);
             case 615, 645, 940 -> press(GLFW.GLFW_KEY_E);
             case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
             case 650 -> {
@@ -119,8 +120,10 @@ final class ProbeClient {
             }
             case 660 -> mouse(0, true);
             case 661 -> mouse(0, false);
-            // Held until the forced release: does not charge again.
+            // Held through a tackle: charges again. Held until the forced release: does not.
             case 700 -> mouse(0, true);
+            case 710 -> mouse(1, true);
+            case 712 -> mouse(1, false);
             case 845 -> mouse(0, false);
             // Now there is a gate in front instead of the golem.
             case 875 -> mouse(1, true);

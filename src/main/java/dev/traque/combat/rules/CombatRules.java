@@ -13,6 +13,9 @@ public final class CombatRules {
     public static final float ROLL_COST = 25;
     public static final float DRAWN_SPEED = 0.6f;
 
+    /** The shoulder takes this part of a blow, without being pushed back. */
+    public static final float BRACED_DAMAGE = 0.5f;
+
     private static final float REGEN_PER_TICK = MAX_STAMINA / 80;
 
     private CombatRules() {}
@@ -31,7 +34,12 @@ public final class CombatRules {
                     ? new CombatState(ROLLING, 0, stamina - ROLL_COST, stance != SHEATHED) : state;
             case PRIMARY -> free ? begin(CHARGING, stamina, nextCombo(state)) : state;
             case RELEASE -> Attacks.isCharging(state) ? strike(state, state.ticks(), stamina) : state;
-            case SECONDARY -> free ? begin(SWEEPING, stamina, 0) : state;
+            case SECONDARY -> {
+                if (stance == CHARGING || stance == SWEEPING && free) {
+                    yield begin(TACKLING, stamina, Math.min(state.combo() + 1, Attacks.LAST_COMBO));
+                }
+                yield free ? begin(SWEEPING, stamina, 0) : state;
+            }
         };
     }
 
@@ -41,7 +49,11 @@ public final class CombatRules {
 
     /** Step of a cleave charged from here. */
     private static int nextCombo(CombatState state) {
-        return state.stance() == CLEAVING ? (state.combo() + 1) % (Attacks.LAST_COMBO + 1) : 0;
+        return switch (state.stance()) {
+            case CLEAVING -> (state.combo() + 1) % (Attacks.LAST_COMBO + 1);
+            case TACKLING -> state.combo();
+            default -> 0;
+        };
     }
 
     /** Whether the current attack is far enough to be cut short by another action. */
@@ -74,8 +86,13 @@ public final class CombatRules {
             case ROLLING -> ROLL_TICKS;
             case CHARGING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN -> Integer.MAX_VALUE;
-            case CLEAVING, SWEEPING -> Attacks.move(state).ticks();
+            case CLEAVING, SWEEPING, TACKLING -> Attacks.move(state).ticks();
         };
+    }
+
+    /** Whether the shoulder is forward and takes blows without flinching. */
+    public static boolean isBraced(CombatState state) {
+        return state.stance() == TACKLING && state.ticks() <= 10;
     }
 
     public static boolean isInvulnerable(CombatState state) {

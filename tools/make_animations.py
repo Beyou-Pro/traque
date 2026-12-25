@@ -429,6 +429,28 @@ CLEAVE_FALL = [(0, FALL_LOADED, None), (4, FALL_SINK, "both"), (6.5, pose(WHIRL,
                (48, pose(STAND, turn=-360), "both")]
 
 
+def lunge(lean, twist, tilt=0):
+    """Body angles for a chest turned by twist that then leans towards the target, not towards where it faces."""
+    x, y, z = np.degrees(euler(rx(math.radians(lean)) @ rz(math.radians(tilt)) @ ry(math.radians(twist))))
+    return dict(lean=x, twist=y, tilt=z)
+
+
+# The left shoulder rams forward, low. The weapon falls off the other one and is left behind at hip height.
+COIL = strike(STAND, right_foot=np.array([-4, 8]), left_foot=np.array([2.4, -1]), **lunge(14, 46), gaze=.9, shift=np.array([0, 2.6]),
+              right_hand=(2, 6.5, -7.5), tip=(-.4, -.5, .8), edge=(-.8, -.2, -.5))
+RAM = strike(STAND, right_foot=np.array([-3.4, 10.4]), left_foot=np.array([1.8, -5]), **lunge(34, 70), gaze=.75, shift=np.array([0, -2.4]),
+             right_hand=(2.5, 7.5, -6.5), tip=(-.32, -.22, 1), edge=(-.8, -.5, -.2))
+RAMMED = strike(RAM, right_foot=np.array([-3.4, 10]), left_foot=np.array([2.2, -8.6]), **lunge(41, 74), shift=np.array([0, -4.2]),
+                tip=(-.3, .06, 1), edge=(-.8, -.5, -.2))
+# Landing: the weight goes back and winds the blade low behind.
+WOUND = strike(RAMMED, right_foot=np.array([-3.8, 7.4]), left_foot=np.array([3, -5.6]), **lunge(27, 62), gaze=.85, shift=np.array([0, 1.4]),
+               right_hand=(2, 7.4, -6.6), **flat(-150, .1))
+TACKLE = [(0, strike(STAND, lean=11, twist=8, gaze=.5, right_hand=(3, 4.6, -8.4), tip=(-.4, -.85, .1), edge=(-.8, .3, -.4)), None),
+          (2, COIL, "both"), (4, RAM, "in"), (6, RAMMED, "linear"), (7.5, strike(RAMMED, **lunge(39, 74)), "both"), (11, WOUND, "both"),
+          (15, strike(STAND, lean=9, twist=16, gaze=.5, right_hand=(2.6, 6, -7.6), tip=(-.6, -.45, .7), edge=(-.9, .1, -.4)), "both"),
+          (18, STAND, "both")]
+
+
 def idle(t):
     b = wave(t, 60)
     return pose(GUARD, lean=GUARD["lean"] + 1.3 * b, twist=GUARD["twist"] + .8 * wave(t, 60, 1, .2),
@@ -463,6 +485,7 @@ ANIMATIONS = {
     "great_sword_cleave_heavy": (CLEAVE_HEAVY, 30, .25, "hold_on_last_frame"),
     "great_sword_cleave_fall": (CLEAVE_FALL, 48, .25, "hold_on_last_frame"),
     "great_sword_sweep": (SWEEP, 18, .25, "hold_on_last_frame"),
+    "great_sword_tackle": (TACKLE, 18, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }

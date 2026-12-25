@@ -2,8 +2,10 @@ package dev.traque.probe;
 
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
+import dev.traque.combat.Rolls;
 import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.Stance;
+import dev.traque.net.RollRequest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -44,6 +46,35 @@ public final class ComboGameTests {
         }
         hunter.asks(CombatAction.PRIMARY);
         helper.assertValueEqual(Combat.get(hunter.player).combo(), 0, "the combo starts over");
+        hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void tackleAfterASweep(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, CENTER);
+        var golem = hunter.golem(4.5, 6.7);
+        helper.assertTrue(hunter.asks(CombatAction.SECONDARY), "must sweep");
+        hunter.fight(TestHunter.move(Stance.SWEEPING, 0).cancelFrom() - 1);
+        helper.assertFalse(hunter.asks(CombatAction.SECONDARY), "too early for the tackle");
+        hunter.fight(1);
+        assertLost(helper, golem, 7, "sweep");
+        attack(helper, hunter, CombatAction.SECONDARY, Stance.TACKLING);
+        assertLost(helper, golem, 7 + 5, "tackle");
+        helper.assertTrue(hunter.player.getZ() + 0.3 <= golem.getBoundingBox().minZ, "went through the golem");
+        Rolls.answer(hunter.player, new RollRequest(1, 0));
+        helper.assertValueEqual(hunter.stance(), Stance.ROLLING, "a roll can follow");
+        hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void tackleOutOfAChargeSkipsAStep(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, CENTER);
+        for (int step : new int[] {1, 2, 2}) {
+            helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must charge");
+            hunter.ticks(6);
+            attack(helper, hunter, CombatAction.SECONDARY, Stance.TACKLING);
+            helper.assertValueEqual(Combat.get(hunter.player).combo(), step, "next step");
+        }
         hunter.succeed();
     }
 

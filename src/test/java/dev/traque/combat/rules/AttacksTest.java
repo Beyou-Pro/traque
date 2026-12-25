@@ -26,6 +26,7 @@ class AttacksTest {
     @ParameterizedTest
     @CsvSource({
         "CLEAVING, 0, 26, 5, 8", "CLEAVING, 1, 30, 7, 10", "CLEAVING, 2, 48, 17, 20", "SWEEPING, 0, 18, 4, 8",
+        "TACKLING, 1, 18, 3, 7",
     })
     void hitsOnlyInsideTheWindow(Stance attack, int combo, int duration, int from, int to) {
         assertEquals(duration, Attacks.move(state(attack, 0, 0, combo)).ticks());
@@ -52,7 +53,7 @@ class AttacksTest {
         "CLEAVING, 0, 0, 10", "CLEAVING, 0, 1, 16", "CLEAVING, 0, 2, 24", "CLEAVING, 0, 3, 36",
         "CLEAVING, 1, 0, 12", "CLEAVING, 1, 1, 20", "CLEAVING, 1, 2, 30", "CLEAVING, 1, 3, 44",
         "CLEAVING, 2, 0, 18", "CLEAVING, 2, 1, 32", "CLEAVING, 2, 2, 50", "CLEAVING, 2, 3, 75",
-        "SWEEPING, 0, 0, 7",
+        "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5",
     })
     void damageTable(Stance attack, int combo, int charge, float damage) {
         assertEquals(damage, Attacks.damage(state(attack, 6, charge, combo)));
@@ -60,7 +61,7 @@ class AttacksTest {
 
     @ParameterizedTest
     @CsvSource({
-        "CLEAVING, 0, 0", "CLEAVING, 1, 0.6", "CLEAVING, 2, 1.2", "SWEEPING, 0, 0",
+        "CLEAVING, 0, 0", "CLEAVING, 1, 0.6", "CLEAVING, 2, 1.2", "SWEEPING, 0, 0", "TACKLING, 1, 1.5",
     })
     void blocksCarriedForward(Stance attack, int combo, double blocks) {
         double total = 0;
@@ -88,6 +89,21 @@ class AttacksTest {
             assertTrue(distance(last.tipX(), last.tipY(), last.tipZ(), blade.tipX(), blade.tipY(), blade.tipZ()) < 0.05, where);
             assertTrue(distance(last.hiltX(), last.hiltY(), last.hiltZ(), blade.hiltX(), blade.hiltY(), blade.hiltZ()) < 0.05, where);
             last = blade;
+        }
+    }
+
+    @Test
+    void shoulderIsPushedForward() {
+        CombatState state = state(Stance.TACKLING, 0, 0, 0);
+        assertEquals(0, Attacks.blade(state, 3).tipZ(), 1e-9);
+        assertEquals(1.2, Attacks.blade(state, 7).tipZ(), 1e-9);
+        double last = 0;
+        for (double ticks = 3; ticks <= 7; ticks += STEP) {
+            Blade bar = Attacks.blade(state, ticks);
+            assertEquals(1, bar.tipX() - bar.hiltX(), 1e-9);
+            assertEquals(bar.hiltZ(), bar.tipZ());
+            assertTrue(bar.tipZ() >= last, "never comes back");
+            last = bar.tipZ();
         }
     }
 

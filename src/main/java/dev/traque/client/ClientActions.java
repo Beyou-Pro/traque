@@ -30,6 +30,7 @@ final class ClientActions {
     private static int rest;
 
     private static int unanswered;
+    private static Stance predicted;
 
     /** The left button is down and still has a charge to give. */
     private static boolean leftUnused;
@@ -56,8 +57,9 @@ final class ClientActions {
 
     // Answers of the server
 
-    static void sent() {
+    static void sent(Stance expected) {
         unanswered++;
+        predicted = expected;
     }
 
     static boolean isAwaitingAnswer() {
@@ -68,6 +70,11 @@ final class ClientActions {
     static boolean answered() {
         unanswered = Math.max(0, unanswered - 1);
         return unanswered == 0;
+    }
+
+    /** Whether the last action became, on the server, the move that was started here. */
+    static boolean wasPredicted(Stance real) {
+        return real == predicted;
     }
 
     // Every tick
@@ -107,7 +114,8 @@ final class ClientActions {
         if (action == CombatAction.SHEATHE) {
             return ClientCombat.trySheathe(player);
         }
-        if (Combat.get(player).stance() == Stance.SHEATHED) {
+        CombatState state = Combat.get(player);
+        if (state.stance() == Stance.SHEATHED) {
             if (action != CombatAction.SECONDARY && !askedToDraw && ClientCombat.tryDraw(player)) {
                 askedToDraw = true;
                 remembered = REMEMBERED_WHILE_DRAWING;
@@ -119,6 +127,9 @@ final class ClientActions {
         }
         if (action == CombatAction.PRIMARY) {
             leftUnused = false;
+        } else if (action == CombatAction.SECONDARY && state.stance() == Stance.CHARGING) {
+            // The button that held this charge starts the next one after the tackle.
+            leftUnused = isHeld(Minecraft.getInstance().options.keyAttack);
         }
         return true;
     }
@@ -127,7 +138,7 @@ final class ClientActions {
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
             case ROLLING -> true;
-            case CLEAVING, SWEEPING -> CombatRules.tryStart(state, CombatAction.PRIMARY) == state;
+            case CLEAVING, SWEEPING, TACKLING -> CombatRules.tryStart(state, CombatAction.PRIMARY) == state;
             default -> false;
         };
     }
