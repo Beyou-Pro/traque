@@ -3,22 +3,28 @@ package dev.traque.probe;
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Puts the armed hunter side-on, in front of the watcher, then gives it a golem to hit. */
+/** Puts the armed hunter side-on, in front of the watcher, then gives it a golem to hit and a gate to open. */
 @EventBusSubscriber(modid = Traque.ID)
 final class ProbeServer {
     private static IronGolem golem;
+    private static int golemTicks;
 
     @SubscribeEvent
     static void onJoin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -30,6 +36,11 @@ final class ProbeServer {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Traque.HUNTERS_GREATSWORD.get()));
             }
         }
+    }
+
+    /** At eye level, two blocks away. The hunter always looks towards -x. */
+    static BlockPos gateInFrontOf(Player hunter) {
+        return hunter.blockPosition().offset(-2, 1, 0);
     }
 
     @SubscribeEvent
@@ -47,6 +58,10 @@ final class ProbeServer {
             golem.setHealth(1000);
             golem.setPos(player.position().add(-2.3, 0, 0));
             level.addFreshEntity(golem);
+        } else if (golem != null && ++golemTicks == 735) {
+            golem.discard();
+            level.setBlockAndUpdate(gateInFrontOf(player),
+                    Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
         }
     }
 }

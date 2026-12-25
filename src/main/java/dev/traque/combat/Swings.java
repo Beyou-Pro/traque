@@ -38,7 +38,7 @@ public final class Swings {
 
     private static boolean isAttack(CombatAction action) {
         return switch (action) {
-            case PRIMARY, RELEASE -> true;
+            case PRIMARY, RELEASE, SECONDARY -> true;
             case DRAW, SHEATHE, ROLL -> false;
         };
     }

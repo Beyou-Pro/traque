@@ -11,29 +11,64 @@ import dev.traque.net.AttackAnswer;
 import dev.traque.net.AttackRequest;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The left mouse button while the weapon is out. Attacks start at once on this client, then follow the answer of the server. */
+/** The mouse while the weapon is out. Attacks start at once on this client, then follow the answer of the server. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class ClientSwings {
+    /** Blocks that open or switch without having a menu. */
+    private static final TagKey<Block> USABLE_WITH_WEAPON_OUT =
+            TagKey.create(Registries.BLOCK, Traque.id("usable_with_weapon_out"));
+
     private ClientSwings() {}
 
     static boolean isWeaponOut(LocalPlayer player) {
         return player != null && !CombatRules.canUseItems(Combat.get(player));
     }
 
-    /** Takes the clicks before the game turns them into its own attacks. */
+    /** Takes the clicks before the game turns them into its own attacks and uses. */
     @SubscribeEvent
     static void onBeforeTick(ClientTickEvent.Pre event) {
         var mc = Minecraft.getInstance();
-        if (isWeaponOut(mc.player) && ClientCombat.consumeAll(mc.options.keyAttack)) {
+        if (!isWeaponOut(mc.player)) {
+            return;
+        }
+        if (ClientCombat.consumeAll(mc.options.keyAttack)) {
             ClientActions.pressLeft();
         }
+        if (!isAimingAtUsableBlock(mc) && ClientCombat.consumeAll(mc.options.keyUse)) {
+            ClientActions.want(CombatAction.SECONDARY);
+        }
+    }
+
+    /** The game repeats a held right click, so stopping the first one is not enough. */
+    @SubscribeEvent
+    static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        var mc = Minecraft.getInstance();
+        if (event.isUseItem() && isWeaponOut(mc.player) && !isAimingAtUsableBlock(mc)) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
+    private static boolean isAimingAtUsableBlock(Minecraft mc) {
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS
+                || mc.player.isSecondaryUseActive()) {
+            return false;
+        }
+        var block = mc.level.getBlockState(hit.getBlockPos());
+        return block.is(USABLE_WITH_WEAPON_OUT) || block.getMenuProvider(mc.level, hit.getBlockPos()) != null;
     }
 
     static boolean tryStart(LocalPlayer player, CombatAction action) {

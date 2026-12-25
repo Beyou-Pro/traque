@@ -11,6 +11,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -33,16 +34,19 @@ final class ProbeClient {
             Stance.DRAWING, Stance.DRAWN, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Three cleaves in a row
             Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            // Right click
+            Stance.SWEEPING, Stance.DRAWN,
             // Sheathed, drawn again, a tap, a charge held too long, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.DRAWN, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
-    /** Tap; three cleaves at level 1; tap; cleave held too long. */
+    /** Tap; three cleaves at level 1; sweep; tap; cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 958f, 942f, 932f, 908f);
+            List.of(1000f, 990f, 974f, 958f, 942f, 935f, 925f, 901f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
+    private static boolean gateOpened;
     private static int together, sinceChange;
     private static Vec3 rollFrom, chargedFrom;
 
@@ -60,11 +64,11 @@ final class ProbeClient {
         if (ROLE.equals("hunter")) pressKeys();
         follow(mc, hunter);
         if (!ROLE.equals("watcher")) return;
-        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && sinceChange > 20) {
+        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && gateOpened && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
         } else if (together > 1050) {
-            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}", SEEN, HEALTH);
+            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, gate opened: {}", SEEN, HEALTH, gateOpened);
             mc.stop();
         }
     }
@@ -101,11 +105,16 @@ final class ProbeClient {
                 mc.setScreen(null);
                 mouse(0, false);
             }
+            case 330 -> mouse(1, true);
+            case 332 -> mouse(1, false);
             case 660 -> mouse(0, true);
             case 661 -> mouse(0, false);
             // Held until the forced release: does not charge again.
             case 700 -> mouse(0, true);
             case 845 -> mouse(0, false);
+            // Now there is a gate in front instead of the golem.
+            case 875 -> mouse(1, true);
+            case 877 -> mouse(1, false);
             // Walk while asking for a sprint, then roll to the right.
             case 885 -> {
                 options.keyDown.setDown(true);
@@ -157,6 +166,11 @@ final class ProbeClient {
                 HEALTH.add(golem.getHealth());
                 Traque.LOGGER.info("PROBE {} sees the golem at {} health", ROLE, golem.getHealth());
             }
+        }
+        var gate = mc.level.getBlockState(ProbeServer.gateInFrontOf(hunter));
+        if (!gateOpened && gate.getBlock() instanceof FenceGateBlock && gate.getValue(FenceGateBlock.OPEN)) {
+            gateOpened = true;
+            Traque.LOGGER.info("PROBE {} sees the gate open", ROLE);
         }
         Stance stance = Combat.get(hunter).stance();
         if (SEEN.isEmpty() || SEEN.getLast() != stance) {

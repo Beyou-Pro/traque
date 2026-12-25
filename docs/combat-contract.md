@@ -23,6 +23,7 @@ All names, motions, sounds and shapes are original to Traque.
 | Input | Weapon on the back | Weapon out |
 |---|---|---|
 | Left mouse | Vanilla | Hold to charge, release to cleave. A tap is a level 0 cleave |
+| Right mouse | Vanilla | Sweep. On a door, chest, button...: used as before |
 | R | Draws | Sheathes |
 | Left Alt | Roll | Roll |
 
@@ -44,6 +45,6 @@ It replaces the charge particles; the chimes stay. In first person, a few motes 
 
 ## Animation ids (`traque:`)
 
-`great_sword_charge` (12 ticks then holds), `great_sword_cleave` (26).
+`great_sword_charge` (12 ticks then holds), `great_sword_cleave` (26), `great_sword_sweep` (18).
 
 - Training dummy: entity and item `traque:training_dummy`.

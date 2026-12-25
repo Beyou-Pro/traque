@@ -31,6 +31,7 @@ public final class CombatRules {
                     ? new CombatState(ROLLING, 0, stamina - ROLL_COST, stance != SHEATHED) : state;
             case PRIMARY -> free ? new CombatState(CHARGING, 0, stamina, true) : state;
             case RELEASE -> Attacks.isCharging(state) ? strike(state.ticks(), stamina) : state;
+            case SECONDARY -> free ? new CombatState(SWEEPING, 0, stamina, true) : state;
         };
     }
 
@@ -64,7 +65,7 @@ public final class CombatRules {
             case ROLLING -> ROLL_TICKS;
             case CHARGING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN -> Integer.MAX_VALUE;
-            case CLEAVING -> Attacks.move(state).ticks();
+            case CLEAVING, SWEEPING -> Attacks.move(state).ticks();
         };
     }
 

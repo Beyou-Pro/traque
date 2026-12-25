@@ -319,6 +319,27 @@ CLEAVE = [(0, LOADED, None), (2, SINK, "both"), (3.6, HOIST, "in"), (5, APEX, "l
           (8, IMPACT, "linear"), (9, CRUSH, "out"), (10.5, STUCK, "both"), (13, STUCK, "linear"), (16, PRY, "both"),
           (20, CARRY, "both"), (23, SHOULDER_DIP, "both"), (26, STAND, "both")]
 
+# The hips open to the right, then the whole body unwinds and the blade follows it across the waist.
+SWEEP_FEET = dict(right_foot=np.array([-4.4, 4.6]), left_foot=np.array([3.6, -3.6]))
+
+
+def flat(degrees, drop=.05):
+    """Tip and edge of a level blade going from right to left; 0 is straight ahead, positive is left."""
+    a = math.radians(degrees)
+    return dict(tip=(math.sin(a), drop, -math.cos(a)), edge=(math.cos(a), 0, math.sin(a)))
+
+
+WIND = strike(STAND, **SWEEP_FEET, lean=11, twist=44, tilt=-4, gaze=.85, shift=np.array([-1.4, 1]),
+              right_hand=(3, 4.6, -8.6), **flat(-112, .02))
+OPEN = strike(WIND, twist=34, shift=np.array([-1, .6]), **flat(-80))
+ACROSS = strike(WIND, lean=19, twist=-6, tilt=0, gaze=.7, shift=np.array([0, -1.2]), right_hand=(3.4, 3.4, -9), **flat(0))
+CLOSED = strike(WIND, lean=13, twist=-46, tilt=4, gaze=.7, shift=np.array([.8, -.4]), right_hand=(4, 4, -8.6), **flat(80))
+PAST = strike(CLOSED, lean=16, twist=-56, shift=np.array([1, -.3]), **flat(104))
+LIFT = strike(STAND, lean=4, twist=-22, gaze=.5, shift=np.array([.4, .4]), right_hand=(3.6, 4, -8.6),
+              tip=(.25, -.9, -.3), edge=(-.3, .2, -.9))
+SWEEP = [(0, STAND, None), (3, WIND, "both"), (4, OPEN, "in"), (6, ACROSS, "linear"), (8, CLOSED, "linear"),
+         (9.5, PAST, "out"), (13, LIFT, "both"), (16, SHOULDER_DIP, "both"), (18, STAND, "both")]
+
 
 def idle(t):
     b = wave(t, 60)
@@ -349,6 +370,7 @@ ANIMATIONS = {
     "great_sword_walk": (walk, 16, 1, True),
     "great_sword_charge": (strain(CHARGE), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_cleave": (CLEAVE, 26, .25, "hold_on_last_frame"),
+    "great_sword_sweep": (SWEEP, 18, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }

@@ -1,6 +1,7 @@
 package dev.traque.combat;
 
 import dev.traque.combat.rules.CombatState;
+import dev.traque.combat.rules.Stance;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -29,6 +30,10 @@ final class SwingEffects {
     }
 
     static void swing(ServerPlayer player, CombatState state) {
+        if (state.stance() == Stance.SWEEPING) {
+            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
+            return;
+        }
         sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge());
     }
 

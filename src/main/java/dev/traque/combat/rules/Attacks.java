@@ -13,14 +13,16 @@ public final class Attacks {
     public record Move(int ticks, int hitsFrom, int hitsTo, int cancelFrom) {}
 
     private static final Move CLEAVE = new Move(26, 5, 8, 14);
+    private static final Move SWEEP = new Move(18, 4, 8, 11);
 
     private static final float[] CLEAVE_DAMAGE = {10, 16, 24, 36};
 
     // Distances from the body, along the blade. The tip is where the visible blade ends.
     private static final double HILT = 0.6, TIP = 2.6;
-    private static final double SHOULDER_HEIGHT = 1.4;
+    private static final double SHOULDER_HEIGHT = 1.4, WAIST_HEIGHT = 1;
     /** Angles above the horizon in front of the player: past 90 degrees the blade is behind. */
     private static final double BEHIND = Math.toRadians(135), GROUND = -Math.asin((SHOULDER_HEIGHT - 0.05) / TIP);
+    private static final double SWEEP_HALF_ANGLE = Math.toRadians(80);
 
     private Attacks() {}
 
@@ -29,7 +31,11 @@ public final class Attacks {
 
     /** The attack being made, or null outside an attack. */
     public static Move move(CombatState state) {
-        return state.stance() == Stance.CLEAVING ? CLEAVE : null;
+        return switch (state.stance()) {
+            case CLEAVING -> CLEAVE;
+            case SWEEPING -> SWEEP;
+            case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING -> null;
+        };
     }
 
     /** Whether a charge is building up. */
@@ -50,18 +56,36 @@ public final class Attacks {
 
     /** Damage of the current attack, 0 outside an attack. */
     public static float damage(CombatState state) {
-        return state.stance() == Stance.CLEAVING ? CLEAVE_DAMAGE[Math.clamp(state.charge(), 0, MAX_CHARGE)] : 0;
+        return switch (state.stance()) {
+            case CLEAVING -> CLEAVE_DAMAGE[Math.clamp(state.charge(), 0, MAX_CHARGE)];
+            case SWEEPING -> 7;
+            default -> 0;
+        };
     }
 
     /**
-     * The blade during an attack, with {@code ticks} fractional so that callers can sample between two ticks.
+     * The blade, with {@code ticks} fractional so that callers can sample between two ticks.
      * It crosses its whole path between the first and the last hit tick, and waits at either end otherwise.
+     * Outside an attack the blade points straight ahead.
      */
     public static Blade blade(CombatState state, double ticks) {
         Move move = move(state);
-        double progress = Math.clamp((ticks - move.hitsFrom()) / (move.hitsTo() - move.hitsFrom()), 0.0, 1.0);
-        double angle = BEHIND + (GROUND - BEHIND) * progress;
+        double progress = move == null ? 0
+                : Math.clamp((ticks - move.hitsFrom()) / (move.hitsTo() - move.hitsFrom()), 0.0, 1.0);
+        return switch (state.stance()) {
+            case CLEAVING -> upright(BEHIND + (GROUND - BEHIND) * progress);
+            case SWEEPING -> flat(SWEEP_HALF_ANGLE * (2 * progress - 1));
+            default -> flat(0);
+        };
+    }
+
+    private static Blade upright(double angle) {
         double up = Math.sin(angle), forward = Math.cos(angle);
         return new Blade(0, SHOULDER_HEIGHT + HILT * up, HILT * forward, 0, SHOULDER_HEIGHT + TIP * up, TIP * forward);
+    }
+
+    private static Blade flat(double angle) {
+        double left = Math.sin(angle), forward = Math.cos(angle);
+        return new Blade(HILT * left, WAIST_HEIGHT, HILT * forward, TIP * left, WAIST_HEIGHT, TIP * forward);
     }
 }

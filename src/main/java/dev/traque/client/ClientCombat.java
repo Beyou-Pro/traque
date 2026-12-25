@@ -57,15 +57,21 @@ public final class ClientCombat {
 
     public static void onStanceChanged(StanceChanged message) {
         var player = findPlayer(message.playerId());
+        boolean self = player instanceof LocalPlayer;
         // Older than the action being predicted: the answer to that action will carry the right state.
-        if (player == null || player instanceof LocalPlayer && ClientActions.isAwaitingAnswer()) {
+        if (player == null || self && ClientActions.isAwaitingAnswer()) {
             return;
         }
         CombatState state = message.state();
         if (Swings.isSwinging(state)) {
             Swings.face(player, message.yaw());
         }
+        // An attack can follow the same attack, but our own was already started here.
+        boolean again = !self && state.ticks() == 0 && state.stance() == Combat.get(player).stance();
         adopt(player, state);
+        if (again) {
+            PlayerAnimations.playFor(player, state.stance());
+        }
     }
 
     static void adopt(AbstractClientPlayer player, CombatState state) {

@@ -18,6 +18,7 @@ public final class PlayerAnimations {
     static final ResourceLocation ROLL_ARMED = Traque.id("roll_armed");
     private static final ResourceLocation CHARGE = Traque.id("great_sword_charge");
     private static final ResourceLocation CLEAVE = Traque.id("great_sword_cleave");
+    private static final ResourceLocation SWEEP = Traque.id("great_sword_sweep");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
@@ -41,6 +42,7 @@ public final class PlayerAnimations {
             case SHEATHING -> play(player, SHEATHE);
             case CHARGING -> fadeTo(player, CHARGE, CHAIN_FADE_TICKS);
             case CLEAVING -> fadeTo(player, CLEAVE, 2);
+            case SWEEPING -> fadeTo(player, SWEEP, 3);
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}
         }
