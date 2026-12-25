@@ -1,0 +1,55 @@
+package dev.traque.combat;
+
+import dev.traque.Traque;
+import dev.traque.combat.rules.CombatRules;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/** What a player with the weapon out cannot do. Runs on both sides; the server has the last word. */
+@EventBusSubscriber(modid = Traque.ID)
+final class WeaponRestrictions {
+    private WeaponRestrictions() {}
+
+    /** Doors and chests stay usable with the weapon itself or an empty hand. */
+    private static boolean forbids(Player player, ItemStack used) {
+        return handsBusy(player) && !used.isEmpty() && !used.is(Traque.HUNTERS_GREATSWORD);
+    }
+
+    private static boolean handsBusy(Player player) {
+        return !CombatRules.canUseItems(Combat.get(player));
+    }
+
+    @SubscribeEvent
+    static void onUseItem(PlayerInteractEvent.RightClickItem event) {
+        if (forbids(event.getEntity(), event.getItemStack())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (forbids(event.getEntity(), event.getItemStack())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onUseEntity(PlayerInteractEvent.EntityInteract event) {
+        if (forbids(event.getEntity(), event.getItemStack())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onUseEntityPart(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (forbids(event.getEntity(), event.getItemStack())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onHitBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (handsBusy(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onHitEntity(AttackEntityEvent event) {
+        if (handsBusy(event.getEntity())) event.setCanceled(true);
+    }
+}

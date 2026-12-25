@@ -1,8 +1,10 @@
 package dev.traque.probe;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.traque.Traque;
-import dev.traque.client.PlayerAnimations;
-import dev.traque.net.SwingRequest;
+import dev.traque.combat.Combat;
+import dev.traque.combat.rules.Stance;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -10,16 +12,19 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
-/** The hunter spams swings; the watcher checks that it sees them, and how often. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** The hunter presses the real keys: draw, walk, sheathe. The watcher checks that it sees all of it. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 final class ProbeClient {
     private static final String ROLE = System.getProperty("traque.probe", "");
-    private static final int SWINGS_TO_SEE = 4;
-    private static int together, seen, sinceStart;
-    private static long lastStart;
-    private static boolean wasActive;
+    private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED, Stance.DRAWING, Stance.DRAWN,
+            Stance.SHEATHING, Stance.SHEATHED);
+    private static final List<Stance> SEEN = new ArrayList<>();
+    private static int together, sinceChange;
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -31,32 +36,45 @@ final class ProbeClient {
             return;
         }
         together++;
-        if (ROLE.equals("hunter")) {
-            // One second on, two seconds off: the spam must not produce extra swings.
-            if (together > 100 && together % 60 < 20) PacketDistributor.sendToServer(new SwingRequest());
-            return;
-        }
-        if (together == 90) shot(mc, "idle");
-        boolean active = PlayerAnimations.combatLayer(other).isActive();
-        if (active && !wasActive) {
-            seen++;
-            sinceStart = 0;
-            Traque.LOGGER.info("PROBE swing {} seen, {} ticks after the previous one", seen, mc.level.getGameTime() - lastStart);
-            lastStart = mc.level.getGameTime();
-        }
-        wasActive = active;
-        if (active && seen == 2 && (sinceStart == 5 || sinceStart == 11 || sinceStart == 16)) shot(mc, "swing-" + sinceStart);
-        sinceStart++;
-        if (seen >= SWINGS_TO_SEE && !active) {
+        AbstractClientPlayer hunter = ROLE.equals("hunter") ? mc.player : other;
+        if (ROLE.equals("hunter")) pressKeys();
+        follow(mc, hunter);
+        if (!ROLE.equals("watcher")) return;
+        if (SEEN.equals(EXPECTED) && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
-        } else if (together > 900) {
-            Traque.LOGGER.error("PROBE FAIL: only {} swings seen", seen);
+        } else if (together > 900 || SEEN.size() > EXPECTED.size()) {
+            Traque.LOGGER.error("PROBE FAIL: saw {}", SEEN);
             mc.stop();
         }
     }
 
-    private static void shot(Minecraft mc, String name) {
-        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), text -> Traque.LOGGER.info("PROBE {}", text.getString()));
+    private static void pressKeys() {
+        if (together == 120) press(GLFW.GLFW_KEY_R);
+        // Walk while asking for a sprint.
+        var options = Minecraft.getInstance().options;
+        options.keyUp.setDown(together >= 135 && together < 152);
+        options.keySprint.setDown(together >= 135 && together < 152);
+        if (together == 148) {
+            boolean sprinting = Minecraft.getInstance().player.isSprinting();
+            Traque.LOGGER.info("PROBE hunter {}: no sprint with the weapon out", sprinting ? "FAIL" : "ok");
+        }
+        if (together == 240) press(GLFW.GLFW_KEY_R);
+    }
+
+    private static void press(int key) {
+        KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(key));
+    }
+
+    private static void follow(Minecraft mc, AbstractClientPlayer hunter) {
+        Stance stance = Combat.get(hunter).stance();
+        if (SEEN.isEmpty() || SEEN.getLast() != stance) {
+            SEEN.add(stance);
+            sinceChange = 0;
+            Traque.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, stance, hunter.getX(), Combat.get(hunter).stamina());
+        }
+        if (sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + stance + "-" + sinceChange + ".png",
+                mc.getMainRenderTarget(), text -> {});
+        sinceChange++;
     }
 }

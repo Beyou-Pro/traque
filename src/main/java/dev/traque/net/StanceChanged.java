@@ -1,0 +1,22 @@
+package dev.traque.net;
+
+import dev.traque.Traque;
+import dev.traque.combat.rules.CombatState;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+/** Server to clients: this player has a new stance. */
+public record StanceChanged(int playerId, CombatState state) implements CustomPacketPayload {
+    public static final Type<StanceChanged> TYPE = new Type<>(Traque.id("stance_changed"));
+    public static final StreamCodec<ByteBuf, StanceChanged> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, StanceChanged::playerId,
+            CombatCodecs.STATE, StanceChanged::state,
+            StanceChanged::new);
+
+    @Override
+    public Type<StanceChanged> type() {
+        return TYPE;
+    }
+}

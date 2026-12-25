@@ -1,6 +1,7 @@
 package dev.traque;
 
 import com.mojang.logging.LogUtils;
+import dev.traque.combat.rules.CombatState;
 import dev.traque.net.TraqueNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -28,9 +29,9 @@ public final class Traque {
     public static final DeferredItem<Item> HUNTERS_GREATSWORD =
             ITEMS.registerSimpleItem("hunters_greatsword", new Item.Properties().stacksTo(1));
 
-    /** Server game time at which the player may swing again. Not saved: it only matters while playing. */
-    public static final Supplier<AttachmentType<Long>> NEXT_SWING =
-            ATTACHMENTS.register("next_swing", () -> AttachmentType.builder(() -> 0L).build());
+    /** Not saved, so leaving the game always puts the weapon away. */
+    public static final Supplier<AttachmentType<CombatState>> COMBAT =
+            ATTACHMENTS.register("combat", () -> AttachmentType.builder(() -> CombatState.INITIAL).build());
 
     public Traque(IEventBus modBus) {
         ITEMS.register(modBus);
