@@ -1,0 +1,11 @@
+# Traque
+
+An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, deliberate attacks, readable beasts.
+
+- Build: `./gradlew build`
+- Play: `./gradlew runClient`, then press R for the test swing
+- Unit tests: `./gradlew test`
+- In-game tests: `./gradlew runGameTestServer`
+- Two-player check: `./gradlew runProbeServer`, then `runProbeHunter` and `runProbeWatcher`
+
+Requires Player Animation Library.
