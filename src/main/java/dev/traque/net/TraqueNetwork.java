@@ -1,7 +1,9 @@
 package dev.traque.net;
 
 import dev.traque.client.ClientCombat;
+import dev.traque.client.ClientRolls;
 import dev.traque.combat.Combat;
+import dev.traque.combat.Rolls;
 import dev.traque.combat.rules.CombatAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -20,5 +22,13 @@ public final class TraqueNetwork {
                 Combat.tryStart((ServerPlayer) context.player(), message.draw() ? CombatAction.DRAW : CombatAction.SHEATHE));
         registrar.playToClient(StanceChanged.TYPE, StanceChanged.CODEC,
                 (message, context) -> ClientCombat.onStanceChanged(message));
+
+        // Roll
+        registrar.playToServer(RollRequest.TYPE, RollRequest.CODEC, (message, context) ->
+                Rolls.answer((ServerPlayer) context.player(), message));
+        registrar.playToClient(RollStarted.TYPE, RollStarted.CODEC,
+                (message, context) -> ClientRolls.onStarted(message));
+        registrar.playToClient(RollRefused.TYPE, RollRefused.CODEC,
+                (message, context) -> ClientRolls.onRefused(message));
     }
 }

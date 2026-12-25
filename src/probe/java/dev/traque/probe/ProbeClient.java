@@ -8,6 +8,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,14 +18,15 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The hunter presses the real keys: draw, walk, sheathe. The watcher checks that it sees all of it. */
+/** The hunter presses the real keys: draw, roll, sheathe. The watcher checks that it sees all of it. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 final class ProbeClient {
     private static final String ROLE = System.getProperty("traque.probe", "");
     private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED, Stance.DRAWING, Stance.DRAWN,
-            Stance.SHEATHING, Stance.SHEATHED);
+            Stance.ROLLING, Stance.DRAWN, Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static int together, sinceChange;
+    private static Vec3 rollFrom;
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -51,7 +53,8 @@ final class ProbeClient {
 
     private static void pressKeys() {
         if (together == 120) press(GLFW.GLFW_KEY_R);
-        // Walk while asking for a sprint.
+        if (together == 160) press(GLFW.GLFW_KEY_LEFT_ALT);
+        // Walk while asking for a sprint, then roll to the right.
         var options = Minecraft.getInstance().options;
         options.keyUp.setDown(together >= 135 && together < 152);
         options.keySprint.setDown(together >= 135 && together < 152);
@@ -59,6 +62,8 @@ final class ProbeClient {
             boolean sprinting = Minecraft.getInstance().player.isSprinting();
             Traque.LOGGER.info("PROBE hunter {}: no sprint with the weapon out", sprinting ? "FAIL" : "ok");
         }
+        options.keyRight.setDown(together >= 198 && together < 204);
+        if (together == 200) press(GLFW.GLFW_KEY_LEFT_ALT);
         if (together == 240) press(GLFW.GLFW_KEY_R);
     }
 
@@ -72,7 +77,13 @@ final class ProbeClient {
             SEEN.add(stance);
             sinceChange = 0;
             Traque.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, stance, hunter.getX(), Combat.get(hunter).stamina());
+            if (rollFrom != null && (stance == Stance.SHEATHING || stance == Stance.ROLLING)) {
+                double rolled = rollFrom.distanceTo(hunter.position());
+                boolean right = Math.abs(rolled - 3) < 0.5;
+                Traque.LOGGER.info("PROBE {} {}: rolled {} blocks", ROLE, right ? "ok" : "FAIL", rolled);
+            }
         }
+        if (stance == Stance.ROLLING && sinceChange == 0) rollFrom = hunter.position();
         if (sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + stance + "-" + sinceChange + ".png",
                 mc.getMainRenderTarget(), text -> {});
         sinceChange++;

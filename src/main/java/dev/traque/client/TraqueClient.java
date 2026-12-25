@@ -7,6 +7,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 @Mod(value = Traque.ID, dist = Dist.CLIENT)
@@ -24,5 +25,11 @@ public final class TraqueClient {
     @SubscribeEvent
     static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ClientCombat.DRAW_KEY);
+        event.register(ClientRolls.ROLL_KEY);
+    }
+
+    @SubscribeEvent
+    static void onRegisterLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Traque.id("stamina"), StaminaBar::render);
     }
 }

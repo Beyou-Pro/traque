@@ -6,6 +6,7 @@ import dev.traque.net.TraqueNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -32,6 +33,10 @@ public final class Traque {
     /** Not saved, so leaving the game always puts the weapon away. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =
             ATTACHMENTS.register("combat", () -> AttachmentType.builder(() -> CombatState.INITIAL).build());
+
+    /** Flat unit vector of the last roll, zero before the first one. Not saved. */
+    public static final Supplier<AttachmentType<Vec3>> ROLL_DIRECTION =
+            ATTACHMENTS.register("roll_direction", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
 
     public Traque(IEventBus modBus) {
         ITEMS.register(modBus);

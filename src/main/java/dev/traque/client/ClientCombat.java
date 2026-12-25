@@ -54,9 +54,11 @@ public final class ClientCombat {
 
     public static void onStanceChanged(StanceChanged message) {
         var player = findPlayer(message.playerId());
-        if (player != null) {
-            adopt(player, message.state());
+        // Older than the roll being predicted: the answer to that roll will carry the right state.
+        if (player == null || player instanceof LocalPlayer && ClientRolls.isAwaitingAnswer()) {
+            return;
         }
+        adopt(player, message.state());
     }
 
     static void adopt(AbstractClientPlayer player, CombatState state) {

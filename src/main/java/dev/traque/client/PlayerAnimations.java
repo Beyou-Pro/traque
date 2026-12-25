@@ -15,6 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 public final class PlayerAnimations {
     static final ResourceLocation DRAW = Traque.id("great_sword_draw");
     static final ResourceLocation SHEATHE = Traque.id("great_sword_sheathe");
+    static final ResourceLocation ROLL = Traque.id("roll");
+    static final ResourceLocation ROLL_ARMED = Traque.id("roll_armed");
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 

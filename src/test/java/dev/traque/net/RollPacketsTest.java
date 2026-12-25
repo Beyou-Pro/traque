@@ -1,0 +1,26 @@
+package dev.traque.net;
+
+import dev.traque.combat.rules.CombatState;
+import dev.traque.combat.rules.Stance;
+import org.junit.jupiter.api.Test;
+
+import static dev.traque.net.Codecs.assertSurvives;
+
+class RollPacketsTest {
+    private static final CombatState ROLLING = new CombatState(Stance.ROLLING, 0, 75, true);
+
+    @Test
+    void rollRequest() {
+        assertSurvives(RollRequest.CODEC, new RollRequest(-0.6f, 0.8f));
+    }
+
+    @Test
+    void rollStarted() {
+        assertSurvives(RollStarted.CODEC, new RollStarted(123_456, -0.6f, 0.8f, ROLLING));
+    }
+
+    @Test
+    void rollRefused() {
+        assertSurvives(RollRefused.CODEC, new RollRefused(ROLLING));
+    }
+}
