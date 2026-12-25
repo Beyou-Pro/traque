@@ -23,6 +23,8 @@ final class ClientActions {
     private static final int REMEMBERED_WHILE_DRAWING = 40;
     /** Both clocks drift by a tick or two, so a chained action waits a little to not reach the server too early. */
     static final int REST_TICKS = 2;
+    /** For the same reason, narrower than what the server accepts. */
+    private static final int BOTH_TICKS = CombatRules.BOTH_TICKS - 1;
 
     private static CombatAction wanted;
     private static int remembered;
@@ -32,6 +34,7 @@ final class ClientActions {
     private static int unanswered;
     private static Stance predicted;
 
+    private static int leftPressedAt = -100, rightPressedAt = -100;
     /** The left button is down and still has a charge to give. */
     private static boolean leftUnused;
 
@@ -44,9 +47,21 @@ final class ClientActions {
         askedToDraw = false;
     }
 
-    static void pressLeft() {
+    static void pressLeft(LocalPlayer player) {
+        leftPressedAt = player.tickCount;
         leftUnused = true;
-        want(CombatAction.PRIMARY);
+        want(isBoth(player, rightPressedAt) ? CombatAction.BOTH : CombatAction.PRIMARY);
+    }
+
+    static void pressRight(LocalPlayer player) {
+        rightPressedAt = player.tickCount;
+        want(isBoth(player, leftPressedAt) ? CombatAction.BOTH : CombatAction.SECONDARY);
+    }
+
+    /** Compares the two presses: a button that is only still down does not count. */
+    private static boolean isBoth(LocalPlayer player, int otherPressedAt) {
+        int since = player.tickCount - otherPressedAt;
+        return since >= 0 && since <= BOTH_TICKS;
     }
 
     /** An open screen or a lost window counts as letting go. */
@@ -90,12 +105,17 @@ final class ClientActions {
             return;
         }
         boolean leftHeld = isHeld(Minecraft.getInstance().options.keyAttack);
+        boolean bothHeld = leftHeld && isHeld(Minecraft.getInstance().options.keyUse);
         leftUnused &= leftHeld;
 
         CombatState state = Combat.get(player);
         boolean locked = isLocked(state);
-        boolean resting = !locked && rest > 0;
+        // The upswing is the one move that cuts another one at its very beginning, so it cannot wait.
+        boolean resting = !locked && rest > 0 && !(wanted == CombatAction.BOTH && state.ticks() <= CombatRules.BOTH_TICKS);
         rest = locked ? REST_TICKS : Math.max(0, rest - 1);
+        if (wanted == CombatAction.BOTH && bothHeld) {
+            remembered = Math.max(remembered, REMEMBERED_TICKS);
+        }
         if (wanted != null) {
             if (!resting && (!locked && start(player, wanted) || --remembered <= 0)) {
                 wanted = null;
@@ -103,7 +123,7 @@ final class ClientActions {
         } else if (!locked && !resting && leftUnused && ClientSwings.isWeaponOut(player)) {
             start(player, CombatAction.PRIMARY);
         }
-        ClientSwings.letGo(player, leftHeld);
+        ClientSwings.letGo(player, leftHeld, bothHeld);
     }
 
     /** Whether there is nothing left to wait for. */
@@ -125,7 +145,7 @@ final class ClientActions {
         if (!ClientSwings.tryStart(player, action)) {
             return false;
         }
-        if (action == CombatAction.PRIMARY) {
+        if (action == CombatAction.PRIMARY || action == CombatAction.BOTH) {
             leftUnused = false;
         } else if (action == CombatAction.SECONDARY && state.stance() == Stance.CHARGING) {
             // The button that held this charge starts the next one after the tackle.
@@ -138,7 +158,8 @@ final class ClientActions {
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
             case ROLLING -> true;
-            case CLEAVING, SWEEPING, TACKLING, LEAPING -> CombatRules.tryStart(state, CombatAction.PRIMARY) == state;
+            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING -> CombatRules.tryStart(state,
+                    wanted == CombatAction.BOTH ? CombatAction.BOTH : CombatAction.PRIMARY) == state;
             default -> false;
         };
     }

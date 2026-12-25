@@ -21,26 +21,28 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Expected numbers are written out here, never read from the constants in CombatRules and Attacks. */
 class CombatRulesTest {
-    private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.LEAPING);
+    private static final Set<Stance> ATTACKS = EnumSet.range(Stance.CLEAVING, Stance.RISING);
     private static final Set<Stance> RESTING = EnumSet.of(Stance.SHEATHED, Stance.DRAWN);
 
     /** Every stance at tick 0 with every action, in the order of CombatAction: the stance it starts, - if refused. */
     @ParameterizedTest
     @CsvSource({
-        // from,    DRAW,    SHEATHE,   ROLL,    PRIMARY,  RELEASE,  SECONDARY
-        "SHEATHED,  DRAWING, -,         ROLLING, -,        -,        -",
-        "DRAWING,   -,       -,         -,       -,        -,        -",
-        "DRAWN,     -,       SHEATHING, ROLLING, CHARGING, -,        SWEEPING",
-        "SHEATHING, -,       -,         ROLLING, -,        -,        -",
-        "ROLLING,   -,       -,         -,       -,        -,        -",
-        "CHARGING,  -,       -,         ROLLING, -,        CLEAVING, TACKLING",
-        "CLEAVING,  -,       -,         -,       -,        -,        -",
-        "SWEEPING,  -,       -,         -,       -,        -,        -",
-        "TACKLING,  -,       -,         -,       -,        -,        -",
-        "LEAPING,   -,       -,         -,       -,        -,        -",
+        // from,    DRAW,    SHEATHE,   ROLL,    PRIMARY,  RELEASE,  SECONDARY, BOTH
+        "SHEATHED,  DRAWING, -,         ROLLING, -,        -,        -,         -",
+        "DRAWING,   -,       -,         -,       -,        -,        -,         -",
+        "DRAWN,     -,       SHEATHING, ROLLING, CHARGING, -,        SWEEPING,  COILING",
+        "SHEATHING, -,       -,         ROLLING, -,        -,        -,         -",
+        "ROLLING,   -,       -,         -,       -,        -,        -,         -",
+        "CHARGING,  -,       -,         ROLLING, -,        CLEAVING, TACKLING,  COILING",
+        "CLEAVING,  -,       -,         -,       -,        -,        -,         COILING",
+        "SWEEPING,  -,       -,         -,       -,        -,        -,         COILING",
+        "TACKLING,  -,       -,         -,       -,        -,        -,         COILING",
+        "LEAPING,   -,       -,         -,       -,        -,        -,         COILING",
+        "COILING,   -,       -,         ROLLING, -,        RISING,   -,         -",
+        "RISING,    -,       -,         -,       -,        -,        -,         -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
-        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY),
+        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH),
                 List.of(CombatAction.values()));
         Stance from = row.get(0, Stance.class);
         for (CombatAction action : CombatAction.values()) {
@@ -57,9 +59,11 @@ class CombatRulesTest {
         "SWEEPING, 0, 11, 18, TACKLING",
         "TACKLING, 1, 10, 18, LEAPING",
         "LEAPING,  0, 17, 26, SWEEPING",
+        "RISING,   0, 15, 24, SWEEPING",
     })
     void attacksCanBeCutShortOnlyFromTheirCancelTick(
             Stance attack, int combo, int cancelFrom, int duration, String secondary) {
+        boolean startedByOneClick = Set.of(Stance.CLEAVING, Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING).contains(attack);
         CombatState start = new CombatState(attack, 0, 100, true, 0, combo);
         for (int tick = 0; tick < duration; tick++) {
             CombatState state = ticks(start, tick);
@@ -71,6 +75,7 @@ class CombatRulesTest {
             check(state, PRIMARY, open ? "CHARGING" : "-");
             check(state, RELEASE, "-");
             check(state, SECONDARY, open ? secondary : "-");
+            check(state, BOTH, open || startedByOneClick && tick <= 3 ? "COILING" : "-");
         }
         assertEquals(new CombatState(Stance.DRAWN, 0, 100, true), ticks(start, duration));
     }
@@ -82,6 +87,7 @@ class CombatRulesTest {
             check(state, ROLL, "ROLLING");
             check(state, RELEASE, "CLEAVING");
             check(state, SECONDARY, "TACKLING");
+            check(state, BOTH, tick <= 3 ? "COILING" : "-");
             check(state, PRIMARY, "-");
             check(state, SHEATHE, "-");
         }
@@ -118,6 +124,22 @@ class CombatRulesTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, 0, 12", "11, 0, 12", "12, 1, 19", "24, 2, 28", "36, 3, 42", "49, 2, 28", "69, 2, 28"})
+    void upswingIsChargedLikeACleave(int held, int charge, float damage) {
+        CombatState coiling = ticks(enter(Stance.COILING), held);
+        assertEquals(0, CombatRules.speedMultiplier(coiling));
+        CombatState upswing = CombatRules.tryStart(coiling, RELEASE);
+        assertEquals(new CombatState(Stance.RISING, 0, 100, true, charge, 0), upswing);
+        assertEquals(damage, Attacks.damage(upswing));
+    }
+
+    @Test
+    void upswingLeavesByItselfWhenHeldTooLong() {
+        CombatState upswing = ticks(enter(Stance.COILING), 70);
+        assertEquals(new CombatState(Stance.RISING, 0, 100, true, 2, 0), upswing);
+    }
+
     @Test
     void mainComboIsLostOnceBackToDrawn() {
         CombatState last = ticks(enter(Stance.CLEAVING), 25);
@@ -128,7 +150,7 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SWEEPING", "LEAPING"})
+    @EnumSource(names = {"SWEEPING", "LEAPING", "RISING"})
     void otherAttacksStartTheMainComboOver(Stance attack) {
         CombatState state = ticks(enter(attack), 17);
         assertEquals(0, CombatRules.tryStart(state, PRIMARY).combo());
@@ -154,6 +176,12 @@ class CombatRulesTest {
             state = ticks(state, wait);
         }
         assertEquals(List.of(Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.SWEEPING, Stance.TACKLING), moves);
+    }
+
+    @Test
+    void upswingForgetsTheCombo() {
+        CombatState charging = new CombatState(Stance.CHARGING, 3, 60, true, 0, 2);
+        assertEquals(new CombatState(Stance.COILING, 0, 60, true), CombatRules.tryStart(charging, BOTH));
     }
 
     @ParameterizedTest
@@ -207,6 +235,7 @@ class CombatRulesTest {
         "CHARGING,  RELEASE,   26, DRAWN",
         "DRAWN,     SECONDARY, 18, DRAWN",
         "CHARGING,  SECONDARY, 18, DRAWN",
+        "COILING,   RELEASE,   24, DRAWN",
     })
     void stanceEndsExactlyOnTime(Stance from, CombatAction action, int duration, Stance end) {
         CombatState started = CombatRules.tryStart(enter(from), action);
@@ -273,7 +302,7 @@ class CombatRulesTest {
     }
 
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"ROLLING", "CHARGING"})
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"ROLLING", "CHARGING", "COILING"})
     void staminaRegeneratesInEveryOtherStance(Stance stance) {
         assertEquals(1.25f, CombatRules.tick(withStamina(enter(stance), 0)).stamina(), 0.001f);
     }
@@ -362,7 +391,7 @@ class CombatRulesTest {
             assertTrue(state.ticks() >= 0, where);
             assertTrue(RESTING.contains(state.stance())
                     || busyTicks < (Attacks.isCharging(state) ? 70 : 48), where);
-            assertTrue(state.charge() == 0 || state.stance() == Stance.CLEAVING, where);
+            assertTrue(state.charge() == 0 || Set.of(Stance.CLEAVING, Stance.RISING).contains(state.stance()), where);
             assertTrue(state.combo() == 0
                     || Set.of(Stance.CHARGING, Stance.CLEAVING, Stance.TACKLING).contains(state.stance()), where);
             if (state.stance() != Stance.ROLLING) {
@@ -387,6 +416,8 @@ class CombatRulesTest {
             case SWEEPING -> CombatRules.tryStart(enter(Stance.DRAWN), SECONDARY);
             case TACKLING -> CombatRules.tryStart(enter(Stance.CHARGING), SECONDARY);
             case LEAPING -> CombatRules.tryStart(ticks(enter(Stance.TACKLING), 10), SECONDARY);
+            case COILING -> CombatRules.tryStart(enter(Stance.DRAWN), BOTH);
+            case RISING -> CombatRules.tryStart(enter(Stance.COILING), RELEASE);
         };
     }
 

@@ -465,6 +465,31 @@ RISE_UP = strike(LIFT, right_foot=np.array([-3.4, 5.4]), left_foot=np.array([3.4
 BOUND = [(0, WOUND, None), (2, CROUCH, "out"), (4.5, AIRBORNE, "out"), (7, SWOOP, "in"), (9.25, TOUCH, "linear"), (11, CARVE, "linear"), (13, SKID, "out"),
          (16.5, SKID_HELD, "both"), (20.5, RISE_UP, "both"), (23.5, SHOULDER_DIP, "both"), (26, STAND, "both")]
 
+# Crouched with the tip on the ground behind, then the legs, the back and at last the weapon go up.
+COILED = strike(STAND, right_foot=np.array([-8.4, 7.4]), left_foot=np.array([6.6, -7.4]), **lunge(42, 58, -4), gaze=.8, shift=np.array([-.8, 1.6]),
+                right_hand=(.5, 8, -6), tip=(-.78, .27, .6), edge=(-.5, .3, -.8))
+CHARGE_UPSWING = [(0, strike(STAND, lean=9, twist=6, gaze=.4, right_hand=(2.4, 5.6, -8)), None),
+                  (6, strike(COILED, right_foot=np.array([-6, 6]), left_foot=np.array([5, -5.6]), **lunge(20, 48), right_hand=(1, 7, -7),
+                             tip=(-.75, -.15, .65), edge=(-.6, .1, -.7)), "both"),
+                  (10.5, strike(COILED, **lunge(46, 62, -4), shift=np.array([-.8, 2]), tip=(-.76, .26, .62), edge=(-.5, .3, -.8)), "both"),
+                  (12, COILED, "both")]
+
+SCRAPE = strike(COILED, right_foot=np.array([-6, 7]), left_foot=np.array([5, -6.6]), lean=36, twist=6, tilt=0, gaze=.6, shift=np.array([0, -.6]), right_hand=(3.4, 7, -7), tip=(-.14, .2, -1), edge=(-.1, -1, -.2))
+HEAVE_UP = strike(STAND, right_foot=np.array([-4.4, 6.4]), left_foot=np.array([3.4, -6]), lean=6, twist=-6, gaze=.5, shift=np.array([0, -1.4]),
+                  right_hand=(4, -2, -9.6), reach=3, tip=(-.04, -.8, -.6), edge=(0, -.6, .8))
+SOAR = strike(STAND, right_foot=np.array([-2.8, 2.6]), left_foot=np.array([2.6, -2.4]), lean=-10, twist=-16, gaze=.4, lift=3, shift=np.zeros(2),
+              right_hand=(4, -9.4, -2.6), reach=2, tip=(.1, -.62, .78), edge=(0, .78, .62))
+HANG = strike(SOAR, right_foot=np.array([-3.2, 4]), left_foot=np.array([2.8, -3.6]), lean=-14, twist=-10, lift=0, shift=np.array([0, 1]),
+              right_hand=(4, -8.6, -3), tip=(.02, -.1, 1), edge=(0, 1, .1))
+SAG = strike(STAND, right_foot=np.array([-3.4, 5.6]), left_foot=np.array([2.8, -5]), lean=14, twist=2, gaze=.3, shift=np.array([0, .8]),
+             right_hand=(2.6, 5.6, -7.8), tip=(-.5, -.45, .75), edge=(-.8, .1, -.5))
+UPSWING = [(0, COILED, None), (2, strike(COILED, **lunge(45, 64, -4), shift=np.array([-.8, 2.2])), "both"),
+           # The hips and the shoulders are already unwound while the blade still lies on the ground.
+           (4.5, strike(COILED, lean=34, twist=26, tilt=0, shift=np.array([0, .4]), right_hand=(2, 7, -7), tip=(-.98, -.02, .05),
+                        edge=(-.1, -.5, -.8)), "in"),
+           (6, SCRAPE, "linear"), (8, HEAVE_UP, "linear"), (10, SOAR, "linear"), (12, HANG, "out"), (15, SAG, "in"), (17, SAG, "out"),
+           (24, STAND, "both")]
+
 
 def idle(t):
     b = wave(t, 60)
@@ -497,11 +522,13 @@ ANIMATIONS = {
     "great_sword_charge_heavy": (strain(CHARGE_HEAVY), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_charge_fall": (strain(CHARGE_FALL), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_cleave": (CLEAVE, 26, .25, "hold_on_last_frame"),
+    "great_sword_charge_upswing": (strain(CHARGE_UPSWING), 72, CHARGE_FRAMES, "hold_on_last_frame"),
     "great_sword_cleave_heavy": (CLEAVE_HEAVY, 30, .25, "hold_on_last_frame"),
     "great_sword_cleave_fall": (CLEAVE_FALL, 48, .25, "hold_on_last_frame"),
     "great_sword_sweep": (SWEEP, 18, .25, "hold_on_last_frame"),
     "great_sword_tackle": (TACKLE, 18, .25, "hold_on_last_frame"),
     "great_sword_bound": (BOUND, 26, .25, "hold_on_last_frame"),
+    "great_sword_upswing": (UPSWING, 24, .25, "hold_on_last_frame"),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }

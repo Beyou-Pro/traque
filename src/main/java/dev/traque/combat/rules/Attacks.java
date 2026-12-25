@@ -17,8 +17,11 @@ public final class Attacks {
     private static final Move SWEEP = new Move(18, 4, 8, 11);
     private static final Move TACKLE = new Move(18, 3, 7, 10);
     private static final Move LEAP = new Move(26, 7, 11, 17);
+    private static final Move RISE = new Move(24, 6, 10, 15);
 
     private static final float[][] CLEAVE_DAMAGE = {{10, 16, 24, 36}, {12, 20, 30, 44}, {18, 32, 50, 75}};
+
+    private static final float[] RISE_DAMAGE = {12, 19, 28, 42};
 
     // Distances from the body, along the blade. The tip is where the visible blade ends.
     private static final double HILT = 0.6, TIP = 2.6;
@@ -39,13 +42,14 @@ public final class Attacks {
             case SWEEPING -> SWEEP;
             case TACKLING -> TACKLE;
             case LEAPING -> LEAP;
-            case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING -> null;
+            case RISING -> RISE;
+            case SHEATHED, DRAWING, DRAWN, SHEATHING, ROLLING, CHARGING, COILING -> null;
         };
     }
 
-    /** Whether a charge is building up. */
+    /** Whether a charge is building up, for a cleave or for the upswing. */
     public static boolean isCharging(CombatState state) {
-        return state.stance() == Stance.CHARGING;
+        return state.stance() == Stance.CHARGING || state.stance() == Stance.COILING;
     }
 
     /** Charge level reached after this many ticks of charging, from 0 to 3. */
@@ -66,6 +70,7 @@ public final class Attacks {
             case SWEEPING -> 7;
             case TACKLING -> 5;
             case LEAPING -> 15;
+            case RISING -> RISE_DAMAGE[Math.clamp(state.charge(), 0, MAX_CHARGE)];
             default -> 0;
         };
     }
@@ -97,6 +102,7 @@ public final class Attacks {
                 : Math.clamp((ticks - move.hitsFrom()) / (move.hitsTo() - move.hitsFrom()), 0.0, 1.0);
         return switch (state.stance()) {
             case CLEAVING -> upright(BEHIND + (GROUND - BEHIND) * progress);
+            case RISING -> upright(GROUND + (BEHIND - GROUND) * progress);
             case SWEEPING -> flat(SWEEP_HALF_ANGLE * (2 * progress - 1));
             case LEAPING -> flat(LEAP_HALF_ANGLE * (2 * progress - 1));
             case TACKLING -> bar(0.5, 1.1, 1.2 * progress);

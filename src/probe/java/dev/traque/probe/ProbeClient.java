@@ -38,14 +38,16 @@ final class ProbeClient {
             Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             // Three right clicks
             Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.DRAWN,
+            // Both buttons
+            Stance.COILING, Stance.RISING, Stance.DRAWN,
             // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
             Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
             Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED);
     private static final int MOMENT = 4;
-    /** Tap; three cleaves at level 1; sweep, tackle, bound; tap; tackle, heavy cleave held too long. */
+    /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
-            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 885f, 880f, 850f);
+            List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 866f, 861f, 831f);
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static boolean gateOpened;
@@ -109,6 +111,10 @@ final class ProbeClient {
             // Three right clicks, the last two a little too early.
             case 330, 339, 350 -> mouse(1, true);
             case 332, 341, 352 -> mouse(1, false);
+            case 400 -> mouse(0, true);
+            case 401 -> mouse(1, true);
+            case 417 -> mouse(1, false);
+            case 419 -> mouse(0, false);
             case 615, 645, 940 -> press(GLFW.GLFW_KEY_E);
             case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
             case 650 -> {

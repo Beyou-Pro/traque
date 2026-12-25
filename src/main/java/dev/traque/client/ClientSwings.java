@@ -47,10 +47,10 @@ public final class ClientSwings {
             return;
         }
         if (ClientCombat.consumeAll(mc.options.keyAttack)) {
-            ClientActions.pressLeft();
+            ClientActions.pressLeft(mc.player);
         }
         if (weaponOut && !isAimingAtUsableBlock(mc) && ClientCombat.consumeAll(mc.options.keyUse)) {
-            ClientActions.want(CombatAction.SECONDARY);
+            ClientActions.pressRight(mc.player);
         }
     }
 
@@ -58,7 +58,8 @@ public final class ClientSwings {
     @SubscribeEvent
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         var mc = Minecraft.getInstance();
-        if (event.isUseItem() && isWeaponOut(mc.player) && !isAimingAtUsableBlock(mc)) {
+        if (event.isUseItem() && isWeaponOut(mc.player)
+                && (Combat.get(mc.player).stance() == Stance.COILING || !isAimingAtUsableBlock(mc))) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }
@@ -92,8 +93,9 @@ public final class ClientSwings {
     }
 
     /** Ends the charge that nothing holds any more. */
-    static void letGo(LocalPlayer player, boolean leftHeld) {
-        if (Combat.get(player).stance() == Stance.CHARGING && !leftHeld) {
+    static void letGo(LocalPlayer player, boolean leftHeld, boolean bothHeld) {
+        CombatState state = Combat.get(player);
+        if (state.stance() == Stance.CHARGING && !leftHeld || state.stance() == Stance.COILING && !bothHeld) {
             tryStart(player, CombatAction.RELEASE);
         }
     }

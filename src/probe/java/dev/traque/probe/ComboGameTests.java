@@ -3,7 +3,9 @@ package dev.traque.probe;
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
 import dev.traque.combat.Rolls;
+import dev.traque.combat.rules.Attacks;
 import dev.traque.combat.rules.CombatAction;
+import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.Stance;
 import dev.traque.net.RollRequest;
 import net.minecraft.core.BlockPos;
@@ -11,6 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -81,7 +84,52 @@ public final class ComboGameTests {
         hunter.succeed();
     }
 
+    @GameTest(template = "room")
+    public static void bothButtonsMakeTheUpswing(GameTestHelper helper) {
+        for (var first : new CombatAction[] {CombatAction.PRIMARY, CombatAction.SECONDARY}) {
+            var hunter = TestHunter.drawn(helper, CENTER);
+            var golem = hunter.golem(4.5, 6.7);
+            helper.assertTrue(hunter.asks(first), "must start");
+            hunter.ticks(CombatRules.BOTH_TICKS);
+            helper.assertTrue(hunter.asks(CombatAction.BOTH), "must coil after " + first);
+            helper.assertValueEqual(hunter.stance(), Stance.COILING, "stance");
+            attack(helper, hunter, CombatAction.RELEASE, Stance.RISING);
+            assertLost(helper, golem, 12, "upswing after " + first);
+            hunter.ticks(30);
+            hunter.asks(first);
+            hunter.ticks(CombatRules.BOTH_TICKS + 1);
+            helper.assertFalse(hunter.asks(CombatAction.BOTH), "too late after " + first);
+            golem.discard();
+            hunter.leave();
+        }
+        helper.succeed();
+    }
+
     /** From a pillar, the hunter must not fly further than on the ground. A roll covers three blocks. */
+    @GameTest(template = "room")
+    public static void upswingCharges(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, CENTER);
+        var golem = hunter.golem(4.5, 6.7);
+        hunter.asks(CombatAction.BOTH);
+        helper.assertValueEqual(hunter.player.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "speed");
+        hunter.ticks(36);
+        helper.assertFalse(hunter.asks(CombatAction.PRIMARY) || hunter.asks(CombatAction.SECONDARY),
+                "only the release and the roll leave it");
+        attack(helper, hunter, CombatAction.RELEASE, Stance.RISING);
+        assertLost(helper, golem, 42, "fully charged");
+        golem.setHealth(golem.getMaxHealth());
+        hunter.asks(CombatAction.BOTH);
+        hunter.ticks(Attacks.FORCED_RELEASE_TICKS);
+        helper.assertValueEqual(hunter.stance(), Stance.RISING, "stance after holding too long");
+        hunter.ticks(TestHunter.move(Stance.RISING, 0).cancelFrom());
+        assertLost(helper, golem, 28, "held too long");
+        hunter.asks(CombatAction.BOTH);
+        hunter.ticks(5);
+        Rolls.answer(hunter.player, new RollRequest(1, 0));
+        helper.assertValueEqual(hunter.stance(), Stance.ROLLING, "a roll leaves the charge");
+        hunter.succeed();
+    }
+
     @GameTest(template = "room")
     public static void leapGoesForwardAndNoFurtherOffALedge(GameTestHelper helper) {
         for (boolean ledge : new boolean[] {false, true}) {

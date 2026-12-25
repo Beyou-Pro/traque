@@ -38,6 +38,7 @@ final class SwingEffects {
                 }
             }
             case LEAPING -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.5f);
+            case RISING -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.1f - 0.1f * state.charge());
             case TACKLING -> sound(player, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.9f, 0.7f);
             default -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
         }

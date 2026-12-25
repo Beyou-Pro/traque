@@ -13,6 +13,9 @@ public final class CombatRules {
     public static final float ROLL_COST = 25;
     public static final float DRAWN_SPEED = 0.6f;
 
+    /** A move this young still becomes the upswing when the second mouse button follows the first. */
+    public static final int BOTH_TICKS = 3;
+
     /** The shoulder takes this part of a blow, without being pushed back. */
     public static final float BRACED_DAMAGE = 0.5f;
 
@@ -40,6 +43,11 @@ public final class CombatRules {
                 }
                 yield free ? begin(stance == TACKLING ? LEAPING : SWEEPING, stamina, 0) : state;
             }
+            case BOTH -> free || state.ticks() <= BOTH_TICKS
+                    && (stance == CHARGING || stance == SWEEPING || stance == TACKLING || stance == LEAPING
+                    // The left button was tapped, not held.
+                    || stance == CLEAVING && state.charge() == 0)
+                    ? begin(COILING, stamina, 0) : state;
         };
     }
 
@@ -64,7 +72,7 @@ public final class CombatRules {
 
     /** The blow that ends a charge. */
     private static CombatState strike(CombatState state, int chargedTicks, float stamina) {
-        return new CombatState(CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks), state.combo());
+        return new CombatState(state.stance() == COILING ? RISING : CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks), state.combo());
     }
 
     /** The state one tick later. */
@@ -84,9 +92,9 @@ public final class CombatRules {
             case DRAWING -> DRAW_TICKS;
             case SHEATHING -> SHEATHE_TICKS;
             case ROLLING -> ROLL_TICKS;
-            case CHARGING -> Attacks.FORCED_RELEASE_TICKS;
+            case CHARGING, COILING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN -> Integer.MAX_VALUE;
-            case CLEAVING, SWEEPING, TACKLING, LEAPING -> Attacks.move(state).ticks();
+            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING -> Attacks.move(state).ticks();
         };
     }
 
