@@ -5,16 +5,24 @@ import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.BeastMove;
 import dev.traque.beast.rules.BodyPart;
 import dev.traque.beast.rules.SparringMove;
+import dev.traque.beast.rules.SparringProgram;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.CombatRules;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
@@ -31,11 +39,17 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
-/** A training dummy that hits back, always with the same attacks. Asleep until a player hits it. */
+import java.util.Locale;
+
+/** A training dummy that hits back, as it has been told to. Asleep until a player hits it. */
 public final class SparringDummy extends TrainingDummy implements CreaturePart.Owner {
     public static final ResourceKey<DamageType> BLOW = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("sparring"));
     public static final ResourceKey<DamageType> CRUSHING = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("crushing"));
 
+    private static final EntityDataAccessor<Integer> PROGRAM =
+            SynchedEntityData.defineId(SparringDummy.class, EntityDataSerializers.INT);
+    private static final String PROGRAM_TAG = "Program";
+    private static final SparringProgram[] PROGRAMS = SparringProgram.values();
     /** What a blow takes when there is nothing left to take. A power of two, so that no rounding remains. */
     private static final float SCRATCH = 1 / 64f;
 
@@ -111,12 +125,65 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
         }
     }
 
+    // Program
+
+    /** Known by the clients at any time. */
+    public SparringProgram program() {
+        return PROGRAMS[Math.floorMod(entityData.get(PROGRAM), PROGRAMS.length)];
+    }
+
+    /** An attack that has begun goes to its end, then the new program starts at its beginning. */
+    public void setProgram(SparringProgram program) {
+        entityData.set(PROGRAM, program.ordinal());
+        step = 0;
+        if (move == null) {
+            moveTicks = 0;
+        }
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (player.isSecondaryUseActive() || hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
+            return super.interact(player, hand);
+        }
+        if (!level().isClientSide) {
+            setProgram(program().next());
+            playSound(SoundEvents.LEVER_CLICK, 0.6f, 0.9f);
+            player.displayClientMessage(Component.translatable("message.traque.sparring_program",
+                    Component.translatable("program.traque." + program().name().toLowerCase(Locale.ROOT))), true);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(PROGRAM, SparringProgram.CYCLE.ordinal());
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString(PROGRAM_TAG, program().name());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        String saved = tag.getString(PROGRAM_TAG);
+        for (SparringProgram program : PROGRAMS) {
+            if (program.name().equals(saved)) {
+                setProgram(program);
+            }
+        }
+    }
+
     // Attacks
 
     /** An attack always goes to its end, even when there is nobody left to aim at. */
     private void fight() {
         boolean lost = hasLostTarget();
-        if (lost && move == null) {
+        if (move == null && (lost || program() == SparringProgram.IDLE)) {
             sleep();
             return;
         }
@@ -124,7 +191,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
         if (move == null) {
             turn();
             if (moveTicks >= SparringMove.REST_TICKS) {
-                begin(SparringMove.at(step++));
+                begin(program().at(step++));
             }
             return;
         }
@@ -297,7 +364,8 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     @Override
     public void onDamageTaken(DamageContainer hit) {
         super.onDamageTaken(hit);
-        if (!awake && hit.getNewDamage() > 0 && hit.getSource().getEntity() instanceof ServerPlayer player) {
+        if (!awake && program() != SparringProgram.IDLE && hit.getNewDamage() > 0
+                && hit.getSource().getEntity() instanceof ServerPlayer player) {
             wake(player);
         }
     }

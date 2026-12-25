@@ -2,9 +2,7 @@ package dev.traque.beast.rules;
 
 import dev.traque.beast.rules.BeastMove.Zone;
 
-import java.util.List;
-
-/** The attacks of the sparring dummy, always in the same order so that hunters can learn them. */
+/** The attacks of the sparring dummy. {@link SparringProgram} gives their order. */
 public enum SparringMove {
     /** The heavy arm falls in front. Made for the guard. */
     SLAM(new BeastMove(44, 18, 24, 26, 6, false, new Zone(3.2, 2.5, 20, 0, 0))),
@@ -13,7 +11,6 @@ public enum SparringMove {
     /** Both arms crash down, long announced. Made for the tackle or the roll. */
     CRUSH(new BeastMove(72, 32, 40, 42, 12, true, new Zone(3.6, 2.8, 35, 0, 0)));
 
-    public static final List<SparringMove> PATTERN = List.of(SLAM, SLAM, SPIN, SLAM, CRUSH);
     /** Between two attacks. */
     public static final int REST_TICKS = 26;
 
@@ -25,10 +22,5 @@ public enum SparringMove {
 
     public BeastMove move() {
         return move;
-    }
-
-    /** The attack at this place of the pattern, which starts over at the end. */
-    public static SparringMove at(int step) {
-        return PATTERN.get(Math.floorMod(step, PATTERN.size()));
     }
 }

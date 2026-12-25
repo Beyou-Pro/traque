@@ -1,4 +1,4 @@
-"""Paints the sparring dummy: entity texture, its red eyes, inventory icon and item model. Needs Pillow.
+"""Paints the sparring dummy: entity texture, the cloth band of each program, its red eyes, inventory icon and item model. Needs Pillow.
 
 Usage: python tools/make_sparring_dummy.py [assets/traque folder]
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 import make_dummy
-from make_dummy import LIGHT, clamp, cloth, faces, lerp, rope, stone, wood
+from make_dummy import LIGHT, clamp, faces, lerp, rope, stone, wood
 
 SIZE = 128
 # name: texture corner (u, v), box size (w, h, d), material. Must match SparringDummyModel.
@@ -23,10 +23,16 @@ BOXES = {
     "low stone": ((84, 38), (11, 6, 10), "ochre"), "belly stone": ((0, 44), (13, 9, 11), "river"),
     "cap stone": ((84, 95), (8, 3, 7), "moss"),
     "neck rope": ((0, 96), (7, 3, 7), "rope"), "lashing": ((96, 54), (7, 7, 7), "rope"), "strap": ((0, 64), (11, 3, 11), "rope"),
-    "cloth": ((48, 60), (13, 3, 11), "cloth"),
     "collar": ((44, 74), (9, 3, 9), "iron"), "beam band": ((84, 22), (3, 6, 6), "iron"), "brow": ((80, 74), (10, 2, 9), "iron"),
     "maul band": ((0, 78), (8, 8, 3), "iron"), "elbow": ((0, 32), (5, 4, 5), "iron"),
 }
+# Cloth and mark of each program, in the order of SparringProgram. Must match SparringBand. Each has its own mark and its
+# own brightness, for who cannot tell the colours apart: arrows going round, a line, a full diamond, big crosses.
+BAND = (13, 5, 11)
+BANDS = [((232, 196, 104), (74, 44, 24), ("#..", ".#.", "..#", ".#.", "#..")),
+         ((38, 54, 104), (170, 196, 232), ("", "", "#", "", "")),
+         ((62, 138, 62), (240, 244, 220), (".....#.....", "....###....", "...#####...", "....###....", ".....#.....")),
+         ((176, 30, 26), (255, 226, 178), ("##...##", ".##.##.", "..###..", ".##.##.", "##...##"))]
 HEAD_FRONT = (56, 52)
 GLOW = (84, 85, 18, 10)
 # Eye pixels on the front of the head, under the iron brow.
@@ -59,19 +65,40 @@ def trunk(x, y, w, h, face):
 def paint():
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     for name, (corner, size, material) in BOXES.items():
-        colour = {"wood": wood, "rope": rope, "cloth": cloth, "iron": iron, "log": log, "trunk": trunk}.get(material) or stone(material)
+        colour = {"wood": wood, "rope": rope, "iron": iron, "log": log, "trunk": trunk}.get(material) or stone(material)
         for face, (x0, y0, w, h) in faces(corner, size).items():
-            if material == "cloth" and face in ("top", "bottom"):
-                continue  # an open band
             for y in range(h):
                 for x in range(w):
                     img.putpixel((x0 + x, y0 + y), clamp(tuple(v * LIGHT[face] for v in colour(x, y, w, h, face))))
-    for side in (0, 3):
-        for x in range(3):
-            for y in range((6, 4, 5)[x if side == 0 else 2 - x]):
-                img.putpixel((102 + side + x, 22 + y), clamp(tuple(v * (1 - y * .05) for v in cloth(x, y + 3, 3, 99, "front"))))
     for x, y in EYES:
         img.putpixel((HEAD_FRONT[0] + x, HEAD_FRONT[1] + y), (24, 18, 16, 255))
+    return img
+
+
+def bands():
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    weave = random.Random(5)
+    for i, (ground, ink, mark) in enumerate(BANDS):
+        def dyed(c, y):
+            return clamp(tuple(v * (1.04 - .05 * abs(y - 2)) + weave.uniform(-7, 7) for v in c))
+        for face, (x0, y0, w, h) in faces((0, i * 16), BAND).items():
+            if face in ("top", "bottom"):
+                continue  # an open band
+            for y in range(h):
+                for x in range(w):
+                    row = mark[y]
+                    if i == 0:
+                        inked = (row + ".")[(x0 + x) % 4] == "#"
+                    elif i == 1:
+                        inked = row == "#"
+                    else:
+                        at = x - (w - len(row)) // 2
+                        inked = 0 <= at < len(row) and row[at] == "#"
+                    img.putpixel((x0 + x, y0 + y), dyed(ink if inked else ground, y))
+        for side in (0, 3):
+            for x in range(3):
+                for y in range((6, 4, 5)[x if side == 0 else 2 - x]):
+                    img.putpixel((48 + side + x, i * 16 + y), dyed(ground, y))
     return img
 
 
@@ -125,6 +152,7 @@ def main():
     for folder in ("textures/entity", "textures/item", "models/item"):
         (assets / folder).mkdir(parents=True, exist_ok=True)
     paint().save(assets / "textures/entity/sparring_dummy.png")
+    bands().save(assets / "textures/entity/sparring_dummy_bands.png")
     eyes().save(assets / "textures/entity/sparring_dummy_eyes.png")
     icon().save(assets / "textures/item/sparring_dummy.png")
     model = {"parent": "minecraft:item/generated", "textures": {"layer0": "traque:item/sparring_dummy"}}

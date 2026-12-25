@@ -8,5 +8,10 @@
   "key.traque.guard": "Guard",
   "key.traque.roll": "Roll",
   "key.traque.sheathe": "Sheathe",
-  "message.traque.training_summary": "Damage: %s   Hits: %s   Per second: %s"
+  "message.traque.sparring_program": "Dummy: %s",
+  "message.traque.training_summary": "Damage: %s   Hits: %s   Per second: %s",
+  "program.traque.cycle": "Full cycle",
+  "program.traque.heavy": "Heavy attack",
+  "program.traque.idle": "Idle",
+  "program.traque.normal": "Normal attacks"
 }

@@ -6,7 +6,7 @@
 
 - A bigger sibling of the training dummy: wood, rope and iron, a post with a head and two heavy arms.
   1.2 blocks wide, 2.6 high. Placed, picked up, invulnerable and counted (numbers, summary) like the training dummy.
-- It sleeps until a hunter hits it. Then it turns towards that player and repeats `SparringMove.PATTERN`,
+- It sleeps until a hunter hits it. Then it turns towards that player and repeats the attacks of its program,
   with `REST_TICKS` between two attacks. It never walks.
 - It turns at most 6 degrees per tick, and not at all from `lockFrom` to the end of the move.
 - It goes back to sleep, upright, when its target is dead, gone, in spectator mode or further than 10 blocks for 60 ticks.
@@ -55,3 +55,11 @@
 - The throw covers about 3 blocks, low, stopped by walls. In water or while riding: damage only, no throw.
 - Chests and the inventory close. Buttons held through the fall start nothing at its end, except the guard key.
 - The body faces the blow (`Traque.SWING` yaw), the camera does not turn.
+
+## Programs (`SparringProgram`)
+
+- Right click with an empty hand, without sneaking: next program, with a click and its name above the hotbar. Sneaking still picks up.
+- A dummy starts on CYCLE. The program is saved with it. The current attack ends first, then the new program starts at its beginning.
+- IDLE sleeps and stays asleep when hit; it still shows damage and the summary, with its body parts.
+- The program shows on the dummy: a cloth band of a different colour for each, visible from 10 blocks.
+- API for the renderer: `SparringDummy.program()`, known by clients at any time, even asleep.

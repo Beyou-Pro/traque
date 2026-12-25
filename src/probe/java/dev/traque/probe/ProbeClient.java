@@ -52,10 +52,10 @@ final class ProbeClient {
             Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED,
             // Wakes the sparring dummy, then guards its first blow
             Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN,
-            // Thrown by the heavy blow
-            Stance.DOWNED, Stance.DRAWN);
-    /** One whole pattern. */
-    private static final List<SparringMove> EXPECTED_MOVES = SparringMove.PATTERN;
+            // Three heavy blows: thrown, behind the guard, through with a tackle
+            Stance.DOWNED, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN, Stance.CHARGING, Stance.TACKLING, Stance.DRAWN);
+    private static final List<SparringMove> EXPECTED_MOVES = List.of(SparringMove.SLAM, SparringMove.SLAM, SparringMove.SPIN,
+            SparringMove.SLAM, SparringMove.CRUSH, SparringMove.CRUSH, SparringMove.CRUSH);
     private static final int MOMENT = 4;
     /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; kick; mountainfall; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
@@ -87,7 +87,7 @@ final class ProbeClient {
         if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && MOVES.equals(EXPECTED_MOVES) && lastMove == null && gateOpened && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
-        } else if (together > 1750) {
+        } else if (together > 1950) {
             Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, moves {}, gate opened: {}", SEEN, HEALTH, MOVES, gateOpened);
             mc.stop();
         }
@@ -193,6 +193,10 @@ final class ProbeClient {
             Screenshot.grab(mc.gameDirectory, ROLE + "-dummy-" + MOVES.size() + "-" + move + "-" + ticks + ".png", mc.getMainRenderTarget(), text -> {});
         }
         if (!ROLE.equals("hunter")) return;
+        // The blows before this one pushed the hunter away: it walks back.
+        if (MOVES.size() >= 5) {
+            mc.options.keyUp.setDown(Combat.get(mc.player).stance() == Stance.DRAWN && (move == null || ticks < 28) && hunter.distanceTo(dummy) > 2.5);
+        }
         if (Combat.get(mc.player).stance() == Stance.DOWNED) lieDown(mc);
         if (released == mc.player.tickCount) mouse(0, false);
         if (move == null) return;
@@ -231,15 +235,25 @@ final class ProbeClient {
     }
 
     private static void heavy(Minecraft mc, AbstractClientPlayer hunter, SparringDummy dummy, int ticks) {
+        int time = MOVES.size();
         if (ticks == 1) Traque.LOGGER.info("PROBE hunter {} blocks away", hunter.distanceTo(dummy));
-        // The blows before this one pushed the hunter away: it walks back.
-        mc.options.keyUp.setDown(ticks < 36 && hunter.distanceTo(dummy) > 2.5);
-        if (ticks == 36) mc.setScreen(new InventoryScreen(mc.player));
         if (ticks == 38) healthBefore = hunter.getHealth();
         if (ticks == 44) {
-            // Players heal at most once meanwhile in a peaceful world.
             float lost = healthBefore - hunter.getHealth();
-            check(lost <= 12 && lost > 10.9 && Combat.get(mc.player).stance() == Stance.DOWNED, "thrown by the heavy blow: lost " + lost);
+            // Players heal at most once meanwhile in a peaceful world.
+            float expected = time == 5 ? 12 : time == 6 ? 3.6f : 6;
+            Stance stance = time == 5 ? Stance.DOWNED : time == 6 ? Stance.GUARDING : Stance.TACKLING;
+            check(lost <= expected + 0.01 && lost > expected - 1.1 && Combat.get(mc.player).stance() == stance,
+                    "heavy blow " + time + ": lost " + lost + ", " + Combat.get(mc.player).stance());
+        }
+        if (time == 5 && ticks == 36) mc.setScreen(new InventoryScreen(mc.player));
+        if (time == 6 && ticks == 28) key(GLFW.GLFW_KEY_R, true);
+        if (time == 6 && ticks == 56) key(GLFW.GLFW_KEY_R, false);
+        if (time == 7 && ticks == 28) mouse(0, true);
+        if (time == 7 && ticks == 35) mouse(1, true);
+        if (time == 7 && ticks == 36) {
+            mouse(1, false);
+            mouse(0, false);
         }
     }
 

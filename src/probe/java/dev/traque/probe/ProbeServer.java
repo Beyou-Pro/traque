@@ -1,6 +1,8 @@
 package dev.traque.probe;
 
 import dev.traque.Traque;
+import dev.traque.beast.rules.SparringMove;
+import dev.traque.beast.rules.SparringProgram;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
 import dev.traque.dummy.SparringDummy;
@@ -31,7 +33,7 @@ final class ProbeServer {
     private static IronGolem golem;
     private static SparringDummy dummy;
     private static int golemTicks;
-    private static boolean kicked, lowered, struck, thrown;
+    private static boolean kicked, lowered, struck;
 
     @SubscribeEvent
     static void onJoin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -75,10 +77,9 @@ final class ProbeServer {
             dummy.moveTo(player.getX() - 2.3, player.getY(), player.getZ(), -90, 0);
             level.addFreshEntity(dummy);
         }
-        // The pattern once: it ends with the heavy blow.
-        thrown |= state.stance() == Stance.DOWNED;
-        if (thrown && state.stance() == Stance.DRAWN && state.ticks() == 10) {
-            dummy.discard();
+        // The cycle once, then the heavy blow twice.
+        if (dummy != null && dummy.program() == SparringProgram.CYCLE && dummy.move() == SparringMove.CRUSH) {
+            dummy.setProgram(SparringProgram.HEAVY);
         }
         kicked |= state.stance() == Stance.KICKING;
         // The guard after the kick starts anew, so wait for the one after it.

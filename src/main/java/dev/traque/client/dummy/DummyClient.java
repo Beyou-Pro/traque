@@ -16,6 +16,7 @@ public final class DummyClient {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
             event.registerLayerDefinition(TrainingDummyModel.LAYER, TrainingDummyModel::createBodyLayer);
             event.registerLayerDefinition(SparringDummyModel.LAYER, SparringDummyModel::createBodyLayer);
+            event.registerLayerDefinition(SparringBand.LAYER, SparringBand::createLayer);
         });
         NeoForge.EVENT_BUS.addListener(DamageNumbers::onTick);
         NeoForge.EVENT_BUS.addListener(DamageNumbers::onRender);

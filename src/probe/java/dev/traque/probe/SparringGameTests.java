@@ -5,6 +5,7 @@ import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.BeastMove;
 import dev.traque.beast.rules.BodyPart;
 import dev.traque.beast.rules.SparringMove;
+import dev.traque.beast.rules.SparringProgram;
 import dev.traque.combat.Combat;
 import dev.traque.combat.Rolls;
 import dev.traque.combat.rules.CombatAction;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +37,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /** The dummy that hits back. Each test plays the ticks itself, in the order of the server: dummy, then player. */
 @GameTestHolder(Traque.ID)
@@ -147,7 +151,7 @@ public final class SparringGameTests {
         List<String> seen = new ArrayList<>(), expected = new ArrayList<>();
         int start = 0;
         for (int step = 0; step < 7; step++) {
-            var move = SparringMove.at(step);
+            var move = SparringProgram.CYCLE.at(step);
             start += SparringMove.REST_TICKS;
             // The spin comes from behind and passes in front in its third tick.
             int hit = move.move().hitsFrom() + (move == SparringMove.SPIN ? 2 : 0);
@@ -448,6 +452,99 @@ public final class SparringGameTests {
         helper.succeed();
     }
 
+    // Programs
+
+    /** The next attacks, while the hunter stays out of the way. */
+    private static List<SparringMove> moves(Fight fight, int count) {
+        List<SparringMove> seen = new ArrayList<>();
+        SparringMove last = fight.dummy.move();
+        fight.place(4.5, -3.5);
+        for (int i = 0; i < 2000 && seen.size() < count; i++) {
+            fight.dummy.tick();
+            if (fight.dummy.move() != last && fight.dummy.move() != null) seen.add(fight.dummy.move());
+            last = fight.dummy.move();
+        }
+        return seen;
+    }
+
+    @GameTest(template = "room")
+    public static void playsItsProgram(GameTestHelper helper) {
+        for (var program : List.of(SparringProgram.CYCLE, SparringProgram.NORMAL, SparringProgram.HEAVY)) {
+            var fight = new Fight(helper);
+            fight.dummy.setProgram(program);
+            fight.wake();
+            helper.assertValueEqual(moves(fight, 6), IntStream.range(0, 6).mapToObj(program::at).toList(), "attacks of " + program);
+            fight.end();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void changesProgramAfterItsAttack(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        helper.assertValueEqual(moves(fight, 3).getLast(), SparringMove.SPIN, "third attack");
+        fight.dummy.setProgram(SparringProgram.NORMAL);
+        for (int tick = 1; tick < SparringMove.SPIN.move().ticks(); tick++) {
+            fight.dummy.tick();
+            helper.assertTrue(fight.dummy.move() == SparringMove.SPIN, "must finish, at " + tick);
+        }
+        for (int tick = 0; tick < SparringMove.REST_TICKS; tick++) {
+            fight.dummy.tick();
+            helper.assertTrue(fight.dummy.move() == null, "must rest, at " + tick);
+        }
+        helper.assertValueEqual(moves(fight, 3), SparringProgram.NORMAL.moves(), "from the beginning");
+        fight.dummy.setProgram(SparringProgram.HEAVY);
+        helper.assertValueEqual(moves(fight, 1), List.of(SparringMove.CRUSH), "heavy");
+        fight.dummy.setProgram(SparringProgram.IDLE);
+        for (int tick = 1; tick < SparringMove.CRUSH.move().ticks(); tick++) fight.dummy.tick();
+        helper.assertTrue(fight.dummy.move() == SparringMove.CRUSH, "still finishing");
+        fight.dummy.tick();
+        fight.dummy.tick();
+        helper.assertFalse(fight.dummy.isAwake(), "must sleep");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void idleOnlyCounts(GameTestHelper helper) {
+        var fight = new Fight(helper);
+        fight.dummy.setProgram(SparringProgram.IDLE);
+        fight.hunter.asks(CombatAction.PRIMARY);
+        fight.hunter.asks(CombatAction.RELEASE);
+        fight.ticks(20);
+        helper.assertFalse(fight.dummy.isAwake(), "must sleep");
+        helper.assertTrue(Math.abs(fight.dummy.series().total() - 15) < 0.01, "a cleave on the head counts " + fight.dummy.series().total());
+        fight.dummy.setProgram(SparringProgram.HEAVY);
+        fight.dummy.invulnerableTime = 0;
+        fight.wake();
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void anEmptyHandChangesTheProgram(GameTestHelper helper) {
+        var fight = new Fight(helper);
+        var player = fight.hunter.player;
+        var body = part(fight.dummy, part -> part.kind() == BodyPart.BODY);
+        player.interactOn(body, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(fight.dummy.program(), SparringProgram.CYCLE, "program after a click with the weapon");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        fight.hunter.ticks(1);
+        fight.hunter.actionBar();
+        for (var expected : List.of(SparringProgram.IDLE, SparringProgram.NORMAL, SparringProgram.HEAVY, SparringProgram.CYCLE)) {
+            player.interactOn(body, InteractionHand.MAIN_HAND);
+            player.interactOn(body, InteractionHand.OFF_HAND);
+            helper.assertValueEqual(fight.dummy.program(), expected, "program");
+            helper.assertValueEqual(fight.hunter.actionBar(), List.of(Component.translatable("message.traque.sparring_program",
+                    Component.translatable("program.traque." + expected.name().toLowerCase(Locale.ROOT)))), "message");
+        }
+        player.setGameMode(GameType.SPECTATOR);
+        player.interactOn(body, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(fight.dummy.program(), SparringProgram.CYCLE, "program after a spectator");
+        fight.end();
+        helper.succeed();
+    }
+
     // Body parts
 
     @GameTest(template = "room")
@@ -582,12 +679,18 @@ public final class SparringGameTests {
     public static void sleepsAfterAReload(GameTestHelper helper) {
         var fight = new Fight(helper).wake();
         fight.until(SparringMove.SLAM, 20);
+        fight.dummy.setProgram(SparringProgram.HEAVY);
         var saved = new CompoundTag();
         helper.assertTrue(fight.dummy.save(saved), "must be saved");
         fight.dummy.discard();
         var again = (SparringDummy) EntityType.loadEntityRecursive(saved, helper.getLevel(), entity -> entity);
         helper.getLevel().addFreshEntity(again);
         helper.assertFalse(again.isAwake(), "must sleep");
+        helper.assertValueEqual(again.program(), SparringProgram.HEAVY, "program");
+        saved.putString("Program", "nonsense");
+        again.discard();
+        again = (SparringDummy) EntityType.loadEntityRecursive(saved, helper.getLevel(), entity -> entity);
+        helper.assertValueEqual(again.program(), SparringProgram.CYCLE, "unknown program");
         helper.assertValueEqual(again.position(), helper.absoluteVec(DUMMY), "position");
         again.discard();
         fight.hunter.succeed();

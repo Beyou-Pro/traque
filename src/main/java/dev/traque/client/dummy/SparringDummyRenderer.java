@@ -23,6 +23,7 @@ final class SparringDummyRenderer extends LivingEntityRenderer<SparringDummy, Sp
 
     SparringDummyRenderer(EntityRendererProvider.Context context) {
         super(context, new SparringDummyModel(context.bakeLayer(SparringDummyModel.LAYER)), 0.7f);
+        addLayer(new SparringBand(this, context.bakeLayer(SparringBand.LAYER)));
         addLayer(new Eyes(this));
     }
 

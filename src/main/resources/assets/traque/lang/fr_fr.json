@@ -8,5 +8,10 @@
   "key.traque.guard": "Garde",
   "key.traque.roll": "Roulade",
   "key.traque.sheathe": "Rengainer",
-  "message.traque.training_summary": "Dégâts : %s   Coups : %s   Par seconde : %s"
+  "message.traque.sparring_program": "Mannequin : %s",
+  "message.traque.training_summary": "Dégâts : %s   Coups : %s   Par seconde : %s",
+  "program.traque.cycle": "Cycle complet",
+  "program.traque.heavy": "Attaque lourde",
+  "program.traque.idle": "Au repos",
+  "program.traque.normal": "Attaques normales"
 }

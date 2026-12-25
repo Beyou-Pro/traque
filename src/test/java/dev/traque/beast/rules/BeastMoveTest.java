@@ -7,7 +7,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -89,10 +91,18 @@ class BeastMoveTest {
         assertEquals(sparring == SparringMove.CRUSH, move.heavy());
     }
 
+    @ParameterizedTest
+    @CsvSource({"CYCLE, SLAM SLAM SPIN SLAM CRUSH SLAM SLAM SPIN", "NORMAL, SLAM SLAM SPIN SLAM SLAM SPIN SLAM SLAM",
+            "HEAVY, CRUSH CRUSH CRUSH CRUSH CRUSH CRUSH CRUSH CRUSH"})
+    void programsStartOver(SparringProgram program, String moves) {
+        assertEquals(moves, IntStream.range(0, 8).mapToObj(step -> program.at(step).name()).collect(Collectors.joining(" ")));
+    }
+
     @Test
-    void patternStartsOver() {
-        assertEquals(List.of(SparringMove.SLAM, SparringMove.SLAM, SparringMove.SPIN, SparringMove.SLAM, SparringMove.CRUSH,
-                SparringMove.SLAM, SparringMove.SLAM, SparringMove.SPIN), IntStream.range(0, 8).mapToObj(SparringMove::at).toList());
+    void programsFollowEachOther() {
+        assertEquals(List.of(SparringProgram.IDLE, SparringProgram.NORMAL, SparringProgram.HEAVY, SparringProgram.CYCLE),
+                Stream.of(SparringProgram.values()).map(SparringProgram::next).toList());
+        assertTrue(SparringProgram.IDLE.moves().isEmpty());
     }
 
     @ParameterizedTest

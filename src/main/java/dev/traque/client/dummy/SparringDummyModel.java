@@ -28,7 +28,7 @@ public final class SparringDummyModel extends HierarchicalModel<SparringDummy> {
     private static final int HIT_TICKS = 10;
     private static final float HIT_LEAN = 9;
 
-    private final ModelPart root, base, upper, head, rightArm, rightForearm, leftArm, leftForearm;
+    private final ModelPart root, base, upper, belly, head, rightArm, rightForearm, leftArm, leftForearm;
     private final float[] pose = new float[SparringPoses.SIZE];
     private boolean crushing;
 
@@ -36,6 +36,7 @@ public final class SparringDummyModel extends HierarchicalModel<SparringDummy> {
         this.root = root;
         base = root.getChild("base");
         upper = root.getChild("upper");
+        belly = upper.getChild("belly_stone");
         head = upper.getChild("head");
         rightArm = upper.getChild("right_arm");
         rightForearm = rightArm.getChild("forearm");
@@ -57,12 +58,8 @@ public final class SparringDummyModel extends HierarchicalModel<SparringDummy> {
                 .texOffs(96, 54).addBox(-3.5F, -26, -3.5F, 7, 7, 7), PartPose.offset(0, 17, 0));
         upper.addOrReplaceChild("low_stone", CubeListBuilder.create()
                 .texOffs(84, 38).addBox(-5.5F, -6, -5, 11, 6, 10), PartPose.offsetAndRotation(0.4F, -1, 0, 0, -0.2F, 0.03F));
-        var belly = upper.addOrReplaceChild("belly_stone", CubeListBuilder.create()
-                .texOffs(0, 44).addBox(-6.5F, -9, -5.5F, 13, 9, 11)
-                .texOffs(48, 60).addBox(-6.5F, -6.5F, -5.5F, 13, 3, 11, new CubeDeformation(0.35F))
-                .texOffs(102, 22).addBox(1.5F, -3, -5.95F, 3, 6, 0), PartPose.offsetAndRotation(-0.3F, -6.6F, 0, 0, 0.07F, -0.03F));
-        belly.addOrReplaceChild("loose_end", CubeListBuilder.create()
-                .texOffs(102, 22).addBox(0, 0, 0, 3, 6, 0), PartPose.offsetAndRotation(-1.2F, -3, -6, -0.12F, 0, 0.25F));
+        upper.addOrReplaceChild("belly_stone", CubeListBuilder.create()
+                .texOffs(0, 44).addBox(-6.5F, -9, -5.5F, 13, 9, 11), PartPose.offsetAndRotation(-0.3F, -6.6F, 0, 0, 0.07F, -0.03F));
 
         var head = upper.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(48, 44).addBox(-4.5F, -9, -4.5F, 9, 8, 8)
@@ -138,6 +135,12 @@ public final class SparringDummyModel extends HierarchicalModel<SparringDummy> {
     private void turn(ModelPart part, int x, int z, int side) {
         part.xRot = pose[x] * Mth.DEG_TO_RAD;
         part.zRot = side * pose[z] * Mth.DEG_TO_RAD;
+    }
+
+    /** Moves to the stone that wears the {@link SparringBand}. */
+    void toBelly(PoseStack stack) {
+        upper.translateAndRotate(stack);
+        belly.translateAndRotate(stack);
     }
 
     /** The red flash of a hit would drown the red eyes. */
