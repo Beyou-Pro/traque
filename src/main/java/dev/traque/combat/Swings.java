@@ -1,6 +1,8 @@
 package dev.traque.combat;
 
 import dev.traque.Traque;
+import dev.traque.beast.CreaturePart;
+import dev.traque.beast.rules.BodyPart;
 import dev.traque.combat.rules.Attacks;
 import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
@@ -22,6 +24,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
 
 /** The attacks. The server decides who is hit, from the path of the blade and never from the client. */
 public final class Swings {
@@ -81,8 +85,13 @@ public final class Swings {
     /** The game lets players walk through creatures, but an attack that ends behind its target makes no sense. */
     private static boolean isBodyAhead(Player player, double x, double z) {
         AABB now = player.getBoundingBox(), then = now.move(x, 0, z);
-        return !player.level().getEntities(player, then, other -> other instanceof LivingEntity && other.isPickable()
+        return !player.level().getEntities(player, then, other -> isBody(other)
                 && !other.getBoundingBox().intersects(now)).isEmpty();
+    }
+
+    private static boolean isBody(Entity entity) {
+        return entity instanceof CreaturePart<?> part ? part.kind() == BodyPart.BODY
+                : entity instanceof LivingEntity && entity.isPickable();
     }
 
     private static CombatState oneTickBefore(CombatState state) {
@@ -126,16 +135,18 @@ public final class Swings {
             reach = reach.minmax(new AABB(path[i], path[i + 1]));
         }
         boolean impact = false;
-        for (Entity target : player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e))) {
-            Entity whole = whole(target);
-            if (swing.touched().contains(whole.getId()) || !meets(path, target.getBoundingBox())) {
+        Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
+        List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
+        for (Entity found : around) {
+            Entity whole = whole(found);
+            if (swing.touched().contains(whole.getId())) {
                 continue;
             }
-            Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
+            Entity target = found == whole ? found : firstPart(player, around, whole, path, chest);
+            if (target == null || found == whole && !isReached(player, target, path, chest)) {
+                continue;
+            }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
-            if (isWallBetween(player, chest, contact)) {
-                continue;
-            }
             swing.touched().add(whole.getId());
             if (hurt(player, target, whole, swing.yaw(), state)) {
                 SwingEffects.impact(player, contact, state);
@@ -145,6 +156,33 @@ public final class Swings {
         if (impact) {
             PacketDistributor.sendToPlayer(player, new Impact(state.charge()));
         }
+    }
+
+    private static boolean isReached(ServerPlayer player, Entity target, Vec3[] path, Vec3 chest) {
+        return meets(path, target.getBoundingBox()) < path.length
+                && !isWallBetween(player, chest, nearest(target.getBoundingBox(), chest));
+    }
+
+    /** The part of this creature that the blade meets first, the weakest one at the same moment, or null. */
+    private static Entity firstPart(ServerPlayer player, List<Entity> around, Entity whole, Vec3[] path, Vec3 chest) {
+        Entity first = null;
+        int soonest = path.length;
+        for (Entity part : around) {
+            if (whole(part) != whole) {
+                continue;
+            }
+            int met = meets(path, part.getBoundingBox());
+            if ((met < soonest || met == soonest && first != null && multiplier(part) > multiplier(first))
+                    && isReached(player, part, path, chest)) {
+                first = part;
+                soonest = met;
+            }
+        }
+        return first;
+    }
+
+    private static float multiplier(Entity part) {
+        return part instanceof CreaturePart<?> ours ? ours.kind().multiplier() : 1;
     }
 
     /** Hilt and tip of the blade, in pairs, close enough together that nothing fits in between. */
@@ -169,14 +207,15 @@ public final class Swings {
         return feet.add(left * cos - forward * sin, up, left * sin + forward * cos);
     }
 
-    private static boolean meets(Vec3[] path, AABB body) {
+    /** The first place of the path where the blade meets this body, or its length if it never does. */
+    private static int meets(Vec3[] path, AABB body) {
         AABB thick = body.inflate(BLADE_THICKNESS / 2);
         for (int i = 0; i < path.length; i += 2) {
             if (thick.contains(path[i]) || thick.clip(path[i], path[i + 1]).isPresent()) {
-                return true;
+                return i;
             }
         }
-        return false;
+        return path.length;
     }
 
     private static Vec3 nearest(AABB body, Vec3 point) {
@@ -196,7 +235,8 @@ public final class Swings {
 
     private static boolean canHurt(ServerPlayer player, Entity target) {
         Entity whole = whole(target);
-        if (!(whole instanceof LivingEntity) || !whole.isAlive() || !whole.isAttackable() || whole.isSpectator()
+        // A creature made of parts is hit on one of them, never on the box around it.
+        if (target.isMultipartEntity() || !(whole instanceof LivingEntity) || !whole.isAlive() || !whole.isAttackable() || whole.isSpectator()
                 || whole instanceof ArmorStand stand && stand.isMarker()) {
             return false;
         }

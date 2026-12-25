@@ -1,7 +1,9 @@
 package dev.traque.probe;
 
 import dev.traque.Traque;
+import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.BeastMove;
+import dev.traque.beast.rules.BodyPart;
 import dev.traque.beast.rules.SparringMove;
 import dev.traque.combat.Combat;
 import dev.traque.combat.Rolls;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -32,6 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** The dummy that hits back. Each test plays the ticks itself, in the order of the server: dummy, then player. */
 @GameTestHolder(Traque.ID)
@@ -110,6 +114,13 @@ public final class SparringGameTests {
         dummy.moveTo(at.x, at.y, at.z, 180, 0);
         helper.getLevel().addFreshEntity(dummy);
         return dummy;
+    }
+
+    private static CreaturePart<?> part(SparringDummy dummy, Predicate<CreaturePart<?>> wanted) {
+        for (var part : dummy.getParts()) {
+            if (part instanceof CreaturePart<?> ours && wanted.test(ours)) return ours;
+        }
+        throw new IllegalStateException("no such part");
     }
 
     // Behaviour
@@ -202,6 +213,8 @@ public final class SparringGameTests {
             fight.dummy.tick();
             helper.assertFalse(fight.dummy.isAwake(), "must sleep: " + reason);
             helper.assertTrue(fight.dummy.move() == null, "no more attack: " + reason);
+            var weight = part(fight.dummy, part -> part.kind() == BodyPart.ARM);
+            helper.assertTrue(weight.getY() - fight.dummy.getY() < 0.3, "weights down");
             fight.dummy.discard();
             if (!reason.equals("gone")) fight.hunter.leave();
         }
@@ -419,6 +432,113 @@ public final class SparringGameTests {
         helper.succeed();
     }
 
+    // Body parts
+
+    @GameTest(template = "room")
+    public static void eachPartTakesItsShare(GameTestHelper helper) {
+        var fight = new Fight(helper);
+        var player = fight.hunter.player;
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        fight.hunter.ticks(30);
+        double total = 0;
+        for (var kind : BodyPart.values()) {
+            fight.dummy.invulnerableTime = 0;
+            player.resetAttackStrengthTicker();
+            fight.hunter.ticks(20);
+            player.attack(part(fight.dummy, part -> part.kind() == kind));
+            total += 7 * kind.multiplier();
+            helper.assertTrue(Math.abs(fight.dummy.series().total() - total) < 0.01, "total " + fight.dummy.series().total() + " after " + kind);
+        }
+        fight.dummy.invulnerableTime = 0;
+        fight.hunter.ticks(20);
+        player.attack(fight.dummy);
+        helper.assertTrue(Math.abs(fight.dummy.series().total() - total - 7) < 0.01, "the creature itself counts as its body");
+        helper.assertValueEqual(fight.dummy.series().hits(), 4, "hits");
+        fight.end();
+        helper.succeed();
+    }
+
+    /** Distance to the dummy, degrees to turn, attack, damage. */
+    private static void swings(GameTestHelper helper, double x, double z, float yaw, CombatAction action, double damage, String what) {
+        var fight = new Fight(helper);
+        fight.place(x, z);
+        fight.hunter.player.setYRot(yaw);
+        fight.hunter.asks(action);
+        if (action == CombatAction.PRIMARY) fight.hunter.asks(CombatAction.RELEASE);
+        fight.hunter.ticks(20);
+        helper.assertValueEqual(fight.dummy.series().hits(), 1, "hits, " + what);
+        helper.assertTrue(Math.abs(fight.dummy.series().total() - damage) < 0.01, what + " took " + fight.dummy.series().total());
+        fight.end();
+    }
+
+    @GameTest(template = "room")
+    public static void aSwingHurtsOnlyTheFirstPartItMeets(GameTestHelper helper) {
+        swings(helper, 4.5, 2.8, 0, CombatAction.PRIMARY, 15, "a cleave falls on the head");
+        swings(helper, 4.5, 2.8, 0, CombatAction.SECONDARY, 4.2, "a sweep meets a weight");
+        swings(helper, 3.65, 2.8, 0, CombatAction.PRIMARY, 6, "a cleave beside the head falls on a weight");
+        helper.succeed();
+    }
+
+    /** The reward for whoever stays in front: guard, then strike the head that comes down. */
+    @GameTest(template = "room")
+    public static void headCanBeHitAfterAGuardedSlam(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        fight.until(SparringMove.SLAM, SparringMove.SLAM.move().hitsFrom() - 3);
+        fight.hunter.asks(CombatAction.GUARD);
+        fight.ticks(4);
+        fight.hunter.asks(CombatAction.PRIMARY);
+        fight.hunter.asks(CombatAction.RELEASE);
+        fight.dummy.invulnerableTime = 0;
+        double before = fight.dummy.series().total();
+        while (fight.dummy.move() != null) fight.tick();
+        helper.assertValueEqual(fight.dummy.series().total() - before, 27.0, "damage of a mountainfall on the head");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void partsFollowTheDummy(GameTestHelper helper) {
+        var fight = new Fight(helper).wake();
+        var dummy = fight.dummy;
+        for (int i = 0; i < dummy.getParts().length; i++) {
+            helper.assertValueEqual(dummy.getParts()[i].getId(), dummy.getId() + i + 1, "id of a part");
+            var found = helper.getLevel().getEntityOrPart(dummy.getId() + i + 1);
+            helper.assertTrue(found == dummy.getParts()[i], "known to the world as " + found);
+        }
+        // It looks towards -z, so its right weight is on the side of +x.
+        var weight = part(dummy, part -> part.kind() == BodyPart.ARM);
+        var head = part(dummy, part -> part.kind() == BodyPart.HEAD);
+        helper.assertTrue(weight.getX() > dummy.getX() + 0.8 && weight.getZ() < dummy.getZ() - 1, "right weight at rest");
+        fight.until(SparringMove.SLAM, 22);
+        helper.assertTrue(weight.getY() > dummy.getY() + 3, "raised");
+        fight.until(SparringMove.SLAM, 26);
+        helper.assertTrue(weight.getZ() < dummy.getZ() - 2.7 && weight.getY() < dummy.getY() + 0.1, "on the ground");
+        helper.assertTrue(head.getZ() < dummy.getZ() - 1.1, "head forward");
+        dummy.moveTo(dummy.getX() + 1, dummy.getY(), dummy.getZ(), 0, 0);
+        dummy.tick();
+        helper.assertTrue(head.getZ() > dummy.getZ() + 1.1 && Math.abs(head.getX() - dummy.getX()) < 0.5, "moved and turned with it");
+        fight.end();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void dragonIsHurtOnce(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, HUNTER);
+        var dragon = new EnderDragon(EntityType.ENDER_DRAGON, helper.getLevel());
+        var at = hunter.player.position().add(0, 0, 2.5);
+        dragon.setPos(at);
+        helper.getLevel().addFreshEntity(dragon);
+        for (var part : dragon.getParts()) part.setPos(at);
+        hunter.asks(CombatAction.PRIMARY);
+        hunter.asks(CombatAction.RELEASE);
+        hunter.ticks(20);
+        float lost = dragon.getMaxHealth() - dragon.getHealth();
+        dragon.discard();
+        // Full damage on the head, a quarter and one more elsewhere.
+        helper.assertTrue(lost == 10 || lost == 3.5f, "lost " + lost);
+        hunter.succeed();
+    }
+
     // World
 
     @GameTest(template = "room")
@@ -435,7 +555,8 @@ public final class SparringGameTests {
         helper.assertTrue(Math.abs(Mth.degreesDifference(dummy.getYRot(), 180)) < 0.01, "faces the player");
         helper.assertTrue(player.getMainHandItem().isEmpty(), "item used");
         player.setShiftKeyDown(true);
-        player.interactOn(dummy, InteractionHand.MAIN_HAND);
+        // Players can only aim at the parts.
+        player.interactOn(part(dummy, part -> part.kind() == BodyPart.BODY), InteractionHand.MAIN_HAND);
         helper.assertTrue(dummy.isRemoved(), "must be picked up");
         helper.assertTrue(player.getMainHandItem().is(TrainingDummies.SPARRING_ITEM.get()), "item");
         hunter.succeed();

@@ -1,4 +1,4 @@
-# Sparring dummy
+# Sparring dummy and body parts
 
 `beast/rules` holds every number and is plain Java, ready for the beasts to come. Everything is original to Traque.
 
@@ -26,3 +26,11 @@
 - CRUSH: both arms rise, the eyes glow red from the first tick to the blow. Low horn, unlike the others.
 - Dust on the ground where SLAM and CRUSH land.
 - Remote clients see the same thing at the same time: the server sends the move and its start, clients count the ticks.
+
+## Body parts
+
+- Sparring dummy: HEAD (x1.5), BODY (x1), two ARMs (x0.6). They follow the pose roughly: raised arms are hit where they are.
+- One swing hurts the creature once, on the part the blade meets first. At the same moment, the weakest part (highest
+  multiplier) wins.
+- Damage numbers: orange and slightly bigger on a weak part, grey and smaller on a hard one, as today otherwise.
+- The training dummy has no parts.

@@ -1,7 +1,9 @@
 package dev.traque.dummy;
 
 import dev.traque.Traque;
+import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.BeastMove;
+import dev.traque.beast.rules.BodyPart;
 import dev.traque.beast.rules.SparringMove;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.CombatRules;
@@ -13,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -23,12 +26,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /** A training dummy that hits back, always with the same attacks. Asleep until a player hits it. */
-public final class SparringDummy extends TrainingDummy {
+public final class SparringDummy extends TrainingDummy implements CreaturePart.Owner {
     public static final ResourceKey<DamageType> BLOW = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("sparring"));
     public static final ResourceKey<DamageType> CRUSHING = ResourceKey.create(Registries.DAMAGE_TYPE, Traque.id("crushing"));
 
@@ -37,6 +41,18 @@ public final class SparringDummy extends TrainingDummy {
     private static final int GIVE_UP_TICKS = 60;
     /** Where the blows come from. A wall below this height does not stop them. */
     private static final double SHOULDER_HEIGHT = 1.4;
+
+    private static final Vec3 BODY_CENTRE = new Vec3(0, 0.95, 0);
+
+    private final CreaturePart<SparringDummy> head = new CreaturePart<>(this, BodyPart.HEAD, 0.7f, 0.7f);
+    private final CreaturePart<SparringDummy> body = new CreaturePart<>(this, BodyPart.BODY, 1.2f, 1.9f);
+    private final CreaturePart<SparringDummy> rightWeight = new CreaturePart<>(this, BodyPart.ARM, 0.7f, 0.7f);
+    private final CreaturePart<SparringDummy> leftWeight = new CreaturePart<>(this, BodyPart.ARM, 0.6f, 0.6f);
+    private final CreaturePart<?>[] parts = {head, body, rightWeight, leftWeight};
+    private Vec3 partsAt;
+    private float partsYaw;
+    /** The part being hurt right now. */
+    private BodyPart struck = BodyPart.BODY;
 
     private boolean awake;
     @Nullable
@@ -51,6 +67,8 @@ public final class SparringDummy extends TrainingDummy {
 
     public SparringDummy(EntityType<? extends SparringDummy> type, Level level) {
         super(type, level);
+        // Both sides must give the parts the same ids, so they follow the one of the dummy.
+        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
     }
 
     /** The current attack, or null at rest or asleep. */
@@ -84,6 +102,9 @@ public final class SparringDummy extends TrainingDummy {
             } else {
                 fight();
             }
+        }
+        if (awake || partsAt != position() || partsYaw != getYRot()) {
+            placeParts();
         }
     }
 
@@ -167,6 +188,7 @@ public final class SparringDummy extends TrainingDummy {
         awake = false;
         target = null;
         rest();
+        partsAt = null;
         tellClients();
     }
 
@@ -241,9 +263,28 @@ public final class SparringDummy extends TrainingDummy {
         awake = message.awake();
         move = message.move();
         moveTicks = message.ticks();
+        partsAt = null;
     }
 
-    // Hits
+    // Body parts
+
+    @Override
+    public boolean hurt(BodyPart part, DamageSource source, float amount) {
+        if (!(source.getEntity() instanceof Player)) {
+            return hurt(source, amount);
+        }
+        struck = part;
+        try {
+            return hurt(source, amount * part.multiplier());
+        } finally {
+            struck = BodyPart.BODY;
+        }
+    }
+
+    @Override
+    protected BodyPart struck() {
+        return struck;
+    }
 
     @Override
     public void onDamageTaken(DamageContainer hit) {
@@ -251,5 +292,52 @@ public final class SparringDummy extends TrainingDummy {
         if (!awake && hit.getNewDamage() > 0 && hit.getSource().getEntity() instanceof ServerPlayer player) {
             wake(player);
         }
+    }
+
+    private void placeParts() {
+        partsAt = position();
+        partsYaw = getYRot();
+        SparringPose pose = !awake ? SparringPose.ASLEEP : move == null ? SparringPose.READY : SparringPose.at(move, moveTicks);
+        place(head, pose.head());
+        place(body, BODY_CENTRE);
+        place(rightWeight, pose.right());
+        place(leftWeight, pose.left());
+    }
+
+    /** @param centre blocks to the left of the dummy, up, forward */
+    private void place(CreaturePart<?> part, Vec3 centre) {
+        double sin = Math.sin(getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(getYRot() * Mth.DEG_TO_RAD);
+        part.setOldPosAndRot();
+        part.setPos(getX() + centre.x * cos - centre.z * sin, getY() + centre.y - part.getBbHeight() / 2, getZ() + centre.x * sin + centre.z * cos);
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        placeParts();
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        for (int i = 0; i < parts.length; i++) {
+            parts[i].setId(id + i + 1);
+        }
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return parts;
+    }
+
+    /** Players aim at the parts. */
+    @Override
+    public boolean isPickable() {
+        return false;
     }
 }

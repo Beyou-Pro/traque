@@ -1,5 +1,6 @@
 package dev.traque.client.dummy;
 
+import dev.traque.beast.rules.BodyPart;
 import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.HitSeries;
 import net.minecraft.client.Minecraft;
@@ -18,17 +19,36 @@ import java.util.ArrayDeque;
 public final class DamageNumbers {
     private static final int MAX = 32;
     private static final int LIFE_TICKS = 25, FADE_TICKS = 10;
-    private static final float RISE_PER_TICK = 0.04f, SCALE = 0.035f;
-    private static final int COLOR = 0xFFE08A, OUTLINE = 0x3A2412;
+    private static final float RISE_PER_TICK = 0.04f;
+
+    /** The part that was hit is read from the look of the number. */
+    private enum Look {
+        NORMAL(0.035f, 0xFFE08A, 0x3A2412), WEAK(0.046f, 0xFF8A1F, 0x4A1404), HARD(0.027f, 0xB4B8BE, 0x2A2C30);
+
+        final float scale;
+        final int color, outline;
+
+        Look(float scale, int color, int outline) {
+            this.scale = scale;
+            this.color = color;
+            this.outline = outline;
+        }
+
+        static Look of(BodyPart part) {
+            return part.isWeak() ? WEAK : part.isHard() ? HARD : NORMAL;
+        }
+    }
 
     private static final class Number {
         final FormattedCharSequence text;
         final Vec3 from;
+        final Look look;
         int age;
 
-        Number(FormattedCharSequence text, Vec3 from) {
+        Number(FormattedCharSequence text, Vec3 from, Look look) {
             this.text = text;
             this.from = from;
+            this.look = look;
         }
     }
 
@@ -49,7 +69,8 @@ public final class DamageNumbers {
         }
         var random = level.random;
         NUMBERS.addLast(new Number(Component.literal(HitSeries.format(message.damage())).getVisualOrderText(), dummy.position().add(
-                (random.nextDouble() - 0.5) * 0.8, dummy.getBbHeight() + 0.2, (random.nextDouble() - 0.5) * 0.8)));
+                (random.nextDouble() - 0.5) * 0.8, dummy.getBbHeight() + 0.2, (random.nextDouble() - 0.5) * 0.8),
+                Look.of(message.part())));
         shownIn = level;
     }
 
@@ -90,9 +111,9 @@ public final class DamageNumbers {
             pose.pushPose();
             pose.translate(at.x, at.y + age * RISE_PER_TICK, at.z);
             pose.mulPose(camera.rotation());
-            pose.scale(SCALE, -SCALE, SCALE);
-            mc.font.drawInBatch8xOutline(number.text, -mc.font.width(number.text) / 2f, 0, alpha << 24 | COLOR,
-                    alpha << 24 | OUTLINE, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
+            pose.scale(number.look.scale, -number.look.scale, number.look.scale);
+            mc.font.drawInBatch8xOutline(number.text, -mc.font.width(number.text) / 2f, 0, alpha << 24 | number.look.color,
+                    alpha << 24 | number.look.outline, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
         }
         buffers.endBatch();

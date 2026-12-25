@@ -2,6 +2,7 @@ package dev.traque.probe;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.traque.Traque;
+import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.SparringMove;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
@@ -209,7 +210,7 @@ final class ProbeClient {
         } else if (MOVES.size() == 2 && ticks == 30) {
             check(hunter.getHealth() < hunter.getMaxHealth(), "hurt without a guard");
         } else if (MOVES.size() == 2 && ticks == 10) {
-            check(mc.crosshairPickEntity == dummy, "aims at the dummy: " + mc.crosshairPickEntity);
+            check(mc.crosshairPickEntity instanceof CreaturePart<?>, "aims at a part: " + mc.crosshairPickEntity);
         }
     }
 

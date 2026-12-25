@@ -94,4 +94,12 @@ class BeastMoveTest {
         assertEquals(List.of(SparringMove.SLAM, SparringMove.SLAM, SparringMove.SPIN, SparringMove.SLAM, SparringMove.CRUSH,
                 SparringMove.SLAM, SparringMove.SLAM, SparringMove.SPIN), IntStream.range(0, 8).mapToObj(SparringMove::at).toList());
     }
+
+    @ParameterizedTest
+    @CsvSource({"HEAD, 1.5, true, false", "BODY, 1, false, false", "ARM, 0.6, false, true"})
+    void partsAreWeakOrHard(BodyPart part, float multiplier, boolean weak, boolean hard) {
+        assertEquals(multiplier, part.multiplier());
+        assertEquals(weak, part.isWeak());
+        assertEquals(hard, part.isHard());
+    }
 }

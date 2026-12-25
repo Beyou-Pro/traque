@@ -1,5 +1,6 @@
 package dev.traque.dummy;
 
+import dev.traque.beast.rules.BodyPart;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -68,7 +69,12 @@ public class TrainingDummy extends LivingEntity {
         if (hit.getSource().getEntity() instanceof ServerPlayer player) {
             lastAttacker = player.getUUID();
         }
-        PacketDistributor.sendToPlayersTrackingEntity(this, new DamageShown(getId(), damage));
+        PacketDistributor.sendToPlayersTrackingEntity(this, new DamageShown(getId(), damage, struck()));
+    }
+
+    /** The part being hurt right now. This dummy is all of a piece. */
+    protected BodyPart struck() {
+        return BodyPart.BODY;
     }
 
     @Override
