@@ -1,6 +1,9 @@
 {
+  "entity.traque.training_dummy": "Training Dummy",
   "item.traque.hunters_greatsword": "Hunter's Greatsword",
+  "item.traque.training_dummy": "Training Dummy",
   "key.categories.traque": "Traque",
   "key.traque.draw": "Draw / sheathe",
-  "key.traque.roll": "Roll"
+  "key.traque.roll": "Roll",
+  "message.traque.training_summary": "Damage: %s   Hits: %s   Per second: %s"
 }

@@ -1,6 +1,7 @@
 package dev.traque.client;
 
 import dev.traque.Traque;
+import dev.traque.client.dummy.DummyClient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 public final class TraqueClient {
     public TraqueClient(IEventBus modBus) {
         SheathedWeaponLayer.install(modBus, Traque.HUNTERS_GREATSWORD, ClientCombat::isOnBack);
+        DummyClient.install(modBus);
     }
 
     @SubscribeEvent

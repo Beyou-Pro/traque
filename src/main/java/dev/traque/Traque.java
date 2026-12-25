@@ -2,6 +2,7 @@ package dev.traque;
 
 import com.mojang.logging.LogUtils;
 import dev.traque.combat.rules.CombatState;
+import dev.traque.dummy.TrainingDummies;
 import dev.traque.net.TraqueNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -41,6 +42,7 @@ public final class Traque {
     public Traque(IEventBus modBus) {
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
+        TrainingDummies.register(modBus);
         modBus.addListener(TraqueNetwork::register);
         modBus.addListener(Traque::fillCreativeTabs);
     }

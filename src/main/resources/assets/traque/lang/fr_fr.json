@@ -1,6 +1,9 @@
 {
+  "entity.traque.training_dummy": "Mannequin d'entraînement",
   "item.traque.hunters_greatsword": "Grande épée du chasseur",
+  "item.traque.training_dummy": "Mannequin d'entraînement",
   "key.categories.traque": "Traque",
   "key.traque.draw": "Dégainer / rengainer",
-  "key.traque.roll": "Roulade"
+  "key.traque.roll": "Roulade",
+  "message.traque.training_summary": "Dégâts : %s   Coups : %s   Par seconde : %s"
 }

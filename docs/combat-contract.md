@@ -11,4 +11,5 @@
 - Speed x0.6, no sprint and no item use in every stance except SHEATHED. ROLLING moves the player itself.
 - Changing the held item away from the weapon returns to SHEATHED at once.
 - Animation ids: `traque:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `traque:roll` (weapon on the back) and `traque:roll_armed`.
+- Training dummy: entity and item `traque:training_dummy`.
 - Item id: `traque:hunters_greatsword`. All names, shapes, textures and motions are original to Traque.
