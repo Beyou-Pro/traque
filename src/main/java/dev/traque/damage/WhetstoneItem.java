@@ -3,13 +3,13 @@ package dev.traque.damage;
 import dev.traque.Traque;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.CombatRules;
+import dev.traque.equipment.Equipment;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +20,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
-/** Held long enough, gives a greatsword its whole edge back. It is not used up. */
+/** Held long enough, gives the equipped weapon its whole edge back. It is not used up. */
 @EventBusSubscriber(modid = Traque.ID)
 public final class WhetstoneItem extends Item {
     private static final int USE_TICKS = 60;
@@ -34,7 +34,7 @@ public final class WhetstoneItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stone = player.getItemInHand(hand);
-        if (!CombatRules.canUseItems(Combat.get(player)) || worn(player, hand).isEmpty()) {
+        if (!CombatRules.canUseItems(Combat.get(player)) || !isWorn(player)) {
             return InteractionResultHolder.pass(stone);
         }
         player.startUsingItem(hand);
@@ -61,32 +61,18 @@ public final class WhetstoneItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
-        if (!level.isClientSide && user instanceof Player player) {
-            ItemStack weapon = worn(player, user.getUsedItemHand());
-            if (!weapon.isEmpty()) {
-                weapon.remove(Weapons.EDGE_LOST);
-                sound(level, user, SoundEvents.TRIDENT_RETURN, 1, 1.5f);
-            }
+        if (!level.isClientSide && user instanceof Player player && isWorn(player)) {
+            Equipment.weapon(player).remove(Weapons.EDGE_LOST);
+            Equipment.of(player).setChanged();
+            sound(level, user, SoundEvents.TRIDENT_RETURN, 1, 1.5f);
         }
         return stack;
     }
 
-    /** What the stone in this hand would sharpen: the greatsword in the other hand, or else the most worn one of the hotbar. */
-    private static ItemStack worn(Player player, InteractionHand hand) {
-        ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-        if (Weapons.isGreatsword(other)) {
-            return Weapons.edgeLost(other) > 0 ? other : ItemStack.EMPTY;
-        }
-        ItemStack worst = ItemStack.EMPTY;
-        int most = 0;
-        for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (Weapons.isGreatsword(stack) && Weapons.edgeLost(stack) > most) {
-                worst = stack;
-                most = Weapons.edgeLost(stack);
-            }
-        }
-        return worst;
+    /** What there is to sharpen: the equipped weapon and no other, whatever the hands hold. */
+    private static boolean isWorn(Player player) {
+        ItemStack weapon = Equipment.weapon(player);
+        return Weapons.isGreatsword(weapon) && Weapons.edgeLost(weapon) > 0;
     }
 
     private static void sound(Level level, LivingEntity user, SoundEvent sound, float volume, float pitch) {

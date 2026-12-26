@@ -26,6 +26,12 @@ charms of the mod may follow, so nothing should assume that it stays alone, but 
 - Rolling with the weapon on the back needs an equipped weapon, as it needed one in the hand.
 - Weapon taken out of the slot, broken or replaced while it is out: put away at once, no swing lands.
 
+## Whetstone
+
+- Main hand or off hand, weapon on the back, hold right click: sharpens the equipped weapon, and only it. Nothing to sharpen
+  without an equipped or worn weapon.
+- The gesture shows the equipped weapon in the other hand.
+
 ## Head-up display
 
 - The sharpness gauge shows as long as a weapon is equipped.

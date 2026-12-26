@@ -23,7 +23,7 @@ public final class ShownHands {
             // The other hand is on the grip too.
             return hand == InteractionHand.MAIN_HAND ? weapon : ItemStack.EMPTY;
         }
-        return held;
+        return Sharpening.isSharpening(player) && hand != player.getUsedItemHand() ? weapon : held;
     }
 
     public static boolean isWeaponOut(AbstractClientPlayer player) {
@@ -31,6 +31,6 @@ public final class ShownHands {
     }
 
     static boolean isWeaponOnBack(AbstractClientPlayer player) {
-        return ClientCombat.isOnBack(player) && !Equipment.weapon(player).isEmpty();
+        return ClientCombat.isOnBack(player) && !Sharpening.isSharpening(player) && !Equipment.weapon(player).isEmpty();
     }
 }

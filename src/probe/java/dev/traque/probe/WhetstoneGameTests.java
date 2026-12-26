@@ -26,8 +26,9 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 public final class WhetstoneGameTests {
     private static final int TICKS = 60;
 
-    private static TestHunter hunter(GameTestHelper helper, ItemStack main, ItemStack off) {
+    private static TestHunter hunter(GameTestHelper helper, ItemStack weapon, ItemStack main, ItemStack off) {
         var hunter = new TestHunter(helper, new BlockPos(4, 2, 2));
+        hunter.equip(weapon);
         hunter.player.setItemInHand(MAIN_HAND, main);
         hunter.player.setItemInHand(OFF_HAND, off);
         hunter.ticks(1);
@@ -42,52 +43,36 @@ public final class WhetstoneGameTests {
     }
 
     @GameTest(template = "room")
-    public static void sharpensTheWeaponInTheOtherHand(GameTestHelper helper) {
+    public static void sharpensTheEquippedWeaponFromEitherHand(GameTestHelper helper) {
         for (var hand : InteractionHand.values()) {
             var weapon = EdgeGameTests.worn(Traque.HUNTERS_GREATSWORD, 70);
+            // More worn, but only carried.
+            var held = EdgeGameTests.worn(Traque.EMBER_GREATSWORD, 90);
+            var carried = EdgeGameTests.worn(Traque.KEEN_GREATSWORD, 100);
             var stone = Traque.WHETSTONE.toStack();
-            var hunter = hand == MAIN_HAND ? hunter(helper, stone, weapon) : hunter(helper, weapon, stone);
-            // More worn, but not in a hand.
-            var other = EdgeGameTests.worn(Traque.EMBER_GREATSWORD, 90);
-            hunter.player.getInventory().setItem(5, other);
+            var hunter = hand == MAIN_HAND ? hunter(helper, weapon, stone, held) : hunter(helper, weapon, held, stone);
+            hunter.player.getInventory().setItem(5, carried);
             helper.assertTrue(use(hunter, hand), "must start, " + hand);
             hunter.ticks(TICKS - 1);
             helper.assertValueEqual(Weapons.edgeLost(weapon), 70, "points lost one tick too early, " + hand);
             hunter.ticks(1);
-            helper.assertValueEqual(Weapons.edgeLost(weapon), 0, "points lost, " + hand);
-            helper.assertValueEqual(Weapons.edgeLost(other), 90, "points lost by the other, " + hand);
+            helper.assertValueEqual(List.of(Weapons.edgeLost(weapon), Weapons.edgeLost(held), Weapons.edgeLost(carried)), List.of(0, 90, 100),
+                    "points lost, " + hand);
             helper.assertFalse(hunter.player.isUsingItem(), "must end");
             helper.assertValueEqual(hunter.player.getItemInHand(hand).getCount(), 1, "stones left");
             helper.assertValueEqual(hunter.sounds(SoundEvents.TRIDENT_RETURN), 1, "rings");
             helper.assertFalse(use(hunter, hand), "nothing to do on a sharp weapon");
+            hunter.equip(ItemStack.EMPTY);
+            helper.assertFalse(use(hunter, hand), "nothing to do without a weapon");
             hunter.leave();
         }
         helper.succeed();
     }
 
     @GameTest(template = "room")
-    public static void choosesTheMostWornOfTheHotbar(GameTestHelper helper) {
-        var hunter = hunter(helper, Traque.WHETSTONE.toStack(), ItemStack.EMPTY);
-        helper.assertFalse(use(hunter, MAIN_HAND), "nothing to sharpen");
-        var little = EdgeGameTests.worn(Traque.HUNTERS_GREATSWORD, 10);
-        var most = EdgeGameTests.worn(Traque.KEEN_GREATSWORD, 40);
-        var away = EdgeGameTests.worn(Traque.HUNTERS_GREATSWORD, 100);
-        hunter.player.getInventory().setItem(3, little);
-        hunter.player.getInventory().setItem(8, most);
-        hunter.player.getInventory().setItem(9, away);
-        for (var expected : List.of(List.of(10, 0, 100), List.of(0, 0, 100))) {
-            helper.assertTrue(use(hunter, MAIN_HAND), "must start");
-            hunter.ticks(TICKS);
-            helper.assertValueEqual(List.of(Weapons.edgeLost(little), Weapons.edgeLost(most), Weapons.edgeLost(away)), expected, "points lost");
-        }
-        helper.assertFalse(use(hunter, MAIN_HAND), "the bag does not count");
-        hunter.succeed();
-    }
-
-    @GameTest(template = "room")
     public static void stoppedWithoutGain(GameTestHelper helper) {
         var weapon = EdgeGameTests.worn(Traque.HUNTERS_GREATSWORD, 70);
-        var hunter = hunter(helper, weapon, Traque.WHETSTONE.toStack());
+        var hunter = hunter(helper, weapon, ItemStack.EMPTY, Traque.WHETSTONE.toStack());
         List<Runnable> stops = List.of(hunter.player::releaseUsingItem,
                 () -> hunter.player.hurt(hunter.player.damageSources().generic(), 1),
                 () -> Combat.tryStart(hunter.player, CombatAction.DRAW));

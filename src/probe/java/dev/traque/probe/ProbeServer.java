@@ -47,6 +47,7 @@ final class ProbeServer {
                 player.setGameMode(GameType.SURVIVAL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(Traque.HUNTERS_GREATSWORD));
                 player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+                player.getInventory().setItem(1, Traque.WHETSTONE.toStack());
                 player.getInventory().setItem(2, new ItemStack(Items.SNOWBALL, 16));
             } else {
                 player.getInventory().setItem(0, Traque.TIDE_GREATSWORD.toStack());
@@ -90,7 +91,13 @@ final class ProbeServer {
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
         }
         if (dummy == null && golemTicks > 800 && state.stance() == Stance.SHEATHED) {
-            Equipment.setWeapon(player, Traque.EMBER_GREATSWORD.toStack());
+            // A worn weapon first. The dummy comes once it is sharpened.
+            if (!Equipment.weapon(player).is(Traque.EMBER_GREATSWORD)) {
+                Equipment.setWeapon(player, EdgeGameTests.worn(Traque.EMBER_GREATSWORD, 100));
+            }
+            if (Weapons.edgeLost(Equipment.weapon(player)) > 0) {
+                return;
+            }
             dummy = TrainingDummies.SPARRING.get().create(level);
             dummy.moveTo(player.getX() - 2.3, player.getY(), player.getZ(), -90, 0);
             level.addFreshEntity(dummy);

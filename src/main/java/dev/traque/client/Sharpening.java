@@ -3,7 +3,7 @@ package dev.traque.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.traque.Traque;
-import dev.traque.damage.Weapons;
+import dev.traque.equipment.Equipment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -48,6 +48,7 @@ final class Sharpening {
         }, Traque.WHETSTONE);
     }
 
+    /** The equipped weapon leaves the back for the hand without the stone. */
     static boolean isSharpening(AbstractClientPlayer player) {
         return player.isUsingItem() && player.getUseItem().is(Traque.WHETSTONE);
     }
@@ -57,15 +58,11 @@ final class Sharpening {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) {
             return;
         }
-        boolean active = isSharpening(player) && ClientCombat.isOnBack(player);
+        boolean active = isSharpening(player) && ClientCombat.isOnBack(player) && !Equipment.weapon(player).isEmpty();
         PlayerAnimations.sharpen(player, active, active && player.getUsedItemHand() == InteractionHand.MAIN_HAND);
-        if (active && player.getTicksUsingItem() % STROKE_TICKS == SPARKS_AT && hasBlade(player) && !isOwnView(player)) {
+        if (active && player.getTicksUsingItem() % STROKE_TICKS == SPARKS_AT && !isOwnView(player)) {
             sparks(player);
         }
-    }
-
-    private static boolean hasBlade(AbstractClientPlayer player) {
-        return Weapons.isGreatsword(player.getMainHandItem()) || Weapons.isGreatsword(player.getOffhandItem());
     }
 
     private static boolean isOwnView(AbstractClientPlayer player) {
@@ -74,7 +71,8 @@ final class Sharpening {
     }
 
     private static void sparks(AbstractClientPlayer player) {
-        double side = player.getUsedItemHand() == InteractionHand.OFF_HAND ? 0.35 : -0.35;
+        boolean stoneOnLeft = (player.getUsedItemHand() == InteractionHand.OFF_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        double side = stoneOnLeft ? 0.35 : -0.35;
         Vec3 forward = Vec3.directionFromRotation(0, player.yBodyRot), left = new Vec3(forward.z, 0, -forward.x);
         Vec3 at = player.position().add(forward.scale(0.6)).add(left.scale(side)).add(0, 0.95, 0);
         var random = player.getRandom();

@@ -222,6 +222,16 @@ final class ProbeClient {
             case 903 -> options.keyRight.setDown(true);
             case 905 -> press(GLFW.GLFW_KEY_LEFT_ALT);
             case 909 -> options.keyRight.setDown(false);
+            // The stone in the main hand, held down.
+            case 946 -> press(GLFW.GLFW_KEY_2);
+            case 949 -> {
+                check(Weapons.edgeLost(Equipment.weapon(mc.player)) == 100, "a worn weapon on the back");
+                mouse(1, true);
+            }
+            case 1014 -> {
+                mouse(1, false);
+                check(Weapons.edgeLost(Equipment.weapon(mc.player)) == 0, "the client knows that its weapon is sharp");
+            }
             case 1018 -> mouse(0, true);
             case 1019 -> mouse(0, false);
             case 1050 -> check(Weapons.edgeLost(Equipment.weapon(mc.player)) == 1, "the client knows that its weapon is worn");
