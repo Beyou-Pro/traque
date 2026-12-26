@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -42,7 +41,7 @@ final class ProbeServer {
             player.teleportTo(player.serverLevel(), hunter ? 2 : 0.5, -60, hunter ? 0.5 : 5.5, hunter ? 90 : 180, hunter ? 0 : 10);
             if (hunter) {
                 player.setGameMode(GameType.SURVIVAL);
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Traque.HUNTERS_GREATSWORD.get()));
+                player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(Traque.HUNTERS_GREATSWORD));
             }
         }
     }

@@ -6,7 +6,7 @@
     elemental = element / 10 x element coefficient x zone / 100
     total     = physical + elemental, each rounded once to a tenth, so that the numbers shown add up
 
-Sharpness, skills and buffs will be one more factor each, once they exist.
+Sharpness is one more factor, see below. Skills and buffs will be others, once they exist.
 
 ## Three features
 
@@ -71,3 +71,34 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - Above the hotbar of the attacker, each blow on a dummy: `Tête : 101.3 tranchant + 17.1 Feu, critique`. The summary comes later
   as before.
 - Impacts of an elemental blade: a few particles of the element, for everyone around. No burning yet, that is for the ailments.
+
+## Sharpness (0.5.1)
+
+    physical  = raw x motion x zone / 100 x sharpness x critical
+    elemental = element / 10 x element coefficient x zone / 100 x sharpness (elemental)
+
+| Level | Physical | Elemental |
+|---|---|---|
+| Red | 0.50 | 0.25 |
+| Orange | 0.75 | 0.50 |
+| Yellow | 1.00 | 0.75 |
+| Green | 1.05 | 1.00 |
+| Blue | 1.20 | 1.0625 |
+| White | 1.32 | 1.15 |
+
+- Not to be confused with the physical type SEVERING, called "coupant" / "cutting" for players from now on.
+  "Tranchant" / "Sharpness" is only this.
+- Only blows of the blade use it and wear it. The shoulder and the foot neither profit nor suffer.
+- `Edge` on each weapon (component `traque:edge`, a list of points per level), points lost in `traque:edge_lost` (0 when absent).
+  Hunter's: 30 30 40 50 (green at best). Ember: 30 30 40 40 20 (blue). Keen: 20 20 30 30 30 30 (white).
+- A blow costs one point however many creatures it hits, two if one of the parts hit is hard. Nothing on a miss, nothing when
+  nothing was hurt. Creative players wear it too, or nobody could try it there.
+- It never breaks: at worst, red.
+- The level is read when the blow lands, before the wear.
+
+### Shown to players
+
+- Tooltip: `Tranchant : Vert (x1.05)` in its colour, and under it a bar with one coloured length per level, the lost part dark.
+- Under the icon of the item, like the wear of a vanilla tool: the points left in the current level, in the colour of that level.
+- Top left, under the stamina: a gauge while a great sword is in the main hand, drawn or not. Current level readable at a
+  glance, how much of it is left, what comes after. A short signal when a level is lost, with a sound for its owner only.

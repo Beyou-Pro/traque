@@ -26,12 +26,19 @@
   "message.traque.training_summary": "Damage: %s   Hits: %s   Per second: %s",
   "physical_type.traque.crushing": "crushing",
   "physical_type.traque.piercing": "piercing",
-  "physical_type.traque.severing": "severing",
+  "physical_type.traque.severing": "cutting",
   "program.traque.cycle": "Full cycle",
   "program.traque.heavy": "Heavy attack",
   "program.traque.idle": "Idle",
   "program.traque.normal": "Normal attacks",
+  "sharpness.traque.blue": "Blue",
+  "sharpness.traque.green": "Green",
+  "sharpness.traque.orange": "Orange",
+  "sharpness.traque.red": "Red",
+  "sharpness.traque.white": "White",
+  "sharpness.traque.yellow": "Yellow",
   "tooltip.traque.affinity": "Affinity: %s%%",
   "tooltip.traque.element": "%s: %s",
-  "tooltip.traque.raw": "Raw: %s, %s"
+  "tooltip.traque.raw": "Raw: %s, %s",
+  "tooltip.traque.sharpness": "Sharpness: %s (x%s)"
 }

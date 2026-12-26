@@ -19,11 +19,17 @@ class DamageTest {
         return new HitZones(Map.of(SEVERING, severing), Map.of(Element.FIRE, fire));
     }
 
+    /** Without any effect of the edge: physical damage is as it is at yellow, elemental damage at green. */
+    private static Damage plain(WeaponStats weapon, Blow blow, HitZones zones, Critical critical) {
+        return new Damage(Damage.of(weapon, Sharpness.YELLOW, blow, zones, critical).physical(),
+                Damage.of(weapon, Sharpness.GREEN, blow, zones, critical).elemental(), critical);
+    }
+
     /** The mountainfall of the ember greatsword on each part of the sparring dummy. */
     @ParameterizedTest
     @CsvSource({"75, 30, 101.3, 17.1, 118.4", "50, 20, 67.5, 11.4, 78.9", "30, 5, 40.5, 2.9, 43.4"})
     void workedExamples(float severing, float fire, float physical, float elemental, float total) {
-        var damage = Damage.of(EMBER, MOUNTAINFALL, zones(severing, fire), Critical.NONE);
+        var damage = plain(EMBER, MOUNTAINFALL, zones(severing, fire), Critical.NONE);
         assertEquals(new Damage(physical, elemental, Critical.NONE), damage);
         assertEquals(total, damage.total());
     }
@@ -31,7 +37,7 @@ class DamageTest {
     @ParameterizedTest
     @CsvSource({"NONE, 67.5", "CRITICAL, 84.4", "FEEBLE, 50.6"})
     void criticalsOnlyChangeThePhysicalPart(Critical critical, float physical) {
-        var damage = Damage.of(EMBER, MOUNTAINFALL, zones(50, 20), critical);
+        var damage = plain(EMBER, MOUNTAINFALL, zones(50, 20), critical);
         assertEquals(physical, damage.physical());
         assertEquals(11.4f, damage.elemental());
     }
@@ -40,15 +46,15 @@ class DamageTest {
     @Test
     void roundedOnce() {
         var weapon = new WeaponStats(33, SEVERING, Optional.empty(), 0);
-        assertEquals(3.6f, Damage.of(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0), Critical.NONE).total());
-        assertEquals(4.5f, Damage.of(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0), Critical.CRITICAL).total());
+        assertEquals(3.6f, plain(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0), Critical.NONE).total());
+        assertEquals(4.5f, plain(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0), Critical.CRITICAL).total());
     }
 
     @Test
     void zonesStayBetweenNothingAndEverything() {
-        assertEquals(135, Damage.of(EMBER, MOUNTAINFALL, zones(500, -5), Critical.NONE).total());
-        assertEquals(57, Damage.of(EMBER, MOUNTAINFALL, zones(-5, 500), Critical.NONE).total());
-        assertEquals(0, Damage.of(EMBER, MOUNTAINFALL, zones(0, 0), Critical.NONE).total());
+        assertEquals(135, plain(EMBER, MOUNTAINFALL, zones(500, -5), Critical.NONE).total());
+        assertEquals(57, plain(EMBER, MOUNTAINFALL, zones(-5, 500), Critical.NONE).total());
+        assertEquals(0, plain(EMBER, MOUNTAINFALL, zones(0, 0), Critical.NONE).total());
     }
 
     @Test
@@ -63,7 +69,7 @@ class DamageTest {
 
     @Test
     void noElementWithoutTheBlade() {
-        assertEquals(new Damage(4.5f, 0, Critical.NONE), Damage.of(EMBER, new Blow(CRUSHING, 0.1f, 0), HitZones.DEFAULT, Critical.NONE));
+        assertEquals(new Damage(4.5f, 0, Critical.NONE), plain(EMBER, new Blow(CRUSHING, 0.1f, 0), HitZones.DEFAULT, Critical.NONE));
     }
 
     @ParameterizedTest

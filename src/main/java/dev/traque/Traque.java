@@ -3,8 +3,10 @@ package dev.traque;
 import com.mojang.logging.LogUtils;
 import dev.traque.combat.Swing;
 import dev.traque.combat.rules.CombatState;
+import dev.traque.damage.GreatswordItem;
 import dev.traque.damage.Weapons;
 import dev.traque.damage.Zones;
+import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
 import dev.traque.damage.rules.WeaponStats;
@@ -36,11 +38,11 @@ public final class Traque {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
 
-    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY);
+    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY, Edge.ORDINARY);
     public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword",
-            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)), 0));
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)), 0), new Edge(List.of(30, 30, 40, 40, 20)));
     public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
-            new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40));
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)));
     public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, KEEN_GREATSWORD);
 
     /** Not saved, so leaving the game always puts the weapon away. */
@@ -65,8 +67,9 @@ public final class Traque {
         modBus.addListener(Traque::fillCreativeTabs);
     }
 
-    private static DeferredItem<Item> greatsword(String name, WeaponStats stats) {
-        return ITEMS.registerItem(name, properties -> new Item(properties.stacksTo(1).component(Weapons.STATS, stats)));
+    private static DeferredItem<Item> greatsword(String name, WeaponStats stats, Edge edge) {
+        return ITEMS.registerItem(name, properties -> new GreatswordItem(properties.stacksTo(1)
+                .component(Weapons.STATS, stats).component(Weapons.EDGE, edge)));
     }
 
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {

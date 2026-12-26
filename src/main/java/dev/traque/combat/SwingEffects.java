@@ -66,6 +66,11 @@ final class SwingEffects {
         }
     }
 
+    /** For the owner of the weapon only: its edge just got a level worse. */
+    static void dulled(ServerPlayer player) {
+        player.playNotifySound(SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8f, 1.5f);
+    }
+
     static void guardBroken(ServerPlayer player) {
         sound(player, SoundEvents.SHIELD_BREAK, 1, 0.7f);
     }

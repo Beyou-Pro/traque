@@ -14,6 +14,7 @@ import dev.traque.damage.rules.Blow;
 import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.Sharpness;
 import dev.traque.damage.rules.WeaponStats;
 import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.SparringDummy;
@@ -71,7 +72,7 @@ public final class DamageGameTests {
     }
 
     private static void hold(TestHunter hunter, DeferredItem<Item> weapon) {
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, weapon.toStack());
+        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(weapon));
         hunter.ticks(1);
     }
 
@@ -119,8 +120,8 @@ public final class DamageGameTests {
         for (var part : parts(dummy).values()) {
             for (var type : PhysicalType.values()) {
                 for (var element : Element.values()) {
-                    var weapon = new WeaponStats(100, type, Optional.of(new WeaponStats.Charge(element, 1000)), 0);
-                    var strike = Strike.of(hunter.player, weapon, new Blow(type, 1, 1), part, part.position());
+                    var weapon = new WeaponStats(100, type, Optional.of(new WeaponStats.Charge(element, 4000 / 3f)), 0);
+                    var strike = Strike.of(hunter.player, weapon, Sharpness.YELLOW, new Blow(type, 1, 1), part, part.position());
                     double before = dummy.series().total();
                     dummy.invulnerableTime = 0;
                     part.hurt(strike, strike.damage.total());
@@ -176,7 +177,7 @@ public final class DamageGameTests {
         blaze.setNoGravity(true);
         near(helper, loss(hunter, blaze, CombatAction.SECONDARY), 6.3, "fire on a blaze");
         helper.assertValueEqual(hunter.payloads(ElementImpact.class).size(), 0, "impacts");
-        change(hunter, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.WATER, 300)), 0));
+        change(hunter, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.WATER, 400)), 0));
         near(helper, loss(hunter, blaze, CombatAction.SECONDARY), 6.3 + 2.4, "water on a blaze");
         var straw = TrainingDummies.ENTITY.get().create(helper.getLevel());
         helper.assertTrue(straw.fireImmune(), "does not burn either");
@@ -201,7 +202,7 @@ public final class DamageGameTests {
         var hunter = drawn(helper, Traque.KEEN_GREATSWORD);
         helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()).affinity(), 40f, "affinity of the keen greatsword");
         var golem = hunter.golem(4.5, 4.5);
-        var fire = Optional.of(new WeaponStats.Charge(Element.FIRE, 300));
+        var fire = Optional.of(new WeaponStats.Charge(Element.FIRE, 400));
         change(hunter, new WeaponStats(100, PhysicalType.SEVERING, fire, 100));
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 8.8 + 2.4, "critical");
         change(hunter, new WeaponStats(100, PhysicalType.SEVERING, fire, -100));
@@ -273,25 +274,20 @@ public final class DamageGameTests {
         hunter.succeed();
     }
 
-    private static void command(TestHunter hunter, String command) {
-        var player = hunter.player;
-        player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
-    }
-
     @GameTest(template = "room")
     public static void commandsCanChangeTheStats(GameTestHelper helper) {
         var hunter = drawn(helper, Traque.HUNTERS_GREATSWORD);
         var golem = hunter.golem(4.5, 4.5);
         String replace = "item replace entity @s weapon.mainhand with traque:hunters_greatsword";
-        command(hunter, replace + "[traque:weapon_stats={raw:200,type:\"piercing\",affinity:-500}]");
+        hunter.command(replace + "[traque:weapon_stats={raw:200,type:\"piercing\",affinity:-500},traque:edge=[0,0,99]]");
         helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()),
                 new WeaponStats(200, PhysicalType.PIERCING, Optional.empty(), -100), "stats");
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 10.5, "a stronger, clumsy one");
         for (String wrong : List.of("{raw:-1}", "{raw:1e60}", "{raw:NaN}", "{raw:5,element:{type:\"steam\",value:3}}", "{}")) {
-            command(hunter, replace + "[traque:weapon_stats=" + wrong + "]");
+            hunter.command(replace + "[traque:weapon_stats=" + wrong + "]");
             helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()).raw(), 200f, "after " + wrong);
         }
-        command(hunter, replace + "[!traque:weapon_stats]");
+        hunter.command(replace + "[!traque:weapon_stats,traque:edge=[0,0,99]]");
         helper.assertFalse(hunter.player.getMainHandItem().has(Weapons.STATS.get()), "no stats left");
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7, "without stats");
         hunter.succeed();
@@ -341,7 +337,7 @@ public final class DamageGameTests {
             hunter.asks(CombatAction.RELEASE);
             hunter.ticks(60);
             helper.assertValueEqual(hunter.actionBar().getFirst().getString(),
-                    affinity > 0 ? "Head: 16.9 severing, critical" : "Head: 10.1 severing, feeble", "affinity " + affinity);
+                    affinity > 0 ? "Head: 16.9 cutting, critical" : "Head: 10.1 cutting, feeble", "affinity " + affinity);
         }
         dummy.discard();
         hunter.succeed();
@@ -356,7 +352,7 @@ public final class DamageGameTests {
         hunter.asks(CombatAction.RELEASE);
         hunter.ticks(30);
         var lines = hunter.actionBar();
-        helper.assertValueEqual(lines.stream().map(Component::getString).toList(), List.of("Head: 13.5 severing + 5.4 Fire"), "ember greatsword");
+        helper.assertValueEqual(lines.stream().map(Component::getString).toList(), List.of("Head: 13.5 cutting + 5.4 Fire"), "ember greatsword");
         dummy.invulnerableTime = 0;
         hunter.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         parts(dummy).get(BodyPart.ARM).hurt(hunter.player.damageSources().playerAttack(hunter.player), 10);

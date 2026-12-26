@@ -10,6 +10,9 @@ import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
+import dev.traque.damage.Weapons;
+import dev.traque.damage.rules.Edge;
+import dev.traque.damage.rules.WeaponStats;
 import dev.traque.net.AttackRequest;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -18,16 +21,20 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,13 +63,28 @@ final class TestHunter {
         player.setGameMode(GameType.SURVIVAL);
         var feet = helper.absoluteVec(where.getBottomCenter());
         player.teleportTo(helper.getLevel(), feet.x, feet.y, feet.z, 0, 0);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Traque.HUNTERS_GREATSWORD.get()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, yellow(Traque.HUNTERS_GREATSWORD));
         for (int i = 0; i < SPAWN_PROTECTION_TICKS; i++) {
             player.tick();
         }
         ticks(3);
         helper.assertTrue(player.onGround(), "the test player must stand on the floor");
         packets();
+    }
+
+    /** With an edge that changes no physical damage and does not wear out. Its element is as strong as if it were green. */
+    static ItemStack yellow(DeferredItem<Item> weapon) {
+        var stack = weapon.toStack();
+        var stats = Weapons.stats(stack);
+        stack.set(Weapons.EDGE, new Edge(List.of(0, 0, 10000)));
+        stack.set(Weapons.STATS, new WeaponStats(stats.raw(), stats.type(), stats.element()
+                .map(charge -> new WeaponStats.Charge(charge.type(), charge.value() / 0.75f)), stats.affinity()));
+        return stack;
+    }
+
+    void command(String command) {
+        player.getServer().getCommands().performPrefixedCommand(
+                player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
     }
 
     static TestHunter drawn(GameTestHelper helper, BlockPos where) {
@@ -128,6 +150,11 @@ final class TestHunter {
     List<Component> actionBar() {
         return sent().stream().filter(sent -> sent instanceof ClientboundSystemChatPacket chat && chat.overlay())
                 .map(sent -> ((ClientboundSystemChatPacket) sent).content()).toList();
+    }
+
+    /** How many times this player was sent this sound since the last call. */
+    int sounds(SoundEvent sound) {
+        return (int) sent().stream().filter(sent -> sent instanceof ClientboundSoundPacket played && played.getSound().value() == sound).count();
     }
 
     /** Takes every packet out of the channel. */

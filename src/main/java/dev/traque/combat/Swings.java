@@ -11,7 +11,9 @@ import dev.traque.combat.rules.Stance;
 import dev.traque.damage.Strike;
 import dev.traque.damage.Weapons;
 import dev.traque.damage.rules.Blow;
+import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.Sharpness;
 import dev.traque.damage.rules.WeaponStats;
 import dev.traque.net.AttackAnswer;
 import dev.traque.net.AttackRequest;
@@ -23,8 +25,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -147,9 +150,14 @@ public final class Swings {
         for (int i = 2; i < path.length; i += 2) {
             reach = reach.minmax(new AABB(path[i], path[i + 1]));
         }
-        WeaponStats weapon = Weapons.stats(player.getMainHandItem());
-        Blow blow = Attacks.blow(state, weapon.type());
+        ItemStack weapon = player.getMainHandItem();
+        WeaponStats stats = Weapons.stats(weapon);
+        Blow blow = Attacks.blow(state, stats.type());
+        // The whole swing cuts with the edge it began with.
+        int worn = swing.weapon() == weapon ? swing.worn() : 0;
+        Sharpness sharpness = Weapons.edge(weapon).level(Weapons.edgeLost(weapon) - worn);
         boolean impact = false;
+        int cost = 0;
         Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
         List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
         for (Entity found : around) {
@@ -163,14 +171,33 @@ public final class Swings {
             }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
             swing.touched().add(whole.getId());
-            if (hurt(player, target, whole, swing.yaw(), state, Strike.of(player, weapon, blow, target, contact))) {
+            Strike strike = Strike.of(player, stats, sharpness, blow, target, contact);
+            if (hurt(player, target, whole, swing.yaw(), state, strike)) {
                 SwingEffects.impact(player, contact, state);
                 impact = true;
+                cost = Math.max(cost, blow.usesBlade() ? Edge.cost(strike.zone) : 0);
             }
+        }
+        // Whoever dies from thorns no longer holds the weapon.
+        if (cost > worn && player.getMainHandItem() == weapon) {
+            player.setData(Traque.SWING, swing.withWear(weapon, worn + wear(player, weapon, cost - worn)));
         }
         if (impact) {
             PacketDistributor.sendToPlayer(player, new Impact(state.charge()));
         }
+    }
+
+    /** Takes points from the edge, and tells how many it still had to give. */
+    private static int wear(ServerPlayer player, ItemStack weapon, int points) {
+        Edge edge = Weapons.edge(weapon);
+        int before = Weapons.edgeLost(weapon), after = Math.min(before + points, edge.max());
+        if (after != before) {
+            weapon.set(Weapons.EDGE_LOST, after);
+            if (edge.level(after) != edge.level(before)) {
+                SwingEffects.dulled(player);
+            }
+        }
+        return after - before;
     }
 
     private static boolean isReached(ServerPlayer player, Entity target, Vec3[] path, Vec3 chest) {

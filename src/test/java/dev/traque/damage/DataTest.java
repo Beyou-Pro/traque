@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import dev.traque.beast.rules.BodyPart;
+import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
 import dev.traque.damage.rules.WeaponStats;
@@ -16,6 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,6 +52,25 @@ class DataTest {
             "{'raw': 90, 'element': {'type': 'fire', 'value': -5}}", "{'raw': 90, 'element': {'type': 'steam', 'value': 5}}"})
     void wrongStatsAreRefused(String json) {
         assertTrue(read(Weapons.CODEC, json).isError(), json);
+    }
+
+    @Test
+    void edgesAreWrittenAndReadBack() {
+        var edge = new Edge(List.of(30, 0, 40));
+        assertEquals("[30,0,40]", Weapons.EDGE_CODEC.encodeStart(JsonOps.INSTANCE, edge).getOrThrow().toString());
+        assertEquals(edge, read(Weapons.EDGE_CODEC, "[30, 0, 40]").getOrThrow());
+        var buffer = Unpooled.buffer();
+        Weapons.EDGE_STREAM_CODEC.encode(buffer, edge);
+        assertEquals(edge, Weapons.EDGE_STREAM_CODEC.decode(buffer));
+        assertEquals(0, buffer.readableBytes());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"[] | 1 to 6", "[0, 0] | not all 0", "[5, -1] | -1", "[1, 1, 1, 1, 1, 1, 1] | 1 to 6",
+            "[2000000000, 2000000000] | 2000000000", "[\"a\"] | a number"})
+    void wrongEdgesAreRefusedClearly(String json, String named) {
+        var error = read(Weapons.EDGE_CODEC, json).error().orElseThrow();
+        assertTrue(error.message().contains(named), error.message());
     }
 
     @Test

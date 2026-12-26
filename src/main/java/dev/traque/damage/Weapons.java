@@ -4,8 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.traque.Traque;
+import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.Sharpness;
 import dev.traque.damage.rules.WeaponStats;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.component.DataComponentType;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -47,10 +50,22 @@ public final class Weapons {
             ByteBufCodecs.FLOAT, WeaponStats::affinity,
             WeaponStats::new);
 
+    /** Far above any use, and low enough for every sum. */
+    private static final int MOST_POINTS = 10000;
+    static final Codec<Edge> EDGE_CODEC = Codec.INT.listOf().comapFlatMap(Weapons::readEdge, Edge::points);
+    static final StreamCodec<ByteBuf, Edge> EDGE_STREAM_CODEC = ByteBufCodecs.VAR_INT
+            .apply(ByteBufCodecs.list(Sharpness.values().length)).map(Edge::new, Edge::points);
+
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Traque.ID);
     public static final Supplier<DataComponentType<WeaponStats>> STATS = COMPONENTS.registerComponentType("weapon_stats",
             type -> type.persistent(CODEC).networkSynchronized(STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<Edge>> EDGE = COMPONENTS.registerComponentType("edge",
+            type -> type.persistent(EDGE_CODEC).networkSynchronized(EDGE_STREAM_CODEC));
+    /** Points lost since the last sharpening. Read it with {@link #edgeLost}: anybody can write anything here. */
+    public static final Supplier<DataComponentType<Integer>> EDGE_LOST = COMPONENTS.registerComponentType("edge_lost",
+            type -> type.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private Weapons() {}
 
@@ -65,6 +80,26 @@ public final class Weapons {
 
     public static WeaponStats stats(ItemStack stack) {
         return stack.getOrDefault(STATS.get(), ORDINARY);
+    }
+
+    private static DataResult<Edge> readEdge(List<Integer> points) {
+        int levels = Sharpness.values().length;
+        boolean right = !points.isEmpty() && points.size() <= levels && points.stream().allMatch(length -> length >= 0 && length <= MOST_POINTS)
+                && points.stream().anyMatch(length -> length > 0);
+        return right ? DataResult.success(new Edge(points)) : DataResult.error(() -> "An edge is a list of 1 to " + levels
+                + " lengths from 0 to " + MOST_POINTS + ", not all 0: " + points);
+    }
+
+    public static Edge edge(ItemStack stack) {
+        return stack.getOrDefault(EDGE.get(), Edge.ORDINARY);
+    }
+
+    public static int edgeLost(ItemStack stack) {
+        return Math.clamp(stack.getOrDefault(EDGE_LOST.get(), 0), 0, edge(stack).max());
+    }
+
+    public static Sharpness sharpness(ItemStack stack) {
+        return edge(stack).level(edgeLost(stack));
     }
 
     public static boolean isGreatsword(ItemStack stack) {

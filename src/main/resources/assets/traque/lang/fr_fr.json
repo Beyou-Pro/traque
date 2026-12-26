@@ -26,12 +26,19 @@
   "message.traque.training_summary": "Dégâts : %s   Coups : %s   Par seconde : %s",
   "physical_type.traque.crushing": "contondant",
   "physical_type.traque.piercing": "perforant",
-  "physical_type.traque.severing": "tranchant",
+  "physical_type.traque.severing": "coupant",
   "program.traque.cycle": "Cycle complet",
   "program.traque.heavy": "Attaque lourde",
   "program.traque.idle": "Au repos",
   "program.traque.normal": "Attaques normales",
+  "sharpness.traque.blue": "Bleu",
+  "sharpness.traque.green": "Vert",
+  "sharpness.traque.orange": "Orange",
+  "sharpness.traque.red": "Rouge",
+  "sharpness.traque.white": "Blanc",
+  "sharpness.traque.yellow": "Jaune",
   "tooltip.traque.affinity": "Affinité : %s %%",
   "tooltip.traque.element": "%s : %s",
-  "tooltip.traque.raw": "Puissance : %s, %s"
+  "tooltip.traque.raw": "Puissance : %s, %s",
+  "tooltip.traque.sharpness": "Tranchant : %s (x%s)"
 }

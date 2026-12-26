@@ -4,9 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.traque.beast.rules.BodyPart;
 import dev.traque.client.ElementColors;
+import dev.traque.client.SharpnessColors;
 import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.Sharpness;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -48,6 +50,11 @@ public final class Names {
 
     public static MutableComponent text(Critical critical) {
         return Component.translatable("critical.traque." + of(critical));
+    }
+
+    /** In its own colour, like the elements. */
+    public static MutableComponent text(Sharpness sharpness) {
+        return Component.translatable("sharpness.traque." + of(sharpness)).withColor(SharpnessColors.of(sharpness));
     }
 
     /** In its own colour. The class of the colours is safe on a dedicated server: it only knows the rules. */

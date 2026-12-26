@@ -10,6 +10,7 @@ import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.Damage;
 import dev.traque.damage.rules.HitZones;
 import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.Sharpness;
 import dev.traque.damage.rules.WeaponStats;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,7 +56,7 @@ class AttacksTest {
         }
     }
 
-    /** With an ordinary weapon on an ordinary body. */
+    /** With an ordinary weapon and a yellow edge on an ordinary body. */
     @ParameterizedTest
     @CsvSource({
         "CLEAVING, 0, 0, 10", "CLEAVING, 0, 1, 16", "CLEAVING, 0, 2, 24", "CLEAVING, 0, 3, 36",
@@ -66,7 +67,7 @@ class AttacksTest {
     void damageTable(Stance attack, int combo, int charge, float damage) {
         var weapon = new WeaponStats(100, PhysicalType.SEVERING, Optional.empty(), 0);
         var blow = Attacks.blow(state(attack, 6, charge, combo), weapon.type());
-        assertEquals(damage, Damage.of(weapon, blow, HitZones.DEFAULT, Critical.NONE).total());
+        assertEquals(damage, Damage.of(weapon, Sharpness.YELLOW, blow, HitZones.DEFAULT, Critical.NONE).total());
     }
 
     @ParameterizedTest

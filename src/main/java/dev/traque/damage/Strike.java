@@ -9,6 +9,7 @@ import dev.traque.damage.rules.Damage;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.HitZones;
 import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.Sharpness;
 import dev.traque.damage.rules.WeaponStats;
 import dev.traque.net.ElementImpact;
 import net.minecraft.server.level.ServerLevel;
@@ -54,10 +55,10 @@ public final class Strike extends DamageSource {
     }
 
     /** @param target the creature, or the part of it that is hit */
-    public static Strike of(ServerPlayer player, WeaponStats weapon, Blow blow, Entity target, Vec3 at) {
+    public static Strike of(ServerPlayer player, WeaponStats weapon, Sharpness sharpness, Blow blow, Entity target, Vec3 at) {
         BodyPart part = target instanceof CreaturePart<?> ours ? ours.kind() : BodyPart.BODY;
         HitZones zones = zones(target);
-        Damage damage = Damage.of(weapon, blow, zones, Critical.roll(weapon.affinity(), player.getRandom().nextFloat()));
+        Damage damage = Damage.of(weapon, sharpness, blow, zones, Critical.roll(weapon.affinity(), player.getRandom().nextFloat()));
         Element element = damage.elemental() > 0 ? weapon.element().map(WeaponStats.Charge::type).orElse(null) : null;
         return new Strike(player, part, blow, zones, damage, element, at);
     }

@@ -11,6 +11,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.Locale;
+
 /** What a weapon is worth, right under its name. */
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 final class WeaponTooltip {
@@ -32,8 +34,11 @@ final class WeaponTooltip {
                     .withColor(ElementColors.of(charge.type())));
         }
         if (stats.affinity() != 0) {
-            lines.add(at, Component.translatable("tooltip.traque.affinity", (stats.affinity() > 0 ? "+" : "") + HitSeries.format(stats.affinity()))
+            lines.add(at++, Component.translatable("tooltip.traque.affinity", (stats.affinity() > 0 ? "+" : "") + HitSeries.format(stats.affinity()))
                     .withStyle(stats.affinity() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
+        var sharpness = Weapons.sharpness(event.getItemStack());
+        lines.add(at, Component.translatable("tooltip.traque.sharpness", Names.text(sharpness), String.format(Locale.ROOT, "%.2f", sharpness.physical()))
+                .withColor(SharpnessColors.of(sharpness)));
     }
 }

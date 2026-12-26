@@ -6,6 +6,7 @@ import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.SparringMove;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
+import dev.traque.damage.Weapons;
 import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.SparringDummy;
 import dev.traque.net.ElementImpact;
@@ -67,7 +68,7 @@ final class ProbeClient {
     private static final List<Float> EXPECTED_HEALTH =
             List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 874f, 856f, 846f, 841f, 811f);
     /** The tap of the ember greatsword that wakes the dummy: what both clients are told about it. */
-    private static final String EXPECTED_BLOW = "HEAD SEVERING 75.0: 13.5 + 5.4 FIRE, NONE";
+    private static final String EXPECTED_BLOW = "HEAD SEVERING 75.0: 16.2 + 5.7 FIRE, NONE";
     private static final List<String> BLOWS = Collections.synchronizedList(new ArrayList<>());
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
@@ -104,13 +105,16 @@ final class ProbeClient {
 
     private static void pressKeys() {
         var mc = Minecraft.getInstance();
+        // The answer to the first click takes a variable time: let go once the charge has begun.
+        if (together > 120 && together < 170 && Combat.get(mc.player).stance() == Stance.CHARGING && Combat.get(mc.player).ticks() == 6) {
+            mouse(0, false);
+        }
         var options = mc.options;
         switch (together) {
             case 120 -> {
                 mc.setWindowActive(true);
                 mouse(0, true);
             }
-            case 136 -> mouse(0, false);
             // Main combo. The next click comes early and stays down.
             case 180 -> mouse(0, true);
             case 182 -> {
@@ -152,7 +156,7 @@ final class ProbeClient {
             }
             case 547 -> key(GLFW.GLFW_KEY_R, false);
             case 550 -> mouse(0, false);
-            case 615, 645, 940 -> press(GLFW.GLFW_KEY_E);
+            case 615, 645, 926 -> press(GLFW.GLFW_KEY_E);
             case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
             case 650 -> {
                 var sheathe = Arrays.stream(options.keyMappings).filter(key -> key.getName().equals("key.traque.sheathe")).findFirst().get();
@@ -184,9 +188,10 @@ final class ProbeClient {
             case 903 -> options.keyRight.setDown(true);
             case 905 -> press(GLFW.GLFW_KEY_LEFT_ALT);
             case 909 -> options.keyRight.setDown(false);
-            case 1000 -> mouse(0, true);
-            case 1001 -> mouse(0, false);
-            case 1040 -> check(isBlowRight(), "the details of its blow: " + BLOWS);
+            case 1018 -> mouse(0, true);
+            case 1019 -> mouse(0, false);
+            case 1050 -> check(Weapons.edgeLost(mc.player.getMainHandItem()) == 1, "the client knows that its weapon is worn");
+            case 1051 -> check(isBlowRight(), "the details of its blow: " + BLOWS);
             default -> {}
         }
     }
