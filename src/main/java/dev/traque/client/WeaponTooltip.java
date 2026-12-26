@@ -4,6 +4,7 @@ import dev.traque.Traque;
 import dev.traque.damage.Names;
 import dev.traque.damage.Weapons;
 import dev.traque.dummy.HitSeries;
+import dev.traque.equipment.Equipment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
@@ -38,7 +39,10 @@ final class WeaponTooltip {
                     .withStyle(stats.affinity() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
         var sharpness = Weapons.sharpness(event.getItemStack());
-        lines.add(at, Component.translatable("tooltip.traque.sharpness", Names.text(sharpness), String.format(Locale.ROOT, "%.2f", sharpness.physical()))
+        lines.add(at++, Component.translatable("tooltip.traque.sharpness", Names.text(sharpness), String.format(Locale.ROOT, "%.2f", sharpness.physical()))
                 .withColor(SharpnessColors.of(sharpness)));
+        if (event.getEntity() == null || Equipment.weapon(event.getEntity()) != event.getItemStack()) {
+            lines.add(at, Component.translatable("tooltip.traque.equip").withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }

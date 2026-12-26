@@ -9,9 +9,11 @@ import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
+import dev.traque.equipment.Equipment;
 import dev.traque.net.DrawRequest;
 import dev.traque.net.GuardHit;
 import dev.traque.net.StanceChanged;
+import dev.traque.net.WeaponChanged;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -60,17 +62,19 @@ public final class ClientCombat {
 
     /** Whether the weapon hangs on the back, including during a roll or a fall that started that way. */
     static boolean isOnBack(AbstractClientPlayer player) {
-        CombatState state = Combat.get(player);
-        return switch (state.stance()) {
-            case SHEATHED -> true;
-            case ROLLING, DOWNED -> !state.armed();
-            default -> false;
-        };
+        return !CombatRules.isWeaponOut(Combat.get(player));
     }
 
     static AbstractClientPlayer findPlayer(int id) {
         var level = Minecraft.getInstance().level;
         return level != null && level.getEntity(id) instanceof AbstractClientPlayer player ? player : null;
+    }
+
+    public static void onWeaponChanged(WeaponChanged message) {
+        var player = findPlayer(message.playerId());
+        if (player != null) {
+            Equipment.of(player).setItem(0, message.weapon());
+        }
     }
 
     public static void onStanceChanged(StanceChanged message) {
@@ -208,9 +212,8 @@ public final class ClientCombat {
     @SubscribeEvent
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         var player = Minecraft.getInstance().player;
-        // On the back too: the left button draws, it never hits nor mines.
-        if (event.isAttack() && player != null
-                && (Combat.canFight(player) || !CombatRules.canUseItems(Combat.get(player)))) {
+        // Neither hits nor mines while the weapon is out, nor while a click on the way to the server draws it.
+        if (event.isAttack() && player != null && (!CombatRules.canUseItems(Combat.get(player)) || ClientActions.isDrawing())) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }

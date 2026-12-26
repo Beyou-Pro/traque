@@ -15,6 +15,7 @@ import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.PhysicalType;
 import dev.traque.damage.rules.Sharpness;
 import dev.traque.damage.rules.WeaponStats;
+import dev.traque.equipment.Equipment;
 import dev.traque.net.AttackAnswer;
 import dev.traque.net.AttackRequest;
 import dev.traque.net.Impact;
@@ -150,7 +151,7 @@ public final class Swings {
         for (int i = 2; i < path.length; i += 2) {
             reach = reach.minmax(new AABB(path[i], path[i + 1]));
         }
-        ItemStack weapon = player.getMainHandItem();
+        ItemStack weapon = Equipment.weapon(player);
         WeaponStats stats = Weapons.stats(weapon);
         Blow blow = Attacks.blow(state, stats.type());
         // The whole swing cuts with the edge it began with.
@@ -179,7 +180,7 @@ public final class Swings {
             }
         }
         // Whoever dies from thorns no longer holds the weapon.
-        if (cost > worn && player.getMainHandItem() == weapon) {
+        if (cost > worn && Equipment.weapon(player) == weapon) {
             player.setData(Traque.SWING, swing.withWear(weapon, worn + wear(player, weapon, cost - worn)));
         }
         if (impact) {
@@ -193,6 +194,7 @@ public final class Swings {
         int before = Weapons.edgeLost(weapon), after = Math.min(before + points, edge.max());
         if (after != before) {
             weapon.set(Weapons.EDGE_LOST, after);
+            Equipment.of(player).setChanged();
             if (edge.level(after) != edge.level(before)) {
                 SwingEffects.dulled(player);
             }

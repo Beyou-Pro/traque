@@ -1620,13 +1620,5 @@
         1.0
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "traque:on_back": 1
-      },
-      "model": "traque:item/keen_greatsword_on_back"
-    }
-  ]
+  }
 }

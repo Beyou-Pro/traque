@@ -9,6 +9,8 @@ import dev.traque.combat.rules.Stance;
 import dev.traque.damage.Weapons;
 import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.SparringDummy;
+import dev.traque.equipment.Equipment;
+import dev.traque.equipment.WeaponSlot;
 import dev.traque.net.ElementImpact;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -17,10 +19,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -92,6 +100,7 @@ final class ProbeClient {
         if (together++ == 0) listen(mc);
         AbstractClientPlayer hunter = ROLE.equals("hunter") ? mc.player : other;
         if (ROLE.equals("hunter")) pressKeys();
+        else useCreativeInventory(mc);
         follow(mc, hunter);
         if (!ROLE.equals("watcher")) return;
         if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && MOVES.equals(EXPECTED_MOVES) && isBlowRight() && lastMove == null && gateOpened && sinceChange > 20) {
@@ -111,8 +120,13 @@ final class ProbeClient {
         }
         var options = mc.options;
         switch (together) {
-            case 120 -> {
+            case 60 -> {
                 mc.setWindowActive(true);
+                mouse(1, true);
+            }
+            case 61 -> mouse(1, false);
+            case 75 -> check(Equipment.weapon(mc.player).is(Traque.HUNTERS_GREATSWORD) && mc.player.getMainHandItem().isEmpty(), "equipped from the hand");
+            case 120 -> {
                 mouse(0, true);
             }
             // Main combo. The next click comes early and stays down.
@@ -137,6 +151,10 @@ final class ProbeClient {
                 mc.setScreen(null);
                 mouse(0, false);
             }
+            case 300 -> {
+                check(Equipment.weapon(mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElseThrow()).is(Traque.TIDE_GREATSWORD),
+                        "knows the weapon of the other player");
+            }
             // Three right clicks, the last two a little too early.
             case 330, 339, 350 -> mouse(1, true);
             case 332, 341, 352 -> mouse(1, false);
@@ -157,13 +175,29 @@ final class ProbeClient {
             case 547 -> key(GLFW.GLFW_KEY_R, false);
             case 550 -> mouse(0, false);
             case 615, 645, 926 -> press(GLFW.GLFW_KEY_E);
-            case 643 -> check(mc.screen == null, "sheathing does not open the inventory");
+            // On the back, the items work again.
+            case 635 -> press(GLFW.GLFW_KEY_3);
+            case 637 -> mouse(1, true);
+            case 638 -> mouse(1, false);
+            case 643 -> {
+                check(mc.screen == null, "sheathing does not open the inventory");
+                check(mc.player.getMainHandItem().getCount() == 15, "threw a snowball: " + mc.player.getMainHandItem());
+            }
             case 650 -> {
                 var sheathe = Arrays.stream(options.keyMappings).filter(key -> key.getName().equals("key.traque.sheathe")).findFirst().get();
                 check(sheathe.getKey().equals(options.keyInventory.getKey()) && !sheathe.same(options.keyInventory)
                         && !options.keyInventory.same(sheathe) && options.keyInventory.same(options.keyInventory), "no false key conflict");
                 check(mc.screen instanceof InventoryScreen, "the inventory opens with the weapon on the back");
                 mc.setScreen(null);
+            }
+            case 651, 1015 -> press(GLFW.GLFW_KEY_1);
+            // A bare hand digs. It only draws when no block is aimed at.
+            case 653 -> mc.player.setXRot(80);
+            case 654 -> mouse(0, true);
+            case 657 -> {
+                check(mc.gameMode.isDestroying() && Combat.get(mc.player).stance() == Stance.SHEATHED, "digs with the bare hand");
+                mouse(0, false);
+                mc.player.setXRot(0);
             }
             case 660 -> mouse(0, true);
             case 661 -> mouse(0, false);
@@ -188,21 +222,57 @@ final class ProbeClient {
             case 903 -> options.keyRight.setDown(true);
             case 905 -> press(GLFW.GLFW_KEY_LEFT_ALT);
             case 909 -> options.keyRight.setDown(false);
-            // The stone in the other hand, held down.
-            case 947 -> {
-                check(Weapons.edgeLost(mc.player.getMainHandItem()) == 100, "a worn weapon on the back");
-                mouse(1, true);
-            }
-            case 1014 -> {
-                mouse(1, false);
-                check(Weapons.edgeLost(mc.player.getMainHandItem()) == 0, "the client knows that its weapon is sharp");
-            }
             case 1018 -> mouse(0, true);
             case 1019 -> mouse(0, false);
-            case 1050 -> check(Weapons.edgeLost(mc.player.getMainHandItem()) == 1, "the client knows that its weapon is worn");
+            case 1050 -> check(Weapons.edgeLost(Equipment.weapon(mc.player)) == 1, "the client knows that its weapon is worn");
             case 1051 -> check(isBlowRight(), "the details of its blow: " + BLOWS);
             default -> {}
         }
+    }
+
+    /** The other player is in creative mode: its weapon goes in and out of the slot, and ends in it. */
+    private static void useCreativeInventory(Minecraft mc) {
+        if (together == 20) {
+            mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+        }
+        if (!(mc.screen instanceof CreativeModeInventoryScreen screen)) return;
+        int weapon = WeaponSlot.in(mc.player.inventoryMenu).index;
+        switch (together) {
+            case 22 -> call(CreativeModeInventoryScreen.class, screen, "selectTab", new Class<?>[] {CreativeModeTab.class},
+                    BuiltInRegistries.CREATIVE_MODE_TAB.get(CreativeModeTabs.INVENTORY));
+            case 25 -> click(screen, 36, 0, ClickType.QUICK_MOVE);
+            case 35 -> {
+                checkCreative(mc, 1, 0, "equipped by a shift-click");
+                click(screen, weapon, 0, ClickType.PICKUP);
+            }
+            case 40 -> click(screen, 20, 0, ClickType.PICKUP);
+            case 50 -> {
+                checkCreative(mc, 0, 1, "taken out");
+                click(screen, 20, 0, ClickType.PICKUP);
+                click(screen, weapon, 0, ClickType.PICKUP);
+                click(screen, weapon, 3, ClickType.SWAP);
+            }
+            case 60 -> {
+                checkCreative(mc, 0, 1, "swapped with a number key");
+                click(screen, weapon, 3, ClickType.SWAP);
+            }
+            case 70 -> {
+                checkCreative(mc, 1, 0, "swapped again");
+                mc.setScreen(null);
+            }
+            default -> {}
+        }
+    }
+
+    private static void click(CreativeModeInventoryScreen screen, int slot, int button, ClickType type) {
+        call(CreativeModeInventoryScreen.class, screen, "slotClicked", new Class<?>[] {Slot.class, int.class, int.class, ClickType.class},
+                screen.getMenu().slots.get(slot), slot, button, type);
+    }
+
+    private static void checkCreative(Minecraft mc, int equipped, int carried, String what) {
+        int inSlot = Weapons.isGreatsword(Equipment.weapon(mc.player)) ? 1 : 0;
+        long all = mc.player.inventoryMenu.slots.stream().filter(slot -> Weapons.isGreatsword(slot.getItem())).count();
+        Traque.LOGGER.info("PROBE watcher {}: {}, {} of {} in the slot", inSlot == equipped && all == equipped + carried ? "ok" : "FAIL", what, inSlot, all);
     }
 
     /** Reads what the server says without touching what the game does with it. */
@@ -316,10 +386,15 @@ final class ProbeClient {
     /** Goes through the same method as a real click. */
     private static void mouse(int button, boolean down) {
         var mc = Minecraft.getInstance();
+        call(MouseHandler.class, mc.mouseHandler, "onPress", new Class<?>[] {long.class, int.class, int.class, int.class},
+                mc.getWindow().getWindow(), button, down ? 1 : 0, 0);
+    }
+
+    private static void call(Class<?> owner, Object target, String name, Class<?>[] types, Object... values) {
         try {
-            var onPress = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
-            onPress.setAccessible(true);
-            onPress.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, down ? 1 : 0, 0);
+            var method = owner.getDeclaredMethod(name, types);
+            method.setAccessible(true);
+            method.invoke(target, values);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -371,6 +446,13 @@ final class ProbeClient {
             double thrown = thrownFrom.distanceTo(hunter.position());
             Traque.LOGGER.info("PROBE {} {}: thrown {} blocks, body at {}", ROLE, Math.abs(thrown - 3) < 0.6 ? "ok" : "FAIL", thrown,
                     hunter.getData(Traque.SWING).yaw());
+        }
+        if (sinceChange == 3 && SEEN.size() > 1) {
+            var weapon = Equipment.weapon(hunter);
+            boolean inHand = !weapon.isEmpty() && hunter.getMainHandItem() == weapon;
+            if (weapon.isEmpty() || inHand != Equipment.isHotbarLocked(hunter) || inHand == (stance == Stance.SHEATHED)) {
+                Traque.LOGGER.error("PROBE {} FAIL: {} with {} equipped, {} in the hand", ROLE, stance, weapon, hunter.getMainHandItem());
+            }
         }
         if (stance == Stance.DOWNED && List.of(15, 30, 40).contains(sinceChange) || sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + stance + "-" + sinceChange + ".png",
                 mc.getMainRenderTarget(), text -> {});

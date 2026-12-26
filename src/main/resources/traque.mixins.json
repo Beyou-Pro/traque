@@ -2,6 +2,10 @@
   "required": true,
   "package": "dev.traque.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["KeyMappingMixin", "LocalPlayerMixin"],
+  "client": [
+    "CreativeModeInventoryScreenMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "KeyMappingMixin", "LocalPlayerMixin",
+    "PlayerRendererMixin"
+  ],
+  "mixins": ["InventoryMenuMixin", "InventoryMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"],
   "injectors": { "defaultRequire": 1 }
 }

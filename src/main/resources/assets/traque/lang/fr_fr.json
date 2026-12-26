@@ -44,6 +44,7 @@
   "sharpness.traque.yellow": "Jaune",
   "tooltip.traque.affinity": "Affinité : %s %%",
   "tooltip.traque.element": "%s : %s",
+  "tooltip.traque.equip": "Clic droit pour équiper",
   "tooltip.traque.raw": "Puissance : %s, %s",
   "tooltip.traque.sharpness": "Tranchant : %s (x%s)"
 }

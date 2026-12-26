@@ -551,6 +551,7 @@ public final class SparringGameTests {
     public static void eachPartTakesItsShare(GameTestHelper helper) {
         var fight = new Fight(helper);
         var player = fight.hunter.player;
+        fight.hunter.equip(ItemStack.EMPTY);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
         fight.hunter.ticks(30);
         double total = 0;

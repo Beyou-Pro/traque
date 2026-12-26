@@ -13,6 +13,7 @@ import dev.traque.combat.rules.Stance;
 import dev.traque.damage.Weapons;
 import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.WeaponStats;
+import dev.traque.equipment.Equipment;
 import dev.traque.net.AttackRequest;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,6 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.item.Item;
@@ -63,7 +63,7 @@ final class TestHunter {
         player.setGameMode(GameType.SURVIVAL);
         var feet = helper.absoluteVec(where.getBottomCenter());
         player.teleportTo(helper.getLevel(), feet.x, feet.y, feet.z, 0, 0);
-        player.setItemInHand(InteractionHand.MAIN_HAND, yellow(Traque.HUNTERS_GREATSWORD));
+        equip(yellow(Traque.HUNTERS_GREATSWORD));
         for (int i = 0; i < SPAWN_PROTECTION_TICKS; i++) {
             player.tick();
         }
@@ -80,6 +80,15 @@ final class TestHunter {
         stack.set(Weapons.STATS, new WeaponStats(stats.raw(), stats.type(), stats.element()
                 .map(charge -> new WeaponStats.Charge(charge.type(), charge.value() / 0.75f)), stats.affinity()));
         return stack;
+    }
+
+    /** In the slot. The hands stay empty. */
+    void equip(ItemStack weapon) {
+        Equipment.setWeapon(player, weapon);
+    }
+
+    ItemStack weapon() {
+        return Equipment.weapon(player);
     }
 
     void command(String command) {
@@ -144,6 +153,11 @@ final class TestHunter {
     <T> List<T> payloads(Class<T> kind) {
         return sent().stream().filter(sent -> sent instanceof ClientboundCustomPayloadPacket)
                 .map(sent -> ((ClientboundCustomPayloadPacket) sent).payload()).filter(kind::isInstance).map(kind::cast).toList();
+    }
+
+    /** The packets of this kind sent to this player since the last call. */
+    <T> List<T> all(Class<T> kind) {
+        return sent().stream().filter(kind::isInstance).map(kind::cast).toList();
     }
 
     /** The action bar lines sent to this player since the last call. */

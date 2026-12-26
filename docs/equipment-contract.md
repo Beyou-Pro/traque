@@ -1,0 +1,35 @@
+# Equipment (0.6.0)
+
+A hunter wears a weapon in a slot of its own, apart from the hotbar. The slot is the first of several: armour pieces and
+charms of the mod may follow, so nothing should assume that it stays alone, but only the weapon exists for now.
+
+## The weapon slot
+
+- One stack, only an item of `traque:greatswords`. No other mod is needed.
+- Shown in the player's inventory, survival and creative, with an outline of a great sword when empty. Clicks, shift-click,
+  number keys and dragging work as with an armour slot.
+- Right click with a great sword in the main hand, not aiming at something that reacts: puts it in the slot; the one that was
+  there comes to the hand. Its tooltip says so while it is not equipped.
+- Saved with the player. On death it drops, or stays with keepInventory, as armour does. `/clear`, curse of vanishing and
+  leaving the End behave as for armour.
+- The players around know which weapon it is, with its components.
+
+## Only the equipped weapon fights
+
+- "The weapon" is the one in the slot, everywhere: fighting, statistics, element, sharpness and wear, look on the back.
+  A great sword in the hotbar or in the hand is luggage: no blow, no guard, not on the back.
+- Weapon on the back: the hotbar and both hands work exactly as in the vanilla game, mining and hitting included.
+- Drawing: guard key (R), whatever is in the hand. Left click also draws, as before, when the main hand is empty and no block
+  is aimed at. A held left button still goes on into the charge.
+- Weapon out: it is what the hand holds, for everyone, and the item of the hotbar is put aside, neither seen nor usable.
+- Knocked down with the weapon on the back: nothing can be used, as now.
+- Rolling with the weapon on the back needs an equipped weapon, as it needed one in the hand.
+- Weapon taken out of the slot, broken or replaced while it is out: put away at once, no swing lands.
+
+## Head-up display
+
+- The sharpness gauge shows as long as a weapon is equipped.
+
+## Worlds of earlier versions
+
+- Nothing to convert: great swords stay where they are and can be equipped.

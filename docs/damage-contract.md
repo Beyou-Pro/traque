@@ -33,7 +33,7 @@ on a resistant one.
 Data component `traque:weapon_stats` on the item (persistent, synchronised), so `/give` and data packs can change it.
 A great sword is what is in the item tag `traque:greatswords`; no code compares with one given item any more.
 A tagged item without stats counts as raw 100, SEVERING.
-Taking another greatsword in hand while one is out puts it on the back: it has to be drawn. Stats are read when a blow lands.
+Putting another greatsword in the weapon slot while one is out puts it on the back: it has to be drawn. Stats are read when a blow lands.
 
 | Item | Raw | Element | Affinity |
 |---|---|---|---|
@@ -107,7 +107,7 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 
 - Tooltip: `Tranchant : Vert (x1.05)` in its colour, and under it a bar with one coloured length per level, the lost part dark.
 - Under the icon of the item, like the wear of a vanilla tool: the points left in the current level, in the colour of that level.
-- Top left, under the stamina: a gauge while a great sword is in the main hand, drawn or not. Current level readable at a
+- Top left, under the stamina: a gauge while a weapon is equipped, drawn or not. Current level readable at a
   glance, how much of it is left, what comes after. A short signal when a level is lost, with a sound for its owner only.
 
 ## One great sword per element (0.5.1)

@@ -16,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +37,7 @@ public final class EdgeGameTests {
     /** With a real edge that already lost this many points. */
     private static TestHunter drawn(GameTestHelper helper, DeferredItem<Item> weapon, int lost) {
         var hunter = new TestHunter(helper, PLACE);
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, worn(weapon, lost));
+        hunter.equip(worn(weapon, lost));
         hunter.ticks(1);
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(CombatRules.DRAW_TICKS);
@@ -54,7 +53,7 @@ public final class EdgeGameTests {
     }
 
     private static int lost(TestHunter hunter) {
-        return Weapons.edgeLost(hunter.player.getMainHandItem());
+        return Weapons.edgeLost(hunter.weapon());
     }
 
     /** What one attack takes from this creature. */
@@ -75,18 +74,18 @@ public final class EdgeGameTests {
         var hunter = drawn(helper, Traque.HUNTERS_GREATSWORD, 0);
         var golem = hunter.golem(4.5, 4.5);
         for (var level : Map.of(0, 7.4, 50, 7.0, 90, 5.3, 120, 3.5, 150, 3.5).entrySet()) {
-            hunter.player.getMainHandItem().set(Weapons.EDGE_LOST, level.getKey());
+            hunter.weapon().set(Weapons.EDGE_LOST, level.getKey());
             near(helper, loss(hunter, golem, CombatAction.SECONDARY), level.getValue(), level.getKey() + " points lost");
         }
         near(helper, loss(hunter, golem, CombatAction.PRIMARY, CombatAction.SECONDARY), 5, "the shoulder does not care");
         hunter.leave();
         hunter = drawn(helper, Traque.EMBER_GREATSWORD, 0);
-        helper.assertValueEqual(Weapons.sharpness(hunter.player.getMainHandItem()), Sharpness.BLUE, "ember");
+        helper.assertValueEqual(Weapons.sharpness(hunter.weapon()), Sharpness.BLUE, "ember");
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7.6 + 2.6, "ember, blue");
         hunter.leave();
         hunter = drawn(helper, Traque.KEEN_GREATSWORD, 0);
-        helper.assertValueEqual(Weapons.sharpness(hunter.player.getMainHandItem()), Sharpness.WHITE, "keen");
-        hunter.player.getMainHandItem().set(Weapons.STATS, new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 0));
+        helper.assertValueEqual(Weapons.sharpness(hunter.weapon()), Sharpness.WHITE, "keen");
+        hunter.weapon().set(Weapons.STATS, new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 0));
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 8.3, "keen, white");
         hunter.succeed();
     }
@@ -160,19 +159,19 @@ public final class EdgeGameTests {
         hunter.succeed();
     }
 
-    /** Wear changes the item in the hand, and nothing else. */
+    /** Wear changes the weapon, and nothing else. */
     @GameTest(template = "room")
     public static void wearDoesNotInterrupt(GameTestHelper helper) {
         var hunter = drawn(helper, Traque.HUNTERS_GREATSWORD, 0);
         var golem = hunter.golem(4.5, 4.5);
-        var before = hunter.player.getMainHandItem().copy();
+        var before = hunter.weapon().copy();
         hunter.asks(CombatAction.SECONDARY);
         while (golem.getHealth() == 100 && hunter.stance() == Stance.SWEEPING) hunter.ticks(1);
         hunter.ticks(2);
         helper.assertValueEqual(lost(hunter), 1, "points lost");
         helper.assertValueEqual(hunter.stance(), Stance.SWEEPING, "stance");
         helper.assertValueEqual(hunter.payloads(StanceChanged.class).size(), 0, "changes of stance");
-        var now = hunter.player.getMainHandItem();
+        var now = hunter.weapon();
         helper.assertFalse(now.getItem().shouldCauseReequipAnimation(before, now, false), "the hand must not move");
         helper.assertTrue(now.getItem().shouldCauseReequipAnimation(before, now, true), "another slot");
         helper.assertTrue(now.getItem().shouldCauseReequipAnimation(Traque.EMBER_GREATSWORD.toStack(), now, false), "another weapon");
@@ -183,11 +182,11 @@ public final class EdgeGameTests {
     public static void onlyTheWeaponThatHitWears(GameTestHelper helper) {
         var hunter = drawn(helper, Traque.HUNTERS_GREATSWORD, 0);
         var golem = hunter.golem(4.5, 4.5);
-        var first = hunter.player.getMainHandItem();
+        var first = hunter.weapon();
         hunter.asks(CombatAction.SECONDARY);
         while (golem.getHealth() == 100 && hunter.stance() == Stance.SWEEPING) hunter.ticks(1);
         var second = Traque.HUNTERS_GREATSWORD.toStack();
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, second);
+        hunter.equip(second);
         hunter.ticks(30);
         helper.assertValueEqual(Weapons.edgeLost(first), 1, "the one that hit");
         helper.assertValueEqual(Weapons.edgeLost(second), 0, "the one that came after");
@@ -200,19 +199,20 @@ public final class EdgeGameTests {
         var saved = worn(Traque.EMBER_GREATSWORD, 33);
         saved.set(Weapons.EDGE, new Edge(List.of(1, 2, 3)));
         helper.assertTrue(ItemStack.matches(saved, ItemStack.parse(registries, saved.save(registries)).orElseThrow()), "must be saved");
-        var hunter = new TestHunter(helper, PLACE);
+        var hunter = drawn(helper, Traque.HUNTERS_GREATSWORD, 0);
         String replace = "item replace entity @s weapon.mainhand with traque:hunters_greatsword";
         hunter.command(replace + "[traque:edge=[10,0,20],traque:edge_lost=-7]");
         var edge = new Edge(List.of(10, 0, 20));
-        helper.assertValueEqual(Weapons.edge(hunter.player.getMainHandItem()), edge, "edge");
+        helper.assertValueEqual(Weapons.edge(hunter.weapon()), edge, "edge");
         helper.assertValueEqual(lost(hunter), 0, "negative loss");
         for (String wrong : List.of("[]", "[0,0]", "[-1,5]", "[1,1,1,1,1,1,1]", "[2147483647,2147483647]", "5", "[\"a\"]")) {
             hunter.command(replace + "[traque:edge=" + wrong + "]");
-            helper.assertValueEqual(Weapons.edge(hunter.player.getMainHandItem()), edge, "after " + wrong);
+            helper.assertValueEqual(Weapons.edge(hunter.weapon()), edge, "after " + wrong);
         }
+        Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.command(replace + "[traque:edge=[10,0,20],traque:edge_lost=999]");
         helper.assertValueEqual(lost(hunter), 30, "too much loss");
-        helper.assertValueEqual(Weapons.sharpness(hunter.player.getMainHandItem()), Sharpness.RED, "sharpness");
+        helper.assertValueEqual(Weapons.sharpness(hunter.weapon()), Sharpness.RED, "sharpness");
         hunter.succeed();
     }
 }

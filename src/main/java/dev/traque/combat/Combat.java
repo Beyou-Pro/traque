@@ -6,17 +6,15 @@ import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
 import dev.traque.damage.Weapons;
+import dev.traque.equipment.Equipment;
 import dev.traque.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -37,7 +35,7 @@ public final class Combat {
     }
 
     public static boolean canFight(Player player) {
-        return player.isAlive() && !player.isSpectator() && Weapons.isGreatsword(player.getMainHandItem());
+        return player.isAlive() && !player.isSpectator() && Weapons.isGreatsword(Equipment.weapon(player));
     }
 
     /** Nothing can change by itself in this state, so there is nothing to tick. */
@@ -45,7 +43,7 @@ public final class Combat {
         return state.stance() == Stance.SHEATHED && state.stamina() >= CombatRules.MAX_STAMINA;
     }
 
-    /** The state one tick later. Whoever gets up without the weapon in hand no longer has it out. */
+    /** The state one tick later. Whoever gets up without a weapon no longer has it out. */
     public static CombatState next(Player player, CombatState state) {
         CombatState next = CombatRules.tick(state);
         return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN && !canFight(player)
@@ -123,6 +121,7 @@ public final class Combat {
     @SubscribeEvent
     static void onTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            Equipment.tick(player);
             tick(player);
         }
     }
@@ -135,24 +134,21 @@ public final class Combat {
         }
     }
 
-    /** Another greatsword has to be drawn first: no change of weapon in the middle of a charge or a combo. */
-    @SubscribeEvent
-    static void onChangeWeapon(LivingEquipmentChangeEvent event) {
-        if (event.getSlot() == EquipmentSlot.MAINHAND && event.getEntity() instanceof ServerPlayer player
-                && Weapons.isGreatsword(event.getFrom()) && Weapons.isGreatsword(event.getTo())
-                && !ItemStack.isSameItem(event.getFrom(), event.getTo())) {
-            Stance stance = get(player).stance();
-            if (stance != Stance.SHEATHED && stance != Stance.DOWNED) {
-                putAway(player);
-            }
+    /** Server side. Taken out of its slot, broken or replaced: another one has to be drawn first. Lying on the ground takes no weapon. */
+    public static void onWeaponTaken(ServerPlayer player) {
+        CombatState state = get(player);
+        if (CombatRules.isWeaponOut(state) && state.stance() != Stance.DOWNED) {
+            putAway(player);
         }
     }
 
     @SubscribeEvent
     static void onStartTracking(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher
-                && get(target).stance() != Stance.SHEATHED) {
-            PacketDistributor.sendToPlayer(watcher, message(target));
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher) {
+            Equipment.showTo(watcher, target);
+            if (get(target).stance() != Stance.SHEATHED) {
+                PacketDistributor.sendToPlayer(watcher, message(target));
+            }
         }
     }
 }

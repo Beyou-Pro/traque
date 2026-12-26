@@ -8,6 +8,7 @@ import dev.traque.combat.rules.Stance;
 import dev.traque.damage.Weapons;
 import dev.traque.dummy.SparringDummy;
 import dev.traque.dummy.TrainingDummies;
+import dev.traque.equipment.Equipment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -43,9 +46,16 @@ final class ProbeServer {
             if (hunter) {
                 player.setGameMode(GameType.SURVIVAL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(Traque.HUNTERS_GREATSWORD));
-                player.setItemInHand(InteractionHand.OFF_HAND, Traque.WHETSTONE.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+                player.getInventory().setItem(2, new ItemStack(Items.SNOWBALL, 16));
+            } else {
+                player.getInventory().setItem(0, Traque.TIDE_GREATSWORD.toStack());
             }
         }
+    }
+
+    private static void check(boolean right, String what) {
+        Traque.LOGGER.info("PROBE server {}: {}", right ? "ok" : "FAIL", what);
     }
 
     /** At eye level, two blocks away. The hunter always looks towards -x. */
@@ -68,19 +78,19 @@ final class ProbeServer {
             golem.setHealth(1000);
             golem.setPos(player.position().add(-2.3, 0, 0));
             level.addFreshEntity(golem);
+            for (var other : level.players()) {
+                if (other != player) {
+                    long swords = other.inventoryMenu.slots.stream().filter(slot -> Weapons.isGreatsword(slot.getItem())).count();
+                    check(swords == 1 && Equipment.weapon(other).is(Traque.TIDE_GREATSWORD), "the creative player has one weapon, equipped: " + swords);
+                }
+            }
         } else if (golem != null && ++golemTicks == 735) {
             golem.discard();
             level.setBlockAndUpdate(gateInFrontOf(player),
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
         }
         if (dummy == null && golemTicks > 800 && state.stance() == Stance.SHEATHED) {
-            // A worn weapon first. The dummy comes once it is sharpened.
-            if (!player.getMainHandItem().is(Traque.EMBER_GREATSWORD)) {
-                player.setItemInHand(InteractionHand.MAIN_HAND, EdgeGameTests.worn(Traque.EMBER_GREATSWORD, 100));
-            }
-            if (Weapons.edgeLost(player.getMainHandItem()) > 0) {
-                return;
-            }
+            Equipment.setWeapon(player, Traque.EMBER_GREATSWORD.toStack());
             dummy = TrainingDummies.SPARRING.get().create(level);
             dummy.moveTo(player.getX() - 2.3, player.getY(), player.getZ(), -90, 0);
             level.addFreshEntity(dummy);

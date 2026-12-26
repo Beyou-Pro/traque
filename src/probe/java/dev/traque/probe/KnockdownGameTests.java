@@ -79,12 +79,12 @@ public final class KnockdownGameTests {
 
     @GameTest(template = "room")
     public static void heavyBlowsThrowEveryone(GameTestHelper helper) {
-        for (String who : List.of("drawn", "charging", "sheathed", "sheathing", "empty hand", "bow")) {
+        for (String who : List.of("drawn", "charging", "sheathed", "sheathing", "no weapon", "bow")) {
             boolean out = who.equals("drawn") || who.equals("charging");
             var hunter = hunter(helper, out || who.equals("sheathing"));
             if (who.equals("charging")) hunter.asks(CombatAction.PRIMARY);
             if (who.equals("sheathing")) Combat.tryStart(hunter.player, CombatAction.SHEATHE);
-            if (who.equals("empty hand")) hunter.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            if (who.equals("no weapon")) hunter.equip(ItemStack.EMPTY);
             if (who.equals("bow")) hunter.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
             helper.assertValueEqual(heavy(hunter, 10), 10f, "health lost, " + who);
             helper.assertValueEqual(hunter.stance(), Stance.DOWNED, who);
@@ -290,11 +290,11 @@ public final class KnockdownGameTests {
     }
 
     @GameTest(template = "room")
-    public static void changingItemDoesNotHelp(GameTestHelper helper) {
+    public static void unequippingDoesNotHelp(GameTestHelper helper) {
         var hunter = hunter(helper, true);
         heavy(hunter, 5);
         hunter.ticks(5);
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        hunter.equip(ItemStack.EMPTY);
         hunter.ticks(CombatRules.DOWNED_TICKS - 6);
         helper.assertValueEqual(hunter.stance(), Stance.DOWNED, "without the weapon");
         hunter.ticks(1);

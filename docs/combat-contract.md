@@ -9,7 +9,7 @@
 - Invulnerable while ROLLING with 2 <= ticks <= 6.
 - Stamina: full regeneration in 80 ticks, paused while ROLLING, never outside 0..100.
 - Speed x0.6, no sprint and no item use in every stance except SHEATHED. ROLLING moves the player itself.
-- Changing the held item away from the weapon returns to SHEATHED at once.
+- The weapon is the one in the weapon slot, see `equipment-contract.md`. Losing it returns to SHEATHED at once.
 - Animation ids: `traque:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `traque:roll` (weapon on the back) and `traque:roll_armed`.
 - Item id: `traque:hunters_greatsword`. All names, shapes, textures and motions are original to Traque.
 
@@ -22,10 +22,10 @@ All names, motions, sounds and shapes are original to Traque.
 
 | Input | Weapon on the back | Weapon out |
 |---|---|---|
-| Left mouse | Draws; the click counts, and a held button charges as soon as the weapon is out | Hold to charge, release to cleave. A tap is a level 0 cleave |
+| Left mouse | Vanilla. With an empty main hand and no block aimed at: draws; the click counts, and a held button charges as soon as the weapon is out | Hold to charge, release to cleave. A tap is a level 0 cleave |
 | Right mouse | Vanilla | Sweep. During a charge: tackle. On a door, chest, button...: used as before |
 | Both, within 3 ticks | - | Hold both to charge the upswing, let go of either to strike. A tap is a level 0 upswing |
-| R held | Draws, then guards | Guard |
+| R held | Draws, whatever is in the hand, then guards | Guard |
 | R held + left mouse | - | Kick |
 | E | Inventory | Sheathes, the inventory does not open |
 | Left Alt | Roll | Roll |

@@ -68,7 +68,8 @@ public final class RollGameTests {
         helper.assertValueEqual(Combat.get(hunter.player), tired, "state when too tired");
         helper.assertValueEqual(hunter.packets(), 1, "the client must be told no");
         Combat.store(hunter.player, CombatState.INITIAL);
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        hunter.equip(ItemStack.EMPTY);
+        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, Traque.HUNTERS_GREATSWORD.toStack());
         Rolls.answer(hunter.player, EAST);
         helper.assertValueEqual(Combat.get(hunter.player), CombatState.INITIAL, "state without the weapon");
         hunter.succeed();
@@ -154,10 +155,10 @@ public final class RollGameTests {
     }
 
     @GameTest(template = "room")
-    public static void changingItemEndsTheRoll(GameTestHelper helper) {
+    public static void unequippingEndsTheRoll(GameTestHelper helper) {
         var hunter = rolling(helper, START);
         hunter.ticks(CombatRules.ROLL_SAFE_FROM);
-        hunter.player.getInventory().selected = 3;
+        hunter.equip(ItemStack.EMPTY);
         hunter.ticks(1);
         helper.assertValueEqual(stance(hunter), Stance.SHEATHED, "stance");
         helper.assertTrue(hit(hunter), "no safety left");

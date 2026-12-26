@@ -49,7 +49,10 @@ public final class ClientSwings {
             return;
         }
         boolean weaponOut = isWeaponOut(mc.player);
-        if (!weaponOut && (mc.player == null || !Combat.canFight(mc.player))) {
+        if (weaponOut && mc.gameMode.isDestroying()) {
+            mc.gameMode.stopDestroyBlock();
+        }
+        if (!weaponOut && (mc.player == null || !drawsByClick(mc))) {
             return;
         }
         if (ClientCombat.consumeAll(mc.options.keyAttack)) {
@@ -58,6 +61,12 @@ public final class ClientSwings {
         if (weaponOut && !isAimingAtUsableBlock(mc) && ClientCombat.consumeAll(mc.options.keyUse)) {
             ClientActions.pressRight(mc.player);
         }
+    }
+
+    /** With the weapon on the back, the left button hits and mines as usual, unless there is nothing in the hand to do it with. */
+    private static boolean drawsByClick(Minecraft mc) {
+        return Combat.canFight(mc.player) && mc.player.getMainHandItem().isEmpty()
+                && (mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.BLOCK);
     }
 
     /** The game repeats a held right click, so stopping the first one is not enough. */

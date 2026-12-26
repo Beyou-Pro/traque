@@ -12,6 +12,7 @@ import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
 import dev.traque.damage.rules.WeaponStats;
 import dev.traque.dummy.TrainingDummies;
+import dev.traque.equipment.Equipment;
 import dev.traque.net.TraqueNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -54,6 +55,10 @@ public final class Traque {
             STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD);
     public static final DeferredItem<Item> WHETSTONE =
             ITEMS.registerItem("whetstone", properties -> new WhetstoneItem(properties.stacksTo(1)));
+
+    /** What the player wears besides armour. Copied after a death only when the game keeps the inventory. */
+    public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
+            ATTACHMENTS.register("equipment", () -> AttachmentType.builder(Equipment::new).serialize(Equipment.SAVED).build());
 
     /** Not saved, so leaving the game always puts the weapon away. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =

@@ -156,31 +156,19 @@ DISPLAY = {
 
 
 def write_models(assets, name, texture, elements):
-    """The weapon, and the version for a weapon on the back: nothing in the hands, still whole in the inventory."""
+    """The model of a great sword and its texture."""
     for folder in ("textures/item", "models/item"):
         (assets / folder).mkdir(parents=True, exist_ok=True)
     texture.save(assets / f"textures/item/{name}.png")
 
-    def write(file, model):
-        (assets / f"models/item/{file}.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
-
     path = f"traque:item/{name}"
-    write(name, {
+    model = {
         "gui_light": "front",
         "textures": {"blade": path, "particle": path},
         "elements": elements,
         "display": DISPLAY,
-        "overrides": [{"predicate": {"traque:on_back": 1}, "model": path + "_on_back"}],
-    })
-    empty = {"textures": {"particle": path}, "elements": []}
-    hands = ("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand")
-    write(name + "_on_back", {
-        "loader": "neoforge:separate_transforms",
-        "gui_light": "front",
-        "textures": {"particle": path},
-        "base": {"parent": path},
-        "perspectives": {hand: empty for hand in hands},
-    })
+    }
+    (assets / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
 
 
 def assets_folder():

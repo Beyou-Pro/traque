@@ -4,12 +4,14 @@ import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import dev.traque.Traque;
 import dev.traque.combat.rules.CombatState;
-import dev.traque.damage.Weapons;
+import dev.traque.equipment.Equipment;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
 
 /** Plays our animations on players. An animation that does not exist is skipped silently. */
 public final class PlayerAnimations {
@@ -37,7 +39,7 @@ public final class PlayerAnimations {
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
-    /** The weapon in the main hand and the stone in the other one, or the opposite. */
+    /** The stone in the off hand and the weapon in the other one, or the opposite. */
     private static final ResourceLocation WHETSTONE = Traque.id("whetstone"), WHETSTONE_MAIN_HAND = Traque.id("whetstone_main_hand");
 
     private static final ResourceLocation COMBAT_LAYER = Traque.id("combat");
@@ -86,7 +88,7 @@ public final class PlayerAnimations {
     private static void fall(AbstractClientPlayer player, CombatState state) {
         var layer = combatLayer(player);
         if (layer != null) {
-            boolean onBack = Weapons.isGreatsword(player.getMainHandItem());
+            boolean onBack = !Equipment.weapon(player).isEmpty();
             var animation = state.armed() ? DOWNED_ARMED : onBack ? DOWNED_ON_BACK : DOWNED;
             if (state.ticks() == 0) {
                 layer.fadeTo(animation, 2, false);
@@ -152,12 +154,17 @@ public final class PlayerAnimations {
     private static final class CombatLayer extends PlayerAnimationController {
         /** The last animation started, null once stopped. */
         private ResourceLocation playing;
+        /** Our animations are made for the right hand. */
+        private final MirrorModifier leftHanded = new MirrorModifier();
 
         private CombatLayer(AbstractClientPlayer player) {
             super(player, (controller, data, setter) -> PlayState.STOP);
+            leftHanded.enabled = false;
+            addModifierLast(leftHanded);
         }
 
         private void startAt(ResourceLocation animation, int ticks) {
+            leftHanded.enabled = isLeftHanded();
             if (triggerAnimation(animation, ticks)) {
                 playing = animation;
             }
@@ -166,10 +173,17 @@ public final class PlayerAnimations {
         private void fadeTo(ResourceLocation animation, int ticks, boolean slowStart) {
             if (PlayerAnimResources.hasAnimation(animation)) {
                 playing = animation;
+                // The fade works on the pose before it is mirrored.
+                leftHanded.enabled = false;
                 var fade = PoseFade.from(this, ticks, slowStart);
                 removeModifierIf(modifier -> modifier instanceof PoseFade);
                 replaceAnimationWithFade(fade, animation);
+                leftHanded.enabled = isLeftHanded();
             }
+        }
+
+        private boolean isLeftHanded() {
+            return getPlayer().getMainArm() == HumanoidArm.LEFT;
         }
     }
 }

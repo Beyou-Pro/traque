@@ -65,19 +65,24 @@ public final class DamageGameTests {
     private static TestHunter drawn(GameTestHelper helper, DeferredItem<Item> weapon) {
         var hunter = new TestHunter(helper, PLACE);
         hold(hunter, weapon);
-        helper.assertTrue(Combat.tryStart(hunter.player, CombatAction.DRAW), "must draw " + weapon.getId());
-        hunter.ticks(10);
+        draw(hunter);
+        helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance with " + weapon.getId());
         hunter.packets();
         return hunter;
     }
 
+    private static void draw(TestHunter hunter) {
+        Combat.tryStart(hunter.player, CombatAction.DRAW);
+        hunter.ticks(10);
+    }
+
     private static void hold(TestHunter hunter, DeferredItem<Item> weapon) {
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(weapon));
+        hunter.equip(TestHunter.yellow(weapon));
         hunter.ticks(1);
     }
 
     private static void change(TestHunter hunter, WeaponStats stats) {
-        hunter.player.getMainHandItem().set(Weapons.STATS.get(), stats);
+        hunter.weapon().set(Weapons.STATS.get(), stats);
     }
 
     private static SparringDummy dummy(GameTestHelper helper) {
@@ -200,7 +205,7 @@ public final class DamageGameTests {
     @GameTest(template = "room")
     public static void affinityChangesThePhysicalPart(GameTestHelper helper) {
         var hunter = drawn(helper, Traque.KEEN_GREATSWORD);
-        helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()).affinity(), 40f, "affinity of the keen greatsword");
+        helper.assertValueEqual(Weapons.stats(hunter.weapon()).affinity(), 40f, "affinity of the keen greatsword");
         var golem = hunter.golem(4.5, 4.5);
         var fire = Optional.of(new WeaponStats.Charge(Element.FIRE, 400));
         change(hunter, new WeaponStats(100, PhysicalType.SEVERING, fire, 100));
@@ -280,15 +285,17 @@ public final class DamageGameTests {
         var golem = hunter.golem(4.5, 4.5);
         String replace = "item replace entity @s weapon.mainhand with traque:hunters_greatsword";
         hunter.command(replace + "[traque:weapon_stats={raw:200,type:\"piercing\",affinity:-500},traque:edge=[0,0,99]]");
-        helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()),
+        helper.assertValueEqual(Weapons.stats(hunter.weapon()),
                 new WeaponStats(200, PhysicalType.PIERCING, Optional.empty(), -100), "stats");
+        draw(hunter);
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 10.5, "a stronger, clumsy one");
         for (String wrong : List.of("{raw:-1}", "{raw:1e60}", "{raw:NaN}", "{raw:5,element:{type:\"steam\",value:3}}", "{}")) {
             hunter.command(replace + "[traque:weapon_stats=" + wrong + "]");
-            helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()).raw(), 200f, "after " + wrong);
+            helper.assertValueEqual(Weapons.stats(hunter.weapon()).raw(), 200f, "after " + wrong);
         }
         hunter.command(replace + "[!traque:weapon_stats,traque:edge=[0,0,99]]");
-        helper.assertFalse(hunter.player.getMainHandItem().has(Weapons.STATS.get()), "no stats left");
+        helper.assertFalse(hunter.weapon().has(Weapons.STATS.get()), "no stats left");
+        draw(hunter);
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7, "without stats");
         hunter.succeed();
     }
@@ -330,7 +337,7 @@ public final class DamageGameTests {
         var hunter = drawn(helper, Traque.EMBER_GREATSWORD);
         var dummy = dummy(helper);
         for (int affinity : new int[] {100, -100}) {
-            hunter.player.getMainHandItem().set(Weapons.STATS.get(), new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), affinity));
+            hunter.weapon().set(Weapons.STATS.get(), new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), affinity));
             hunter.actionBar();
             dummy.invulnerableTime = 0;
             hunter.asks(CombatAction.PRIMARY);
@@ -354,7 +361,7 @@ public final class DamageGameTests {
         var lines = hunter.actionBar();
         helper.assertValueEqual(lines.stream().map(Component::getString).toList(), List.of("Head: 13.5 cutting + 5.4 Fire"), "ember greatsword");
         dummy.invulnerableTime = 0;
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        hunter.equip(ItemStack.EMPTY);
         parts(dummy).get(BodyPart.ARM).hurt(hunter.player.damageSources().playerAttack(hunter.player), 10);
         helper.assertValueEqual(hunter.actionBar().getLast().getString(), "Arm: 6 crushing", "a fist");
         dummy.discard();

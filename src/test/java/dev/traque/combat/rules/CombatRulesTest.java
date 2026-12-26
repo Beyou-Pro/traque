@@ -441,6 +441,12 @@ class CombatRulesTest {
         assertEquals(stance == Stance.SHEATHED ? 1 : rooted ? 0 : 0.6f, CombatRules.speedMultiplier(state));
         assertEquals(stance == Stance.SHEATHED, CombatRules.canSprint(state));
         assertEquals(stance == Stance.SHEATHED, CombatRules.canUseItems(state));
+        boolean keepsPlace = stance == Stance.ROLLING || stance == Stance.DOWNED;
+        assertEquals(keepsPlace ? state.armed() : stance != Stance.SHEATHED, CombatRules.isWeaponOut(state));
+        if (keepsPlace) {
+            assertTrue(CombatRules.isWeaponOut(new CombatState(stance, 0, 100, true)));
+            assertFalse(CombatRules.isWeaponOut(new CombatState(stance, 0, 100, false)));
+        }
     }
 
     /** Nothing can be done on the ground, and the weapon ends where it was. */

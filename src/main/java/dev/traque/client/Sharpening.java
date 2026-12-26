@@ -52,11 +52,6 @@ final class Sharpening {
         return player.isUsingItem() && player.getUseItem().is(Traque.WHETSTONE);
     }
 
-    /** The weapon leaves the back for the hand while the stone is in the other one. */
-    static boolean isWeaponInHand(AbstractClientPlayer player) {
-        return isSharpening(player) && player.getUsedItemHand() == InteractionHand.OFF_HAND;
-    }
-
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) {

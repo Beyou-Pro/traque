@@ -44,6 +44,7 @@
   "sharpness.traque.yellow": "Yellow",
   "tooltip.traque.affinity": "Affinity: %s%%",
   "tooltip.traque.element": "%s: %s",
+  "tooltip.traque.equip": "Right click to equip",
   "tooltip.traque.raw": "Raw: %s, %s",
   "tooltip.traque.sharpness": "Sharpness: %s (x%s)"
 }

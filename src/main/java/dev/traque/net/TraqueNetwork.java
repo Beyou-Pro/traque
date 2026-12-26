@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class TraqueNetwork {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
 
     private TraqueNetwork() {}
 
@@ -26,6 +26,10 @@ public final class TraqueNetwork {
                 Combat.tryStart((ServerPlayer) context.player(), message.draw() ? CombatAction.DRAW : CombatAction.SHEATHE));
         registrar.playToClient(StanceChanged.TYPE, StanceChanged.CODEC,
                 (message, context) -> ClientCombat.onStanceChanged(message));
+
+        // Equipment
+        registrar.playToClient(WeaponChanged.TYPE, WeaponChanged.CODEC,
+                (message, context) -> ClientCombat.onWeaponChanged(message));
 
         // Roll
         registrar.playToServer(RollRequest.TYPE, RollRequest.CODEC, (message, context) ->

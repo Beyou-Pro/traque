@@ -49,6 +49,11 @@ final class ClientActions {
         askedToDraw = false;
     }
 
+    /** Whether the server was asked to draw for something that is still wanted. */
+    static boolean isDrawing() {
+        return wanted != null && askedToDraw;
+    }
+
     static void pressLeft(LocalPlayer player) {
         leftPressedAt = player.tickCount;
         leftUnused = true;

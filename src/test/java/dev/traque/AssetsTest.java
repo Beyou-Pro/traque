@@ -19,19 +19,20 @@ class AssetsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "hunters_greatsword", "hunters_greatsword_on_back", "ember_greatsword", "ember_greatsword_on_back", "keen_greatsword",
-            "keen_greatsword_on_back", "tide_greatsword", "tide_greatsword_on_back", "storm_greatsword", "storm_greatsword_on_back",
-            "frost_greatsword", "frost_greatsword_on_back", "void_greatsword", "void_greatsword_on_back", "whetstone", "training_dummy", "sparring_dummy"
+            "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
+            "void_greatsword", "whetstone", "training_dummy", "sparring_dummy"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
         if (model.has("textures")) {
             model.getAsJsonObject("textures").asMap().values().forEach(texture -> requireOurs(texture.getAsString(), "textures/", ".png"));
         }
-        if (model.has("overrides")) {
-            model.getAsJsonArray("overrides").forEach(override ->
-                    requireOurs(override.getAsJsonObject().get("model").getAsString(), "models/", ".json"));
-        }
+    }
+
+    /** Named by the slot, which would show the purple squares of a missing texture without it. */
+    @Test
+    void theEmptyWeaponSlotHasItsOutline() {
+        requireOurs("traque:item/empty_slot_greatsword", "textures/", ".png");
     }
 
     @Test

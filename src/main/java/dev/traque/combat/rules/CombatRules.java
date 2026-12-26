@@ -173,6 +173,15 @@ public final class CombatRules {
         return state.stance() == SHEATHED;
     }
 
+    /** In the hand, not on the back. Someone who rolls or falls keeps it where it was. */
+    public static boolean isWeaponOut(CombatState state) {
+        return switch (state.stance()) {
+            case SHEATHED -> false;
+            case ROLLING, DOWNED -> state.armed();
+            default -> true;
+        };
+    }
+
     public static boolean canUseItems(CombatState state) {
         return state.stance() == SHEATHED;
     }

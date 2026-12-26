@@ -17,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -192,7 +193,7 @@ public final class CleaveGameTests {
     }
 
     @GameTest(template = "room")
-    public static void swapOrDeathEndsTheCharge(GameTestHelper helper) {
+    public static void unequippingOrDeathEndsTheCharge(GameTestHelper helper) {
         for (boolean dies : new boolean[] {false, true}) {
             var hunter = TestHunter.drawn(helper, CENTER);
             var golem = hunter.golem(4.5, 6.7);
@@ -201,7 +202,7 @@ public final class CleaveGameTests {
             if (dies) {
                 hunter.player.kill();
             } else {
-                hunter.player.getInventory().selected = 3;
+                hunter.equip(ItemStack.EMPTY);
             }
             helper.assertFalse(hunter.asks(CombatAction.RELEASE), "no cleave without the weapon");
             hunter.ticks(1);

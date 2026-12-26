@@ -3,6 +3,7 @@ package dev.traque.client;
 import dev.traque.damage.Weapons;
 import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.Sharpness;
+import dev.traque.equipment.Equipment;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Under the stamina, while a greatsword is in the main hand: a small blade in the colour of the present level. As it wears
+ * Under the stamina, while a weapon is equipped: a small blade in the colour of the present level. As it wears
  * down from the tip, the next level shows through. The studs below are all the levels of the weapon, the present one is bigger.
  */
 final class SharpnessBar {
@@ -29,7 +30,7 @@ final class SharpnessBar {
 
     // What is shown. Worked out again only when the weapon or its wear changes.
     private static Item item;
-    private static int slot = -1, lost;
+    private static int lost;
     private static Edge edge;
     private static Sharpness level;
     private static float share;
@@ -47,25 +48,24 @@ final class SharpnessBar {
             item = null;
             return;
         }
-        ItemStack weapon = mc.player.getMainHandItem();
-        if (mc.options.hideGui || mc.player.isSpectator() || !Weapons.isGreatsword(weapon)) {
+        ItemStack weapon = Equipment.weapon(mc.player);
+        if (mc.options.hideGui || mc.player.isSpectator() || weapon.isEmpty()) {
             return;
         }
-        follow(weapon, mc.player.getInventory().selected);
+        follow(weapon);
         draw(graphics, StaminaBar.width(graphics));
     }
 
-    private static void follow(ItemStack weapon, int selected) {
+    private static void follow(ItemStack weapon) {
         Edge newEdge = Weapons.edge(weapon);
         int newLost = Weapons.edgeLost(weapon);
-        boolean same = weapon.is(item) && selected == slot && newEdge.equals(edge);
+        boolean same = weapon.is(item) && newEdge.equals(edge);
         if (same && newLost == lost) {
             return;
         }
         Sharpness before = level;
         boolean sharpened = same && newLost < lost;
         item = weapon.getItem();
-        slot = selected;
         edge = newEdge;
         lost = newLost;
         level = edge.level(lost);

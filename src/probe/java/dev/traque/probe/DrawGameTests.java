@@ -79,28 +79,28 @@ public final class DrawGameTests {
     @GameTest(template = "room")
     public static void onlyAbleHuntersDraw(GameTestHelper helper) {
         var hunter = new TestHunter(helper, CENTER);
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-        helper.assertFalse(Combat.tryStart(hunter.player, CombatAction.DRAW), "no weapon in hand");
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Traque.HUNTERS_GREATSWORD.get()));
+        hunter.equip(ItemStack.EMPTY);
+        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, Traque.HUNTERS_GREATSWORD.toStack());
+        helper.assertFalse(Combat.tryStart(hunter.player, CombatAction.DRAW), "a weapon in the hand is luggage");
+        hunter.equip(Traque.HUNTERS_GREATSWORD.toStack());
         hunter.player.setGameMode(GameType.SPECTATOR);
         helper.assertFalse(Combat.tryStart(hunter.player, CombatAction.DRAW), "spectators do not fight");
         hunter.succeed();
     }
 
     @GameTest(template = "room")
-    public static void changingItemPutsAwayAndKeepsStamina(GameTestHelper helper) {
+    public static void unequippingPutsAwayAndKeepsStamina(GameTestHelper helper) {
         var hunter = new TestHunter(helper, CENTER);
         double normal = speed(hunter);
         Combat.store(hunter.player, new CombatState(Stance.SHEATHED, 0, 10, false));
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(3);
         float stamina = Combat.get(hunter.player).stamina();
-        hunter.player.getInventory().selected = 3;
         hunter.packets();
-        hunter.ticks(1);
+        hunter.equip(ItemStack.EMPTY);
         assertPutAway(helper, hunter, normal);
         helper.assertValueEqual(Combat.get(hunter.player).stamina(), stamina, "stamina");
-        helper.assertValueEqual(hunter.packets(), 1, "packets for the swap");
+        helper.assertValueEqual(hunter.packets(), 1, "packets for the change");
         hunter.succeed();
     }
 
@@ -128,7 +128,8 @@ public final class DrawGameTests {
         var hunter = drawn(helper);
         var watcher = new TestHunter(helper, new BlockPos(2, 2, 2));
         NeoForge.EVENT_BUS.post(new PlayerEvent.StartTracking(watcher.player, hunter.player));
-        helper.assertValueEqual(watcher.packets(), 1, "packets about an armed hunter");
+        helper.assertValueEqual(watcher.packets(), 2, "packets about an armed hunter: its weapon and its stance");
+        watcher.equip(ItemStack.EMPTY);
         NeoForge.EVENT_BUS.post(new PlayerEvent.StartTracking(hunter.player, watcher.player));
         helper.assertValueEqual(hunter.packets(), 0, "packets about a resting player");
         watcher.leave();
