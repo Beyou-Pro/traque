@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class TraqueClient {
     public TraqueClient(IEventBus modBus) {
-        SheathedWeaponLayer.install(modBus, ClientCombat::isOnBack, Traque.GREATSWORDS);
+        SheathedWeaponLayer.install(modBus, player -> ClientCombat.isOnBack(player) && !Sharpening.isWeaponInHand(player), Traque.GREATSWORDS);
         ChargeAura.install(modBus);
         DummyClient.install(modBus);
     }

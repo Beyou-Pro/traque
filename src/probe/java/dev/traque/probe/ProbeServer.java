@@ -5,6 +5,7 @@ import dev.traque.beast.rules.SparringMove;
 import dev.traque.beast.rules.SparringProgram;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
+import dev.traque.damage.Weapons;
 import dev.traque.dummy.SparringDummy;
 import dev.traque.dummy.TrainingDummies;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,7 @@ final class ProbeServer {
             if (hunter) {
                 player.setGameMode(GameType.SURVIVAL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(Traque.HUNTERS_GREATSWORD));
+                player.setItemInHand(InteractionHand.OFF_HAND, Traque.WHETSTONE.toStack());
             }
         }
     }
@@ -72,7 +74,13 @@ final class ProbeServer {
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
         }
         if (dummy == null && golemTicks > 800 && state.stance() == Stance.SHEATHED) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, Traque.EMBER_GREATSWORD.toStack());
+            // A worn weapon first. The dummy comes once it is sharpened.
+            if (!player.getMainHandItem().is(Traque.EMBER_GREATSWORD)) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, EdgeGameTests.worn(Traque.EMBER_GREATSWORD, 100));
+            }
+            if (Weapons.edgeLost(player.getMainHandItem()) > 0) {
+                return;
+            }
             dummy = TrainingDummies.SPARRING.get().create(level);
             dummy.moveTo(player.getX() - 2.3, player.getY(), player.getZ(), -90, 0);
             level.addFreshEntity(dummy);

@@ -635,6 +635,17 @@ def walk(t):
                 blade=rx(math.radians(2.6 * wave(t, 16, 2, .25))) @ GUARD["blade"])
 
 
+# Both arms only: the hunter may walk meanwhile. The blade lies across the body, edge up, and the other hand rubs it.
+STROKE_TICKS = 10
+
+
+def whet(t):
+    out = EASE["both"](min(1, t / 6)) if t <= 6 else 1 - EASE["both"]((t - 6) / 4)
+    lifted = max(0, math.sin(math.pi * (t - 6) / 4)) if t > 6 else 0  # the stone comes back above the edge
+    p = pose(right_hand=(-.6, 8.6, -5.4 - .5 * out), blade=blade((1, .2 - .03 * out, -.2), (.1, -1, -.25)))
+    return pose(p, left_hand=np.array([-3.4 + 6.6 * out, 5.2 - 2.4 * lifted, -8.2]))
+
+
 def sample(source, tick):
     return source(tick) if callable(source) else at(source, tick)
 
@@ -664,6 +675,7 @@ ANIMATIONS = {
     "great_sword_downed": (DOWNED_ARMED, 44, .25, "hold_on_last_frame"),
     "great_sword_downed_on_back": (DOWNED_ON_BACK, 44, .25, False),
     "downed": (DOWNED, 44, .25, False),
+    "whetstone": (whet, STROKE_TICKS, 1, True),
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }
@@ -697,6 +709,23 @@ def bake(source, ticks, step, loop):
     if type(loop) is int:
         return {"loopTick": loop / 20, **result}
     return {"loop": loop, **result} if loop else result
+
+
+def arms_only(animation):
+    animation["bones"] = {name: bone for name, bone in animation["bones"].items() if name.endswith(("arm", "item"))}
+
+
+def mirrored(animation):
+    """The same motion with the hands swapped."""
+    def flip(name):
+        return name.replace("right", "left") if "right" in name else name.replace("left", "right")
+
+    def turn(channel, signs):
+        return {key: [round(v * s, 2) + 0.0 for v, s in zip(value, signs)] for key, value in channel.items()}
+
+    signs = {"rotation": (1, -1, -1), "position": (-1, 1, 1)}
+    return {**animation, "bones": {flip(name): {channel: turn(keys, signs[channel]) for channel, keys in bone.items()}
+                                   for name, bone in animation["bones"].items()}}
 
 
 MAX_REACH = 3.2
@@ -767,12 +796,19 @@ def main():
             unwind(animation, 9.5, (360, 0, 0))
         if name == "great_sword_cleave_fall":
             unwind(animation, 18, (0, -360, 0))
-        text = json.dumps({"format_version": "1.8.0", "animations": {name: animation}})
-        # One line per bone channel.
-        text = text.replace('"rotation": {', '\n      "rotation": {').replace('"position": {', '\n      "position": {')
-        text = text.replace('"bones": {', '"bones": {\n    ').replace("}}, ", "}},\n    ")
-        json.loads(text)
-        (folder / f"{name}.json").write_text(text + "\n", newline="\n")
+        if name == "whetstone":
+            arms_only(animation)
+            write(folder, "whetstone_main_hand", mirrored(animation))
+        write(folder, name, animation)
+
+
+def write(folder, name, animation):
+    text = json.dumps({"format_version": "1.8.0", "animations": {name: animation}})
+    # One line per bone channel.
+    text = text.replace('"rotation": {', '\n      "rotation": {').replace('"position": {', '\n      "position": {')
+    text = text.replace('"bones": {', '"bones": {\n    ').replace("}}, ", "}},\n    ")
+    json.loads(text)
+    (folder / f"{name}.json").write_text(text + "\n", newline="\n")
 
 
 if __name__ == "__main__":

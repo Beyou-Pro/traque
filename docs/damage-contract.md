@@ -96,6 +96,13 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - It never breaks: at worst, red.
 - The level is read when the blow lands, before the wear.
 
+### Whetstone (`traque:whetstone`)
+
+- Hold right click for 3 seconds with the stone, in either hand, weapon on the back: the great sword in the other hand is
+  sharpened, or else the most worn of the hotbar. Walking slowly is allowed; being hurt or letting go stops it, without gain.
+- Whole edge at once, the stone is not used up. Nothing happens on a sharp weapon. Stone sound while grinding, clear ring at the end.
+- Recipe: one flint above one smooth stone.
+
 ### Shown to players
 
 - Tooltip: `Tranchant : Vert (x1.05)` in its colour, and under it a bar with one coloured length per level, the lost part dark.

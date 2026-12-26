@@ -5,6 +5,7 @@ import dev.traque.combat.Swing;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.damage.GreatswordItem;
 import dev.traque.damage.Weapons;
+import dev.traque.damage.WhetstoneItem;
 import dev.traque.damage.Zones;
 import dev.traque.damage.rules.Edge;
 import dev.traque.damage.rules.Element;
@@ -44,6 +45,8 @@ public final class Traque {
     public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
             new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)));
     public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, KEEN_GREATSWORD);
+    public static final DeferredItem<Item> WHETSTONE =
+            ITEMS.registerItem("whetstone", properties -> new WhetstoneItem(properties.stacksTo(1)));
 
     /** Not saved, so leaving the game always puts the weapon away. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =
@@ -75,6 +78,7 @@ public final class Traque {
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             GREATSWORDS.forEach(event::accept);
+            event.accept(WHETSTONE);
         }
     }
 

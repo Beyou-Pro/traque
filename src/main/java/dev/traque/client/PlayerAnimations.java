@@ -37,6 +37,9 @@ public final class PlayerAnimations {
     private static final ResourceLocation IDLE = Traque.id("great_sword_idle");
     private static final ResourceLocation WALK = Traque.id("great_sword_walk");
 
+    /** The weapon in the main hand and the stone in the other one, or the opposite. */
+    private static final ResourceLocation WHETSTONE = Traque.id("whetstone"), WHETSTONE_MAIN_HAND = Traque.id("whetstone_main_hand");
+
     private static final ResourceLocation COMBAT_LAYER = Traque.id("combat");
     private static final int COMBAT_PRIORITY = 1500;
     private static final int GUARD_FADE_TICKS = 4;
@@ -123,6 +126,22 @@ public final class PlayerAnimations {
         var wanted = player.walkAnimation.speed() > WALKING_SPEED ? WALK : IDLE;
         if (layer != null && !wanted.equals(layer.playing)) {
             layer.fadeTo(wanted, GUARD_FADE_TICKS, false);
+        }
+    }
+
+    /** Called every tick. */
+    static void sharpen(AbstractClientPlayer player, boolean active, boolean stoneInMainHand) {
+        var layer = combatLayer(player);
+        if (layer == null) {
+            return;
+        }
+        if (active) {
+            var wanted = stoneInMainHand ? WHETSTONE_MAIN_HAND : WHETSTONE;
+            if (!wanted.equals(layer.playing)) {
+                layer.fadeTo(wanted, 3, false);
+            }
+        } else if (WHETSTONE.equals(layer.playing) || WHETSTONE_MAIN_HAND.equals(layer.playing)) {
+            stop(player);
         }
     }
 
