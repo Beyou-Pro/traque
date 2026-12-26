@@ -10,4 +10,6 @@ An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, delibera
 - In-game tests: `./gradlew runGameTestServer`
 - Two-player check: `./gradlew runProbeServer`, then `runProbeHunter` and `runProbeWatcher`
 
+- How the code works, in French: `docs/guide/README.md`
+
 Requires Player Animation Library.

@@ -1,0 +1,74 @@
+# 7. Tests et pièges
+
+## Trois niveaux de tests
+
+| Niveau | Où | Commande | Pour |
+|---|---|---|---|
+| Unitaires | `src/test` | `./gradlew test` | règles, formule, messages réseau, fichiers |
+| En jeu | `src/probe/*GameTests` | `./gradlew runGameTestServer` | ce qui se passe dans un vrai monde |
+| Deux joueurs | `ProbeServer`, `ProbeClient` | `runProbeServer`, puis `runProbeHunter` et `runProbeWatcher` | anticipation, synchronisation, affichage |
+
+**Commence toujours par une règle et son test unitaire.** Ils sont rapides et trouvent la plupart des erreurs.
+
+Pour l'essai à deux joueurs, `run/probe-server/` doit contenir un `server.properties` avec `online-mode=false`, `server-port=25590` et un
+monde plat. Chaque client écrit des lignes `PROBE ... ok` puis `PROBE PASS`.
+
+## Écrire un test en jeu
+
+[TestHunter](../../src/probe/java/dev/traque/probe/TestHunter.java) crée un vrai joueur de serveur avec une fausse connexion.
+
+```java
+@GameTest(template = "room")
+public static void sweepHurtsAGolem(GameTestHelper helper) {
+    var hunter = TestHunter.drawn(helper, new BlockPos(4, 2, 2)); // arme sortie
+    var golem = hunter.golem(4.5, 4.5);
+    hunter.asks(CombatAction.SECONDARY);                          // comme un client
+    hunter.ticks(30);
+    helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the golem must be hurt");
+    hunter.succeed();
+}
+```
+
+Son épée est équipée, ses mains sont vides : `hunter.weapon()` la lit, `hunter.equip(arme)` la change. Elle a un tranchant spécial qui ne change pas les dégâts physiques et ne s'use pas, pour que les tests de combat restent
+simples. [EdgeGameTests](../../src/probe/java/dev/traque/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
+`@GameTestHolder(Traque.ID)` et `@PrefixGameTestTemplate(false)`.
+
+## Les pièges déjà rencontrés
+
+**Comparer avec `==`.** Une règle renvoie la même instance pour dire non. Reconstruire un `CombatState` identique ferait croire à une
+action acceptée.
+
+**Répondre à toutes les demandes.** `Swings.answer` et `Rolls.answer` doivent toujours envoyer une réponse, même un refus.
+
+**L'ordre des enums passe sur le réseau.** `Stance`, `CombatAction`, `Element`, etc. sont envoyés par leur position. Ajoute à la fin et
+augmente `PROTOCOL`.
+
+**Tous les `switch` ne sont pas vérifiés.** Le compilateur exige tous les cas d'un `switch` qui renvoie une valeur, pas d'un `switch`
+fait d'instructions. Après l'ajout d'une valeur, cherche ses voisines dans tout le projet.
+
+**Une classe de `client/` ne doit pas être chargée par le serveur.** Le jeu solo ne montre pas cette erreur ; un serveur dédié
+s'arrête. Le test en jeu et l'essai à deux joueurs la révèlent.
+
+**Les ticks commencent à 0.** Juste après l'entrée dans une posture, `ticks` vaut 0. « Des ticks 5 à 8 » inclut les deux bornes.
+
+**Les nombres à virgule.** 7 x 1.05 donne un peu moins que 7.35. L'arrondi de `Damage.tenth` en tient compte : ne refais pas ce calcul
+ailleurs.
+
+**Les textes à trous.** Si une traduction attend deux valeurs (`%s`) et qu'on lui en donne une, le jeu affiche le texte brut avec ses
+`%s`, sans erreur.
+
+**Les animations et les durées sont séparées.** Changer une durée dans `Attacks` ne change pas l'animation.
+
+**L'arme n'est pas l'objet tenu.** Utilise `Equipment.weapon(player)`. `getMainHandItem()` ne la renvoie que lorsqu'elle est sortie.
+
+**Prévenir après avoir modifié l'arme.** Changer un composant de l'arme équipée sans appeler `setChanged` laisse les autres joueurs avec
+l'ancienne valeur.
+
+**Les composants d'objet sont partagés.** Ne modifie jamais une valeur lue sur un `ItemStack` : remplace-la avec `set`.
+
+## Avant de livrer
+
+1. `./gradlew build` et `./gradlew runGameTestServer`.
+2. Augmenter `mod_version` dans `gradle.properties`.
+3. Essayer dans Prism, avec le jar de Traque et celui de Player Animation Library.
+4. Un commit par fonctionnalité, après l'essai en jeu.

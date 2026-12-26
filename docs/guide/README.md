@@ -1,0 +1,66 @@
+# Guide du code de Traque
+
+Ce guide décrit le code de la **0.6.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
+
+| Page | À lire pour |
+|---|---|
+| [1. Architecture](1-architecture.md) | Comprendre le découpage et suivre un clic jusqu'aux dégâts. **Commence ici.** |
+| [2. Combat](2-combat.md) | L'arme équipée, les postures, les attaques, la garde, la roulade, la mise au sol |
+| [3. Dégâts et armes](3-degats.md) | La formule, les zones, le tranchant, les données des armes |
+| [4. Créatures](4-creatures.md) | Les mannequins, les parties du corps, et ce qui servira au premier monstre |
+| [5. Affichage](5-affichage.md) | Animations, arme dans le dos, jauges, particules, scripts Python |
+| [6. Recettes](6-recettes.md) | Ajouter une épée, un élément, une attaque, un message réseau, etc. |
+| [7. Tests et pièges](7-tests-et-pieges.md) | Vérifier son travail, et les erreurs déjà rencontrées |
+
+## Démarrer
+
+- Minecraft 1.21.1, NeoForge 21.1.268, **Java 21**. Gradle télécharge ce qu'il lui faut.
+- Une seule dépendance : Player Animation Library 1.1.7, pour animer les joueurs.
+- Dans IntelliJ, tout se lance depuis la fenêtre Gradle. Dans un terminal WSL, à la racine du projet :
+
+| Commande | Effet |
+|---|---|
+| `./gradlew build` | Compile, lance les tests unitaires, produit `build/libs/traque-<version>.jar` |
+| `./gradlew test` | Tests unitaires seuls |
+| `./gradlew runGameTestServer` | Tests dans un vrai serveur Minecraft, sans fenêtre |
+| `./gradlew runClient` | Ouvre le jeu avec le mod |
+
+La version du mod est `mod_version` dans [gradle.properties](../../gradle.properties).
+
+## Où se trouve quoi
+
+```
+src/main/java/dev/traque/
+  Traque.java        point d'entrée : objets, états attachés aux joueurs
+  combat/            le combat côté serveur (et ce que les deux côtés partagent)
+    rules/           ses règles et ses chiffres, sans aucune classe Minecraft
+  damage/            armes, zones, coups, aiguisoir
+    rules/           la formule de dégâts, sans aucune classe Minecraft
+  equipment/         l'emplacement d'arme de l'inventaire
+  beast/             parties du corps des créatures
+    rules/           attaques des créatures, sans aucune classe Minecraft
+  dummy/             les deux mannequins
+  net/               les messages entre client et serveur
+  client/            touches, animations, jauges, effets : jamais chargé par un serveur
+    dummy/           apparence des mannequins, chiffres de dégâts
+  mixin/             petites modifications du jeu, faute d'événement
+src/main/resources/  textures, modèles, animations, textes, données
+src/test/            tests unitaires (JUnit)
+src/probe/           tests en jeu ; jamais dans le jar
+tools/               scripts Python qui fabriquent textures, modèles et animations
+```
+
+## Vocabulaire
+
+| Mot du code | Sens |
+|---|---|
+| tick | 1/20 de seconde, le battement du jeu |
+| `Stance` | posture : ce que le joueur est en train de faire avec l'arme |
+| `CombatState` | posture, plus endurance, niveau de charge et étape du combo |
+| motion | part de la puissance de l'arme utilisée par une attaque (valeur de mouvement) |
+| `Equipment` | ce que le joueur porte en plus de l'armure : aujourd'hui, son arme |
+| `Edge` | réserve de tranchant d'une arme ; `Sharpness` est son niveau actuel |
+| cleave | attaque chargée du combo principal ; la 3e s'appelle « mountainfall » dans le code |
+| bound (`LEAPING`) | large balayage en avançant, après un tacle |
+| probe | tests en jeu |
