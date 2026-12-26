@@ -5,6 +5,8 @@ import dev.traque.combat.Swing;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.damage.Weapons;
 import dev.traque.damage.Zones;
+import dev.traque.damage.rules.Element;
+import dev.traque.damage.rules.PhysicalType;
 import dev.traque.damage.rules.WeaponStats;
 import dev.traque.dummy.TrainingDummies;
 import dev.traque.net.TraqueNetwork;
@@ -22,6 +24,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 @Mod(Traque.ID)
@@ -34,7 +37,9 @@ public final class Traque {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
 
     public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY);
-    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD);
+    public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword",
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300))));
+    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD);
 
     /** Not saved, so leaving the game always puts the weapon away. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =

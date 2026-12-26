@@ -6,7 +6,11 @@ import dev.traque.beast.CreaturePart;
 import dev.traque.beast.rules.SparringMove;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.Stance;
+import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.SparringDummy;
+import dev.traque.net.ElementImpact;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -14,6 +18,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +32,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /** The hunter presses the real keys and mouse buttons for every move. The watcher checks that it sees all of it. */
@@ -60,6 +66,9 @@ final class ProbeClient {
     /** Tap; three cleaves at level 1; sweep, tackle, bound; upswing at level 1; kick; mountainfall; tap; tackle, heavy cleave held too long. */
     private static final List<Float> EXPECTED_HEALTH =
             List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 874f, 856f, 846f, 841f, 811f);
+    /** The tap of the ember greatsword that wakes the dummy: what both clients are told about it. */
+    private static final String EXPECTED_BLOW = "HEAD SEVERING 75.0: 13.5 + 5.4 FIRE";
+    private static final List<String> BLOWS = Collections.synchronizedList(new ArrayList<>());
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static final List<SparringMove> MOVES = new ArrayList<>();
@@ -79,16 +88,16 @@ final class ProbeClient {
             if (ROLE.equals("hunter") && together > 0) mc.stop();
             return;
         }
-        together++;
+        if (together++ == 0) listen(mc);
         AbstractClientPlayer hunter = ROLE.equals("hunter") ? mc.player : other;
         if (ROLE.equals("hunter")) pressKeys();
         follow(mc, hunter);
         if (!ROLE.equals("watcher")) return;
-        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && MOVES.equals(EXPECTED_MOVES) && lastMove == null && gateOpened && sinceChange > 20) {
+        if (SEEN.equals(EXPECTED) && HEALTH.equals(EXPECTED_HEALTH) && MOVES.equals(EXPECTED_MOVES) && isBlowRight() && lastMove == null && gateOpened && sinceChange > 20) {
             Traque.LOGGER.info("PROBE PASS");
             mc.stop();
         } else if (together > 1950) {
-            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, moves {}, gate opened: {}", SEEN, HEALTH, MOVES, gateOpened);
+            Traque.LOGGER.error("PROBE FAIL: saw {}, health {}, moves {}, blows {}, gate opened: {}", SEEN, HEALTH, MOVES, BLOWS, gateOpened);
             mc.stop();
         }
     }
@@ -177,8 +186,32 @@ final class ProbeClient {
             case 909 -> options.keyRight.setDown(false);
             case 1000 -> mouse(0, true);
             case 1001 -> mouse(0, false);
+            case 1040 -> check(isBlowRight(), "the details of its blow: " + BLOWS);
             default -> {}
         }
+    }
+
+    /** Reads what the server says without touching what the game does with it. */
+    private static void listen(Minecraft mc) {
+        mc.getConnection().getConnection().channel().pipeline().addBefore("packet_handler", "probe", new ChannelInboundHandlerAdapter() {
+            @Override
+            public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
+                if (message instanceof ClientboundCustomPayloadPacket packet) {
+                    if (packet.payload() instanceof DamageShown blow) {
+                        BLOWS.add(blow.part() + " " + blow.physicalType() + " " + blow.zone() + ": " + blow.physical() + " + " + blow.elemental()
+                                + " " + blow.element());
+                    } else if (packet.payload() instanceof ElementImpact impact) {
+                        BLOWS.add(impact.element() + " " + impact.strong());
+                    }
+                }
+                super.channelRead(context, message);
+            }
+        });
+    }
+
+    /** The other blow is a tackle, without fire. */
+    private static boolean isBlowRight() {
+        return BLOWS.contains(EXPECTED_BLOW) && Collections.frequency(BLOWS, "FIRE true") == 1;
     }
 
     private static void spar(Minecraft mc, AbstractClientPlayer hunter, SparringDummy dummy) {

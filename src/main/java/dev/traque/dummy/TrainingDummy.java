@@ -79,12 +79,22 @@ public class TrainingDummy extends LivingEntity {
     }
 
     private DamageShown shown(DamageSource source, float dealt) {
-        PhysicalType type = source instanceof Strike strike ? strike.type : Zones.type(source);
-        return new DamageShown(getId(), struck(), type, Zones.of(this, struck()).of(type), dealt);
+        if (source instanceof Strike strike && strike.damage.total() > 0) {
+            // What was held back is held back from both kinds of damage alike.
+            float share = dealt / strike.damage.total();
+            return new DamageShown(getId(), strike.part, strike.type, strike.zone, strike.damage.physical() * share,
+                    strike.element, strike.damage.elemental() * share);
+        }
+        PhysicalType type = Zones.type(source);
+        return new DamageShown(getId(), struck(), type, Zones.of(this, struck()).of(type), dealt, null, 0);
     }
 
     private static Component describe(DamageShown shown) {
-        return Component.translatable("message.traque.blow", Names.text(shown.part()), HitSeries.format(shown.damage()), Names.text(shown.physicalType()));
+        var physical = HitSeries.format(shown.physical());
+        return shown.element() == null
+                ? Component.translatable("message.traque.blow", Names.text(shown.part()), physical, Names.text(shown.physicalType()))
+                : Component.translatable("message.traque.elemental_blow", Names.text(shown.part()), physical, Names.text(shown.physicalType()),
+                        HitSeries.format(shown.elemental()), Names.text(shown.element()));
     }
 
     /** The part being hurt right now. This dummy is all of a piece. */

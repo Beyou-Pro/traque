@@ -4,6 +4,7 @@ import dev.traque.client.CameraKick;
 import dev.traque.client.ClientCombat;
 import dev.traque.client.ClientRolls;
 import dev.traque.client.ClientSwings;
+import dev.traque.client.ElementEffects;
 import dev.traque.combat.Combat;
 import dev.traque.combat.Rolls;
 import dev.traque.combat.Swings;
@@ -12,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class TraqueNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
 
     private TraqueNetwork() {}
 
@@ -41,6 +42,8 @@ public final class TraqueNetwork {
                 (message, context) -> ClientSwings.onAnswer(message));
         registrar.playToClient(Impact.TYPE, Impact.CODEC,
                 (message, context) -> CameraKick.onImpact(message));
+        registrar.playToClient(ElementImpact.TYPE, ElementImpact.CODEC,
+                (message, context) -> ElementEffects.play(message));
 
         // Guard
         registrar.playToClient(GuardHit.TYPE, GuardHit.CODEC,

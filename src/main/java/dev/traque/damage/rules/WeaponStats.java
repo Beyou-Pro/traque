@@ -1,7 +1,13 @@
 package dev.traque.damage.rules;
 
+import java.util.Optional;
+
 /**
- * @param raw  physical strength, 100 for a first weapon
- * @param type of the blade; blows of the shoulder and the foot have their own
+ * @param raw     physical strength, 100 for a first weapon
+ * @param type    of the blade; blows of the shoulder and the foot have their own
+ * @param element empty for most weapons
  */
-public record WeaponStats(float raw, PhysicalType type) {}
+public record WeaponStats(float raw, PhysicalType type, Optional<Charge> element) {
+    /** @param value as shown to players, ten times what an attack of coefficient 1 does on a zone of 100 */
+    public record Charge(Element type, float value) {}
+}

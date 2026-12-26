@@ -1,4 +1,5 @@
 """Builds the hunter's greatsword: item models and texture. Needs Pillow and numpy.
+The other great swords share its size, its grip and `write_models`.
 
 Usage: python tools/make_greatsword.py [assets/traque folder]
 """
@@ -154,32 +155,65 @@ DISPLAY = {
 }
 
 
-def main():
-    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque")
-    (assets / "textures/item").mkdir(parents=True, exist_ok=True)
-    (assets / "models/item").mkdir(parents=True, exist_ok=True)
-    paint().save(assets / "textures/item/hunters_greatsword.png")
+def write_models(assets, name, texture, elements):
+    """The weapon, and the version for a weapon on the back: nothing in the hands, still whole in the inventory."""
+    for folder in ("textures/item", "models/item"):
+        (assets / folder).mkdir(parents=True, exist_ok=True)
+    texture.save(assets / f"textures/item/{name}.png")
 
-    def write(name, model):
-        (assets / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
+    def write(file, model):
+        (assets / f"models/item/{file}.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
 
-    write("hunters_greatsword", {
+    path = f"traque:item/{name}"
+    write(name, {
         "gui_light": "front",
-        "textures": {"blade": "traque:item/hunters_greatsword", "particle": "traque:item/hunters_greatsword"},
-        "elements": [element(i, *part) for i, part in enumerate(PARTS)],
+        "textures": {"blade": path, "particle": path},
+        "elements": elements,
         "display": DISPLAY,
-        "overrides": [{"predicate": {"traque:on_back": 1}, "model": "traque:item/hunters_greatsword_on_back"}],
+        "overrides": [{"predicate": {"traque:on_back": 1}, "model": path + "_on_back"}],
     })
-    # On the back: nothing in the hands, still the full weapon in the inventory.
-    empty = {"textures": {"particle": "traque:item/hunters_greatsword"}, "elements": []}
+    empty = {"textures": {"particle": path}, "elements": []}
     hands = ("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand")
-    write("hunters_greatsword_on_back", {
+    write(name + "_on_back", {
         "loader": "neoforge:separate_transforms",
         "gui_light": "front",
-        "textures": {"particle": "traque:item/hunters_greatsword"},
-        "base": {"parent": "traque:item/hunters_greatsword"},
+        "textures": {"particle": path},
+        "base": {"parent": path},
         "perspectives": {hand: empty for hand in hands},
     })
+
+
+def assets_folder():
+    return Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque")
+
+
+def painter(img, rng):
+    """Fills a zone of the texture from a function of the pixel, which returns None to leave a hole."""
+    def fill(zone, colour):
+        for y in range(zone[3]):
+            for x in range(zone[2]):
+                c = colour(x, y)
+                if c is not None:
+                    img.putpixel((zone[0] + x, zone[1] + y), tuple(max(0, min(255, round(v + rng.uniform(-3, 3)))) for v in c) + (255,))
+    return fill
+
+
+def box(name, lo, hi, front, side=None, light=0, x0=2.5, y1=21):
+    """A box painted by the zone of the texture under it. light: how bright it stays in the dark, up to 15."""
+    w, h, d = ((hi[i] - lo[i]) * DENSITY for i in range(3))
+    x, y = (lo[0] - x0) * DENSITY, (y1 - hi[1]) * DENSITY
+    side = side or front
+    areas = {"south": uv(front, x, y, w, h), "east": uv(side, 0, y, d, h), "up": uv(side, 0, y, w, d)}
+    areas["north"] = [areas["south"][i] for i in (2, 1, 0, 3)]
+    areas["west"], areas["down"] = areas["east"], areas["up"]
+    out = {"name": name, "from": list(lo), "to": list(hi), "faces": {k: {"uv": v, "texture": "#blade"} for k, v in areas.items()}}
+    if light:
+        out["neoforge_data"] = {"block_light": light, "sky_light": light}
+    return out
+
+
+def main():
+    write_models(assets_folder(), "hunters_greatsword", paint(), [element(i, *part) for i, part in enumerate(PARTS)])
 
 
 if __name__ == "__main__":

@@ -9,11 +9,14 @@ import dev.traque.damage.Weapons;
 import dev.traque.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -129,6 +132,19 @@ public final class Combat {
     static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !isResting(get(player))) {
             putAway(player);
+        }
+    }
+
+    /** Another greatsword has to be drawn first: no change of weapon in the middle of a charge or a combo. */
+    @SubscribeEvent
+    static void onChangeWeapon(LivingEquipmentChangeEvent event) {
+        if (event.getSlot() == EquipmentSlot.MAINHAND && event.getEntity() instanceof ServerPlayer player
+                && Weapons.isGreatsword(event.getFrom()) && Weapons.isGreatsword(event.getTo())
+                && !ItemStack.isSameItem(event.getFrom(), event.getTo())) {
+            Stance stance = get(player).stance();
+            if (stance != Stance.SHEATHED && stance != Stance.DOWNED) {
+                putAway(player);
+            }
         }
     }
 

@@ -3,6 +3,7 @@ package dev.traque.damage.rules;
 /**
  * One attack, whatever the weapon.
  *
- * @param motion part of the raw strength it uses: 1.5 for 150 %
+ * @param motion  part of the raw strength it uses: 1.5 for 150 %
+ * @param element part of the elemental value it uses, 0 when the blade does not touch
  */
-public record Blow(PhysicalType type, float motion) {}
+public record Blow(PhysicalType type, float motion, float element) {}

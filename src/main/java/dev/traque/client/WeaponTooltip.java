@@ -24,7 +24,12 @@ final class WeaponTooltip {
         var stats = Weapons.stats(event.getItemStack());
         var lines = event.getToolTip();
         int at = Math.min(1, lines.size());
-        lines.add(at, Component.translatable("tooltip.traque.raw", HitSeries.format(stats.raw()), Names.text(stats.type()))
+        lines.add(at++, Component.translatable("tooltip.traque.raw", HitSeries.format(stats.raw()), Names.text(stats.type()))
                 .withStyle(ChatFormatting.GRAY));
+        if (stats.element().isPresent()) {
+            var charge = stats.element().get();
+            lines.add(at, Component.translatable("tooltip.traque.element", Names.text(charge.type()), HitSeries.format(charge.value()))
+                    .withColor(ElementColors.of(charge.type())));
+        }
     }
 }

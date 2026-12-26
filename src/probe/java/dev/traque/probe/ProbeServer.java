@@ -73,6 +73,7 @@ final class ProbeServer {
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.WEST));
         }
         if (dummy == null && golemTicks > 800 && state.stance() == Stance.SHEATHED) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, Traque.EMBER_GREATSWORD.toStack());
             dummy = TrainingDummies.SPARRING.get().create(level);
             dummy.moveTo(player.getX() - 2.3, player.getY(), player.getZ(), -90, 0);
             level.addFreshEntity(dummy);

@@ -3,6 +3,8 @@ package dev.traque.damage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.traque.beast.rules.BodyPart;
+import dev.traque.client.ElementColors;
+import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -41,5 +43,10 @@ public final class Names {
 
     public static MutableComponent text(BodyPart part) {
         return Component.translatable("body_part.traque." + of(part));
+    }
+
+    /** In its own colour. The class of the colours is safe on a dedicated server: it only knows the rules. */
+    public static MutableComponent text(Element element) {
+        return Component.translatable("element.traque." + of(element)).withColor(ElementColors.of(element));
     }
 }

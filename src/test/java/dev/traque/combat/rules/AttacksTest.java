@@ -15,6 +15,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.Optional;
+
 /** Expected numbers are written out here, never read from the constants in Attacks. */
 class AttacksTest {
     private static final double STEP = 0.01;
@@ -61,7 +63,7 @@ class AttacksTest {
         "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5", "LEAPING, 0, 0, 15", "RISING, 0, 0, 12", "KICKING, 0, 0, 2",
     })
     void damageTable(Stance attack, int combo, int charge, float damage) {
-        var weapon = new WeaponStats(100, PhysicalType.SEVERING);
+        var weapon = new WeaponStats(100, PhysicalType.SEVERING, Optional.empty());
         var blow = Attacks.blow(state(attack, 6, charge, combo), weapon.type());
         assertEquals(damage, Damage.of(weapon, blow, HitZones.DEFAULT).total());
     }
@@ -180,15 +182,17 @@ class AttacksTest {
 
     /** The shoulder and the foot crush, whatever the blade is made for. */
     @Test
-    void onlyTheBladeHasItsType() {
+    void onlyTheBladeCarriesTheElement() {
         for (PhysicalType blade : PhysicalType.values()) {
             for (Stance stance : new Stance[] {Stance.CLEAVING, Stance.SWEEPING, Stance.LEAPING, Stance.RISING}) {
                 var blow = Attacks.blow(state(stance, 6, 1, 0), blade);
                 assertEquals(blade, blow.type());
+                assertEquals(0.4f + blow.motion(), blow.element(), 1e-6f);
             }
             for (Stance stance : new Stance[] {Stance.TACKLING, Stance.KICKING}) {
                 var blow = Attacks.blow(state(stance, 6, 0, 0), blade);
                 assertEquals(PhysicalType.CRUSHING, blow.type());
+                assertEquals(0, blow.element());
             }
         }
     }

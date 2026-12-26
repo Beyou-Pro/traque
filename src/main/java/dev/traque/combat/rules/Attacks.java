@@ -26,6 +26,8 @@ public final class Attacks {
     /** Percent of the raw strength of the weapon, by charge level. */
     private static final int[][] CLEAVE_MOTION = {{20, 32, 48, 72}, {24, 40, 60, 88}, {36, 64, 100, 150}};
     private static final int[] RISE_MOTION = {24, 38, 56, 84};
+    /** Part of the elemental value that every blow of the blade uses, besides its motion. */
+    private static final float BLADE_ELEMENT = 0.4f;
 
     // Distances from the body, along the blade. The tip is where the visible blade ends.
     private static final double HILT = 0.6, TIP = 2.6;
@@ -75,14 +77,18 @@ public final class Attacks {
      */
     public static Blow blow(CombatState state, PhysicalType blade) {
         return switch (state.stance()) {
-            case CLEAVING -> new Blow(blade, CLEAVE_MOTION[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)] / 100f);
-            case SWEEPING -> new Blow(blade, 14 / 100f);
-            case LEAPING -> new Blow(blade, 30 / 100f);
-            case RISING -> new Blow(blade, RISE_MOTION[Math.clamp(state.charge(), 0, MAX_CHARGE)] / 100f);
-            case TACKLING -> new Blow(PhysicalType.CRUSHING, 0.1f);
-            case KICKING -> new Blow(PhysicalType.CRUSHING, 0.04f);
+            case CLEAVING -> blade(blade, CLEAVE_MOTION[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)]);
+            case SWEEPING -> blade(blade, 14);
+            case LEAPING -> blade(blade, 30);
+            case RISING -> blade(blade, RISE_MOTION[Math.clamp(state.charge(), 0, MAX_CHARGE)]);
+            case TACKLING -> new Blow(PhysicalType.CRUSHING, 0.1f, 0);
+            case KICKING -> new Blow(PhysicalType.CRUSHING, 0.04f, 0);
             default -> null;
         };
+    }
+
+    private static Blow blade(PhysicalType type, int percent) {
+        return new Blow(type, percent / 100f, BLADE_ELEMENT + percent / 100f);
     }
 
     /** Blocks the attack itself carries the player forward during this tick. */

@@ -17,7 +17,9 @@ import java.util.List;
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class TraqueClient {
     public TraqueClient(IEventBus modBus) {
-        SheathedWeaponLayer.install(modBus, ClientCombat::isOnBack, List.of(Traque.HUNTERS_GREATSWORD));
+        SheathedWeaponLayer.install(modBus, ClientCombat::isOnBack, List.of(
+                Traque.HUNTERS_GREATSWORD,
+                Traque.EMBER_GREATSWORD));
         ChargeAura.install(modBus);
         DummyClient.install(modBus);
     }

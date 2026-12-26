@@ -162,7 +162,7 @@ public final class Swings {
             }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
             swing.touched().add(whole.getId());
-            if (hurt(player, target, whole, swing.yaw(), state, Strike.of(player, weapon, blow, target))) {
+            if (hurt(player, target, whole, swing.yaw(), state, Strike.of(player, weapon, blow, target, contact))) {
                 SwingEffects.impact(player, contact, state);
                 impact = true;
             }

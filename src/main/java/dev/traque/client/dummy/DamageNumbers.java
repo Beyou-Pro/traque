@@ -1,12 +1,17 @@
 package dev.traque.client.dummy;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.traque.client.ElementColors;
 import dev.traque.damage.rules.HitZones;
 import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.HitSeries;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -45,11 +50,14 @@ public final class DamageNumbers {
         }
     }
 
+    // Elements: a second number at the right of the first one.
+    private static final float ELEMENT_SCALE = 0.72f, ELEMENT_GAP = 4;
+
     private static final class Number {
         final int dummyId;
         final Vec3 from;
-        final FormattedCharSequence text;
-        final int color, outline;
+        final FormattedCharSequence physical, elemental;
+        final int color, outline, elementColor;
         final float scale;
         /** Blocks above its natural place, to leave room for the next ones. */
         float push, pushBefore;
@@ -59,10 +67,17 @@ public final class DamageNumbers {
             Look look = Look.of(message.zone());
             dummyId = message.dummyId();
             this.from = from;
-            text = Component.literal(HitSeries.format(message.damage())).getVisualOrderText();
+            physical = text(message.physical());
             color = look.color;
             outline = look.outline;
             scale = look.scale;
+            boolean hasElement = message.element() != null && message.elemental() > 0;
+            elemental = hasElement ? text(message.elemental()) : null;
+            elementColor = hasElement ? ElementColors.of(message.element()) : 0;
+        }
+
+        private static FormattedCharSequence text(float damage) {
+            return Component.literal(HitSeries.format(damage)).getVisualOrderText();
         }
 
         float height() {
@@ -147,10 +162,23 @@ public final class DamageNumbers {
             pose.translate(at.x, at.y + age * RISE_PER_TICK + Mth.lerp(partialTick, number.pushBefore, number.push), at.z);
             pose.mulPose(camera.rotation());
             pose.scale(number.scale, -number.scale, number.scale);
-            mc.font.drawInBatch8xOutline(number.text, -mc.font.width(number.text) / 2f, -4, alpha << 24 | number.color,
-                    alpha << 24 | number.outline, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
+            draw(number, mc.font, pose, buffers, alpha << 24);
             pose.popPose();
         }
         buffers.endBatch();
+    }
+
+    /** The physical number is in the middle, so that it does not move when there is an elemental one. */
+    private static void draw(Number number, Font font, PoseStack pose, MultiBufferSource buffers, int alpha) {
+        float width = font.width(number.physical);
+        font.drawInBatch8xOutline(number.physical, -width / 2, -4, alpha | number.color, alpha | number.outline, pose.last().pose(),
+                buffers, LightTexture.FULL_BRIGHT);
+        if (number.elemental != null) {
+            // Both stand on the same line.
+            pose.translate(width / 2 + ELEMENT_GAP, 3, 0);
+            pose.scale(ELEMENT_SCALE, ELEMENT_SCALE, ELEMENT_SCALE);
+            font.drawInBatch8xOutline(number.elemental, 0, -7, alpha | number.elementColor,
+                    alpha | FastColor.ARGB32.lerp(0.8f, number.elementColor, 0) & 0xFFFFFF, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
+        }
     }
 }
