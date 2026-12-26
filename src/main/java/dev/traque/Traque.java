@@ -39,12 +39,19 @@ public final class Traque {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
 
+    /** Edge of the weapons that give up some strength for an element. */
+    private static final Edge ELEMENTAL_EDGE = new Edge(List.of(30, 30, 40, 40, 20));
+
     public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY, Edge.ORDINARY);
-    public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword",
-            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)), 0), new Edge(List.of(30, 30, 40, 40, 20)));
+    public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword", Element.FIRE);
+    public static final DeferredItem<Item> TIDE_GREATSWORD = greatsword("tide_greatsword", Element.WATER);
+    public static final DeferredItem<Item> STORM_GREATSWORD = greatsword("storm_greatsword", Element.THUNDER);
+    public static final DeferredItem<Item> FROST_GREATSWORD = greatsword("frost_greatsword", Element.ICE);
+    public static final DeferredItem<Item> VOID_GREATSWORD = greatsword("void_greatsword", Element.VOID);
     public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
             new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)));
-    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, KEEN_GREATSWORD);
+    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, TIDE_GREATSWORD,
+            STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD);
     public static final DeferredItem<Item> WHETSTONE =
             ITEMS.registerItem("whetstone", properties -> new WhetstoneItem(properties.stacksTo(1)));
 
@@ -68,6 +75,10 @@ public final class Traque {
         modBus.addListener(TraqueNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(Traque::fillCreativeTabs);
+    }
+
+    private static DeferredItem<Item> greatsword(String name, Element element) {
+        return greatsword(name, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(element, 300)), 0), ELEMENTAL_EDGE);
     }
 
     private static DeferredItem<Item> greatsword(String name, WeaponStats stats, Edge edge) {

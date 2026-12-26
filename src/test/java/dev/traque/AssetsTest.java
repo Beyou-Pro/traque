@@ -20,7 +20,8 @@ class AssetsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "hunters_greatsword", "hunters_greatsword_on_back", "ember_greatsword", "ember_greatsword_on_back", "keen_greatsword",
-            "keen_greatsword_on_back", "whetstone", "training_dummy", "sparring_dummy"
+            "keen_greatsword_on_back", "tide_greatsword", "tide_greatsword_on_back", "storm_greatsword", "storm_greatsword_on_back",
+            "frost_greatsword", "frost_greatsword_on_back", "void_greatsword", "void_greatsword_on_back", "whetstone", "training_dummy", "sparring_dummy"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");

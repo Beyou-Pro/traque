@@ -109,3 +109,16 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - Under the icon of the item, like the wear of a vanilla tool: the points left in the current level, in the colour of that level.
 - Top left, under the stamina: a gauge while a great sword is in the main hand, drawn or not. Current level readable at a
   glance, how much of it is left, what comes after. A short signal when a level is lost, with a sound for its owner only.
+
+## One great sword per element (0.5.1)
+
+Same strength as the ember one, so that only the element makes the difference: raw 90, element 300, affinity 0,
+edge 30 30 40 40 20.
+
+| Item | Element | French name |
+|---|---|---|
+| `ember_greatsword` | FIRE | Grande épée de braise |
+| `tide_greatsword` | WATER | Grande épée des marées |
+| `storm_greatsword` | THUNDER | Grande épée d'orage |
+| `frost_greatsword` | ICE | Grande épée de givre |
+| `void_greatsword` | VOID | Grande épée du néant |
