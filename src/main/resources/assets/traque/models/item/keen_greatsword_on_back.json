@@ -1,0 +1,36 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "traque:item/keen_greatsword"
+  },
+  "base": {
+    "parent": "traque:item/keen_greatsword"
+  },
+  "perspectives": {
+    "thirdperson_righthand": {
+      "textures": {
+        "particle": "traque:item/keen_greatsword"
+      },
+      "elements": []
+    },
+    "thirdperson_lefthand": {
+      "textures": {
+        "particle": "traque:item/keen_greatsword"
+      },
+      "elements": []
+    },
+    "firstperson_righthand": {
+      "textures": {
+        "particle": "traque:item/keen_greatsword"
+      },
+      "elements": []
+    },
+    "firstperson_lefthand": {
+      "textures": {
+        "particle": "traque:item/keen_greatsword"
+      },
+      "elements": []
+    }
+  }
+}

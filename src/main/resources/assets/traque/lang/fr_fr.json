@@ -2,6 +2,8 @@
   "body_part.traque.arm": "Bras",
   "body_part.traque.body": "Corps",
   "body_part.traque.head": "Tête",
+  "critical.traque.critical": "critique",
+  "critical.traque.feeble": "coup faible",
   "element.traque.fire": "Feu",
   "element.traque.ice": "Glace",
   "element.traque.thunder": "Foudre",
@@ -11,6 +13,7 @@
   "entity.traque.training_dummy": "Mannequin d'entraînement",
   "item.traque.ember_greatsword": "Grande épée de braise",
   "item.traque.hunters_greatsword": "Grande épée du chasseur",
+  "item.traque.keen_greatsword": "Grande épée effilée",
   "item.traque.sparring_dummy": "Mannequin de combat",
   "item.traque.training_dummy": "Mannequin d'entraînement",
   "key.categories.traque": "Traque",
@@ -28,6 +31,7 @@
   "program.traque.heavy": "Attaque lourde",
   "program.traque.idle": "Au repos",
   "program.traque.normal": "Attaques normales",
+  "tooltip.traque.affinity": "Affinité : %s %%",
   "tooltip.traque.element": "%s : %s",
   "tooltip.traque.raw": "Puissance : %s, %s"
 }

@@ -28,8 +28,12 @@ final class WeaponTooltip {
                 .withStyle(ChatFormatting.GRAY));
         if (stats.element().isPresent()) {
             var charge = stats.element().get();
-            lines.add(at, Component.translatable("tooltip.traque.element", Names.text(charge.type()), HitSeries.format(charge.value()))
+            lines.add(at++, Component.translatable("tooltip.traque.element", Names.text(charge.type()), HitSeries.format(charge.value()))
                     .withColor(ElementColors.of(charge.type())));
+        }
+        if (stats.affinity() != 0) {
+            lines.add(at, Component.translatable("tooltip.traque.affinity", (stats.affinity() > 0 ? "+" : "") + HitSeries.format(stats.affinity()))
+                    .withStyle(stats.affinity() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
     }
 }

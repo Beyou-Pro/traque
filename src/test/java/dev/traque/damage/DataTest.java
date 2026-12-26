@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** What players and data packs may write. */
 class DataTest {
     private static final WeaponStats EMBER =
-            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)));
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)), 0);
 
     private static <T> DataResult<T> read(Codec<T> codec, String json) {
         return codec.parse(JsonOps.INSTANCE, JsonParser.parseString(json.replace('\'', '"')));
@@ -37,7 +37,7 @@ class DataTest {
                 written.toString().replace(".0", ""));
         assertEquals(EMBER, Weapons.CODEC.parse(JsonOps.INSTANCE, written).getOrThrow());
         assertEquals(Weapons.ORDINARY, read(Weapons.CODEC, "{'raw': 100}").getOrThrow());
-        for (var stats : new WeaponStats[] {EMBER, new WeaponStats(1.5f, PhysicalType.PIERCING, Optional.empty())}) {
+        for (var stats : new WeaponStats[] {EMBER, new WeaponStats(1.5f, PhysicalType.PIERCING, Optional.empty(), -30)}) {
             var buffer = Unpooled.buffer();
             Weapons.STREAM_CODEC.encode(buffer, stats);
             assertEquals(stats, Weapons.STREAM_CODEC.decode(buffer));
@@ -46,7 +46,7 @@ class DataTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{}", "{'raw': -1}", "{'raw': 1e60}", "{'raw': 'NaN'}", "{'raw': 90, 'type': 'magic'}",
+    @ValueSource(strings = {"{}", "{'raw': -1}", "{'raw': 1e60}", "{'raw': 'NaN'}", "{'raw': 90, 'type': 'magic'}", "{'raw': 90, 'affinity': 1e60}",
             "{'raw': 90, 'element': {'type': 'fire', 'value': -5}}", "{'raw': 90, 'element': {'type': 'steam', 'value': 5}}"})
     void wrongStatsAreRefused(String json) {
         assertTrue(read(Weapons.CODEC, json).isError(), json);
@@ -55,8 +55,14 @@ class DataTest {
     @Test
     void notANumberIsRefused() {
         for (float wrong : new float[] {Float.NaN, Float.POSITIVE_INFINITY}) {
-            assertTrue(Weapons.CODEC.encodeStart(JsonOps.INSTANCE, new WeaponStats(wrong, PhysicalType.SEVERING, Optional.empty())).isError());
+            assertTrue(Weapons.CODEC.encodeStart(JsonOps.INSTANCE, new WeaponStats(wrong, PhysicalType.SEVERING, Optional.empty(), 0)).isError());
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"250, 100", "-101, -100", "40, 40"})
+    void affinityIsClamped(float written, float read) {
+        assertEquals(read, read(Weapons.CODEC, "{'raw': 1, 'affinity': " + written + "}").getOrThrow().affinity());
     }
 
     @Test

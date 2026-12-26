@@ -11,6 +11,7 @@ import dev.traque.damage.Strike;
 import dev.traque.damage.Weapons;
 import dev.traque.damage.Zones;
 import dev.traque.damage.rules.Blow;
+import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
 import dev.traque.damage.rules.WeaponStats;
@@ -51,7 +52,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-/** Raw strength, zones and elements, from the item in the hand to the health of the target. */
+/** Raw strength, zones, elements and affinity, from the item in the hand to the health of the target. */
 @GameTestHolder(Traque.ID)
 @PrefixGameTestTemplate(false)
 public final class DamageGameTests {
@@ -115,7 +116,7 @@ public final class DamageGameTests {
         for (var part : parts(dummy).values()) {
             for (var type : PhysicalType.values()) {
                 for (var element : Element.values()) {
-                    var weapon = new WeaponStats(100, type, Optional.of(new WeaponStats.Charge(element, 1000)));
+                    var weapon = new WeaponStats(100, type, Optional.of(new WeaponStats.Charge(element, 1000)), 0);
                     var strike = Strike.of(hunter.player, weapon, new Blow(type, 1, 1), part, part.position());
                     double before = dummy.series().total();
                     dummy.invulnerableTime = 0;
@@ -172,7 +173,7 @@ public final class DamageGameTests {
         blaze.setNoGravity(true);
         near(helper, loss(hunter, blaze, CombatAction.SECONDARY), 6.3, "fire on a blaze");
         helper.assertValueEqual(hunter.payloads(ElementImpact.class).size(), 0, "impacts");
-        change(hunter, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.WATER, 300))));
+        change(hunter, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.WATER, 300)), 0));
         near(helper, loss(hunter, blaze, CombatAction.SECONDARY), 6.3 + 2.4, "water on a blaze");
         var straw = TrainingDummies.ENTITY.get().create(helper.getLevel());
         helper.assertTrue(straw.fireImmune(), "does not burn either");
@@ -187,6 +188,41 @@ public final class DamageGameTests {
         near(helper, loss(hunter, golem, CombatAction.PRIMARY, CombatAction.SECONDARY), 4.5, "tackle");
         near(helper, loss(hunter, golem, CombatAction.GUARD, CombatAction.PRIMARY), 1.8, "kick");
         helper.assertValueEqual(hunter.payloads(ElementImpact.class).size(), 0, "impacts");
+        hunter.succeed();
+    }
+
+    // Affinity
+
+    @GameTest(template = "room")
+    public static void affinityChangesThePhysicalPart(GameTestHelper helper) {
+        var hunter = drawn(helper, Traque.KEEN_GREATSWORD);
+        helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()).affinity(), 40f, "affinity of the keen greatsword");
+        var golem = hunter.golem(4.5, 4.5);
+        var fire = Optional.of(new WeaponStats.Charge(Element.FIRE, 300));
+        change(hunter, new WeaponStats(100, PhysicalType.SEVERING, fire, 100));
+        near(helper, loss(hunter, golem, CombatAction.SECONDARY), 8.8 + 2.4, "critical");
+        change(hunter, new WeaponStats(100, PhysicalType.SEVERING, fire, -100));
+        near(helper, loss(hunter, golem, CombatAction.SECONDARY), 5.3 + 2.4, "feeble");
+        change(hunter, new WeaponStats(100, PhysicalType.SEVERING, fire, 0));
+        near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7 + 2.4, "neither");
+        hunter.succeed();
+    }
+
+    /** Heads or tails for two golems hit by the same sweeps: sooner or later they differ. */
+    @GameTest(template = "room")
+    public static void eachTargetHasItsOwnLuck(GameTestHelper helper) {
+        var hunter = drawn(helper, Traque.KEEN_GREATSWORD);
+        change(hunter, new WeaponStats(100, PhysicalType.SEVERING, Optional.empty(), 50));
+        var left = hunter.golem(5.6, 4.2);
+        var right = hunter.golem(3.4, 4.2);
+        boolean different = false;
+        for (int i = 0; i < 40 && !different; i++) {
+            right.setHealth(100);
+            float lost = loss(hunter, left, CombatAction.SECONDARY), other = 100 - right.getHealth();
+            helper.assertTrue(lost > 0 && other > 0, "both hit: " + lost + ", " + other);
+            different = Math.abs(lost - other) > 1;
+        }
+        helper.assertTrue(different, "must not share one roll");
         hunter.succeed();
     }
 
@@ -244,10 +280,10 @@ public final class DamageGameTests {
         var hunter = drawn(helper, Traque.HUNTERS_GREATSWORD);
         var golem = hunter.golem(4.5, 4.5);
         String replace = "item replace entity @s weapon.mainhand with traque:hunters_greatsword";
-        command(hunter, replace + "[traque:weapon_stats={raw:200,type:\"piercing\"}]");
+        command(hunter, replace + "[traque:weapon_stats={raw:200,type:\"piercing\",affinity:-500}]");
         helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()),
-                new WeaponStats(200, PhysicalType.PIERCING, Optional.empty()), "stats");
-        near(helper, loss(hunter, golem, CombatAction.SECONDARY), 14, "a stronger one");
+                new WeaponStats(200, PhysicalType.PIERCING, Optional.empty(), -100), "stats");
+        near(helper, loss(hunter, golem, CombatAction.SECONDARY), 10.5, "a stronger, clumsy one");
         for (String wrong : List.of("{raw:-1}", "{raw:1e60}", "{raw:NaN}", "{raw:5,element:{type:\"steam\",value:3}}", "{}")) {
             command(hunter, replace + "[traque:weapon_stats=" + wrong + "]");
             helper.assertValueEqual(Weapons.stats(hunter.player.getMainHandItem()).raw(), 200f, "after " + wrong);
@@ -272,7 +308,7 @@ public final class DamageGameTests {
             hunter.asks(CombatAction.PRIMARY);
             hunter.asks(CombatAction.RELEASE);
             hunter.ticks(30);
-            var expected = new DamageShown(dummy.getId(), BodyPart.HEAD, PhysicalType.SEVERING, 75, 13.5f, Element.FIRE, 5.4f);
+            var expected = new DamageShown(dummy.getId(), BodyPart.HEAD, PhysicalType.SEVERING, 75, 13.5f, Element.FIRE, 5.4f, Critical.NONE);
             helper.assertValueEqual(hunter.payloads(DamageShown.class), List.of(expected), "a tap on the head");
             // Armour holds back the same share of both.
             dummy.getAttribute(Attributes.ARMOR).setBaseValue(20);
@@ -288,6 +324,24 @@ public final class DamageGameTests {
             dummy.discard();
             hunter.succeed();
         });
+    }
+
+    @GameTest(template = "room")
+    public static void attackersReadTheirLuck(GameTestHelper helper) {
+        var hunter = drawn(helper, Traque.EMBER_GREATSWORD);
+        var dummy = dummy(helper);
+        for (int affinity : new int[] {100, -100}) {
+            hunter.player.getMainHandItem().set(Weapons.STATS.get(), new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), affinity));
+            hunter.actionBar();
+            dummy.invulnerableTime = 0;
+            hunter.asks(CombatAction.PRIMARY);
+            hunter.asks(CombatAction.RELEASE);
+            hunter.ticks(60);
+            helper.assertValueEqual(hunter.actionBar().getFirst().getString(),
+                    affinity > 0 ? "Head: 16.9 severing, critical" : "Head: 10.1 severing, feeble", "affinity " + affinity);
+        }
+        dummy.discard();
+        hunter.succeed();
     }
 
     @GameTest(template = "room")

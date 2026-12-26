@@ -2,17 +2,18 @@
 
 `damage/rules` is plain Java and holds the only formula:
 
-    physical  = raw x motion x zone / 100
+    physical  = raw x motion x zone / 100 x critical
     elemental = element / 10 x element coefficient x zone / 100
     total     = physical + elemental, each rounded once to a tenth, so that the numbers shown add up
 
 Sharpness, skills and buffs will be one more factor each, once they exist.
 
-## Two features
+## Three features
 
 1. **Formula and zones.** Every attack has a motion value, every weapon its raw strength and physical type, every body part
    its zones. With raw 100 and an ordinary zone of 50, every attack does exactly the damage it did in 0.4.1.
 2. **Elements.** FIRE, WATER, THUNDER, ICE, VOID. Ember greatsword.
+3. **Affinity.** Critical and feeble hits. Keen greatsword.
 
 ## Attacks
 
@@ -34,12 +35,13 @@ A great sword is what is in the item tag `traque:greatswords`; no code compares 
 A tagged item without stats counts as raw 100, SEVERING.
 Taking another greatsword in hand while one is out puts it on the back: it has to be drawn. Stats are read when a blow lands.
 
-| Item | Raw | Element |
-|---|---|---|
-| `hunters_greatsword` | 100 | none |
-| `ember_greatsword` "Grande épée de braise" | 90 | FIRE 300 |
+| Item | Raw | Element | Affinity |
+|---|---|---|---|
+| `hunters_greatsword` | 100 | none | 0 |
+| `ember_greatsword` "Grande épée de braise" | 90 | FIRE 300 | 0 |
+| `keen_greatsword` "Grande épée effilée" | 90 | none | +40 % |
 
-The tooltip shows raw, type and element with its colour.
+The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 
 ## Creatures
 
@@ -62,9 +64,10 @@ The tooltip shows raw, type and element with its colour.
 
 ## Shown to players
 
-- Dummies tell nearby clients each blow: physical and elemental damage really dealt, element, part, physical type
+- Dummies tell nearby clients each blow: physical and elemental damage really dealt, element, part, critical, physical type
   and zone quality (weak from 60, hard below 40).
 - Numbers: the physical one looks as in 0.4.1. The elemental one, smaller, in the colour of its element, right beside it.
-- Above the hotbar of the attacker, each blow on a dummy: `Tête : 101.3 tranchant + 17.1 Feu`. The summary comes later
+  Critical: a distinct, stronger look. Feeble: a dull one. Recognisable without colour alone.
+- Above the hotbar of the attacker, each blow on a dummy: `Tête : 101.3 tranchant + 17.1 Feu, critique`. The summary comes later
   as before.
 - Impacts of an elemental blade: a few particles of the element, for everyone around. No burning yet, that is for the ailments.

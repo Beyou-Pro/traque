@@ -3,6 +3,7 @@ package dev.traque.dummy;
 import dev.traque.Traque;
 import dev.traque.beast.rules.BodyPart;
 import dev.traque.damage.Names;
+import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.Element;
 import dev.traque.damage.rules.PhysicalType;
 import io.netty.buffer.ByteBuf;
@@ -19,11 +20,12 @@ import org.jetbrains.annotations.Nullable;
  * @param element   null without elemental damage
  */
 public record DamageShown(int dummyId, BodyPart part, PhysicalType physicalType, float zone, float physical,
-                          @Nullable Element element, float elemental) implements CustomPacketPayload {
+                          @Nullable Element element, float elemental, Critical critical) implements CustomPacketPayload {
     public static final Type<DamageShown> TYPE = new Type<>(Traque.id("damage_shown"));
     private static final StreamCodec<ByteBuf, BodyPart> PART = Names.streamCodec(BodyPart.values());
     private static final StreamCodec<ByteBuf, PhysicalType> PHYSICAL_TYPE = Names.streamCodec(PhysicalType.values());
     private static final StreamCodec<ByteBuf, Element> ELEMENT = Names.streamCodec(Element.values());
+    private static final StreamCodec<ByteBuf, Critical> CRITICAL = Names.streamCodec(Critical.values());
     public static final StreamCodec<ByteBuf, DamageShown> CODEC = StreamCodec.ofMember(DamageShown::write, DamageShown::read);
 
     private void write(ByteBuf buffer) {
@@ -31,6 +33,7 @@ public record DamageShown(int dummyId, BodyPart part, PhysicalType physicalType,
         PART.encode(buffer, part);
         PHYSICAL_TYPE.encode(buffer, physicalType);
         buffer.writeFloat(zone).writeFloat(physical);
+        CRITICAL.encode(buffer, critical);
         buffer.writeBoolean(element != null);
         if (element != null) {
             ELEMENT.encode(buffer, element);
@@ -43,8 +46,9 @@ public record DamageShown(int dummyId, BodyPart part, PhysicalType physicalType,
         BodyPart part = PART.decode(buffer);
         PhysicalType type = PHYSICAL_TYPE.decode(buffer);
         float zone = buffer.readFloat(), physical = buffer.readFloat();
+        Critical critical = CRITICAL.decode(buffer);
         Element element = buffer.readBoolean() ? ELEMENT.decode(buffer) : null;
-        return new DamageShown(dummyId, part, type, zone, physical, element, element == null ? 0 : buffer.readFloat());
+        return new DamageShown(dummyId, part, type, zone, physical, element, element == null ? 0 : buffer.readFloat(), critical);
     }
 
     @Override

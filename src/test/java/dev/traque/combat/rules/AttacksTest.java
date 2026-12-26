@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.traque.combat.rules.Attacks.Blade;
+import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.Damage;
 import dev.traque.damage.rules.HitZones;
 import dev.traque.damage.rules.PhysicalType;
@@ -63,9 +64,9 @@ class AttacksTest {
         "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5", "LEAPING, 0, 0, 15", "RISING, 0, 0, 12", "KICKING, 0, 0, 2",
     })
     void damageTable(Stance attack, int combo, int charge, float damage) {
-        var weapon = new WeaponStats(100, PhysicalType.SEVERING, Optional.empty());
+        var weapon = new WeaponStats(100, PhysicalType.SEVERING, Optional.empty(), 0);
         var blow = Attacks.blow(state(attack, 6, charge, combo), weapon.type());
-        assertEquals(damage, Damage.of(weapon, blow, HitZones.DEFAULT).total());
+        assertEquals(damage, Damage.of(weapon, blow, HitZones.DEFAULT, Critical.NONE).total());
     }
 
     @ParameterizedTest

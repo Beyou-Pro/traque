@@ -38,8 +38,10 @@ public final class Traque {
 
     public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY);
     public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword",
-            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300))));
-    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD);
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)), 0));
+    public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40));
+    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, KEEN_GREATSWORD);
 
     /** Not saved, so leaving the game always puts the weapon away. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =

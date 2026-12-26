@@ -4,15 +4,15 @@ package dev.traque.damage.rules;
  * What a blow does to a body part, before what the creature itself changes.
  * The only place where the formula is written.
  */
-public record Damage(float physical, float elemental) {
+public record Damage(float physical, float elemental, Critical critical) {
     private static final float ELEMENT_SCALE = 10;
 
-    public static Damage of(WeaponStats weapon, Blow blow, HitZones zones) {
-        double physical = (double) weapon.raw() * blow.motion() * zones.of(blow.type()) / 100;
+    public static Damage of(WeaponStats weapon, Blow blow, HitZones zones, Critical critical) {
+        double physical = (double) weapon.raw() * blow.motion() * zones.of(blow.type()) / 100 * critical.multiplier();
         double elemental = weapon.element().map(charge ->
                 charge.value() / ELEMENT_SCALE * blow.element() * (double) zones.of(charge.type()) / 100).orElse(0.0);
         // Rounded once, at the end, to the tenth that players can read.
-        return new Damage(tenth(physical), tenth(elemental));
+        return new Damage(tenth(physical), tenth(elemental), critical);
     }
 
     public float total() {

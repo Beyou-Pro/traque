@@ -19,7 +19,8 @@ public final class TraqueClient {
     public TraqueClient(IEventBus modBus) {
         SheathedWeaponLayer.install(modBus, ClientCombat::isOnBack, List.of(
                 Traque.HUNTERS_GREATSWORD,
-                Traque.EMBER_GREATSWORD));
+                Traque.EMBER_GREATSWORD,
+                Traque.KEEN_GREATSWORD));
         ChargeAura.install(modBus);
         DummyClient.install(modBus);
     }

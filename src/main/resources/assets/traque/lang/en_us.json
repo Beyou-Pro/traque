@@ -2,6 +2,8 @@
   "body_part.traque.arm": "Arm",
   "body_part.traque.body": "Body",
   "body_part.traque.head": "Head",
+  "critical.traque.critical": "critical",
+  "critical.traque.feeble": "feeble",
   "element.traque.fire": "Fire",
   "element.traque.ice": "Ice",
   "element.traque.thunder": "Thunder",
@@ -11,6 +13,7 @@
   "entity.traque.training_dummy": "Training Dummy",
   "item.traque.ember_greatsword": "Ember Greatsword",
   "item.traque.hunters_greatsword": "Hunter's Greatsword",
+  "item.traque.keen_greatsword": "Keen Greatsword",
   "item.traque.sparring_dummy": "Sparring Dummy",
   "item.traque.training_dummy": "Training Dummy",
   "key.categories.traque": "Traque",
@@ -28,6 +31,7 @@
   "program.traque.heavy": "Heavy attack",
   "program.traque.idle": "Idle",
   "program.traque.normal": "Normal attacks",
+  "tooltip.traque.affinity": "Affinity: %s%%",
   "tooltip.traque.element": "%s: %s",
   "tooltip.traque.raw": "Raw: %s, %s"
 }

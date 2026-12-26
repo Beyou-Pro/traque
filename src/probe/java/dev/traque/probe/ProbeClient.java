@@ -67,7 +67,7 @@ final class ProbeClient {
     private static final List<Float> EXPECTED_HEALTH =
             List.of(1000f, 990f, 974f, 954f, 922f, 915f, 910f, 895f, 876f, 874f, 856f, 846f, 841f, 811f);
     /** The tap of the ember greatsword that wakes the dummy: what both clients are told about it. */
-    private static final String EXPECTED_BLOW = "HEAD SEVERING 75.0: 13.5 + 5.4 FIRE";
+    private static final String EXPECTED_BLOW = "HEAD SEVERING 75.0: 13.5 + 5.4 FIRE, NONE";
     private static final List<String> BLOWS = Collections.synchronizedList(new ArrayList<>());
     private static final List<Stance> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
@@ -199,7 +199,7 @@ final class ProbeClient {
                 if (message instanceof ClientboundCustomPayloadPacket packet) {
                     if (packet.payload() instanceof DamageShown blow) {
                         BLOWS.add(blow.part() + " " + blow.physicalType() + " " + blow.zone() + ": " + blow.physical() + " + " + blow.elemental()
-                                + " " + blow.element());
+                                + " " + blow.element() + ", " + blow.critical());
                     } else if (packet.payload() instanceof ElementImpact impact) {
                         BLOWS.add(impact.element() + " " + impact.strong());
                     }

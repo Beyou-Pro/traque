@@ -4,6 +4,7 @@ import dev.traque.beast.rules.BodyPart;
 import dev.traque.damage.Names;
 import dev.traque.damage.Strike;
 import dev.traque.damage.Zones;
+import dev.traque.damage.rules.Critical;
 import dev.traque.damage.rules.PhysicalType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -83,18 +84,19 @@ public class TrainingDummy extends LivingEntity {
             // What was held back is held back from both kinds of damage alike.
             float share = dealt / strike.damage.total();
             return new DamageShown(getId(), strike.part, strike.type, strike.zone, strike.damage.physical() * share,
-                    strike.element, strike.damage.elemental() * share);
+                    strike.element, strike.damage.elemental() * share, strike.damage.critical());
         }
         PhysicalType type = Zones.type(source);
-        return new DamageShown(getId(), struck(), type, Zones.of(this, struck()).of(type), dealt, null, 0);
+        return new DamageShown(getId(), struck(), type, Zones.of(this, struck()).of(type), dealt, null, 0, Critical.NONE);
     }
 
     private static Component describe(DamageShown shown) {
         var physical = HitSeries.format(shown.physical());
-        return shown.element() == null
+        var blow = shown.element() == null
                 ? Component.translatable("message.traque.blow", Names.text(shown.part()), physical, Names.text(shown.physicalType()))
                 : Component.translatable("message.traque.elemental_blow", Names.text(shown.part()), physical, Names.text(shown.physicalType()),
                         HitSeries.format(shown.elemental()), Names.text(shown.element()));
+        return shown.critical() == Critical.NONE ? blow : blow.append(", ").append(Names.text(shown.critical()));
     }
 
     /** The part being hurt right now. This dummy is all of a piece. */

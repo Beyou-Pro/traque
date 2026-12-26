@@ -12,7 +12,7 @@ import static dev.traque.damage.rules.PhysicalType.SEVERING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DamageTest {
-    private static final WeaponStats EMBER = new WeaponStats(90, SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)));
+    private static final WeaponStats EMBER = new WeaponStats(90, SEVERING, Optional.of(new WeaponStats.Charge(Element.FIRE, 300)), 0);
     private static final Blow MOUNTAINFALL = new Blow(SEVERING, 1.5f, 1.9f);
 
     private static HitZones zones(float severing, float fire) {
@@ -23,23 +23,32 @@ class DamageTest {
     @ParameterizedTest
     @CsvSource({"75, 30, 101.3, 17.1, 118.4", "50, 20, 67.5, 11.4, 78.9", "30, 5, 40.5, 2.9, 43.4"})
     void workedExamples(float severing, float fire, float physical, float elemental, float total) {
-        var damage = Damage.of(EMBER, MOUNTAINFALL, zones(severing, fire));
-        assertEquals(new Damage(physical, elemental), damage);
+        var damage = Damage.of(EMBER, MOUNTAINFALL, zones(severing, fire), Critical.NONE);
+        assertEquals(new Damage(physical, elemental, Critical.NONE), damage);
         assertEquals(total, damage.total());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"NONE, 67.5", "CRITICAL, 84.4", "FEEBLE, 50.6"})
+    void criticalsOnlyChangeThePhysicalPart(Critical critical, float physical) {
+        var damage = Damage.of(EMBER, MOUNTAINFALL, zones(50, 20), critical);
+        assertEquals(physical, damage.physical());
+        assertEquals(11.4f, damage.elemental());
     }
 
     /** 33 x 0.33 x 0.33 = 3.5937: rounding on the way would end elsewhere. */
     @Test
     void roundedOnce() {
-        var weapon = new WeaponStats(33, SEVERING, Optional.empty());
-        assertEquals(3.6f, Damage.of(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0)).total());
+        var weapon = new WeaponStats(33, SEVERING, Optional.empty(), 0);
+        assertEquals(3.6f, Damage.of(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0), Critical.NONE).total());
+        assertEquals(4.5f, Damage.of(weapon, new Blow(SEVERING, 0.33f, 0), zones(33, 0), Critical.CRITICAL).total());
     }
 
     @Test
     void zonesStayBetweenNothingAndEverything() {
-        assertEquals(135, Damage.of(EMBER, MOUNTAINFALL, zones(500, -5)).total());
-        assertEquals(57, Damage.of(EMBER, MOUNTAINFALL, zones(-5, 500)).total());
-        assertEquals(0, Damage.of(EMBER, MOUNTAINFALL, zones(0, 0)).total());
+        assertEquals(135, Damage.of(EMBER, MOUNTAINFALL, zones(500, -5), Critical.NONE).total());
+        assertEquals(57, Damage.of(EMBER, MOUNTAINFALL, zones(-5, 500), Critical.NONE).total());
+        assertEquals(0, Damage.of(EMBER, MOUNTAINFALL, zones(0, 0), Critical.NONE).total());
     }
 
     @Test
@@ -54,6 +63,15 @@ class DamageTest {
 
     @Test
     void noElementWithoutTheBlade() {
-        assertEquals(new Damage(4.5f, 0), Damage.of(EMBER, new Blow(CRUSHING, 0.1f, 0), HitZones.DEFAULT));
+        assertEquals(new Damage(4.5f, 0, Critical.NONE), Damage.of(EMBER, new Blow(CRUSHING, 0.1f, 0), HitZones.DEFAULT, Critical.NONE));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0, 0, NONE", "40, 0, CRITICAL", "40, 0.3999, CRITICAL", "40, 0.4001, NONE", "-40, 0.3999, FEEBLE", "-40, 0.4001, NONE",
+        "100, 0.99999994, CRITICAL", "-100, 0.99999994, FEEBLE", "250, 0.99999994, CRITICAL", "-250, 0.5, FEEBLE",
+    })
+    void affinityIsAChance(float affinity, float roll, Critical expected) {
+        assertEquals(expected, Critical.roll(affinity, roll));
     }
 }
