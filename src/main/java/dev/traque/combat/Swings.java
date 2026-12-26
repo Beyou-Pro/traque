@@ -24,6 +24,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -265,6 +266,8 @@ public final class Swings {
             return false;
         }
         player.setLastHurtMob(whole);
+        // Thorns, and the enchantments of the weapon.
+        EnchantmentHelper.doPostAttackEffects(player.serverLevel(), whole, strike);
         double knockback = knockback(state);
         if (knockback > 0 && whole instanceof LivingEntity living) {
             living.knockback(knockback,

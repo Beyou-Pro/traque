@@ -21,6 +21,7 @@ import dev.traque.dummy.TrainingDummies;
 import dev.traque.net.ElementImpact;
 import dev.traque.net.RollRequest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -29,12 +30,14 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -378,13 +381,18 @@ public final class DamageGameTests {
         hunter.succeed();
     }
 
-    /** On both kinds of damage: 8.7 against 10 points. */
+    /** Armour counts once, on both kinds of damage: 8.7 against 10 points. */
     @GameTest(template = "room")
-    public static void armourCountsOnce(GameTestHelper helper) {
+    public static void armourAndThornsAnswer(GameTestHelper helper) {
         var hunter = drawn(helper, Traque.EMBER_GREATSWORD);
         var golem = hunter.golem(4.5, 4.5);
         golem.getAttribute(Attributes.ARMOR).setBaseValue(10);
+        var spikes = new ItemStack(Items.LEATHER_CHESTPLATE);
+        spikes.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.THORNS), 10);
+        golem.setItemSlot(EquipmentSlot.CHEST, spikes);
+        float before = hunter.player.getHealth();
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 6.73, "behind armour");
+        helper.assertTrue(hunter.player.getHealth() < before, "thorns must sting");
         hunter.succeed();
     }
 
