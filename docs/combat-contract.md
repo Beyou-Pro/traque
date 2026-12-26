@@ -10,6 +10,7 @@
 - Stamina: full regeneration in 80 ticks, paused while ROLLING, never outside 0..100.
 - Speed x0.6, no sprint and no item use in every stance except SHEATHED. ROLLING moves the player itself.
 - The weapon is the one in the weapon slot, see `equipment-contract.md`. Losing it returns to SHEATHED at once.
+- While the weapon is out the hotbar is locked.
 - Animation ids: `traque:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `traque:roll` (weapon on the back) and `traque:roll_armed`.
 - Item id: `traque:hunters_greatsword`. All names, shapes, textures and motions are original to Traque.
 
@@ -29,6 +30,7 @@ All names, motions, sounds and shapes are original to Traque.
 | R held + left mouse | - | Kick |
 | E | Inventory | Sheathes, the inventory does not open |
 | Left Alt | Roll | Roll |
+| Wheel, 1-9, swap, drop, pick block | Vanilla | Nothing |
 
 - The first button starts its own move at once (no input delay). The second one within 3 ticks turns it into the upswing.
 - A mouse button or R still held when a move can be followed starts the next one: holding is never "too early".

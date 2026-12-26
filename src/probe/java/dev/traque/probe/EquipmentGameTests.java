@@ -4,6 +4,7 @@ import dev.traque.Traque;
 import dev.traque.combat.Combat;
 import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
+import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
 import dev.traque.damage.Weapons;
 import dev.traque.equipment.Equipment;
@@ -17,7 +18,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -398,6 +403,45 @@ public final class EquipmentGameTests {
 
     // Weapon out
 
+    @GameTest(template = "room")
+    public static void theHotbarIsLocked(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, PLACE);
+        var player = hunter.player;
+        var inventory = player.getInventory();
+        inventory.setItem(0, new ItemStack(Items.APPLE, 3));
+        inventory.setItem(20, new ItemStack(Items.DIRT));
+        inventory.offhand.set(0, new ItemStack(Items.TORCH));
+        hunter.all(Object.class);
+        player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(0));
+        helper.assertValueEqual(hunter.all(ClientboundSetCarriedItemPacket.class).size(), 0, "answers to the slot already selected");
+        player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(5));
+        var answers = hunter.all(ClientboundSetCarriedItemPacket.class);
+        helper.assertTrue(answers.size() == 1 && answers.getFirst().getSlot() == 0, "the client gets its slot back");
+        for (var action : List.of(Action.SWAP_ITEM_WITH_OFFHAND, Action.DROP_ITEM, Action.DROP_ALL_ITEMS)) {
+            player.connection.handlePlayerAction(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN));
+            helper.assertValueEqual(hunter.all(ClientboundContainerSetContentPacket.class).size(), 1, "corrections after " + action);
+        }
+        player.connection.handlePickItem(new ServerboundPickItemPacket(20));
+        // A command, or another mod.
+        inventory.selected = 7;
+        hunter.ticks(1);
+        answers = hunter.all(ClientboundSetCarriedItemPacket.class);
+        helper.assertTrue(answers.size() == 1 && answers.getFirst().getSlot() == 0, "a changed slot is changed back");
+        helper.assertValueEqual(inventory.selected, 0, "selected slot");
+        helper.assertTrue(inventory.getItem(0).getCount() == 3 && inventory.getItem(20).is(Items.DIRT) && inventory.offhand.getFirst().is(Items.TORCH),
+                "nothing moved");
+        helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance");
+
+        Combat.tryStart(player, CombatAction.SHEATHE);
+        hunter.ticks(CombatRules.SHEATHE_TICKS);
+        player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(5));
+        helper.assertValueEqual(inventory.selected, 5, "selected slot once sheathed");
+        Combat.store(player, CombatRules.knockDown(new CombatState(Stance.SHEATHED, 0, 100, false)));
+        player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(6));
+        helper.assertValueEqual(inventory.selected, 6, "selected slot on the ground");
+        hunter.succeed();
+    }
+
     /** For the game and the other mods, the main hand holds the weapon, and the item of the hotbar does nothing. */
     @GameTest(template = "room")
     public static void theHandHoldsTheWeapon(GameTestHelper helper) {
@@ -432,6 +476,31 @@ public final class EquipmentGameTests {
         hunter.ticks(1);
         helper.assertValueEqual(hunter.stance(), Stance.SHEATHED, "stance after the change");
         helper.assertTrue(player.getMainHandItem() == sword, "the sword is back");
+        hunter.succeed();
+    }
+
+    /** Taking it off would be faster than sheathing. */
+    @GameTest(template = "room")
+    public static void theWeaponOutStaysInItsSlot(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, PLACE);
+        var player = hunter.player;
+        int slot = slot(hunter);
+        player.getInventory().setItem(10, Traque.KEEN_GREATSWORD.toStack());
+        for (var type : List.of(ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.THROW)) {
+            click(hunter, slot, 0, type);
+            hunter.ticks(1);
+            helper.assertTrue(hunter.weapon().is(Traque.HUNTERS_GREATSWORD), type + " must not take it");
+            helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance after " + type);
+        }
+        click(hunter, 10, 0, ClickType.PICKUP);
+        click(hunter, slot, 0, ClickType.PICKUP);
+        helper.assertTrue(hunter.weapon().is(Traque.HUNTERS_GREATSWORD), "nor replace it");
+        click(hunter, 10, 0, ClickType.PICKUP);
+        helper.assertValueEqual(swords(helper, player), 2, "greatswords");
+        Combat.tryStart(player, CombatAction.SHEATHE);
+        hunter.ticks(CombatRules.SHEATHE_TICKS);
+        click(hunter, slot, 0, ClickType.QUICK_MOVE);
+        helper.assertTrue(hunter.weapon().isEmpty(), "free once on the back");
         hunter.succeed();
     }
 

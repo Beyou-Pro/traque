@@ -64,6 +64,9 @@ public final class Combat {
 
     /** Server side. Stores a new stance and applies what it forbids, without telling the clients. */
     static void enter(ServerPlayer player, CombatState state) {
+        if (CombatRules.isWeaponOut(state) && !CombatRules.isWeaponOut(get(player))) {
+            Equipment.lockHotbar(player);
+        }
         store(player, state);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         float multiplier = CombatRules.speedMultiplier(state);
@@ -102,6 +105,7 @@ public final class Combat {
             putAway(player);
             return;
         }
+        Equipment.keepHotbarLocked(player);
         if (player.isSprinting() && !CombatRules.canSprint(state)) {
             player.setSprinting(false);
         }

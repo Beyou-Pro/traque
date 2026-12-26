@@ -29,6 +29,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -151,10 +152,19 @@ final class ProbeClient {
                 mc.setScreen(null);
                 mouse(0, false);
             }
+            // Nothing of this may move anything, here or on the server.
             case 300 -> {
                 check(Equipment.weapon(mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElseThrow()).is(Traque.TIDE_GREATSWORD),
                         "knows the weapon of the other player");
+                press(GLFW.GLFW_KEY_5);
+                press(GLFW.GLFW_KEY_F);
+                press(GLFW.GLFW_KEY_Q);
+                call(MouseHandler.class, mc.mouseHandler, "onScroll", new Class<?>[] {long.class, double.class, double.class}, mc.getWindow().getWindow(), 0.0, -1.0);
             }
+            case 303 -> check(isHotbarUntouched(mc), "locked hotbar");
+            // As if another mod did it.
+            case 304 -> mc.player.getInventory().selected = 6;
+            case 318 -> check(isHotbarUntouched(mc), "the server gives the slot back");
             // Three right clicks, the last two a little too early.
             case 330, 339, 350 -> mouse(1, true);
             case 332, 341, 352 -> mouse(1, false);
@@ -238,6 +248,11 @@ final class ProbeClient {
             case 1051 -> check(isBlowRight(), "the details of its blow: " + BLOWS);
             default -> {}
         }
+    }
+
+    private static boolean isHotbarUntouched(Minecraft mc) {
+        var inventory = mc.player.getInventory();
+        return inventory.selected == 0 && inventory.getItem(0).isEmpty() && inventory.offhand.getFirst().is(Items.TORCH);
     }
 
     /** The other player is in creative mode: its weapon goes in and out of the slot, and ends in it. */

@@ -106,6 +106,9 @@ final class ProbeServer {
         if (dummy != null && dummy.program() == SparringProgram.CYCLE && dummy.move() == SparringMove.CRUSH) {
             dummy.setProgram(SparringProgram.HEAVY);
         }
+        if (Equipment.isHotbarLocked(player) && player.getInventory().selected != 0) {
+            check(false, "selected slot " + player.getInventory().selected);
+        }
         kicked |= state.stance() == Stance.KICKING;
         // The guard after the kick starts anew, so wait for the one after it.
         lowered |= kicked && state.stance() == Stance.DRAWN;

@@ -7,6 +7,7 @@ import dev.traque.damage.Weapons;
 import dev.traque.net.WeaponChanged;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -43,6 +44,8 @@ public final class Equipment extends SimpleContainer {
     /** The weapon after the last change that was noticed. */
     private ItemStack known = ItemStack.EMPTY;
     private boolean filled;
+    /** The hotbar slot that stays selected while the weapon is out. */
+    private int heldSlot;
 
     public Equipment(IAttachmentHolder owner) {
         super(NAMES.size());
@@ -106,6 +109,26 @@ public final class Equipment extends SimpleContainer {
         if (!weapon(target).isEmpty()) {
             PacketDistributor.sendToPlayer(watcher, message(target));
         }
+    }
+
+    // Hotbar
+
+    /** The weapon has just been taken out. */
+    public static void lockHotbar(ServerPlayer player) {
+        of(player).heldSlot = player.getInventory().selected;
+    }
+
+    /** Undoes what a command or another mod did to the selected slot. */
+    public static void keepHotbarLocked(ServerPlayer player) {
+        int slot = of(player).heldSlot;
+        if (player.getInventory().selected != slot && isHotbarLocked(player)) {
+            player.getInventory().selected = slot;
+            sendSelectedSlot(player);
+        }
+    }
+
+    public static void sendSelectedSlot(ServerPlayer player) {
+        player.connection.send(new ClientboundSetCarriedItemPacket(player.getInventory().selected));
     }
 
     // Equipping

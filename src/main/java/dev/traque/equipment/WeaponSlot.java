@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import dev.traque.Traque;
 import dev.traque.damage.Weapons;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
@@ -35,6 +36,12 @@ public final class WeaponSlot extends Slot {
     @Override
     public boolean mayPlace(ItemStack stack) {
         return Weapons.isGreatsword(stack);
+    }
+
+    /** Not while it is out: that would be a way around the time it takes to sheathe. */
+    @Override
+    public boolean mayPickup(Player player) {
+        return !Equipment.isHotbarLocked(player);
     }
 
     @Override
