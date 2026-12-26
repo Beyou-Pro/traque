@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.traque.combat.rules.Attacks.Blade;
+import dev.traque.damage.rules.Damage;
+import dev.traque.damage.rules.HitZones;
+import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.WeaponStats;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -43,11 +47,12 @@ class AttacksTest {
             CombatState state = state(stance, tick, 0, 0);
             assertNull(Attacks.move(state));
             assertFalse(Attacks.isHitting(state));
-            assertEquals(0, Attacks.damage(state));
+            assertNull(Attacks.blow(state, PhysicalType.SEVERING));
             assertEquals(0, Attacks.advance(state));
         }
     }
 
+    /** With an ordinary weapon on an ordinary body. */
     @ParameterizedTest
     @CsvSource({
         "CLEAVING, 0, 0, 10", "CLEAVING, 0, 1, 16", "CLEAVING, 0, 2, 24", "CLEAVING, 0, 3, 36",
@@ -56,7 +61,9 @@ class AttacksTest {
         "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5", "LEAPING, 0, 0, 15", "RISING, 0, 0, 12", "KICKING, 0, 0, 2",
     })
     void damageTable(Stance attack, int combo, int charge, float damage) {
-        assertEquals(damage, Attacks.damage(state(attack, 6, charge, combo)));
+        var weapon = new WeaponStats(100, PhysicalType.SEVERING);
+        var blow = Attacks.blow(state(attack, 6, charge, combo), weapon.type());
+        assertEquals(damage, Damage.of(weapon, blow, HitZones.DEFAULT).total());
     }
 
     @ParameterizedTest
@@ -169,5 +176,20 @@ class AttacksTest {
 
     private static double distance(double x, double y, double z, double toX, double toY, double toZ) {
         return Math.sqrt(Math.pow(toX - x, 2) + Math.pow(toY - y, 2) + Math.pow(toZ - z, 2));
+    }
+
+    /** The shoulder and the foot crush, whatever the blade is made for. */
+    @Test
+    void onlyTheBladeHasItsType() {
+        for (PhysicalType blade : PhysicalType.values()) {
+            for (Stance stance : new Stance[] {Stance.CLEAVING, Stance.SWEEPING, Stance.LEAPING, Stance.RISING}) {
+                var blow = Attacks.blow(state(stance, 6, 1, 0), blade);
+                assertEquals(blade, blow.type());
+            }
+            for (Stance stance : new Stance[] {Stance.TACKLING, Stance.KICKING}) {
+                var blow = Attacks.blow(state(stance, 6, 0, 0), blade);
+                assertEquals(PhysicalType.CRUSHING, blow.type());
+            }
+        }
     }
 }

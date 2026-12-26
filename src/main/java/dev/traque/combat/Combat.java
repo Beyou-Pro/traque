@@ -5,6 +5,7 @@ import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
+import dev.traque.damage.Weapons;
 import dev.traque.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,7 +34,7 @@ public final class Combat {
     }
 
     public static boolean canFight(Player player) {
-        return player.isAlive() && !player.isSpectator() && player.getMainHandItem().is(Traque.HUNTERS_GREATSWORD);
+        return player.isAlive() && !player.isSpectator() && Weapons.isGreatsword(player.getMainHandItem());
     }
 
     /** Nothing can change by itself in this state, so there is nothing to tick. */

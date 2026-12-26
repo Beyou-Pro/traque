@@ -28,9 +28,9 @@
 
 ## Body parts
 
-- Sparring dummy: HEAD (x1.5), BODY (x1), two ARMs (x0.6). They follow the pose roughly: raised arms are hit where they are.
+- Sparring dummy: HEAD, BODY, two ARMs, with the zones of `damage-contract.md`. They follow the pose roughly: raised arms are hit where they are.
 - One swing hurts the creature once, on the part the blade meets first. At the same moment, the weakest part (highest
-  multiplier) wins.
+  zone for that blow) wins.
 - Damage numbers: orange and slightly bigger on a weak part, grey and smaller on a hard one, as today otherwise.
 - The training dummy has no parts.
 

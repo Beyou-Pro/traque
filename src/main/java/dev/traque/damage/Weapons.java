@@ -1,0 +1,57 @@
+package dev.traque.damage;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.traque.Traque;
+import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.WeaponStats;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
+
+/** What an item is worth as a weapon. */
+public final class Weapons {
+    public static final TagKey<Item> GREATSWORDS = TagKey.create(Registries.ITEM, Traque.id("greatswords"));
+    /** For a weapon that says nothing about itself. */
+    public static final WeaponStats ORDINARY = new WeaponStats(100, PhysicalType.SEVERING);
+
+    private static final Codec<Float> STRENGTH = Codec.FLOAT.validate(value -> Float.isFinite(value) && value >= 0
+            ? DataResult.success(value) : DataResult.error(() -> "Must be a number, 0 or more: " + value));
+    static final Codec<WeaponStats> CODEC = RecordCodecBuilder.create(fields -> fields.group(
+            STRENGTH.fieldOf("raw").forGetter(WeaponStats::raw),
+            Names.codec(PhysicalType.values()).optionalFieldOf("type", PhysicalType.SEVERING).forGetter(WeaponStats::type)).apply(fields, WeaponStats::new));
+
+    static final StreamCodec<ByteBuf, WeaponStats> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.FLOAT, WeaponStats::raw,
+            Names.streamCodec(PhysicalType.values()), WeaponStats::type,
+            WeaponStats::new);
+
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Traque.ID);
+    public static final Supplier<DataComponentType<WeaponStats>> STATS = COMPONENTS.registerComponentType("weapon_stats",
+            type -> type.persistent(CODEC).networkSynchronized(STREAM_CODEC));
+
+    private Weapons() {}
+
+    public static void register(IEventBus modBus) {
+        COMPONENTS.register(modBus);
+    }
+
+    public static WeaponStats stats(ItemStack stack) {
+        return stack.getOrDefault(STATS.get(), ORDINARY);
+    }
+
+    public static boolean isGreatsword(ItemStack stack) {
+        return stack.is(GREATSWORDS);
+    }
+}

@@ -3,6 +3,9 @@ package dev.traque;
 import com.mojang.logging.LogUtils;
 import dev.traque.combat.Swing;
 import dev.traque.combat.rules.CombatState;
+import dev.traque.damage.Weapons;
+import dev.traque.damage.Zones;
+import dev.traque.damage.rules.WeaponStats;
 import dev.traque.dummy.TrainingDummies;
 import dev.traque.net.TraqueNetwork;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +21,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.Logger;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 @Mod(Traque.ID)
@@ -29,8 +33,8 @@ public final class Traque {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
 
-    public static final DeferredItem<Item> HUNTERS_GREATSWORD =
-            ITEMS.registerSimpleItem("hunters_greatsword", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY);
+    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD);
 
     /** Not saved, so leaving the game always puts the weapon away. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =
@@ -45,16 +49,22 @@ public final class Traque {
             ATTACHMENTS.register("swing", () -> AttachmentType.builder(() -> new Swing(0)).build());
 
     public Traque(IEventBus modBus) {
+        Weapons.register(modBus);
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
         TrainingDummies.register(modBus);
         modBus.addListener(TraqueNetwork::register);
+        modBus.addListener(Zones::register);
         modBus.addListener(Traque::fillCreativeTabs);
+    }
+
+    private static DeferredItem<Item> greatsword(String name, WeaponStats stats) {
+        return ITEMS.registerItem(name, properties -> new Item(properties.stacksTo(1).component(Weapons.STATS, stats)));
     }
 
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(HUNTERS_GREATSWORD);
+            GREATSWORDS.forEach(event::accept);
         }
     }
 

@@ -1,6 +1,10 @@
 package dev.traque.dummy;
 
 import dev.traque.beast.rules.BodyPart;
+import dev.traque.damage.Names;
+import dev.traque.damage.Strike;
+import dev.traque.damage.Zones;
+import dev.traque.damage.rules.PhysicalType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,10 +70,21 @@ public class TrainingDummy extends LivingEntity {
             return;
         }
         series.add(damage, tickCount);
+        DamageShown shown = shown(hit.getSource(), damage);
         if (hit.getSource().getEntity() instanceof ServerPlayer player) {
             lastAttacker = player.getUUID();
+            player.displayClientMessage(describe(shown), true);
         }
-        PacketDistributor.sendToPlayersTrackingEntity(this, new DamageShown(getId(), damage, struck()));
+        PacketDistributor.sendToPlayersTrackingEntity(this, shown);
+    }
+
+    private DamageShown shown(DamageSource source, float dealt) {
+        PhysicalType type = source instanceof Strike strike ? strike.type : Zones.type(source);
+        return new DamageShown(getId(), struck(), type, Zones.of(this, struck()).of(type), dealt);
+    }
+
+    private static Component describe(DamageShown shown) {
+        return Component.translatable("message.traque.blow", Names.text(shown.part()), HitSeries.format(shown.damage()), Names.text(shown.physicalType()));
     }
 
     /** The part being hurt right now. This dummy is all of a piece. */

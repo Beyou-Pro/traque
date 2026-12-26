@@ -1,6 +1,6 @@
 package dev.traque.client.dummy;
 
-import dev.traque.beast.rules.BodyPart;
+import dev.traque.damage.rules.HitZones;
 import dev.traque.dummy.DamageShown;
 import dev.traque.dummy.HitSeries;
 import net.minecraft.client.Minecraft;
@@ -8,6 +8,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -15,13 +16,18 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.util.ArrayDeque;
 
-/** Damage written in the air above a dummy. Each number rises and fades, the oldest ones leave first. */
+/**
+ * Damage written in the air above a dummy. Each number rises and fades, the oldest ones leave first. A new one pushes
+ * those it would cover upwards.
+ */
 public final class DamageNumbers {
     private static final int MAX = 32;
     private static final int LIFE_TICKS = 25, FADE_TICKS = 10;
     private static final float RISE_PER_TICK = 0.04f;
+    /** Height of a line of text, in pixels of the font, with a little air. */
+    private static final float LINE = 11;
 
-    /** The part that was hit is read from the look of the number. */
+    /** Read from the zone that was hit. */
     private enum Look {
         NORMAL(0.035f, 0xFFE08A, 0x3A2412), WEAK(0.046f, 0xFF8A1F, 0x4A1404), HARD(0.027f, 0xB4B8BE, 0x2A2C30);
 
@@ -34,21 +40,38 @@ public final class DamageNumbers {
             this.outline = outline;
         }
 
-        static Look of(BodyPart part) {
-            return part.isWeak() ? WEAK : part.isHard() ? HARD : NORMAL;
+        static Look of(float zone) {
+            return zone >= HitZones.WEAK_FROM ? WEAK : zone < HitZones.HARD_BELOW ? HARD : NORMAL;
         }
     }
 
     private static final class Number {
-        final FormattedCharSequence text;
+        final int dummyId;
         final Vec3 from;
-        final Look look;
+        final FormattedCharSequence text;
+        final int color, outline;
+        final float scale;
+        /** Blocks above its natural place, to leave room for the next ones. */
+        float push, pushBefore;
         int age;
 
-        Number(FormattedCharSequence text, Vec3 from, Look look) {
-            this.text = text;
+        Number(DamageShown message, Vec3 from) {
+            Look look = Look.of(message.zone());
+            dummyId = message.dummyId();
             this.from = from;
-            this.look = look;
+            text = Component.literal(HitSeries.format(message.damage())).getVisualOrderText();
+            color = look.color;
+            outline = look.outline;
+            scale = look.scale;
+        }
+
+        float height() {
+            return scale * LINE;
+        }
+
+        void tick() {
+            age++;
+            pushBefore = push;
         }
     }
 
@@ -67,11 +90,23 @@ public final class DamageNumbers {
         if (NUMBERS.size() >= MAX) {
             NUMBERS.removeFirst();
         }
-        var random = level.random;
-        NUMBERS.addLast(new Number(Component.literal(HitSeries.format(message.damage())).getVisualOrderText(), dummy.position().add(
-                (random.nextDouble() - 0.5) * 0.8, dummy.getBbHeight() + 0.2, (random.nextDouble() - 0.5) * 0.8),
-                Look.of(message.part())));
+        Number added = new Number(message, dummy.position().add(0, dummy.getBbHeight() + 0.4, 0));
+        makeRoom(added);
+        NUMBERS.addLast(added);
         shownIn = level;
+    }
+
+    /** From the newest number to the oldest one, each stays above the one that came after it. */
+    private static void makeRoom(Number added) {
+        float free = added.height() / 2;
+        for (var numbers = NUMBERS.descendingIterator(); numbers.hasNext(); ) {
+            Number number = numbers.next();
+            if (number.dummyId == added.dummyId) {
+                float half = number.height() / 2;
+                number.push = Math.max(number.push, free + half - number.age * RISE_PER_TICK);
+                free = number.age * RISE_PER_TICK + number.push + half;
+            }
+        }
     }
 
     static void onTick(ClientTickEvent.Post event) {
@@ -83,7 +118,7 @@ public final class DamageNumbers {
             NUMBERS.clear();
             shownIn = null;
         } else if (!mc.isPaused()) {
-            NUMBERS.forEach(number -> number.age++);
+            NUMBERS.forEach(Number::tick);
             // They all live as long, so the oldest are always first.
             while (!NUMBERS.isEmpty() && NUMBERS.getFirst().age >= LIFE_TICKS) {
                 NUMBERS.removeFirst();
@@ -109,11 +144,11 @@ public final class DamageNumbers {
             }
             Vec3 at = number.from.subtract(camera.getPosition());
             pose.pushPose();
-            pose.translate(at.x, at.y + age * RISE_PER_TICK, at.z);
+            pose.translate(at.x, at.y + age * RISE_PER_TICK + Mth.lerp(partialTick, number.pushBefore, number.push), at.z);
             pose.mulPose(camera.rotation());
-            pose.scale(number.look.scale, -number.look.scale, number.look.scale);
-            mc.font.drawInBatch8xOutline(number.text, -mc.font.width(number.text) / 2f, 0, alpha << 24 | number.look.color,
-                    alpha << 24 | number.look.outline, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
+            pose.scale(number.scale, -number.scale, number.scale);
+            mc.font.drawInBatch8xOutline(number.text, -mc.font.width(number.text) / 2f, -4, alpha << 24 | number.color,
+                    alpha << 24 | number.outline, pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
         }
         buffers.endBatch();

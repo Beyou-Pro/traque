@@ -104,12 +104,4 @@ class BeastMoveTest {
                 Stream.of(SparringProgram.values()).map(SparringProgram::next).toList());
         assertTrue(SparringProgram.IDLE.moves().isEmpty());
     }
-
-    @ParameterizedTest
-    @CsvSource({"HEAD, 1.5, true, false", "BODY, 1, false, false", "ARM, 0.6, false, true"})
-    void partsAreWeakOrHard(BodyPart part, float multiplier, boolean weak, boolean hard) {
-        assertEquals(multiplier, part.multiplier());
-        assertEquals(weak, part.isWeak());
-        assertEquals(hard, part.isHard());
-    }
 }

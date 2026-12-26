@@ -1,6 +1,9 @@
 package dev.traque.combat.rules;
 
-/** Timings, damage and blade path of the attacks. Pure Java, like {@link CombatRules}. */
+import dev.traque.damage.rules.Blow;
+import dev.traque.damage.rules.PhysicalType;
+
+/** Timings, strength and blade path of the attacks. Pure Java, like {@link CombatRules}. */
 public final class Attacks {
     public static final int CHARGE_LEVEL_TICKS = 12;
     public static final int MAX_CHARGE = 3;
@@ -20,9 +23,9 @@ public final class Attacks {
     private static final Move RISE = new Move(24, 6, 10, 15);
     private static final Move KICK = new Move(14, 4, 6, 9);
 
-    private static final float[][] CLEAVE_DAMAGE = {{10, 16, 24, 36}, {12, 20, 30, 44}, {18, 32, 50, 75}};
-
-    private static final float[] RISE_DAMAGE = {12, 19, 28, 42};
+    /** Percent of the raw strength of the weapon, by charge level. */
+    private static final int[][] CLEAVE_MOTION = {{20, 32, 48, 72}, {24, 40, 60, 88}, {36, 64, 100, 150}};
+    private static final int[] RISE_MOTION = {24, 38, 56, 84};
 
     // Distances from the body, along the blade. The tip is where the visible blade ends.
     private static final double HILT = 0.6, TIP = 2.6;
@@ -65,16 +68,20 @@ public final class Attacks {
         return move != null && state.ticks() >= move.hitsFrom() && state.ticks() <= move.hitsTo();
     }
 
-    /** Damage of the current attack, 0 outside an attack. */
-    public static float damage(CombatState state) {
+    /**
+     * What the current attack does, or null outside an attack.
+     *
+     * @param blade how the blade of the weapon hurts
+     */
+    public static Blow blow(CombatState state, PhysicalType blade) {
         return switch (state.stance()) {
-            case CLEAVING -> CLEAVE_DAMAGE[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)];
-            case SWEEPING -> 7;
-            case TACKLING -> 5;
-            case LEAPING -> 15;
-            case RISING -> RISE_DAMAGE[Math.clamp(state.charge(), 0, MAX_CHARGE)];
-            case KICKING -> 2;
-            default -> 0;
+            case CLEAVING -> new Blow(blade, CLEAVE_MOTION[Math.clamp(state.combo(), 0, LAST_COMBO)][Math.clamp(state.charge(), 0, MAX_CHARGE)] / 100f);
+            case SWEEPING -> new Blow(blade, 14 / 100f);
+            case LEAPING -> new Blow(blade, 30 / 100f);
+            case RISING -> new Blow(blade, RISE_MOTION[Math.clamp(state.charge(), 0, MAX_CHARGE)] / 100f);
+            case TACKLING -> new Blow(PhysicalType.CRUSHING, 0.1f);
+            case KICKING -> new Blow(PhysicalType.CRUSHING, 0.04f);
+            default -> null;
         };
     }
 

@@ -8,6 +8,11 @@ import dev.traque.combat.rules.CombatAction;
 import dev.traque.combat.rules.CombatRules;
 import dev.traque.combat.rules.CombatState;
 import dev.traque.combat.rules.Stance;
+import dev.traque.damage.Strike;
+import dev.traque.damage.Weapons;
+import dev.traque.damage.rules.Blow;
+import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.WeaponStats;
 import dev.traque.net.AttackAnswer;
 import dev.traque.net.AttackRequest;
 import dev.traque.net.Impact;
@@ -141,6 +146,8 @@ public final class Swings {
         for (int i = 2; i < path.length; i += 2) {
             reach = reach.minmax(new AABB(path[i], path[i + 1]));
         }
+        WeaponStats weapon = Weapons.stats(player.getMainHandItem());
+        Blow blow = Attacks.blow(state, weapon.type());
         boolean impact = false;
         Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
         List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
@@ -149,13 +156,13 @@ public final class Swings {
             if (swing.touched().contains(whole.getId())) {
                 continue;
             }
-            Entity target = found == whole ? found : firstPart(player, around, whole, path, chest);
+            Entity target = found == whole ? found : firstPart(player, around, whole, blow.type(), path, chest);
             if (target == null || found == whole && !isReached(player, target, path, chest)) {
                 continue;
             }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
             swing.touched().add(whole.getId());
-            if (hurt(player, target, whole, swing.yaw(), state)) {
+            if (hurt(player, target, whole, swing.yaw(), state, Strike.of(player, weapon, blow, target))) {
                 SwingEffects.impact(player, contact, state);
                 impact = true;
             }
@@ -170,8 +177,8 @@ public final class Swings {
                 && !isWallBetween(player, chest, nearest(target.getBoundingBox(), chest));
     }
 
-    /** The part of this creature that the blade meets first, the weakest one at the same moment, or null. */
-    private static Entity firstPart(ServerPlayer player, List<Entity> around, Entity whole, Vec3[] path, Vec3 chest) {
+    /** The part of this creature that the blade meets first, the weakest one for this blow at the same moment, or null. */
+    private static Entity firstPart(ServerPlayer player, List<Entity> around, Entity whole, PhysicalType type, Vec3[] path, Vec3 chest) {
         Entity first = null;
         int soonest = path.length;
         for (Entity part : around) {
@@ -179,17 +186,13 @@ public final class Swings {
                 continue;
             }
             int met = meets(path, part.getBoundingBox());
-            if ((met < soonest || met == soonest && first != null && multiplier(part) > multiplier(first))
+            if ((met < soonest || met == soonest && first != null && Strike.zones(part).of(type) > Strike.zones(first).of(type))
                     && isReached(player, part, path, chest)) {
                 first = part;
                 soonest = met;
             }
         }
         return first;
-    }
-
-    private static float multiplier(Entity part) {
-        return part instanceof CreaturePart<?> ours ? ours.kind().multiplier() : 1;
     }
 
     /** Hilt and tip of the blade, in pairs, close enough together that nothing fits in between. */
@@ -254,11 +257,11 @@ public final class Swings {
         return !own && !player.isAlliedTo(whole);
     }
 
-    private static boolean hurt(ServerPlayer player, Entity target, Entity whole, float yaw, CombatState state) {
+    private static boolean hurt(ServerPlayer player, Entity target, Entity whole, float yaw, CombatState state, Strike strike) {
         // Each target is reached once per swing, so what is left here comes from an earlier blow.
         target.invulnerableTime = 0;
         whole.invulnerableTime = 0;
-        if (!target.hurt(player.damageSources().playerAttack(player), Attacks.damage(state))) {
+        if (!target.hurt(strike, strike.damage.total())) {
             return false;
         }
         player.setLastHurtMob(whole);

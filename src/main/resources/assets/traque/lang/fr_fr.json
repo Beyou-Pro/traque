@@ -1,4 +1,7 @@
 {
+  "body_part.traque.arm": "Bras",
+  "body_part.traque.body": "Corps",
+  "body_part.traque.head": "Tête",
   "entity.traque.sparring_dummy": "Mannequin de combat",
   "entity.traque.training_dummy": "Mannequin d'entraînement",
   "item.traque.hunters_greatsword": "Grande épée du chasseur",
@@ -8,10 +11,15 @@
   "key.traque.guard": "Garde",
   "key.traque.roll": "Roulade",
   "key.traque.sheathe": "Rengainer",
+  "message.traque.blow": "%s : %s %s",
   "message.traque.sparring_program": "Mannequin : %s",
   "message.traque.training_summary": "Dégâts : %s   Coups : %s   Par seconde : %s",
+  "physical_type.traque.crushing": "contondant",
+  "physical_type.traque.piercing": "perforant",
+  "physical_type.traque.severing": "tranchant",
   "program.traque.cycle": "Cycle complet",
   "program.traque.heavy": "Attaque lourde",
   "program.traque.idle": "Au repos",
-  "program.traque.normal": "Attaques normales"
+  "program.traque.normal": "Attaques normales",
+  "tooltip.traque.raw": "Puissance : %s, %s"
 }

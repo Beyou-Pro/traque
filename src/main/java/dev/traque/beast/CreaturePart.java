@@ -1,6 +1,9 @@
 package dev.traque.beast;
 
 import dev.traque.beast.rules.BodyPart;
+import dev.traque.damage.Strike;
+import dev.traque.damage.Zones;
+import dev.traque.damage.rules.HitZones;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +21,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 /** A part of a creature that can be aimed at. The creature moves it, and decides what a hit does. */
 public final class CreaturePart<T extends LivingEntity & CreaturePart.Owner> extends PartEntity<T> {
     public interface Owner {
+        /** @param amount what this part lets through */
         boolean hurt(BodyPart part, DamageSource source, float amount);
     }
 
@@ -37,7 +41,9 @@ public final class CreaturePart<T extends LivingEntity & CreaturePart.Owner> ext
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return getParent().hurt(kind, source, amount);
+        // Our own attacks have already counted the zone.
+        return getParent().hurt(kind, source, source instanceof Strike ? amount
+                : amount * Zones.of(getParent(), kind).of(Zones.type(source)) / HitZones.ORDINARY);
     }
 
     @Override

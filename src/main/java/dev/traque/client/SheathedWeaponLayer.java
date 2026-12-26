@@ -3,6 +3,7 @@ package dev.traque.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.traque.Traque;
+import dev.traque.damage.Weapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -27,8 +29,8 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import org.joml.Quaternionf;
 
+import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /** Shows the weapon across the back while it is sheathed. The item model hides it from the hands meanwhile. */
 public final class SheathedWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -38,29 +40,31 @@ public final class SheathedWeaponLayer extends RenderLayer<AbstractClientPlayer,
     private static final float MODEL_CENTRE = (8 - 2.2F) / 16;
     private static final float ARMOUR_GAP = 1F / 16, ELYTRA_GAP = 4F / 16;
 
-    private final Item weapon;
     private final Predicate<AbstractClientPlayer> isSheathed;
 
     private SheathedWeaponLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
-                                Item weapon, Predicate<AbstractClientPlayer> isSheathed) {
+                                Predicate<AbstractClientPlayer> isSheathed) {
         super(parent);
-        this.weapon = weapon;
         this.isSheathed = isSheathed;
     }
 
-    /** Call once from the client mod constructor. */
-    public static void install(IEventBus modBus, Supplier<? extends Item> weapon, Predicate<AbstractClientPlayer> isSheathed) {
+    /**
+     * Call once from the client mod constructor.
+     *
+     * @param weapons ours, whose models know how to leave the hands
+     */
+    public static void install(IEventBus modBus, Predicate<AbstractClientPlayer> isSheathed, List<? extends ItemLike> weapons) {
         modBus.addListener((EntityRenderersEvent.AddLayers event) -> {
             for (var skin : event.getSkins()) {
                 if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
-                    renderer.addLayer(new SheathedWeaponLayer(renderer, weapon.get(), isSheathed));
+                    renderer.addLayer(new SheathedWeaponLayer(renderer, isSheathed));
                 }
             }
         });
-        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() ->
-                ItemProperties.register(weapon.get(), Traque.id("on_back"), (stack, level, holder, seed) ->
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> weapons.forEach(weapon ->
+                ItemProperties.register(weapon.asItem(), Traque.id("on_back"), (stack, level, holder, seed) ->
                         holder instanceof AbstractClientPlayer player && player.getMainHandItem() == stack
-                                && isSheathed.test(player) ? 1 : 0)));
+                                && isSheathed.test(player) ? 1 : 0))));
         modBus.addListener((RegisterClientExtensionsEvent event) -> event.registerItem(new IClientItemExtensions() {
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
@@ -68,14 +72,14 @@ public final class SheathedWeaponLayer extends RenderLayer<AbstractClientPlayer,
                 return hand == InteractionHand.MAIN_HAND && holder instanceof AbstractClientPlayer player
                         && isSheathed.test(player) ? HumanoidModel.ArmPose.EMPTY : null;
             }
-        }, weapon.get()));
+        }, weapons.stream().map(ItemLike::asItem).toArray(Item[]::new)));
     }
 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
                        float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
         ItemStack stack = player.getMainHandItem();
-        if (!stack.is(weapon) || player.isInvisible() || !isSheathed.test(player)) {
+        if (!Weapons.isGreatsword(stack) || player.isInvisible() || !isSheathed.test(player)) {
             return;
         }
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);

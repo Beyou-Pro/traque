@@ -1,4 +1,7 @@
 {
+  "body_part.traque.arm": "Arm",
+  "body_part.traque.body": "Body",
+  "body_part.traque.head": "Head",
   "entity.traque.sparring_dummy": "Sparring Dummy",
   "entity.traque.training_dummy": "Training Dummy",
   "item.traque.hunters_greatsword": "Hunter's Greatsword",
@@ -8,10 +11,15 @@
   "key.traque.guard": "Guard",
   "key.traque.roll": "Roll",
   "key.traque.sheathe": "Sheathe",
+  "message.traque.blow": "%s: %s %s",
   "message.traque.sparring_program": "Dummy: %s",
   "message.traque.training_summary": "Damage: %s   Hits: %s   Per second: %s",
+  "physical_type.traque.crushing": "crushing",
+  "physical_type.traque.piercing": "piercing",
+  "physical_type.traque.severing": "severing",
   "program.traque.cycle": "Full cycle",
   "program.traque.heavy": "Heavy attack",
   "program.traque.idle": "Idle",
-  "program.traque.normal": "Normal attacks"
+  "program.traque.normal": "Normal attacks",
+  "tooltip.traque.raw": "Raw: %s, %s"
 }

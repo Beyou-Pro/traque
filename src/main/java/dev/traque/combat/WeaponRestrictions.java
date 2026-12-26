@@ -2,6 +2,7 @@ package dev.traque.combat;
 
 import dev.traque.Traque;
 import dev.traque.combat.rules.CombatRules;
+import dev.traque.damage.Weapons;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,7 +17,7 @@ final class WeaponRestrictions {
 
     /** Doors and chests stay usable with the weapon itself or an empty hand. */
     private static boolean forbids(Player player, ItemStack used) {
-        return Knockdowns.isDown(player) || handsBusy(player) && !used.isEmpty() && !used.is(Traque.HUNTERS_GREATSWORD);
+        return Knockdowns.isDown(player) || handsBusy(player) && !used.isEmpty() && !Weapons.isGreatsword(used);
     }
 
     private static boolean handsBusy(Player player) {

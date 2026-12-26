@@ -7,6 +7,7 @@ import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import dev.traque.Traque;
 import dev.traque.combat.rules.CombatState;
+import dev.traque.damage.Weapons;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 
@@ -82,7 +83,7 @@ public final class PlayerAnimations {
     private static void fall(AbstractClientPlayer player, CombatState state) {
         var layer = combatLayer(player);
         if (layer != null) {
-            boolean onBack = player.getMainHandItem().is(Traque.HUNTERS_GREATSWORD);
+            boolean onBack = Weapons.isGreatsword(player.getMainHandItem());
             var animation = state.armed() ? DOWNED_ARMED : onBack ? DOWNED_ON_BACK : DOWNED;
             if (state.ticks() == 0) {
                 layer.fadeTo(animation, 2, false);

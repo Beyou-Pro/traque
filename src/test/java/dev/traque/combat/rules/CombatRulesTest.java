@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import dev.traque.damage.rules.PhysicalType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
@@ -143,7 +144,7 @@ class CombatRulesTest {
         assertEquals(0, CombatRules.speedMultiplier(coiling));
         CombatState upswing = CombatRules.tryStart(coiling, RELEASE);
         assertEquals(new CombatState(Stance.RISING, 0, 100, true, charge, 0, 0), upswing);
-        assertEquals(damage, Attacks.damage(upswing));
+        assertEquals(damage, Attacks.blow(upswing, PhysicalType.SEVERING).motion() * 50, 1e-4);
     }
 
     @Test

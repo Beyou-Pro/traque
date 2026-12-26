@@ -345,12 +345,9 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
 
     @Override
     public boolean hurt(BodyPart part, DamageSource source, float amount) {
-        if (!(source.getEntity() instanceof Player)) {
-            return hurt(source, amount);
-        }
         struck = part;
         try {
-            return hurt(source, amount * part.multiplier());
+            return hurt(source, amount);
         } finally {
             struck = BodyPart.BODY;
         }

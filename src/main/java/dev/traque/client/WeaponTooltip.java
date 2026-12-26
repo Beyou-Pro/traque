@@ -1,0 +1,30 @@
+package dev.traque.client;
+
+import dev.traque.Traque;
+import dev.traque.damage.Names;
+import dev.traque.damage.Weapons;
+import dev.traque.dummy.HitSeries;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+/** What a weapon is worth, right under its name. */
+@EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
+final class WeaponTooltip {
+    private WeaponTooltip() {}
+
+    @SubscribeEvent
+    static void onTooltip(ItemTooltipEvent event) {
+        if (!Weapons.isGreatsword(event.getItemStack())) {
+            return;
+        }
+        var stats = Weapons.stats(event.getItemStack());
+        var lines = event.getToolTip();
+        int at = Math.min(1, lines.size());
+        lines.add(at, Component.translatable("tooltip.traque.raw", HitSeries.format(stats.raw()), Names.text(stats.type()))
+                .withStyle(ChatFormatting.GRAY));
+    }
+}

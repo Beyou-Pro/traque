@@ -1,0 +1,74 @@
+package dev.traque.damage;
+
+import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import dev.traque.beast.rules.BodyPart;
+import dev.traque.damage.rules.PhysicalType;
+import dev.traque.damage.rules.WeaponStats;
+import io.netty.buffer.Unpooled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** What players and data packs may write. */
+class DataTest {
+    private static <T> DataResult<T> read(Codec<T> codec, String json) {
+        return codec.parse(JsonOps.INSTANCE, JsonParser.parseString(json.replace('\'', '"')));
+    }
+
+    @Test
+    void statsAreWrittenAndReadBack() {
+        var written = Weapons.CODEC.encodeStart(JsonOps.INSTANCE, new WeaponStats(90, PhysicalType.CRUSHING)).getOrThrow();
+        assertEquals(JsonParser.parseString("{\"raw\": 90, \"type\": \"crushing\"}").toString(),
+                written.toString().replace(".0", ""));
+        assertEquals(new WeaponStats(90, PhysicalType.CRUSHING), Weapons.CODEC.parse(JsonOps.INSTANCE, written).getOrThrow());
+        assertEquals(Weapons.ORDINARY, read(Weapons.CODEC, "{'raw': 100}").getOrThrow());
+        for (var stats : new WeaponStats[] {Weapons.ORDINARY, new WeaponStats(1.5f, PhysicalType.PIERCING)}) {
+            var buffer = Unpooled.buffer();
+            Weapons.STREAM_CODEC.encode(buffer, stats);
+            assertEquals(stats, Weapons.STREAM_CODEC.decode(buffer));
+            assertEquals(0, buffer.readableBytes());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{'raw': -1}", "{'raw': 1e60}", "{'raw': 'NaN'}", "{'raw': 90, 'type': 'magic'}"})
+    void wrongStatsAreRefused(String json) {
+        assertTrue(read(Weapons.CODEC, json).isError(), json);
+    }
+
+    @Test
+    void notANumberIsRefused() {
+        for (float wrong : new float[] {Float.NaN, Float.POSITIVE_INFINITY}) {
+            assertTrue(Weapons.CODEC.encodeStart(JsonOps.INSTANCE, new WeaponStats(wrong, PhysicalType.SEVERING)).isError());
+        }
+    }
+
+    @Test
+    void ourZonesAreRight() throws Exception {
+        try (var stream = DataTest.class.getResourceAsStream("/data/traque/data_maps/entity_type/hit_zones.json")) {
+            var values = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("values");
+            var sparring = Zones.CODEC.parse(JsonOps.INSTANCE, values.get("traque:sparring_dummy")).getOrThrow();
+            assertEquals(30, sparring.get(BodyPart.ARM).of(PhysicalType.CRUSHING));
+            assertEquals(sparring, Zones.CODEC.parse(JsonOps.INSTANCE, Zones.CODEC.encodeStart(JsonOps.INSTANCE, sparring).getOrThrow()).getOrThrow());
+            assertTrue(Zones.CODEC.parse(JsonOps.INSTANCE, values.get("traque:training_dummy")).isSuccess());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"{'tail': {'crushing': 5}} | tail", "{'head': {'steam': 5}} | steam", "{'head': {'crushing': 101}} | 101",
+            "{'body': {'severing': -1}} | -1", "{'body': {'severing': 'a lot'}} | a number"})
+    void wrongZonesAreRefusedClearly(String json, String named) {
+        var error = read(Zones.CODEC, json).error().orElseThrow();
+        assertTrue(error.message().toLowerCase().contains(named), error.message());
+    }
+}

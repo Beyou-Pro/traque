@@ -11,11 +11,13 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
+import java.util.List;
+
 @Mod(value = Traque.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Traque.ID, value = Dist.CLIENT)
 public final class TraqueClient {
     public TraqueClient(IEventBus modBus) {
-        SheathedWeaponLayer.install(modBus, Traque.HUNTERS_GREATSWORD, ClientCombat::isOnBack);
+        SheathedWeaponLayer.install(modBus, ClientCombat::isOnBack, List.of(Traque.HUNTERS_GREATSWORD));
         ChargeAura.install(modBus);
         DummyClient.install(modBus);
     }
