@@ -25,8 +25,8 @@ import java.util.Set;
  */
 public record ForgeWork(ForgeOutcome outcome, List<ItemStack> inventory, ItemStack target) {
     /** What makes an item what it is. A transformed item takes those of its new kind. */
-    private static final Set<DataComponentType<?>> NATURE = Set.of(Armour.PIECE.get(), Armour.REINFORCEMENT.get(), Weapons.STATS.get(),
-            Weapons.EDGE.get(), Weapons.HIDDEN_EDGE.get(), Weapons.GUARD.get());
+    private static final Set<DataComponentType<?>> NATURE = Set.of(Armour.PIECE.get(), Armour.RARITY.get(), Armour.REINFORCEMENT.get(),
+            Weapons.STATS.get(), Weapons.EDGE.get(), Weapons.HIDDEN_EDGE.get(), Weapons.GUARD.get());
 
     private static ForgeWork refused(ForgeOutcome why) {
         return new ForgeWork(why, List.of(), ItemStack.EMPTY);

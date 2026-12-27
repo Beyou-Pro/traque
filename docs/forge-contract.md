@@ -15,6 +15,8 @@ original; the way of working is inspired by the smithy of Monster Hunter Wilds.
 - Every recipe is listed, also those that cannot be made yet. Search by name; "craftable" only leaves those that can be made now.
 - The sheet: price with what is held and needed, what is missing in red, what the recipe requires, then everything the item is
   and gives. For an item that changes: which one, and what goes, comes and stays.
+- What has a rarity shows it in the list, the sheet and the pinned recipe: a frame of its colour and `R<n>`. An item that changes shows both rarities
+  when they differ. See [Rarity](armour-contract.md#rarity).
 - One recipe can be pinned: its materials stay in sight in every tab, and it is remembered with the player, also after death. One that a
   data pack took away is no longer pinned.
 - It fits in 320 x 240, so in every scale the game allows.
@@ -31,8 +33,8 @@ original; the way of working is inspired by the smithy of Monster Hunter Wilds.
 | Operation | Does |
 |---|---|
 | `craft` | takes the price, gives the result |
-| `transform` | takes the price and turns one item into another. It keeps its name, enchantments, jewels, reinforcement and other data, except what the recipe resets. Refused when a jewel in place would not fit |
-| `reinforce` | buys the next level of a piece, whole. Paid in points, with one kind of material. What is paid in excess stays on the piece for the next levels |
+| `transform` | takes the price and turns one item into another. It keeps its name, enchantments, jewels, reinforcement and other data, except what the recipe resets. What makes its kind, rarity included, is that of the result. Refused when a jewel in place would not fit |
+| `reinforce` | buys the next level of a piece, whole. The rarity stays. Paid in points, with one kind of material. What is paid in excess stays on the piece for the next levels |
 
 Jewels: one goes from the inventory into an empty socket that accepts it, or back. Taking one out needs room.
 

@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.18.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.19.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -50,7 +50,7 @@ src/main/java/dev/wyverncraft/
     rules/           le profil d'un coup, sans aucune classe Minecraft
   vitals/            vie maximum, vie rouge, repas, rations, potions
     rules/           leurs règles, sans aucune classe Minecraft
-  equipment/         nos emplacements de l'inventaire : arme, ceinture, talisman
+  equipment/         nos emplacements de l'inventaire : arme, ceinture, talisman; rareté
   beast/             les monstres, et les parties du corps des créatures
     rules/           attaques, pauses, tailles et parties des créatures, sans aucune classe Minecraft
     carving/         dépecer un corps, et donner le butin aux joueurs

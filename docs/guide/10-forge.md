@@ -41,7 +41,7 @@ Un fichier dans `data/wyverncraft/recipe/forge/`. `/reload` suffit pour l'essaye
 ```
 
 **Transformer** un objet en un autre, par exemple une branche d'arme. Il garde son nom, ses enchantements, ses joyaux et son renforcement ; `reset` dit
-ce qu'il perd. Si un joyau en place n'entre plus dans le nouvel objet, la Forge refuse.
+ce qu'il perd. Il prend la rareté de `result`. Si un joyau en place n'entre plus dans le nouvel objet, la Forge refuse.
 
 ```json
 {"type": "wyverncraft:forge", "category": "weapons", "operation": "transform",

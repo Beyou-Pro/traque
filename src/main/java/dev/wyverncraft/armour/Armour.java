@@ -13,6 +13,7 @@ import dev.wyverncraft.armour.rules.Skill;
 import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.Rarity;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -21,6 +22,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -58,6 +60,8 @@ public final class Armour {
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Wyverncraft.ID);
     /** Also on a weapon or a talisman, for its skills and its sockets. */
     public static final Supplier<DataComponentType<ArmourPiece>> PIECE = component("armour", ArmourData.PIECE, ArmourData.PIECE_STREAM);
+    /** From 1 to 12, on a weapon, a piece of armour or a talisman. Read it with {@link Rarity#of}. */
+    public static final Supplier<DataComponentType<Integer>> RARITY = component("rarity", Rarity.CODEC, ByteBufCodecs.VAR_INT);
     /** On an item that goes in a socket. */
     public static final Supplier<DataComponentType<Jewel>> JEWEL = component("jewel", ArmourData.JEWEL, ArmourData.JEWEL_STREAM);
     /** The jewels in place, each one under the number of its socket. Read it with {@link #jewels}. */

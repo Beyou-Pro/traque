@@ -45,7 +45,7 @@ final class ForgeSheet {
     /** @param click null for a line that only says something */
     record Line(ItemStack icon, List<FormattedCharSequence> text, int indent, int color, boolean chosen, Runnable click) {
         int height() {
-            return icon.isEmpty() ? LINE * text.size() : Math.max(16, 6 + LINE * text.size());
+            return icon.isEmpty() ? LINE * text.size() : Math.max(18, 6 + LINE * text.size());
         }
     }
 
@@ -321,7 +321,7 @@ final class ForgeSheet {
         return font.split(text, WIDTH - SCROLL_BAR - indent);
     }
 
-    /** Where it is worn and how rare it is, then what its tooltip says. */
+    /** Where it is worn, then what its tooltip says. */
     private void facts(ItemStack stack) {
         Player player = Minecraft.getInstance().player;
         nature(stack, player);
@@ -335,7 +335,6 @@ final class ForgeSheet {
         if (where != null) {
             text(Component.translatable("forge.wyverncraft.place", Component.translatable("forge.wyverncraft.place." + where)), Panel.FAINT);
         }
-        text(Component.translatable("forge.wyverncraft.rarity", Component.translatable("forge.wyverncraft.rarity." + Names.of(stack.getRarity()))), Panel.FAINT);
     }
 
     private void changes(String heading, String sign, List<Component> facts, Set<Component> kept, int color) {

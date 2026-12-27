@@ -42,6 +42,18 @@ Partout dans le code, `Armour.worn(joueur)` donne le total : `.defence()`, `.res
 `.value(SkillParameter.AFFINITY)`. `Skills.value(joueur, ...)` compte aussi les conditions vraies en ce moment. `Armour.worn` fonctionne sur le serveur et chez les clients qui voient ce joueur, et ne refait l'addition que si une
 pièce a changé.
 
+## La rareté
+
+Chaque arme, pièce d'armure et talisman porte un nombre de R1 à R12, le composant `wyverncraft:rarity`. Il indique le palier de fabrication, ne bloque rien et ne
+change aucune valeur. Le nombre se choisit dans `Wyverncraft.java`, sur la ligne de l'objet.
+
+- **[Rarity](../../src/main/java/dev/wyverncraft/equipment/Rarity.java) est le seul endroit qui connaît les couleurs.** Pour en changer une, c'est là, et tout suit.
+- [RarityFrame](../../src/main/java/dev/wyverncraft/client/RarityFrame.java) dessine le cadre et le petit « R3 » autour de l'icône, partout où Minecraft dessine un objet.
+- Renforcer garde la rareté. Transformer donne celle du résultat de la recette.
+- Les places actuelles sont provisoires : voir le tableau du [contrat](../armour-contract.md#rarity).
+
+Pour essayer une couleur : `/give @s wyverncraft:hunters_greatsword[wyverncraft:rarity=11]`.
+
 ## La formule
 
 ```
@@ -88,7 +100,7 @@ Quatre ensembles ont leurs propres formes : `edge_surveyor` (Arpenteur des lisi�
 - **Ce qui pend à la taille** (pans de manteau, tablier, sacoche) va dans un os `<pièce>_front_left`, `_front_right`, `_back_left` ou `_back_right`. `ArmourModel.follow` le pousse
   avec la jambe.
 - **Ce qui brille** dans le noir va dans `helmet_glow`.
-- Les valeurs, dans `Wyverncraft.trade`, valent pour les quatre ; seules les résistances changent, dans `TRADE_ARMOUR`.
+- Les valeurs, dans `Wyverncraft.trade`, valent pour les quatre ; seules la rareté et les résistances changent, dans `TRADE_ARMOUR`.
 
 Un cinquième : copier un fichier `armour_*.py`, l'ajouter à `SETS` dans [make_trade_armours.py](../../tools/make_trade_armours.py), ajouter une ligne à `TRADE_ARMOUR`, puis les étapes 2 à 6 ci-dessous.
 
@@ -106,7 +118,7 @@ Un cinquième : copier un fichier `armour_*.py`, l'ajouter à `SETS` dans [make_
 
 ## Ajouter un talisman ou un joyau
 
-Un talisman : une ligne `talisman(...)` dans `Wyverncraft.java`, et son nom dans `tags/item/talismans.json`. Un joyau : le nom du talent dans la bonne liste de
+Un talisman : une ligne `talisman(...)`, avec sa rareté, dans `Wyverncraft.java`, et son nom dans `tags/item/talismans.json`. Un joyau : le nom du talent dans la bonne liste de
 [Jewels](../../src/main/java/dev/wyverncraft/Jewels.java). Puis les étapes 3 à 6. L'icône vient de [make_jewels.py](../../tools/make_jewels.py), qui met le dessin du talent sur une
 gemme : il suffit d'y ajouter le nom et de le relancer.
 
@@ -161,7 +173,7 @@ Les fichiers de talents, d'ensembles et de groupes se lisent au chargement du mo
 
 ## Les tests
 
-`WornTest` (addition, familles, maximum, paliers), `ReinforcementTest`, `ProtectionTest` (formule), `ArmourDataTest` (fichiers), `ArmourGameTests` (cases, mort, anciens
+`WornTest` (addition, familles, maximum, paliers), `ReinforcementTest`, `ProtectionTest` (formule), `ArmourDataTest` (fichiers), `RarityTest` (couleurs et limites), `ArmourGameTests` (cases, mort, anciens
 mondes, dégâts), `SkillTimersTest` (durées et enchaînement), `ShippedSkillsTest` (chiffres des fichiers livrés),
 `SkillGameTests` et `EffectGameTests` (effet réel de chaque talent, au niveau 1 et au maximum, et rien sans sa condition). Les talents et bonus inventés pour les tests sont dans `src/probe/resources/data/probe` ; le cœur de
 la mer y sert de talisman. Rien de cela n'est dans le jar.

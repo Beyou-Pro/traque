@@ -16,6 +16,7 @@ import dev.wyverncraft.damage.rules.WeaponStats;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.Rarity;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.forge.ForgeAnswer;
 import dev.wyverncraft.forge.ForgeMenu;
@@ -433,6 +434,7 @@ public final class ForgeGameTests {
         helper.assertValueEqual(done.get(Armour.REINFORCED), new Reinforcement.State(3, 0), "nothing left to keep points for");
         helper.assertValueEqual(Armour.piece(done).defence(), 9, "defence at the highest level");
         helper.assertValueEqual(done.getHoverName().getString(), "Mine", "name");
+        helper.assertValueEqual(Rarity.of(done), 1, "reinforcing does not change the rarity");
         helper.assertTrue(Armour.jewels(done).getFirst().is(TestHunter.jewel("constitution").getItem()), "jewel");
         var before = inventory(player);
         helper.assertValueEqual(asks(hunter, recipe, 0, Items.IRON_INGOT), ForgeOutcome.AT_HIGHEST, "a fourth level");
@@ -448,6 +450,23 @@ public final class ForgeGameTests {
         hunter.succeed();
     }
 
+    /** Weapons, armour and talismans, and nothing else. */
+    @GameTest(template = "room")
+    public static void everyPieceOfEquipmentHasARarity(GameTestHelper helper) {
+        for (var equipment : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR, Wyverncraft.TALISMANS)) for (var item : equipment) {
+            int rarity = Rarity.of(item.toStack());
+            helper.assertTrue(rarity >= 1 && rarity <= Rarity.HIGHEST, item.getId() + ": R" + rarity);
+        }
+        var trades = Map.of("edge_surveyor", 1, "flood_warden", 2, "ember_tiler", 2, "spore_watcher", 3);
+        for (var piece : Wyverncraft.TRADE_ARMOUR) {
+            String name = piece.getId().getPath();
+            helper.assertValueEqual(Rarity.of(piece.toStack()), trades.get(name.substring(0, name.lastIndexOf('_'))), name);
+        }
+        for (var jewel : Wyverncraft.JEWELS) helper.assertValueEqual(Rarity.of(jewel.toStack()), 0, "jewel " + jewel.getId());
+        helper.assertValueEqual(Rarity.of(new ItemStack(Items.DIAMOND_SWORD)), 0, "an item of the game");
+        helper.succeed();
+    }
+
     /** A new blade for the same weapon: what is its own stays. */
     @GameTest(template = "room")
     public static void aWeaponBecomesAnother(GameTestHelper helper) {
@@ -457,6 +476,7 @@ public final class ForgeGameTests {
         sword.set(Weapons.EDGE_LOST, 40);
         // As a command could write it: the nature of the item is that of its kind.
         sword.set(Weapons.STATS, new WeaponStats(999, PhysicalType.PIERCING, Optional.empty(), 0));
+        sword.set(Armour.RARITY, 9);
         hunter.equip(sword.copy());
         var recipe = helper.getLevel().getRecipeManager().byKey(ours("ember_greatsword")).orElseThrow();
         hold(player, price((ForgeRecipe) recipe.value()));
@@ -464,6 +484,7 @@ public final class ForgeGameTests {
         var made = hunter.weapon();
         helper.assertTrue(made.is(Wyverncraft.EMBER_GREATSWORD), "made: " + made);
         helper.assertValueEqual(Weapons.stats(made), Weapons.stats(Wyverncraft.EMBER_GREATSWORD.toStack()), "stats");
+        helper.assertValueEqual(Rarity.of(made), 2, "the rarity of the result");
         helper.assertValueEqual(Weapons.edgeLost(made), 0, "the recipe gives a new edge");
         helper.assertTrue(made.getHoverName().getString().equals("Mine") && Armour.jewels(made).getFirst().is(TestHunter.jewel("keen_eye").getItem()), "name and jewel");
         helper.assertValueEqual(content(player), Map.of(), "all paid");

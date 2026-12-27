@@ -1,6 +1,7 @@
 package dev.wyverncraft.client.forge;
 
 import dev.wyverncraft.client.Panel;
+import dev.wyverncraft.client.RarityFrame;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.forge.ForgeAnswer;
 import dev.wyverncraft.forge.ForgeMenu;
@@ -275,9 +276,10 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
                     graphics.fill(x, y, x + SHEET_WIDTH, y + line.height(), line.chosen() ? CHOSEN : HOVERED);
                 }
                 if (!line.icon().isEmpty()) {
-                    graphics.renderItem(line.icon(), x + 1, y);
+                    graphics.renderItem(line.icon(), x + 1, y + 1);
+                    RarityFrame.draw(graphics, line.icon(), x + 1, y + 1);
                 }
-                int up = line.icon().isEmpty() ? 1 : 4;
+                int up = line.icon().isEmpty() ? 1 : line.text().size() == 1 ? 5 : 3;
                 for (int i = 0; i < line.text().size(); i++) {
                     graphics.drawString(font, line.text().get(i), x + line.indent(), y + up + 10 * i, line.color());
                 }
@@ -298,6 +300,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             return;
         }
         graphics.renderItem(recipe.icon(), x + 1, y + 1);
+        RarityFrame.draw(graphics, recipe.icon(), x + 1, y + 1);
         x += 20;
         if (recipe.ingredients().isEmpty()) {
             line(graphics, ForgeCatalogue.name(recipe), x, y + 5, right - x, Panel.TEXT);

@@ -18,6 +18,7 @@ import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.dummy.HitSeries;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.Rarity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -68,6 +69,10 @@ public final class EquipmentTooltip {
      */
     public static List<Component> facts(ItemStack stack, Player player) {
         List<Component> lines = new ArrayList<>();
+        int rarity = Rarity.of(stack);
+        if (rarity > 0) {
+            lines.add(Component.translatable("tooltip.wyverncraft.rarity", Rarity.label(rarity)).withStyle(ChatFormatting.GRAY));
+        }
         if (Weapons.isGreatsword(stack)) {
             weapon(lines, stack);
         }

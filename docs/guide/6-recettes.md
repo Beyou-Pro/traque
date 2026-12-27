@@ -42,7 +42,7 @@ autres signalent un vrai problème.
 
 ## Ajouter une épée
 
-1. `Wyverncraft.java` : une ligne `greatsword("mon_epee", ...)`, puis l'ajouter à la liste `GREATSWORDS`.
+1. `Wyverncraft.java` : une ligne `greatsword("mon_epee", rareté, ...)`, puis l'ajouter à la liste `GREATSWORDS`.
 2. `data/wyverncraft/tags/item/greatswords.json` : ajouter `wyverncraft:mon_epee`. **Sans cela, l'objet existe mais ne combat pas.**
 3. `lang/en_us.json` et `lang/fr_fr.json` : `item.wyverncraft.mon_epee`.
 4. L'apparence : copier un `tools/make_..._greatsword.py`, changer le nom et le dessin, le lancer.

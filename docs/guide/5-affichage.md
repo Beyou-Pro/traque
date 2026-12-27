@@ -35,6 +35,7 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [SkillText](../../src/main/java/dev/wyverncraft/client/SkillText.java) | l'effet d'un talent en toutes lettres, fabriqué à partir de son fichier |
 | [Panel](../../src/main/java/dev/wyverncraft/client/Panel.java) | le cadre et les couleurs communs aux écrans du mod |
 | [ShownEdge](../../src/main/java/dev/wyverncraft/client/ShownEdge.java) | le tranchant d'une arme tel qu'on le montre, et la petite barre sous son icône |
+| [RarityFrame](../../src/main/java/dev/wyverncraft/client/RarityFrame.java) | le cadre de [rareté](8-armures.md#la-rareté) autour des icônes |
 | [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
 | [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
 | [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) | la vie à la place des cœurs, l'endurance, le temps du repas |

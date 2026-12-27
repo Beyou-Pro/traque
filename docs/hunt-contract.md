@@ -1,7 +1,7 @@
 # Hunts, parties, hunter rank and appearances
 
 What the hunters get. `hunt/rules` and `beast/rules` (`Appearing`, `Territory`) hold every number, `Order` those of the contracts. The
-rarities and the special worlds of the specification do not exist yet.
+special worlds of the specification do not exist yet.
 
 ## Hunter rank
 
