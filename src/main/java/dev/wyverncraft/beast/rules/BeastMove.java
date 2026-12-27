@@ -23,6 +23,12 @@ public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float
      */
     public record Zone(double reach, double height, double halfWidth, double from, double to) {}
 
+    /** The same attack from a creature this many times bigger. It hurts further, not more. */
+    public BeastMove scaled(double scale) {
+        return new BeastMove(ticks, lockFrom, hitsFrom, hitsTo, damage, harm, heavy,
+                new Zone(zone.reach * scale, zone.height * scale, zone.halfWidth, zone.from, zone.to));
+    }
+
     public boolean isHitting(int ticks) {
         return ticks >= hitsFrom && ticks <= hitsTo;
     }
