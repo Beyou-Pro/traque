@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_leather": {
+    "has_iron_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:leather"
+            "items": "minecraft:iron_ingot"
           }
         ]
       },
@@ -14,16 +14,12 @@
   },
   "requirements": [
     [
-      "has_leather"
+      "has_iron_ingot"
     ]
   ],
   "rewards": {
     "recipes": [
-      "wyverncraft:wayfarer_helmet",
-      "wyverncraft:wayfarer_chestplate",
-      "wyverncraft:wayfarer_boots",
-      "wyverncraft:wayfarer_belt",
-      "wyverncraft:wayfarer_leggings"
+      "wyverncraft:forge"
     ]
   }
 }

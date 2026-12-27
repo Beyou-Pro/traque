@@ -3,7 +3,6 @@ package dev.wyverncraft.probe;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.ArmourPiece;
-import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.equipment.Equipment;
@@ -34,8 +33,6 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -581,24 +578,5 @@ public final class ArmourGameTests {
         wear(player, List.of(piece(0, 80, Map.of(Element.FIRE, 100), Map.of(), null)));
         assertNear(helper, 20 * 0.25, loss(player, sources.lava(), 4), "never less than a quarter, and no defence");
         hunter.succeed();
-    }
-
-    // Making it
-
-    @GameTest(template = "room")
-    public static void everyPieceCanBeCrafted(GameTestHelper helper) {
-        ItemStack L = new ItemStack(Items.LEATHER), I = new ItemStack(Items.IRON_INGOT), S = new ItemStack(Items.STRING), n = ItemStack.EMPTY;
-        var grids = List.of(CraftingInput.of(3, 2, List.of(L, I, L, S, n, S)), CraftingInput.of(3, 3, List.of(S, n, S, L, I, L, L, L, L)),
-                CraftingInput.of(3, 2, List.of(S, I, S, L, L, L)), CraftingInput.of(3, 3, List.of(L, I, L, S, n, S, L, n, L)),
-                CraftingInput.of(3, 3, List.of(S, n, S, L, n, L, I, n, I)));
-        for (int i = 0; i < grids.size(); i++) {
-            var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grids.get(i), helper.getLevel());
-            helper.assertTrue(recipe.isPresent(), "recipe " + i);
-            var made = recipe.get().value().assemble(grids.get(i), helper.getLevel().registryAccess());
-            helper.assertTrue(made.is(Wyverncraft.ARMOUR.get(i)), "made: " + made);
-            helper.assertTrue(helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                    .filter(other -> grids.stream().anyMatch(grid -> other.value().matches(grid, helper.getLevel()))).count() == 5, "no recipe hides another");
-        }
-        helper.succeed();
     }
 }

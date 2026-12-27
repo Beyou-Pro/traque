@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hay_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:hay_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_hay_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wyverncraft:training_dummy",
+      "wyverncraft:sparring_dummy"
+    ]
+  }
+}

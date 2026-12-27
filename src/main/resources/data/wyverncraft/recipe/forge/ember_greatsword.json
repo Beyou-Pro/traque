@@ -1,0 +1,28 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "weapons",
+  "operation": "transform",
+  "base": {
+    "item": "wyverncraft:hunters_greatsword"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:magma_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:ember_greatsword"
+  },
+  "reset": [
+    "wyverncraft:edge_lost"
+  ]
+}

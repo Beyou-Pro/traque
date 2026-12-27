@@ -5,6 +5,7 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.BeltItem;
 import dev.wyverncraft.armour.rules.ArmourPiece;
+import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.SkillFamily;
 import dev.wyverncraft.armour.rules.Socket;
@@ -23,6 +24,7 @@ import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.WeaponStats;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.net.WyverncraftNetwork;
 import dev.wyverncraft.vitals.Health;
@@ -58,7 +60,7 @@ public final class Wyverncraft {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
 
     /** The skills of our own items. What they do is in {@code data/wyverncraft/wyverncraft/skill}. */
-    private static final String ATTACK = ID + ":attack", LASTING_EDGE = ID + ":lasting_edge", CONSTITUTION = ID + ":constitution",
+    private static final String ATTACK = ID + ":attack", KEEN_EYE = ID + ":keen_eye", LASTING_EDGE = ID + ":lasting_edge", CONSTITUTION = ID + ":constitution",
             STAMINA_REGENERATION = ID + ":stamina_regeneration";
 
     /** Edge of the weapons that give up some strength for an element. */
@@ -101,6 +103,16 @@ public final class Wyverncraft {
     public static final List<DeferredItem<Item>> ARMOUR =
             List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES);
 
+    public static final DeferredItem<Item> HUNTERS_TALISMAN = talisman("hunters_talisman", Map.of(CONSTITUTION, 1));
+    public static final DeferredItem<Item> HUNTERS_TALISMAN_II = talisman("hunters_talisman_ii", Map.of(CONSTITUTION, 2));
+    public static final List<DeferredItem<Item>> TALISMANS = List.of(HUNTERS_TALISMAN, HUNTERS_TALISMAN_II);
+
+    public static final DeferredItem<Item> KEEN_EYE_JEWEL = jewel("keen_eye_jewel", SkillFamily.WEAPON, KEEN_EYE);
+    public static final DeferredItem<Item> LASTING_EDGE_JEWEL = jewel("lasting_edge_jewel", SkillFamily.WEAPON, LASTING_EDGE);
+    public static final DeferredItem<Item> CONSTITUTION_JEWEL = jewel("constitution_jewel", SkillFamily.ARMOUR, CONSTITUTION);
+    public static final DeferredItem<Item> STAMINA_JEWEL = jewel("stamina_jewel", SkillFamily.ARMOUR, STAMINA_REGENERATION);
+    public static final List<DeferredItem<Item>> JEWELS = List.of(KEEN_EYE_JEWEL, LASTING_EDGE_JEWEL, CONSTITUTION_JEWEL, STAMINA_JEWEL);
+
     /** What the player wears besides armour. Copied after a death only when the game keeps the inventory. */
     public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
             ATTACHMENTS.register("equipment", () -> AttachmentType.builder(Equipment::new).serialize(Equipment.SAVED).build());
@@ -133,6 +145,7 @@ public final class Wyverncraft {
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
         TrainingDummies.register(modBus);
+        Forge.register(modBus);
         Beasts.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
@@ -163,11 +176,23 @@ public final class Wyverncraft {
         return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK, wayfarer(properties, defence, skills)));
     }
 
+    private static DeferredItem<Item> talisman(String name, Map<String, Integer> skills) {
+        return ITEMS.registerItem(name, properties -> new Item(properties.stacksTo(1)
+                .component(Armour.PIECE, new ArmourPiece(0, Map.of(), skills, Optional.empty()))));
+    }
+
+    /** One level of one skill, for the smallest socket. */
+    private static DeferredItem<Item> jewel(String name, SkillFamily kind, String skill) {
+        return ITEMS.registerItem(name, properties -> new Item(properties.component(Armour.JEWEL, new Jewel(kind, 1, Map.of(skill, 1)))));
+    }
+
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             GREATSWORDS.forEach(event::accept);
             event.accept(WHETSTONE);
             ARMOUR.stream().filter(piece -> piece != WAYFARER_GLOVES).forEach(event::accept);
+            TALISMANS.forEach(event::accept);
+            JEWELS.forEach(event::accept);
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             SUPPLIES.forEach(event::accept);
         }

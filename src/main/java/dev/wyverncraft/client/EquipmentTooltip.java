@@ -35,7 +35,7 @@ import java.util.function.Predicate;
 
 /** What a weapon, a piece of armour, a talisman or a jewel is worth, right under its name. */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
-final class EquipmentTooltip {
+public final class EquipmentTooltip {
     private static final int SKILL = 0xF2C14E, SOCKET = 0x8FB8C9;
 
     private EquipmentTooltip() {}
@@ -64,7 +64,7 @@ final class EquipmentTooltip {
      *
      * @param player to tell what is already worn, null outside a world
      */
-    static List<Component> facts(ItemStack stack, Player player) {
+    public static List<Component> facts(ItemStack stack, Player player) {
         List<Component> lines = new ArrayList<>();
         if (Weapons.isGreatsword(stack)) {
             weapon(lines, stack);
@@ -138,13 +138,13 @@ final class EquipmentTooltip {
         }
     }
 
-    static Component resistance(Element element, int value) {
+    private static Component resistance(Element element, int value) {
         return Component.translatable("tooltip.wyverncraft.resistance", Names.text(element), value > 0 ? "+" + value : String.valueOf(value))
                 .withStyle(value > 0 ? ChatFormatting.GRAY : ChatFormatting.RED);
     }
 
     /** "Weapon I". */
-    static MutableComponent socket(SkillFamily kind, int tier) {
+    public static MutableComponent socket(SkillFamily kind, int tier) {
         return Component.translatable("socket.wyverncraft." + Names.of(kind), Component.translatable("enchantment.level." + tier));
     }
 

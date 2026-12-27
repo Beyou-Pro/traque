@@ -3,6 +3,8 @@ package dev.wyverncraft.client;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.client.beast.BeastClient;
 import dev.wyverncraft.client.dummy.DummyClient;
+import dev.wyverncraft.client.forge.ForgeScreen;
+import dev.wyverncraft.forge.Forge;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -11,12 +13,14 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @Mod(value = Wyverncraft.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class WyverncraftClient {
     public WyverncraftClient(IEventBus modBus) {
         modBus.addListener(ArmourModel::register);
+        modBus.addListener((RegisterMenuScreensEvent event) -> event.register(Forge.MENU.get(), ForgeScreen::new));
         BeltLayer.install(modBus);
         SheathedWeaponLayer.install(modBus);
         ChargeAura.install(modBus);
