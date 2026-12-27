@@ -12,6 +12,7 @@ import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.beast.rules.CorvalithSize;
 import dev.wyverncraft.beast.rules.CorvalithThought;
+import dev.wyverncraft.beast.rules.WheelPart;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.dummy.SparringDummy;
@@ -106,6 +107,11 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
             TAIL_TAG = "SeveredTail", OLD_TAIL_BROKEN_TAG = "TailBroken", OLD_TAIL_DAMAGE_TAG = "TailDamage";
     private static final CorvalithMove[] MOVES = CorvalithMove.values();
     private static final CorvalithThought[] THOUGHTS = CorvalithThought.values();
+    /** Its left leg is on the left of the wheel, as from behind it. */
+    private static final List<WheelPart> WHEEL = List.of(
+            onWheel(BeastPart.BODY, WheelPart.CENTRE, WheelPart.Fate.NONE), onWheel(BeastPart.HEAD, 0, WheelPart.Fate.BREAKS),
+            onWheel(BeastPart.RIGHT_LEG, 90, WheelPart.Fate.BREAKS), onWheel(BeastPart.TAIL, 180, WheelPart.Fate.SEVERED),
+            onWheel(BeastPart.LEFT_LEG, 270, WheelPart.Fate.BREAKS));
     private static final ResourceKey<LootTable> LOOT = Rewards.table("corvalith_body");
 
     /** One for each of {@link CorvalithSkeleton#BOXES}, in the same order. */
@@ -744,6 +750,20 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     public float turned(float partialTick) {
         CorvalithMove move = move();
         return move == null || isDeadOrDying() ? 0 : (float) move.turn(stateTicks + partialTick);
+    }
+
+    private static WheelPart onWheel(BeastPart part, float angle, WheelPart.Fate fate) {
+        return new WheelPart(Names.of(part), part.kind(), angle, fate);
+    }
+
+    @Override
+    public List<WheelPart> wheel() {
+        return WHEEL;
+    }
+
+    @Override
+    public boolean isBroken(WheelPart part) {
+        return Arrays.stream(BeastPart.values()).anyMatch(each -> Names.of(each).equals(part.name()) && isBroken(each));
     }
 
     /** The middle of what to aim at to hit this part, on both sides, whatever the beast is doing. */

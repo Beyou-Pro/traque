@@ -11,6 +11,7 @@ import dev.wyverncraft.armour.rules.SkillTimers;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.carving.Carving;
+import dev.wyverncraft.combat.Aim;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swing;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -141,6 +142,10 @@ public final class Wyverncraft {
     /** The last attack. Not saved. */
     public static final Supplier<AttachmentType<Swing>> SWING =
             ATTACHMENTS.register("swing", () -> AttachmentType.builder(() -> new Swing(0)).build());
+
+    /** The part the player aims at. Not saved. */
+    public static final Supplier<AttachmentType<Aim>> AIM =
+            ATTACHMENTS.register("aim", () -> AttachmentType.builder(() -> Aim.NONE).build());
 
     /** What the player is carving. Not saved. */
     public static final Supplier<AttachmentType<Carving.Work>> CARVING =

@@ -7,6 +7,7 @@ import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.beast.rules.SparringProgram;
+import dev.wyverncraft.beast.rules.WheelPart;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +36,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 
 /** A training dummy that hits back, as it has been told to. Asleep until a player hits it. */
@@ -57,10 +59,14 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
 
     private static final Vec3 BODY_CENTRE = new Vec3(0, 0.95, 0);
 
-    private final CreaturePart<SparringDummy> head = new CreaturePart<>(this, BodyPart.HEAD, 0.7f, 0.7f);
-    private final CreaturePart<SparringDummy> body = new CreaturePart<>(this, BodyPart.BODY, 1.2f, 1.9f);
-    private final CreaturePart<SparringDummy> rightWeight = new CreaturePart<>(this, BodyPart.ARM, 0.7f, 0.7f);
-    private final CreaturePart<SparringDummy> leftWeight = new CreaturePart<>(this, BodyPart.ARM, 0.6f, 0.6f);
+    private static final List<WheelPart> WHEEL = List.of(
+            new WheelPart("body", BodyPart.BODY, WheelPart.CENTRE, WheelPart.Fate.NONE), new WheelPart("head", BodyPart.HEAD, 0, WheelPart.Fate.NONE),
+            new WheelPart("right_arm", BodyPart.ARM, 90, WheelPart.Fate.NONE), new WheelPart("left_arm", BodyPart.ARM, 270, WheelPart.Fate.NONE));
+
+    private final CreaturePart<SparringDummy> head = new CreaturePart<>(this, "head", BodyPart.HEAD, 0.7f, 0.7f);
+    private final CreaturePart<SparringDummy> body = new CreaturePart<>(this, "body", BodyPart.BODY, 1.2f, 1.9f);
+    private final CreaturePart<SparringDummy> rightWeight = new CreaturePart<>(this, "right_arm", BodyPart.ARM, 0.7f, 0.7f);
+    private final CreaturePart<SparringDummy> leftWeight = new CreaturePart<>(this, "left_arm", BodyPart.ARM, 0.6f, 0.6f);
     private final CreaturePart<?>[] parts = {head, body, rightWeight, leftWeight};
     private Vec3 partsAt;
     private float partsYaw;
@@ -329,6 +335,11 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
         } finally {
             struck = BodyPart.BODY;
         }
+    }
+
+    @Override
+    public List<WheelPart> wheel() {
+        return WHEEL;
     }
 
     @Override

@@ -2,6 +2,8 @@ package dev.wyverncraft.beast;
 
 import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.beast.rules.WheelPart;
+import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.damage.rules.HitZones;
@@ -20,29 +22,54 @@ import net.minecraft.world.level.Explosion;
 import net.neoforged.neoforge.entity.PartEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** A part of a creature that can be aimed at. The creature moves it, and decides what a hit does. */
 public final class CreaturePart<T extends LivingEntity & CreaturePart.Owner> extends PartEntity<T> {
     public interface Owner {
         /** @param amount what this part lets through */
         boolean hurt(CreaturePart<?> part, DamageSource source, float amount);
+
+        /** What a hunter can choose to aim at. The place of each one in this list is what travels to the server. */
+        List<WheelPart> wheel();
+
+        /** Whether this part is already broken or cut. Both sides. */
+        default boolean isBroken(WheelPart part) {
+            return false;
+        }
+
+        /** The boxes that cover this part, the one to show first. */
+        default List<CreaturePart<?>> boxes(WheelPart part) {
+            List<CreaturePart<?>> boxes = new ArrayList<>();
+            for (PartEntity<?> box : ((Entity) this).getParts()) {
+                if (box instanceof CreaturePart<?> ours && ours.name.equals(part.name())) {
+                    boxes.add(ours);
+                }
+            }
+            return boxes;
+        }
     }
 
+    private final String name;
     private final BodyPart kind;
     @Nullable
     private final BeastPart target;
     private final EntityDimensions ordinary;
     private EntityDimensions size;
 
-    public CreaturePart(T creature, BodyPart kind, float width, float height) {
-        this(creature, kind, null, width, height);
+    /** @param name of the {@link WheelPart} that it belongs to */
+    public CreaturePart(T creature, String name, BodyPart kind, float width, float height) {
+        this(creature, name, kind, null, width, height);
     }
 
     public CreaturePart(T creature, BeastPart target, float width, float height) {
-        this(creature, target.kind(), target, width, height);
+        this(creature, Names.of(target), target.kind(), target, width, height);
     }
 
-    private CreaturePart(T creature, BodyPart kind, @Nullable BeastPart target, float width, float height) {
+    private CreaturePart(T creature, String name, BodyPart kind, @Nullable BeastPart target, float width, float height) {
         super(creature);
+        this.name = name;
         this.kind = kind;
         this.target = target;
         this.ordinary = this.size = EntityDimensions.scalable(width, height);

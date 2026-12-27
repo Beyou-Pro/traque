@@ -2,6 +2,7 @@ package dev.wyverncraft.net;
 
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillTimers;
+import dev.wyverncraft.combat.Aim;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Handling;
@@ -26,7 +27,13 @@ class AttackPacketsTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void attackAnswer(boolean accepted) {
-        assertSurvives(AttackAnswer.CODEC, new AttackAnswer(accepted, new CombatState(Stance.CLEAVING, 7, new Stamina(40), true, 3, 2, 0)));
+        assertSurvives(AttackAnswer.CODEC, new AttackAnswer(accepted, new CombatState(Stance.CLEAVING, 7, new Stamina(40), true, 3, 2, 0), -91.5f));
+    }
+
+    @Test
+    void aimRequest() {
+        assertSurvives(AimRequest.CODEC, new AimRequest(new Aim(123456, 4)));
+        assertSurvives(AimRequest.CODEC, new AimRequest(Aim.NONE));
     }
 
     @Test

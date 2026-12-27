@@ -10,6 +10,7 @@ import dev.wyverncraft.client.ClientCombat;
 import dev.wyverncraft.client.ClientRolls;
 import dev.wyverncraft.client.ClientSwings;
 import dev.wyverncraft.client.ElementEffects;
+import dev.wyverncraft.combat.Aims;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.Swings;
@@ -19,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "12";
+    private static final String PROTOCOL = "13";
 
     private WyverncraftNetwork() {}
 
@@ -56,6 +57,8 @@ public final class WyverncraftNetwork {
         // Attacks
         registrar.playToServer(AttackRequest.TYPE, AttackRequest.CODEC, (message, context) ->
                 Swings.answer((ServerPlayer) context.player(), message));
+        registrar.playToServer(AimRequest.TYPE, AimRequest.CODEC, (message, context) ->
+                Aims.answer((ServerPlayer) context.player(), message));
         registrar.playToClient(AttackAnswer.TYPE, AttackAnswer.CODEC,
                 (message, context) -> ClientSwings.onAnswer(message));
         registrar.playToClient(Impact.TYPE, Impact.CODEC,

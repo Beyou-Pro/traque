@@ -138,7 +138,7 @@ public final class Combat {
             store(player, next);
         } else {
             if (Swings.isSwinging(next)) {
-                Swings.face(player, player.getYRot());
+                Swings.aim(player, next, player.getYRot());
             }
             enter(player, next);
             broadcast(player);

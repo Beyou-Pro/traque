@@ -91,7 +91,7 @@ public final class ClientCombat {
             return;
         }
         if (Swings.isTurned(state)) {
-            Swings.face(player, message.yaw());
+            Swings.correct(player, message.yaw());
         }
         // The server closes the chests, but does not know about the player's own inventory.
         if (self && thrown && Minecraft.getInstance().screen instanceof AbstractContainerScreen<?>) {

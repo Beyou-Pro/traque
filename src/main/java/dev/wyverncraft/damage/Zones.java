@@ -22,14 +22,14 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
-/** The hit zones of each creature, read from {@code data/wyverncraft/data_maps/entity_type/hit_zones.json}. Known by the server only. */
+/** The hit zones of each creature, read from {@code data/wyverncraft/data_maps/entity_type/hit_zones.json}. Clients know them too, for the wheel. */
 public final class Zones {
     /** All the zones of a part side by side: {@code {"severing": 75, "fire": 30}}. */
     private static final Codec<HitZones> PART = Codec.unboundedMap(Codec.STRING, Codec.floatRange(0, 100))
             .comapFlatMap(Zones::read, Zones::write);
     static final Codec<Map<BodyPart, HitZones>> CODEC = Codec.unboundedMap(Names.codec(BodyPart.values()), PART);
     private static final DataMapType<EntityType<?>, Map<BodyPart, HitZones>> MAP =
-            DataMapType.builder(Wyverncraft.id("hit_zones"), Registries.ENTITY_TYPE, CODEC).build();
+            DataMapType.builder(Wyverncraft.id("hit_zones"), Registries.ENTITY_TYPE, CODEC).synced(CODEC, false).build();
     private static final HitZones FIREPROOF = withoutFire(HitZones.DEFAULT);
 
     private Zones() {}

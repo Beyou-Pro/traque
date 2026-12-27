@@ -6,6 +6,7 @@ import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.combat.rules.Aiming;
 import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
@@ -38,7 +39,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** The attacks. The server decides who is hit, from the path of the blade and never from the client. */
 public final class Swings {
@@ -83,6 +87,21 @@ public final class Swings {
         player.setData(Wyverncraft.SWING, new Swing(Mth.wrapDegrees(yaw)));
     }
 
+    /**
+     * Begins a new swing: towards the part the player aims at, or where the player looks. A charge and a guard always follow the look.
+     *
+     * @param next the state that begins
+     */
+    public static void aim(Player player, CombatState next, float look) {
+        boolean aimed = isSwinging(next);
+        player.setData(Wyverncraft.SWING, new Swing(Mth.wrapDegrees(aimed ? Aims.yaw(player, look) : look), aimed ? Aims.get(player) : Aim.NONE));
+    }
+
+    /** The same swing, a little to the side: the server knows better where the target is. */
+    public static void correct(Player player, float yaw) {
+        player.setData(Wyverncraft.SWING, player.getData(Wyverncraft.SWING).withYaw(Mth.wrapDegrees(yaw)));
+    }
+
     /** Carries an attacking player forward for one tick. Collisions and gravity stay the game's own. */
     public static void push(Player player) {
         CombatState state = Combat.get(player);
@@ -90,14 +109,22 @@ public final class Swings {
                 || player.getAbilities().flying) {
             return;
         }
-        double step = Attacks.advance(state);
+        Swing swing = player.getData(Wyverncraft.SWING);
+        double step = advance(player, swing, state, player.position());
         // One more push of zero at the end, or the player would slide on, and fly off a ledge.
-        if (step > 0 || state.ticks() > 0 && Attacks.advance(state.at(state.ticks() - 1)) > 0) {
-            float yaw = player.getData(Wyverncraft.SWING).yaw() * Mth.DEG_TO_RAD;
+        if (Attacks.advance(state) > 0 || state.ticks() > 0 && Attacks.advance(state.at(state.ticks() - 1)) > 0) {
+            float yaw = swing.yaw() * Mth.DEG_TO_RAD;
             double x = -Math.sin(yaw) * step, z = Math.cos(yaw) * step;
             boolean stopped = step > 0 && isBodyAhead(player, x, z);
             player.setDeltaMovement(stopped ? 0 : x, player.getDeltaMovement().y, stopped ? 0 : z);
         }
+    }
+
+    /** How far the attack carries the player during this tick, from there. It never goes past the part aimed at. */
+    private static double advance(Player player, Swing swing, CombatState state, Vec3 from) {
+        double step = Attacks.advance(state);
+        Aims.Target target = step > 0 ? Aims.find(player, swing.aim()) : null;
+        return target == null ? step : Aiming.step(step, target.nearestTo(player).position().subtract(from).horizontalDistance());
     }
 
     /** The game lets players walk through creatures, but an attack that ends behind its target makes no sense. */
@@ -118,11 +145,11 @@ public final class Swings {
         CombatState next = Float.isFinite(request.yaw()) ? start(player, request.action()) : state;
         boolean accepted = next != state;
         if (accepted) {
-            face(player, request.yaw());
+            aim(player, next, request.yaw());
             Combat.enter(player, next);
             PacketDistributor.sendToPlayersTrackingEntity(player, Combat.message(player));
         }
-        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next));
+        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next, player.getData(Wyverncraft.SWING).yaw()));
     }
 
     /** Server side, once per tick of an active player. */
@@ -150,6 +177,8 @@ public final class Swings {
         for (int i = 2; i < path.length; i += 2) {
             reach = reach.minmax(new AABB(path[i], path[i + 1]));
         }
+        Vec3 chest = chest(player, player.position());
+        List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
         ItemStack weapon = Equipment.weapon(player);
         WeaponStats stats = Weapons.stats(weapon);
         Blow blow = Attacks.blow(state, stats.type());
@@ -158,15 +187,18 @@ public final class Swings {
         Sharpness sharpness = Weapons.edge(player).level(Weapons.edgeLost(player) - worn);
         boolean impact = false;
         int cost = 0;
-        Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
-        List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
+        Map<Entity, Entity> targets = new LinkedHashMap<>();
         for (Entity found : around) {
             Entity whole = whole(found);
-            if (swing.touched().contains(whole.getId())) {
-                continue;
-            }
             Entity target = found == whole ? found : firstPart(player, around, whole, blow.type(), path, chest);
-            if (target == null || found == whole && !isReached(player, target, path, chest)) {
+            if (target != null && (found != whole || isReached(player, target, path, chest))) {
+                targets.put(whole, target);
+            }
+        }
+        preferAimed(player, state, swing, around, targets, path, chest);
+        for (var found : targets.entrySet()) {
+            Entity whole = found.getKey(), target = found.getValue();
+            if (swing.touched().contains(whole.getId())) {
                 continue;
             }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
@@ -183,7 +215,7 @@ public final class Swings {
             boolean first = swing.weapon() != weapon;
             boolean spared = first ? Armour.worn(player).happens(SkillParameter.EDGE_KEPT, Skills.now(player), player.getRandom().nextFloat())
                     : swing.spared();
-            player.setData(Wyverncraft.SWING, swing.withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
+            player.setData(Wyverncraft.SWING, player.getData(Wyverncraft.SWING).withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
             if (first) {
                 Skills.landed(player);
             }
@@ -191,6 +223,64 @@ public final class Swings {
         if (impact) {
             PacketDistributor.sendToPlayer(player, new Impact(state.charge()));
         }
+    }
+
+    /**
+     * On the creature the player aims at, the chosen part is the one hurt as soon as the blade meets it. Another part met on the way there
+     * waits as long as the rest of the swing still goes to the chosen one, then takes the blow.
+     *
+     * @param targets what the blade would hurt now, by creature
+     */
+    private static void preferAimed(ServerPlayer player, CombatState state, Swing swing, List<Entity> around, Map<Entity, Entity> targets,
+                                    Vec3[] path, Vec3 chest) {
+        Aims.Target aimed = Aims.find(player, swing.aim());
+        if (aimed == null || swing.touched().contains(aimed.creature().getId())) {
+            return;
+        }
+        LivingEntity creature = aimed.creature();
+        var chosen = aimed.boxes().stream().filter(box -> around.contains(box) && isReached(player, box, path, chest))
+                .min(Comparator.comparingInt(box -> meets(path, box.getBoundingBox())));
+        if (chosen.isPresent()) {
+            targets.put(creature, chosen.get());
+            return;
+        }
+        Entity met = targets.get(creature);
+        if (met == null && swing.passed() != 0) {
+            for (PartEntity<?> part : creature.getParts()) {
+                met = part.getId() == swing.passed() && canHurt(player, part) ? part : met;
+            }
+        }
+        if (met == null) {
+            return;
+        }
+        if (willReach(player, state, swing, aimed)) {
+            targets.remove(creature);
+            player.setData(Wyverncraft.SWING, swing.withPassed(met.getId()));
+        } else {
+            targets.put(creature, met);
+        }
+    }
+
+    /** Whether the rest of the swing meets this part, if nothing moves but the player with the attack. */
+    private static boolean willReach(ServerPlayer player, CombatState state, Swing swing, Aims.Target aimed) {
+        Vec3 ahead = Vec3.directionFromRotation(0, swing.yaw()), feet = player.position();
+        for (int ticks = state.ticks() + 1; Attacks.isHitting(state.at(ticks)); ticks++) {
+            CombatState then = state.at(ticks);
+            feet = feet.add(ahead.scale(advance(player, swing, then, feet)));
+            for (Vec3 from : List.of(player.position(), feet)) {
+                Vec3[] path = path(from, swing.yaw(), then);
+                Vec3 chest = chest(player, from);
+                if (aimed.boxes().stream().anyMatch(box -> canHurt(player, box) && isReached(player, box, path, chest))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Where the arms are: a wall between this and the target stops the blow. */
+    private static Vec3 chest(Player player, Vec3 feet) {
+        return feet.add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
     }
 
     /** Takes points from the edge, and tells how many it still had to give. */
