@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push makes the run of the previous one useless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          # The versions of NeoForge and Minecraft are in gradle.properties, which the default key ignores.
+          cache-dependency-path: |
+            build.gradle
+            settings.gradle
+            gradle.properties
+            gradle/wrapper/gradle-wrapper.properties
+
+      - name: Build and unit tests
+        run: ./gradlew build --console=plain
+
+      # Also when a unit test failed, so that one run shows everything that is broken.
+      - name: In-game tests
+        if: ${{ !cancelled() }}
+        run: ./gradlew runGameTestServer --console=plain
+
+      - name: Keep the reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            build/reports/tests/
+            run/gametest/logs/latest.log
+            run/gametest/crash-reports/
+          if-no-files-found: ignore
+          retention-days: 7
