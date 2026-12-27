@@ -4,7 +4,6 @@ import static dev.wyverncraft.combat.rules.Stance.*;
 
 /** Pure combat rules: no Minecraft class here, so they can be tested alone. */
 public final class CombatRules {
-    public static final float MAX_STAMINA = 100;
     public static final int DRAW_TICKS = 8;
     public static final int SHEATHE_TICKS = 16;
     public static final int ROLL_TICKS = 12;
@@ -27,29 +26,33 @@ public final class CombatRules {
     /** The shoulder takes this part of a blow, without being pushed back. */
     public static final float BRACED_DAMAGE = 0.5f;
 
-    /** What a heavy blow still does through the guard. A perfect guard stops it whole. */
-    public static final float HEAVY_THROUGH_GUARD = 0.3f;
     /** On the ground from DOWNED_LANDS on, getting up from DOWNED_RISES on. */
     public static final int DOWNED_TICKS = 44, DOWNED_LANDS = 10, DOWNED_RISES = 26;
 
-    private static final float REGEN_PER_TICK = MAX_STAMINA / 80;
-    private static final float GUARD_COST_PER_DAMAGE = 3, GUARD_MIN_COST = 10;
-
     private CombatRules() {}
 
-    /** The state after the action, or the same instance when the action is refused. */
+    /** For somebody without skills. */
     public static CombatState tryStart(CombatState state, CombatAction action) {
+        return tryStart(state, action, ROLL_COST);
+    }
+
+    /**
+     * The state after the action, or the same instance when the action is refused.
+     *
+     * @param rollCost what a roll really costs to this player
+     */
+    public static CombatState tryStart(CombatState state, CombatAction action, float rollCost) {
         Stance stance = state.stance();
-        float stamina = state.stamina();
+        Stamina stamina = state.stamina();
         boolean free = stance == DRAWN || canCancel(state);
         return switch (action) {
             case DRAW -> stance == SHEATHED ? new CombatState(DRAWING, 0, stamina, true) : state;
             case SHEATHE -> stance == DRAWN ? new CombatState(SHEATHING, 0, stamina, false) : state;
-            case ROLL -> stamina >= ROLL_COST
+            case ROLL -> stamina.current() >= rollCost
                     && (free || stance == SHEATHED || stance == SHEATHING || stance == GUARDING
                     || Attacks.isCharging(state))
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
-                    ? new CombatState(ROLLING, 0, stamina - ROLL_COST, stance != SHEATHED) : state;
+                    ? new CombatState(ROLLING, 0, stamina.spend(rollCost), stance != SHEATHED) : state;
             case PRIMARY -> {
                 if (state.opening() > 0 && (free || stance == GUARDING)) {
                     yield begin(CHARGING, stamina, Attacks.LAST_COMBO);
@@ -77,7 +80,7 @@ public final class CombatRules {
         };
     }
 
-    private static CombatState begin(Stance stance, float stamina, int combo) {
+    private static CombatState begin(Stance stance, Stamina stamina, int combo) {
         return new CombatState(stance, 0, stamina, true, 0, combo, 0);
     }
 
@@ -97,14 +100,22 @@ public final class CombatRules {
     }
 
     /** The blow that ends a charge. */
-    private static CombatState strike(CombatState state, int chargedTicks, float stamina) {
+    private static CombatState strike(CombatState state, int chargedTicks, Stamina stamina) {
         return new CombatState(state.stance() == COILING ? RISING : CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks), state.combo(), 0);
     }
 
-    /** The state one tick later. */
+    /** For somebody without skills. */
     public static CombatState tick(CombatState state) {
-        boolean paused = state.stance() == ROLLING || state.stance() == GUARDING || Attacks.isCharging(state);
-        float stamina = paused ? state.stamina() : Math.min(MAX_STAMINA, state.stamina() + REGEN_PER_TICK);
+        return tick(state, 1);
+    }
+
+    /**
+     * The state one tick later.
+     *
+     * @param refill factor of the stamina that comes back
+     */
+    public static CombatState tick(CombatState state, float refill) {
+        Stamina stamina = state.stamina().tick(state.stance() == GUARDING || Attacks.isCharging(state), refill);
         int ticks = state.ticks() + 1;
         if (ticks >= duration(state)) {
             return Attacks.isCharging(state) ? strike(state, ticks, stamina)
@@ -126,18 +137,26 @@ public final class CombatRules {
         };
     }
 
+    /** Whether a guard raised this long ago is a perfect one. */
+    public static boolean isPerfect(int ticks) {
+        return ticks < PERFECT_GUARD_TICKS;
+    }
+
     /** @param state what is left after the blow; the guard falls when it is not {@code held} */
     public record Block(CombatState state, boolean held, boolean perfect) {}
 
-    /** A blow of this strength meets the guard. The caller checks that it comes from the front. */
-    public static Block block(CombatState state, float damage) {
-        if (state.ticks() < PERFECT_GUARD_TICKS) {
-            return new Block(new CombatState(GUARDING, state.ticks(), state.stamina(), true, 0, 0, OPENING_TICKS), true, true);
+    /**
+     * A blow meets the guard. The caller checks that it comes from the front.
+     *
+     * @param cost what is left to pay for the reaction. A perfect guard pays what it can, and always holds.
+     */
+    public static Block block(CombatState state, float cost) {
+        Stamina left = state.stamina().spend(cost);
+        if (isPerfect(state.ticks())) {
+            return new Block(new CombatState(GUARDING, state.ticks(), left, true, 0, 0, OPENING_TICKS), true, true);
         }
-        float cost = Math.max(GUARD_MIN_COST, damage * GUARD_COST_PER_DAMAGE);
-        return cost > state.stamina()
-                ? new Block(new CombatState(DRAWN, 0, 0, true), false, false)
-                : new Block(state.withStamina(state.stamina() - cost), true, false);
+        return cost > state.stamina().current() ? new Block(new CombatState(DRAWN, 0, left, true), false, false)
+                : new Block(state.withStamina(left), true, false);
     }
 
     /** A heavy blow throws the hunter to the ground. The weapon stays where it was. */

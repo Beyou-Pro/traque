@@ -1,6 +1,7 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.combat.rules.Attacks;
@@ -181,7 +182,8 @@ public final class Swings {
         }
         // Whoever dies from thorns no longer holds the weapon.
         if (cost > worn && Equipment.weapon(player) == weapon) {
-            player.setData(Wyverncraft.SWING, swing.withWear(weapon, worn + wear(player, weapon, cost - worn)));
+            boolean spared = swing.weapon() == weapon ? swing.spared() : Armour.worn(player).keepsEdge(player.getRandom().nextFloat());
+            player.setData(Wyverncraft.SWING, swing.withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
         }
         if (impact) {
             PacketDistributor.sendToPlayer(player, new Impact(state.charge()));

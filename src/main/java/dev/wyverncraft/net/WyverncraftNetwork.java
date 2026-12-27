@@ -9,11 +9,12 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.combat.rules.CombatAction;
+import dev.wyverncraft.vitals.Recovery;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "10";
 
     private WyverncraftNetwork() {}
 
@@ -26,6 +27,12 @@ public final class WyverncraftNetwork {
                 Combat.tryStart((ServerPlayer) context.player(), message.draw() ? CombatAction.DRAW : CombatAction.SHEATHE));
         registrar.playToClient(StanceChanged.TYPE, StanceChanged.CODEC,
                 (message, context) -> ClientCombat.onStanceChanged(message));
+
+        // Health and stamina
+        registrar.playToClient(StaminaChanged.TYPE, StaminaChanged.CODEC,
+                (message, context) -> ClientCombat.onStaminaChanged(message));
+        registrar.playToClient(VitalsChanged.TYPE, VitalsChanged.CODEC,
+                (message, context) -> Recovery.follow(context.player(), message));
 
         // Equipment
         registrar.playToClient(EquipmentChanged.TYPE, EquipmentChanged.CODEC,

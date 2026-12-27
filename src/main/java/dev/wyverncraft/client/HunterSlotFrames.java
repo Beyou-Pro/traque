@@ -1,33 +1,38 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.HunterSlot;
+import dev.wyverncraft.equipment.OldArmour;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.WaitingSlot;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
-import static dev.wyverncraft.equipment.HunterSlot.PANEL_BORDER;
-import static dev.wyverncraft.equipment.HunterSlot.PANEL_X;
-import static dev.wyverncraft.equipment.HunterSlot.PANEL_Y;
-import static dev.wyverncraft.equipment.HunterSlot.SIZE;
+import static dev.wyverncraft.equipment.WaitingSlot.PANEL_BORDER;
+import static dev.wyverncraft.equipment.WaitingSlot.PANEL_X;
+import static dev.wyverncraft.equipment.WaitingSlot.PANEL_Y;
+import static dev.wyverncraft.equipment.WaitingSlot.SIZE;
 
 /**
- * The frames of our slots, and the panel of the armour. All of it is taken from the screens themselves: resource packs restyle
- * both.
+ * The frames of our slots, and the panel of the old armour that waits for room. All of it is taken from the screens
+ * themselves: resource packs restyle both.
  */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class HunterSlotFrames {
     private static final ResourceLocation CREATIVE =
             ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_inventory.png");
-    private static final int COLUMN = SIZE * (Place.values().length - 1);
+    private static final int COLUMN = SIZE * OldArmour.MOST;
     public static final int PANEL_WIDTH = 2 * PANEL_BORDER + SIZE, PANEL_HEIGHT = 2 * PANEL_BORDER + COLUMN;
     /** Of the picture of the inventory. */
     private static final int WIDTH = 176, HEIGHT = 166;
@@ -36,31 +41,41 @@ public final class HunterSlotFrames {
     /** Space that the effects need to show their names. */
     private static final int EFFECT_WIDTH = 120;
 
+    /** On the creative screen, the same as the off hand. */
+    public static final int CREATIVE_Y = 20;
+
     private HunterSlotFrames() {}
 
-    /** On the creative screen: the weapon beside the off hand, the armour in two rows on the other side of the player. */
+    /** On the creative screen: the weapon beside the off hand, the two others on the other side of the player. */
     public static int creativeX(Place place) {
-        return place == Place.WEAPON ? 17 : 127 + (place.ordinal() - 1) % 3 * SIZE;
+        return switch (place) {
+            case WEAPON -> 17;
+            case BELT -> 127;
+            case TALISMAN -> 145;
+        };
     }
 
-    public static int creativeY(Place place) {
-        return place == Place.WEAPON ? 20 : 11 + (place.ordinal() - 1) / 3 * SIZE;
+    private static boolean isWaiting() {
+        var player = Minecraft.getInstance().player;
+        return player != null && Equipment.of(player).isWaiting();
     }
 
     @SubscribeEvent
     static void onBackground(ContainerScreenEvent.Render.Background event) {
         var screen = event.getContainerScreen();
         if (screen instanceof InventoryScreen) {
-            panel(event.getGuiGraphics(), screen.getGuiLeft() + PANEL_X, screen.getGuiTop() + PANEL_Y);
-            for (Place place : Place.values()) {
-                HunterSlot slot = HunterSlot.in(screen.getMenu(), place);
-                if (slot != null) {
+            boolean waiting = isWaiting();
+            if (waiting) {
+                panel(event.getGuiGraphics(), screen.getGuiLeft() + PANEL_X, screen.getGuiTop() + PANEL_Y);
+            }
+            for (Slot slot : screen.getMenu().slots) {
+                if (slot instanceof HunterSlot || waiting && slot instanceof WaitingSlot) {
                     copy(event.getGuiGraphics(), screen, AbstractContainerScreen.INVENTORY_LOCATION, 77, 62, slot.x, slot.y);
                 }
             }
         } else if (screen instanceof CreativeModeInventoryScreen creative && creative.isInventoryOpen()) {
             for (Place place : Place.values()) {
-                copy(event.getGuiGraphics(), screen, CREATIVE, 35, 20, creativeX(place), creativeY(place));
+                copy(event.getGuiGraphics(), screen, CREATIVE, 35, CREATIVE_Y, creativeX(place), CREATIVE_Y);
             }
         }
     }
@@ -88,13 +103,13 @@ public final class HunterSlotFrames {
     /** Whether the border of the panel is there: a click on it must not throw what the cursor carries. */
     public static boolean isOnPanel(double mouseX, double mouseY, int left, int top) {
         double x = mouseX - left - PANEL_X, y = mouseY - top - PANEL_Y;
-        return x >= 0 && x < PANEL_WIDTH && y >= 0 && y < PANEL_HEIGHT;
+        return isWaiting() && x >= 0 && x < PANEL_WIDTH && y >= 0 && y < PANEL_HEIGHT;
     }
 
     /** The effects of the player stand where the panel is. */
     @SubscribeEvent
     static void onEffects(ScreenEvent.RenderInventoryMobEffects event) {
-        if (event.getScreen() instanceof InventoryScreen) {
+        if (event.getScreen() instanceof InventoryScreen && isWaiting()) {
             event.addHorizontalOffset(PANEL_WIDTH);
             if (event.getAvailableSpace() - PANEL_WIDTH < EFFECT_WIDTH) {
                 event.setCompact(true);

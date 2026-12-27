@@ -1,0 +1,2 @@
+{"type": "wyverncraft:forge", "category": "weapons", "operation": "transform", "base": {"item": "wyverncraft:hunters_greatsword"},
+ "ingredients": [{"item": "minecraft:dirt"}], "result": {"id": "minecraft:iron_sword"}}

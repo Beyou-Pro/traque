@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "tiers": [
+    {"pieces": 2, "skills": {"probe:calm": 1}},
+    {"pieces": 4, "skills": {"probe:calm": 2}}
+  ]
+}

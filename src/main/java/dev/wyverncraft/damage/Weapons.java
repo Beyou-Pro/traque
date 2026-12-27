@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.combat.rules.GuardStrength;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.damage.rules.PhysicalType;
@@ -40,7 +41,8 @@ public final class Weapons {
             STRENGTH.fieldOf("raw").forGetter(WeaponStats::raw),
             Names.codec(PhysicalType.values()).optionalFieldOf("type", PhysicalType.SEVERING).forGetter(WeaponStats::type),
             CHARGE.optionalFieldOf("element").forGetter(WeaponStats::element),
-            AFFINITY.optionalFieldOf("affinity", 0f).forGetter(WeaponStats::affinity)).apply(fields, WeaponStats::new));
+            AFFINITY.optionalFieldOf("affinity", 0f).forGetter(WeaponStats::affinity),
+            Names.codec(WeaponStats.Scale.values()).optionalFieldOf("scale", WeaponStats.Scale.GREATSWORD_V1).forGetter(WeaponStats::scale)).apply(fields, WeaponStats::new));
 
     static final StreamCodec<ByteBuf, WeaponStats> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT, WeaponStats::raw,
@@ -48,6 +50,7 @@ public final class Weapons {
             ByteBufCodecs.optional(StreamCodec.composite(Names.streamCodec(Element.values()), WeaponStats.Charge::type,
                     ByteBufCodecs.FLOAT, WeaponStats.Charge::value, WeaponStats.Charge::new)), WeaponStats::element,
             ByteBufCodecs.FLOAT, WeaponStats::affinity,
+            Names.streamCodec(WeaponStats.Scale.values()), WeaponStats::scale,
             WeaponStats::new);
 
     /** Far above any use, and low enough for every sum. */
@@ -67,6 +70,15 @@ public final class Weapons {
     public static final Supplier<DataComponentType<Integer>> EDGE_LOST = COMPONENTS.registerComponentType("edge_lost",
             type -> type.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    private static final Codec<GuardStrength> GUARD_CODEC = RecordCodecBuilder.<GuardStrength>create(fields -> fields.group(
+            STRENGTH.fieldOf("weak").forGetter(GuardStrength::weak),
+            STRENGTH.fieldOf("medium").forGetter(GuardStrength::medium)).apply(fields, GuardStrength::new))
+            .validate(guard -> guard.weak() <= guard.medium() ? DataResult.success(guard)
+                    : DataResult.error(() -> "The weak threshold is above the medium one: " + guard));
+    public static final Supplier<DataComponentType<GuardStrength>> GUARD = COMPONENTS.registerComponentType("guard",
+            type -> type.persistent(GUARD_CODEC).networkSynchronized(StreamCodec.composite(
+                    ByteBufCodecs.FLOAT, GuardStrength::weak, ByteBufCodecs.FLOAT, GuardStrength::medium, GuardStrength::new)));
+
     private Weapons() {}
 
     public static void register(IEventBus modBus) {
@@ -80,6 +92,10 @@ public final class Weapons {
 
     public static WeaponStats stats(ItemStack stack) {
         return stack.getOrDefault(STATS.get(), ORDINARY);
+    }
+
+    public static GuardStrength guard(ItemStack stack) {
+        return stack.getOrDefault(GUARD.get(), GuardStrength.ORDINARY);
     }
 
     private static DataResult<Edge> readEdge(List<Integer> points) {

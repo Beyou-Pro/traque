@@ -1,0 +1,2 @@
+{"type": "wyverncraft:forge", "category": "armour", "ingredients": [{"tag": "minecraft:planks", "count": 3}, {"item": "minecraft:oak_planks", "count": 4}],
+ "result": {"id": "minecraft:chest", "count": 2}}

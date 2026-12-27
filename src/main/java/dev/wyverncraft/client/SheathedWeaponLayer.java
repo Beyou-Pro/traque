@@ -3,7 +3,6 @@ package dev.wyverncraft.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.Place;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -53,8 +52,7 @@ public final class SheathedWeaponLayer extends RenderLayer<AbstractClientPlayer,
             return;
         }
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        boolean bare = chest.isEmpty() && Equipment.of(player).get(Place.CHEST).isEmpty();
-        float gap = bare ? 0 : chest.is(Items.ELYTRA) ? ELYTRA_GAP : ARMOUR_GAP;
+        float gap = chest.isEmpty() ? 0 : chest.is(Items.ELYTRA) ? ELYTRA_GAP : ARMOUR_GAP;
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
         if (player.getMainArm() == HumanoidArm.RIGHT) {

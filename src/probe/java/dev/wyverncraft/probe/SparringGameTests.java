@@ -58,8 +58,6 @@ public final class SparringGameTests {
             this.helper = helper;
             hunter = TestHunter.drawn(helper, HUNTER);
             place(4.5, 2.8);
-            // Too hungry to heal, so that every loss of health can be read.
-            hunter.player.getFoodData().setFoodLevel(10);
             dummy = spawn(helper);
         }
 
@@ -162,14 +160,14 @@ public final class SparringGameTests {
         SparringMove last = null;
         for (int tick = 1; tick < start; tick++) {
             fight.place(4.5, 2.8);
-            player.setHealth(20);
+            player.setHealth(100);
             player.invulnerableTime = 0;
             fight.dummy.tick();
             if (fight.dummy.move() != last) {
                 last = fight.dummy.move();
                 if (last != null) seen.add(last + " at " + tick);
             }
-            if (player.getHealth() < 20) seen.add(20 - player.getHealth() + " at " + tick);
+            if (player.getHealth() < 100) seen.add(100 - player.getHealth() + " at " + tick);
             fight.hunter.ticks(1);
         }
         helper.assertValueEqual(seen, expected, "attacks and blows");
@@ -194,7 +192,7 @@ public final class SparringGameTests {
             // Right behind it, once it cannot follow any more.
             if (tick == SparringMove.SLAM.move().lockFrom() - 1) fight.place(2.3, 5);
         }
-        helper.assertValueEqual(fight.hunter.player.getHealth(), 20f, "health of who stepped aside");
+        helper.assertValueEqual(fight.hunter.player.getHealth(), 100f, "health of who stepped aside");
         fight.end();
         helper.succeed();
     }
@@ -268,17 +266,17 @@ public final class SparringGameTests {
             fight.until(move, 10);
             fight.place(4.5, 2.8);
             helper.assertTrue(fight.hunter.asks(CombatAction.GUARD), "must guard");
-            helper.assertValueEqual(fight.loss(move), 0f, "health lost to " + move);
-            float cost = 100 - Combat.get(fight.hunter.player).stamina();
-            helper.assertValueEqual(cost, Math.max(10, move.move().damage() * 3), "stamina, paid once");
+            helper.assertValueEqual(fight.loss(move), move == SparringMove.SLAM ? 0f : 2.5f, "health lost to " + move);
+            float cost = 100 - fight.hunter.stamina();
+            helper.assertValueEqual(cost, move == SparringMove.SLAM ? 10f : 25f, "stamina, paid once");
             helper.assertTrue(fight.hunter.asks(CombatAction.LOWER), "must lower the guard");
             fight.ticks(20);
         }
         fight.until(SparringMove.CRUSH, 10);
         fight.place(4.5, 2.8);
         helper.assertTrue(fight.hunter.asks(CombatAction.GUARD), "must guard");
-        helper.assertTrue(Math.abs(fight.loss(SparringMove.CRUSH) - 3.6) < 0.01, "health lost to the crush");
-        helper.assertValueEqual(Combat.get(fight.hunter.player).stamina(), 64f, "stamina");
+        helper.assertTrue(Math.abs(fight.loss(SparringMove.CRUSH) - 12) < 0.01, "health lost to the crush");
+        helper.assertValueEqual(fight.hunter.stamina(), 60f, "stamina");
         helper.assertValueEqual(fight.hunter.stance(), Stance.GUARDING, "stance");
         fight.end();
         helper.succeed();
@@ -291,7 +289,7 @@ public final class SparringGameTests {
         fight.hunter.asks(CombatAction.GUARD);
         fight.ticks(4);
         helper.assertTrue(Combat.get(fight.hunter.player).opening() > 0, "must open");
-        helper.assertValueEqual(Combat.get(fight.hunter.player).stamina(), 100f, "stamina");
+        helper.assertValueEqual(fight.hunter.stamina(), 90f, "stamina");
         helper.assertTrue(fight.hunter.asks(CombatAction.PRIMARY), "must charge");
         helper.assertValueEqual(Combat.get(fight.hunter.player).combo(), 2, "step");
         // The blow was stopped: leaving the guard at once does not make it hurt.
@@ -330,7 +328,7 @@ public final class SparringGameTests {
             for (int early : new int[] {1, 4, 9}) {
                 var fight = new Fight(helper).wake();
                 fight.until(move, firstHit(move) - early);
-                fight.hunter.player.setHealth(20);
+                fight.hunter.player.setHealth(100);
                 fight.hunter.player.invulnerableTime = 0;
                 fight.roll(1, 0);
                 while (fight.dummy.move() == move) {
@@ -339,7 +337,7 @@ public final class SparringGameTests {
                     fight.hunter.ticks(1);
                 }
                 float expected = early == 4 ? 0 : move.move().damage();
-                helper.assertValueEqual(20 - fight.hunter.player.getHealth(), expected,
+                helper.assertValueEqual(100 - fight.hunter.player.getHealth(), expected,
                         "health lost to " + move + " rolling " + early + " ticks before");
                 fight.end();
             }
@@ -381,8 +379,8 @@ public final class SparringGameTests {
 
     @GameTest(template = "room")
     public static void neverKills(GameTestHelper helper) {
-        for (float health : new float[] {20, 5, 1.5f, 1}) {
-            for (float absorption : new float[] {0, 4}) {
+        for (float health : new float[] {100, 25, 1.5f, 1}) {
+            for (float absorption : new float[] {0, 20}) {
                 var fight = new Fight(helper).wake();
                 var player = fight.hunter.player;
                 fight.until(SparringMove.CRUSH, 30);
@@ -394,7 +392,7 @@ public final class SparringGameTests {
                 String when = " with " + health + " and " + absorption;
                 fight.until(SparringMove.CRUSH, 50);
                 helper.assertValueEqual(fight.hunter.stance(), Stance.DOWNED, "thrown" + when);
-                helper.assertValueEqual(player.getHealth(), Math.max(1, health - 12 + absorption), "health" + when);
+                helper.assertValueEqual(player.getHealth(), Math.max(1, health - 60 + absorption), "health" + when);
                 helper.assertValueEqual(player.getAbsorptionAmount(), 0f, "absorption" + when);
                 fight.end();
             }
@@ -408,7 +406,7 @@ public final class SparringGameTests {
         fight.hunter.player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         fight.until(SparringMove.SLAM, 1);
         float loss = fight.loss(SparringMove.SLAM);
-        helper.assertTrue(loss > 3 && loss < 6, "lost " + loss);
+        helper.assertTrue(Math.abs(loss - 30 * 80f / 98) < 1e-3, "lost " + loss);
         fight.end();
         helper.succeed();
     }
@@ -433,7 +431,7 @@ public final class SparringGameTests {
         helper.assertValueEqual(fight.loss(SparringMove.SLAM), 0f, "health lost behind a wall");
         for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(4, y, 3), Blocks.AIR);
         fight.until(SparringMove.SLAM, 1);
-        helper.assertValueEqual(fight.loss(SparringMove.SLAM), 6f, "health lost without it");
+        helper.assertValueEqual(fight.loss(SparringMove.SLAM), 30f, "health lost without it");
         fight.end();
         helper.succeed();
     }

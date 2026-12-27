@@ -6,8 +6,13 @@
     elemental = element / 10 x element coefficient x zone / 100
     total     = physical + elemental, each rounded once to a tenth, so that the numbers shown add up
 
-Sharpness is one more factor, see below. The Attack skill multiplies `raw` (+3 % per level), see `armour-contract.md`. Buffs will be
-others, once they exist. What the armour of a player takes away from a blow is in `armour-contract.md` too.
+Sharpness is one more factor, see below. The skills of the weapon change `raw` first, see `armour-contract.md`:
+
+    raw = (raw of the weapon x raw_factor + bonus of the skills) x scale
+
+`scale` is named by the weapon, `greatsword_v1` by default, and is 1: the numbers of the great swords are already true ones, so nothing
+changes without a skill. Another family of weapons can have its own. Affinity adds up before the single draw of a blow. Buffs will be other
+factors, once they exist. What the armour of a player takes away from a blow is in `armour-contract.md` too.
 
 ## Three features
 
@@ -42,6 +47,8 @@ Putting another greatsword in the weapon slot while one is out puts it on the ba
 | `ember_greatsword` "Grande épée de braise" | 90 | FIRE 300 | 0 |
 | `keen_greatsword` "Grande épée effilée" | 90 | none | +40 % |
 
+Every great sword carries Attack 1 and a weapon socket I, so a new one hits with 103 or 93 of raw.
+
 The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 
 ## Creatures
@@ -62,6 +69,7 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - A blow that is not ours (vanilla weapon, arrow) on a part: multiplied by the zone / 50; arrows PIERCING, axes and swords
   SEVERING, the rest CRUSHING.
 - What the game does next (armour of vanilla mobs, resistance) applies to the total.
+- Against another hunter the total counts five times, see `base-contract.md`.
 
 ## Shown to players
 

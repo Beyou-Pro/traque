@@ -2,7 +2,9 @@ package dev.wyverncraft.mixin;
 
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.HunterSlot;
+import dev.wyverncraft.equipment.OldArmour;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.WaitingSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -27,6 +29,9 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
     private void wyverncraft$addSlots(Inventory inventory, boolean active, Player owner, CallbackInfo info) {
         for (Place place : Place.values()) {
             addSlot(new HunterSlot(Equipment.of(owner), place));
+        }
+        for (int i = 0; i < OldArmour.MOST; i++) {
+            addSlot(new WaitingSlot(Equipment.of(owner), i));
         }
     }
 

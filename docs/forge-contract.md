@@ -1,0 +1,90 @@
+# The Forge
+
+`wyverncraft:forge` is where the equipment of the mod is made, improved and fitted with jewels. Its block, screen, texts and icons are
+original; the way of working is inspired by the smithy of Monster Hunter Wilds.
+
+## The block
+
+- Crafting table, without a shape: 3 stone, 2 iron ingots, 1 coal or charcoal. Broken with a pickaxe, it drops itself.
+- Right click opens its screen. It holds nothing: several players can use the same one, each with their own inventory. The screen closes when the
+  block is gone or the player too far.
+
+## The screen
+
+- Six tabs: weapons, armour, talismans, jewels, upgrades, and setting jewels in what the player owns.
+- Every recipe is listed, also those that cannot be made yet. Search by name; "craftable" only leaves those that can be made now.
+- The sheet: price with what is held and needed, what is missing in red, what the recipe requires, then everything the item is
+  and gives. For an item that changes: which one, and what goes, comes and stays.
+- One recipe can be pinned: its materials stay in sight in every tab, and it is remembered with the player, also after death. One that a
+  data pack took away is no longer pinned.
+- It fits in 320 x 240, so in every scale the game allows.
+
+## Orders
+
+- Materials come from the 36 slots of the inventory. What is worked on may also be worn.
+- The server works out each order again with its own recipe: menu, reach, lock, target, materials, room for the result. It does it on copies,
+  then puts everything in place within the tick. Refused, it takes nothing and says why.
+- Each order has a number and is answered once. The same one sent again is ignored.
+- When two lines of a price accept the same item, one item only pays for one of them.
+- The result has to fit in the inventory, after the price is paid.
+
+| Operation | Does |
+|---|---|
+| `craft` | takes the price, gives the result |
+| `transform` | takes the price and turns one item into another. It keeps its name, enchantments, jewels, reinforcement and other data, except what the recipe resets. Refused when a jewel in place would not fit |
+| `reinforce` | buys the next level of a piece, whole. Paid in points, with one kind of material. What is paid in excess stays on the piece for the next levels |
+
+Jewels: one goes from the inventory into an empty socket that accepts it, or back. Taking one out needs room.
+
+## Recipes
+
+In the recipe manager of the game, type `wyverncraft:forge`, so any data pack can add, change or remove them, with `/reload`:
+
+    {"type": "wyverncraft:forge", "category": "weapons", "operation": "transform", "base": {"item": "wyverncraft:hunters_greatsword"},
+     "ingredients": [{"item": "minecraft:blaze_rod", "count": 3}, {"tag": "minecraft:logs", "count": 1}],
+     "result": {"id": "wyverncraft:ember_greatsword"}, "reset": ["wyverncraft:edge_lost"], "requires": "minecraft:story/enter_the_nether"}
+
+`category` weapons, armour, talismans, jewels or upgrades. `operation` is `craft` when left out. `base` for the two others. `reinforce` has neither
+`ingredients` nor `result`. `requires` is an advancement: without it the recipe is shown, locked. Wrong recipes are refused, with the field to blame.
+
+### What is shipped
+
+| Armour | Leather | Iron ingot | String |
+|---|---|---|---|
+| `wayfarer_helmet` | 2 | 1 | 2 |
+| `wayfarer_chestplate` | 5 | 1 | 2 |
+| `wayfarer_boots` | 2 | 2 | 2 |
+| `wayfarer_belt` | 3 | 1 | 2 |
+| `wayfarer_leggings` | 4 | 1 | 2 |
+| Whole set | 16 | 6 | 10 |
+
+| Weapon | Price |
+|---|---|
+| `hunters_greatsword` | 6 iron ingots, 1 log of any wood, 2 leather |
+| `ember_greatsword` | the hunter's one, 3 blaze rods, 4 magma blocks, 4 iron ingots |
+| `tide_greatsword` | the hunter's one, 8 prismarine shards, 4 prismarine crystals, 4 iron ingots |
+| `storm_greatsword` | the hunter's one, 8 copper ingots, 1 lightning rod, 6 amethyst shards |
+| `frost_greatsword` | the hunter's one, 12 snow blocks, 8 lapis lazuli, 4 iron ingots |
+| `void_greatsword` | the hunter's one, 8 amethyst shards, 6 feathers, 2 ender pearls, 4 obsidian |
+| `keen_greatsword` | the hunter's one, 3 diamonds, 4 flint, 4 iron ingots |
+
+A new weapon has its whole edge.
+
+| Talisman, jewel | Price |
+|---|---|
+| `hunters_talisman` | 2 string, 1 gold ingot, 1 leather |
+| `hunters_talisman_ii` | the first one, 4 amethyst shards, 3 gold ingots |
+| `keen_eye_jewel` | 2 amethyst shards, 2 lapis lazuli |
+| `lasting_edge_jewel` | 2 amethyst shards, 3 flint |
+| `constitution_jewel` | 2 amethyst shards, 3 feathers |
+| `stamina_jewel` | 2 amethyst shards, 3 sugar |
+
+Reinforcing a Wayfarer piece: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
+`data/wyverncraft/data_maps/item/forge_points.json`:
+
+| Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond |
+|---|---|---|---|---|---|
+| 2 | 2 | 5 | 5 | 5 | 20 |
+
+The dummies are made at the crafting table: training dummy ` H ` / `SHS` / ` S ` with 2 hay bales and 3 sticks; sparring dummy with a training dummy,
+2 iron ingots and 1 redstone, without a shape.

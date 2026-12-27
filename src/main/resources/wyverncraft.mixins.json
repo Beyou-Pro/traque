@@ -6,6 +6,9 @@
     "CreativeModeInventoryScreenMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "InventoryScreenMixin", "KeyMappingMixin", "LocalPlayerMixin",
     "PlayerRendererMixin"
   ],
-  "mixins": ["InventoryMenuMixin", "InventoryMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"],
+  "mixins": [
+    "AbsorptionEffectMixin", "FoodDataMixin", "HealingEffectsMixin", "InventoryMenuMixin", "InventoryMixin", "LivingEntityAccessor", "PlayerMixin",
+    "ServerGamePacketListenerImplMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

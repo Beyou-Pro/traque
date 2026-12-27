@@ -15,7 +15,7 @@
 - SLAM and SPIN can be guarded. CRUSH has the damage type `wyverncraft:crushing`, a heavy blow (see below).
 - Each attack hurts a given player once. An attack avoided by the invulnerability of a roll can still hit later in the same
   move if the player stays in the zone. Walls stop the blows.
-- Training never kills: a blow leaves at least half a heart. Blows ignore the difficulty.
+- Training never kills: a blow leaves at least 1 health. Blows ignore the difficulty: SLAM 30, SPIN 25, CRUSH 60, out of 100.
 - Creative players are aimed at but not hurt.
 
 ## Signals
@@ -34,14 +34,12 @@
 - Damage numbers: orange and slightly bigger on a weak part, grey and smaller on a hard one, as today otherwise.
 - The training dummy has no parts.
 
-## Heavy blows (0.4.1)
+## Heavy blows
 
-- A damage type in the tag `wyverncraft:heavy` is a heavy blow, for the dummy now and for beasts later. `wyverncraft:crushing` is in
-  it and leaves `bypasses_shield`. SLAM and SPIN are not heavy. No vanilla damage type is.
+- A damage type in the tag `wyverncraft:heavy` is a heavy blow, for the dummy now and for beasts later. `wyverncraft:crushing` is in it. SLAM and SPIN are not heavy. No vanilla damage type is.
 - Taken without defence: full damage, and the hunter is thrown to the ground (`Stance.DOWNED`).
-- Guard: `HEAVY_THROUGH_GUARD` of the damage goes through, the guard costs stamina for the whole blow and pushes back twice
-  as far; no knockdown. Not enough stamina: the guard breaks, full damage and knockdown.
-- Perfect guard: nothing goes through, same opening as usual.
+- Guard: the impact of all ours is strong, so 20 % goes through for 40 stamina, and the push back is twice as far; no knockdown. Not enough stamina: the guard breaks, full damage and knockdown.
+- Perfect guard: nothing goes through for 10 stamina, same opening as usual.
 - Tackle while braced: half damage, no push, no knockdown, the tackle goes on. This is the way through a heavy blow.
 - Roll at the right time: nothing at all.
 - A blow that does no damage (creative, invulnerable) throws nobody. A dead hunter is not thrown.

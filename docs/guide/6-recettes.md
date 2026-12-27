@@ -6,13 +6,20 @@
 |---|---|
 | durée ou puissance d'une attaque | `combat/rules/Attacks` |
 | endurance, garde, roulade, mise au sol | constantes en haut de `combat/rules/CombatRules` |
+| réactions de la garde, seuils par défaut | `combat/rules/GuardReaction`, `GuardStrength` |
+| plafond, usure et retour de l'endurance | `combat/rules/Stamina` |
+| vie maximum, apport d'un repas, vie rouge | `vitals/rules/Vitals`, `RedHealth` |
+| soin ou durée d'une potion, d'un repas | `Wyverncraft.java` |
+| ce qu'une source de dégâts fait au joueur | `data/wyverncraft/data_maps/damage_type/harm.json` |
 | puissance ou tranchant d'une épée | `Wyverncraft.java` |
 | multiplicateurs du tranchant | `damage/rules/Sharpness` |
 | usure par coup | `damage/rules/Edge.cost` |
 | résistances d'une créature | `data/wyverncraft/data_maps/entity_type/hit_zones.json` |
 | courbe de défense, limites des résistances | `armour/rules/Protection` |
 | défense et résistances d'une pièce | `Wyverncraft.java` |
-| effet d'un talent | `armour/rules/SkillEffects` |
+| chiffres d'un talent, niveau par niveau | `data/wyverncraft/wyverncraft/skill/<talent>.json` |
+| coût d'une fabrication, d'une amélioration | `data/wyverncraft/recipe/forge/` |
+| points d'un matériau de renforcement | `data/wyverncraft/data_maps/item/forge_points.json` |
 | attaques du mannequin | `beast/rules/SparringMove` |
 
 Relance `./gradlew test` : plusieurs tests vérifient ces chiffres. Un test qui échoue après un changement voulu se met à jour ; les
@@ -25,19 +32,20 @@ autres signalent un vrai problème.
 3. `lang/en_us.json` et `lang/fr_fr.json` : `item.wyverncraft.mon_epee`.
 4. L'apparence : copier un `tools/make_..._greatsword.py`, changer le nom et le dessin, le lancer.
 5. `AssetsTest` : ajouter `mon_epee` à la liste.
+6. Sa recette à la [Forge](10-forge.md).
 
 L'emplacement d'arme, l'infobulle, les jauges, l'usure et l'aiguisoir fonctionnent alors sans rien ajouter.
 
-## Ajouter une pièce d'armure, un ensemble ou un talent
+## Ajouter une pièce d'armure, un ensemble, un talent ou un joyau
 
-Voir [8. Armures](8-armures.md).
+Voir [8. Armures](8-armures.md). Pour une recette, [10. Forge](10-forge.md).
 
 ## Ajouter un emplacement d'équipement
 
 1. `Place` : une valeur **à la fin**, avec le nom de son tag d'objets. Son nom sert dans la sauvegarde : ne le renomme plus ensuite.
-2. `HunterSlot` et `HunterSlotFrames` : la colonne de survie s'allonge seule ; vérifier qu'il reste de la place dans l'écran créatif.
+2. `HunterSlot` et `CreativeModeInventoryScreenMixin` : sa position en survie, puis en créatif.
 3. `tools/make_empty_slot.py` : son contour, `empty_slot_<nom>`.
-4. S'il se voit sur le corps : `ArmourLayer.COVERED` et `tools/make_armour.py`.
+4. S'il se voit sur le corps : une couche comme `BeltLayer`, et `tools/make_armour.py`.
 5. Augmenter `PROTOCOL` dans `WyverncraftNetwork`.
 
 La sauvegarde, la mort, `/clear`, le Maj + clic, le mode créatif et l'envoi aux autres joueurs suivent sans rien ajouter. `ArmourGameTests`
@@ -84,11 +92,29 @@ Aucun code. Dans un datapack, `data/wyverncraft/data_maps/entity_type/hit_zones.
 
 ## Donner un élément à un coup de créature
 
-Ajoute son type de dégât au tag `data/wyverncraft/tags/damage_type/element/<élément>.json`. Les résistances des joueurs suivent.
+Pour une attaque de nos créatures : `.with(Element.FIRE, 0.4f)` sur son `HarmProfile`, dans son enum d'attaques.
+
+Pour un type de dégât de Minecraft ou d'un autre mod : le tag `data/wyverncraft/tags/damage_type/element/<élément>.json` si tout le coup est
+de cet élément, sinon une ligne à son nom dans `harm.json`, qui l'emporte sur les tags :
+
+```json
+"autre_mod:flamme": {"elements": {"fire": 0.5}, "blocking": "ordinary", "impact": 40, "recoverable": true}
+```
+
+Le reste du coup est physique. Sans ligne ni tag, le coup est physique, multiplié par 5, impossible à garder, et noté une fois dans
+le journal.
 
 ## Ajouter un coup lourd
 
-Ajoute le type de dégât au tag `data/wyverncraft/tags/damage_type/heavy.json`. Garde, tacle et mise au sol suivent.
+Ajoute le type de dégât au tag `data/wyverncraft/tags/damage_type/heavy.json`. La mise au sol suit. Pour
+que la garde soit bousculée, donne-lui aussi un `impact` de plus de 50.
+
+## Ajouter une ration, un repas ou une potion
+
+1. `Wyverncraft.java` : une ligne avec `SupplyItem.potion(...)`, `meal(...)` ou `ration(...)`, et son nom dans `SUPPLIES`.
+2. Une recette dans `data/wyverncraft/recipe/`, et la recette dans une avancée de `advancement/recipes/food/` pour qu'elle apparaisse dans le livre.
+3. Les deux fichiers de langue : `item.wyverncraft.<nom>`.
+4. L'icône : un dessin dans [make_supplies.py](../../tools/make_supplies.py), puis `python3 tools/make_supplies.py`.
 
 ## Ajouter un message réseau
 
@@ -101,5 +127,5 @@ Ajoute le type de dégât au tag `data/wyverncraft/tags/damage_type/heavy.json`.
 
 ## Ajouter une jauge à l'écran
 
-Une classe avec `render(GuiGraphics, DeltaTracker)`, enregistrée dans `WyverncraftClient.onRegisterLayers`. `StaminaBar` est le modèle le plus
+Une classe avec `render(GuiGraphics, DeltaTracker)`, enregistrée dans `WyverncraftClient.onRegisterLayers`. `SharpnessBar` est le modèle le plus
 simple. Penser à `hideGui` et au mode spectateur.

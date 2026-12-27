@@ -1,6 +1,8 @@
 package dev.wyverncraft.armour.rules;
 
-/** What the armour lets through. The only place where the formula is written. */
+import dev.wyverncraft.harm.rules.HarmProfile;
+
+/** What the guard and the armour let through. The only place where the formula is written. */
 public final class Protection {
     /** The defence that halves a blow. Twice as much leaves a third of it, three times a quarter: never nothing. */
     public static final int HALVING_DEFENCE = 80;
@@ -19,8 +21,22 @@ public final class Protection {
         return 1 - Math.clamp(resistance, LEAST_RESISTANCE, MOST_RESISTANCE) / 100f;
     }
 
-    /** @param elemental part of the blow that is made of the element, from 0 to 1 */
-    public static float of(int defence, int resistance, float elemental) {
-        return defence(defence) * (1 + elemental * (resistance(resistance) - 1));
+    /**
+     * Health taken from a player, before absorption. Not rounded.
+     *
+     * @param amount of damage, on the scale of the profile
+     * @param guard  part of the blow that goes through the guard, 1 without one
+     */
+    public static float taken(float amount, HarmProfile harm, float guard, Worn worn) {
+        float reduced = harm.physical() * defence(worn.defence());
+        for (var element : harm.elements().entrySet()) {
+            reduced += element.getValue() * resistance(worn.resistance(element.getKey()));
+        }
+        return amount * harm.scale() * (reduced * guard + harm.fixed() * (harm.fixedBlockable() ? guard : 1));
+    }
+
+    /** Defence of a piece of armour that only has the numbers of the game. */
+    public static int vanillaDefence(double armour, double toughness) {
+        return Math.max(0, (int) Math.round(2 * armour + toughness));
     }
 }

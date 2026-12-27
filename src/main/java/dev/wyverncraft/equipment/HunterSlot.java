@@ -10,26 +10,24 @@ import net.minecraft.world.item.ItemStack;
 
 /** A slot of the equipment, in the player's inventory. */
 public final class HunterSlot extends Slot {
-    /** On the survival screen, the panel of the armour stands right of the inventory. */
-    public static final int PANEL_X = 176, PANEL_Y = 0, PANEL_BORDER = 7, SIZE = 18;
-    private static final int WEAPON_X = 77, WEAPON_Y = 44;
+    /** On the survival screen they make a column with the off hand, right of the player. */
+    private static final int X = 77;
 
     public final Place place;
     private final Equipment equipment;
 
     public HunterSlot(Equipment equipment, Place place) {
-        super(equipment, place.ordinal(), x(place), y(place));
+        super(equipment, place.ordinal(), X, y(place));
         this.equipment = equipment;
         this.place = place;
     }
 
-    /** The weapon goes above the off hand, the armour in a column from head to toe. */
-    private static int x(Place place) {
-        return place == Place.WEAPON ? WEAPON_X : PANEL_X + PANEL_BORDER + 1;
-    }
-
     private static int y(Place place) {
-        return place == Place.WEAPON ? WEAPON_Y : PANEL_Y + PANEL_BORDER + 1 + (place.ordinal() - 1) * SIZE;
+        return switch (place) {
+            case BELT -> 8;
+            case TALISMAN -> 26;
+            case WEAPON -> 44;
+        };
     }
 
     /** Null in the menus of chests and other blocks. */
@@ -47,10 +45,13 @@ public final class HunterSlot extends Slot {
         return place.accepts(stack);
     }
 
-    /** Not the weapon while it is out: that would be a way around the time it takes to sheathe. */
+    /**
+     * Not the weapon while it is out: that would be a way around the time it takes to sheathe. Nor a cursed piece, as in the
+     * armour slots of the game.
+     */
     @Override
     public boolean mayPickup(Player player) {
-        return place != Place.WEAPON || !Equipment.isHotbarLocked(player);
+        return !Equipment.isBound(player, getItem()) && (place != Place.WEAPON || !Equipment.isHotbarLocked(player));
     }
 
     @Override

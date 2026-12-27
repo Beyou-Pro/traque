@@ -4,6 +4,7 @@ import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.dummy.SparringDummy;
+import dev.wyverncraft.vitals.Recovery;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -210,6 +212,10 @@ public final class Corvalith extends Monster implements CreaturePart.Owner {
     protected void customServerAiStep() {
         super.customServerAiStep();
         moveTicks++;
+        LivingEntity target = getTarget();
+        if (target instanceof ServerPlayer hunter) {
+            Recovery.engage(hunter);
+        }
         CorvalithMove move = move();
         if (move == null) {
             return;
@@ -219,7 +225,6 @@ public final class Corvalith extends Monster implements CreaturePart.Owner {
             rest();
             return;
         }
-        LivingEntity target = getTarget();
         if (moveTicks < rules.lockFrom() && target != null) {
             face(target);
         }
@@ -233,7 +238,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner {
         }
         if (rules.isHitting(moveTicks)) {
             BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, touched,
-                    rules.heavy() ? damageSources().source(SparringDummy.CRUSHING, this) : damageSources().mobAttack(this));
+                    (rules.heavy() ? damageSources().source(SparringDummy.CRUSHING) : damageSources().mobAttack(this)).typeHolder());
         }
     }
 

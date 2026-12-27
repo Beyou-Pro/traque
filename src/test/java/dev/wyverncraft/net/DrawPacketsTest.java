@@ -1,6 +1,7 @@
 package dev.wyverncraft.net;
 
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,7 +20,7 @@ class DrawPacketsTest {
     @ParameterizedTest
     @EnumSource(Stance.class)
     void stanceChanged(Stance stance) {
-        assertSurvives(StanceChanged.CODEC, new StanceChanged(123_456, -135.5f, new CombatState(stance, 300, 62.5f, true, 3, 2, 40)));
+        assertSurvives(StanceChanged.CODEC, new StanceChanged(123_456, -135.5f, new CombatState(stance, 300, new Stamina(62.5f), true, 3, 2, 40)));
     }
 
     @Test

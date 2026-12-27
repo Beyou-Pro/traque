@@ -1,6 +1,7 @@
 package dev.wyverncraft.beast.rules;
 
 import dev.wyverncraft.beast.rules.BeastMove.Zone;
+import dev.wyverncraft.harm.rules.HarmProfile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BeastMoveTest {
     private static final double RADIUS = 0.3, HEIGHT = 1.8;
-    private static final BeastMove FRONT = new BeastMove(30, 5, 10, 12, 1, false, new Zone(3, 2, 20, 0, 0));
+    private static final BeastMove FRONT = new BeastMove(30, 5, 10, 12, 1, HarmProfile.blow(0), false, new Zone(3, 2, 20, 0, 0));
     private static final BeastMove SPIN = SparringMove.SPIN.move();
 
     /** A player standing on the same floor, in this direction: 0 in front, positive to the left. */

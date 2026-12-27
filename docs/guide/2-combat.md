@@ -39,7 +39,7 @@ qu'aucun bloc n'est visé (`ClientSwings.drawsByClick`).
 |---|---|
 | `stance` | la posture, une seule à la fois |
 | `ticks` | temps passé dans cette posture |
-| `stamina` | endurance, de 0 à 100 |
+| `stamina` | une [Stamina](../../src/main/java/dev/wyverncraft/combat/rules/Stamina.java) : ce qui reste, le plafond usé par la chasse, le plafond normal (100, ou 150 avec un repas), la pause |
 | `armed` | l'arme sera-t-elle sortie à la fin de cette posture ? |
 | `charge` | niveau de charge du coup en cours, 0 à 3 |
 | `combo` | étape du combo principal, 0 à 2 |
@@ -74,7 +74,7 @@ son tick `cancelFrom`.
 |---|---|---|
 | `DRAW` | `SHEATHED` | `DRAWING` |
 | `SHEATHE` | `DRAWN` | `SHEATHING` |
-| `ROLL` | 25 d'endurance, et libre, en charge, en garde, arme rangée ou en train de l'être | `ROLLING` |
+| `ROLL` | 25 d'endurance (moins avec le talent Souffle), et libre, en charge, en garde, arme rangée ou en train de l'être | `ROLLING` |
 | `PRIMARY` | libre | `CHARGING`, à l'étape suivante du combo |
 | `PRIMARY` | en garde | `KICKING` |
 | `PRIMARY` | après une garde parfaite | `CHARGING`, directement à la dernière étape |
@@ -121,22 +121,32 @@ duquel on peut enchaîner.
 
 ## La garde
 
-[Guards](../../src/main/java/dev/wyverncraft/combat/Guards.java) écoute `LivingIncomingDamageEvent`.
+`HarmTaken` demande une seule fois à [Guards](../../src/main/java/dev/wyverncraft/combat/Guards.java) la part du coup qui passe (`Guards.through`).
+Voir [Vie et dégâts reçus](9-vie.md).
 
-- Elle couvre 120 degrés devant, et seulement les coups qu'un bouclier pourrait arrêter.
-- **Garde parfaite :** coup reçu avant le 5e tick. Rien ne passe, aucune endurance perdue, et `opening` vaut 40 ticks.
-- **Garde normale :** coûte 3 d'endurance par point de dégât, 10 au minimum. Si l'endurance ne suffit pas, la garde tombe et le
-  coup passe en entier.
-- **Coup lourd :** 30 % des dégâts passent, et le recul est doublé.
+- Elle couvre 120 degrés devant, et seulement les coups dont le profil dit `blocking: ordinary`.
+- **La poussée** (`impact`) du coup décide de la réaction, pas ses dégâts. Les seuils appartiennent à l'arme (`GuardStrength`,
+  composant `wyverncraft:guard`), 25 et 50 par défaut, bornes comprises.
+
+| Réaction | Poussée | Endurance | Part qui passe |
+|---|---|---|---|
+| faible | jusqu'à 25 | 10 | rien |
+| moyenne | jusqu'à 50 | 25 | 10 % |
+| forte | au-delà | 40 | 20 %, recul doublé |
+
+- **Garde parfaite :** coup reçu avant le 5e tick. La réaction devient faible, la garde ne peut pas
+  tomber, et `opening` vaut 40 ticks. Contre une explosion (`firm`), elle reste moyenne.
+- **Endurance insuffisante :** la garde tombe et le coup passe en entier.
 - **Tacle :** pendant ses 10 premiers ticks (`isBraced`), dégâts divisés par deux, ni recul ni mise au sol.
 
-Après un coup payé, les suivants qui ne sont pas plus forts sont gratuits pendant 10 ticks. Sans cela, une créature qui blesse
+Après un coup payé, les suivants dont la réaction n'est pas plus forte sont gratuits pendant 10 ticks ; un plus fort ne coûte que
+la différence. Sans cela, une créature qui blesse
 en continu viderait l'endurance en une seconde.
 
 ## La mise au sol
 
 Un type de dégât présent dans le tag [wyverncraft:heavy](../../src/main/resources/data/wyverncraft/tags/damage_type/heavy.json) est un coup
-lourd. Une fois les dégâts réellement pris, `Knockdowns.knockDown` passe le joueur en `DOWNED`, sauf si sa garde ou son tacle a
+lourd : il met au sol. Ce qu'il fait à la garde dépend de sa poussée, comme pour les autres. Une fois les dégâts réellement pris, `Knockdowns.knockDown` passe le joueur en `DOWNED`, sauf si sa garde ou son tacle a
 tenu, s'il est dans l'eau, sur une monture ou en vol. Il est invulnérable jusqu'à ce qu'il soit debout.
 
 ## La mémoire des touches

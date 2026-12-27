@@ -1,0 +1,2 @@
+{"type": "wyverncraft:forge", "category": "jewels", "ingredients": [{"item": "minecraft:dirt"}],
+ "result": {"id": "minecraft:emerald"}, "requires": "minecraft:story/enter_the_end"}

@@ -22,8 +22,9 @@ class AssetsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
-            "void_greatsword", "whetstone", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
-            "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings"
+            "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
+            "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
+            "hunters_talisman", "hunters_talisman_ii", "keen_eye_jewel", "lasting_edge_jewel", "constitution_jewel", "stamina_jewel"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
@@ -42,6 +43,13 @@ class AssetsTest {
     @Test
     void theArmourHasItsTexture() {
         requireOurs("wyverncraft:entity/armour/wayfarer", "textures/", ".png");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"stone", "iron", "embers"})
+    void theForgeHasItsTextures(String name) throws IOException {
+        String texture = json("models/block/forge.json").getAsJsonObject("textures").get(name).getAsString();
+        requireOurs(texture, "textures/", ".png");
     }
 
     @Test

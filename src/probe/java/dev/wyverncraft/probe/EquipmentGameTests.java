@@ -5,6 +5,7 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
@@ -438,7 +439,7 @@ public final class EquipmentGameTests {
         hunter.ticks(CombatRules.SHEATHE_TICKS);
         player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(5));
         helper.assertValueEqual(inventory.selected, 5, "selected slot once sheathed");
-        Combat.store(player, CombatRules.knockDown(new CombatState(Stance.SHEATHED, 0, 100, false)));
+        Combat.store(player, CombatRules.knockDown(new CombatState(Stance.SHEATHED, 0, Stamina.FULL, false)));
         player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(6));
         helper.assertValueEqual(inventory.selected, 6, "selected slot on the ground");
         hunter.succeed();

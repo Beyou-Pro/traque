@@ -1,0 +1,10 @@
+{
+  "family": "armour",
+  "levels": [
+    {"fixed_cost": 0.9},
+    {"fixed_cost": 0.8},
+    {"fixed_cost": 0.7},
+    {"fixed_cost": 0.6},
+    {"fixed_cost": 0.5}
+  ]
+}

@@ -2,6 +2,7 @@ package dev.wyverncraft.probe;
 
 import com.mojang.authlib.GameProfile;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Knockdowns;
 import dev.wyverncraft.combat.Swings;
@@ -9,6 +10,7 @@ import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
@@ -72,10 +74,11 @@ final class TestHunter {
         packets();
     }
 
-    /** With an edge that changes no physical damage and does not wear out. Its element is as strong as if it were green. */
+    /** Without skill, and with an edge that changes no physical damage and does not wear out. Its element is as strong as if it were green. */
     static ItemStack yellow(DeferredItem<Item> weapon) {
         var stack = weapon.toStack();
         var stats = Weapons.stats(stack);
+        stack.remove(Armour.PIECE);
         stack.set(Weapons.EDGE, new Edge(List.of(0, 0, 10000)));
         stack.set(Weapons.STATS, new WeaponStats(stats.raw(), stats.type(), stats.element()
                 .map(charge -> new WeaponStats.Charge(charge.type(), charge.value() / 0.75f)), stats.affinity()));
@@ -109,6 +112,14 @@ final class TestHunter {
         return Combat.get(player).stance();
     }
 
+    void stamina(float value) {
+        Combat.store(player, Combat.get(player).withStamina(new Stamina(value)));
+    }
+
+    float stamina() {
+        return Combat.get(player).stamina().current();
+    }
+
     /** Sends the request of a client, and tells whether the server accepted it. */
     boolean asks(CombatAction action) {
         var before = Combat.get(player);
@@ -140,7 +151,7 @@ final class TestHunter {
 
     /** Timings of an attack, whatever they become. */
     static Attacks.Move move(Stance stance, int combo) {
-        return Attacks.move(new CombatState(stance, 0, 100, true, 0, combo, 0));
+        return Attacks.move(new CombatState(stance, 0, Stamina.FULL, true, 0, combo, 0));
     }
 
     /** How many Wyverncraft packets were sent to this player since the last call. */

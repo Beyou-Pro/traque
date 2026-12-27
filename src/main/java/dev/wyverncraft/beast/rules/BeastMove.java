@@ -1,13 +1,16 @@
 package dev.wyverncraft.beast.rules;
 
+import dev.wyverncraft.harm.rules.HarmProfile;
+
 /**
  * One attack of a creature. Pure Java, shared by the sparring dummy and the beasts to come.
  *
  * @param lockFrom from this tick on, the creature no longer turns towards its target
  * @param hitsFrom first tick that hurts, {@code hitsTo} being the last one
- * @param heavy    throws hunters to the ground, and goes partly through the guard
+ * @param damage   in health of the players, before their armour
+ * @param heavy    throws hunters to the ground
  */
-public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float damage, boolean heavy, Zone zone) {
+public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float damage, HarmProfile harm, boolean heavy, Zone zone) {
 
     /**
      * A slice of a flat ring that turns around the creature while the attack hurts.

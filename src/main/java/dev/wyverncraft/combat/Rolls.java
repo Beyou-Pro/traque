@@ -1,6 +1,7 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -29,7 +30,12 @@ public final class Rolls {
         CombatState state = Combat.get(player);
         boolean able = Combat.canFight(player) && player.onGround() && !player.isPassenger() && !player.isSleeping()
                 && !player.isInWater() && !player.getAbilities().flying;
-        return able ? CombatRules.tryStart(state, CombatAction.ROLL) : state;
+        return able ? CombatRules.tryStart(state, CombatAction.ROLL, cost(player)) : state;
+    }
+
+    /** What a roll costs to this player. */
+    public static float cost(Player player) {
+        return Armour.worn(player).cost(CombatRules.ROLL_COST);
     }
 
     /** A clean unit vector, or null if the client sent anything else. */

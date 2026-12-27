@@ -6,6 +6,8 @@ import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.dummy.SparringDummy;
+import dev.wyverncraft.net.GuardHit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -55,11 +57,11 @@ public final class GuardGameTests {
         for (int degrees : new int[] {0, 58, -58, 62, -62, 180}) {
             var hunter = guarding(helper, 10);
             boolean front = Math.abs(degrees) < 60;
-            helper.assertValueEqual(blow(hunter, degrees, 4), front ? 0f : 4f, "health lost from " + degrees);
-            helper.assertValueEqual(Combat.get(hunter.player).stamina(), front ? 88f : 100f, "stamina from " + degrees);
+            helper.assertValueEqual(blow(hunter, degrees, 4), front ? 0f : 20f, "health lost from " + degrees);
+            helper.assertValueEqual(hunter.stamina(), front ? 90f : 100f, "stamina from " + degrees);
             double push = hunter.player.getDeltaMovement().horizontalDistance();
             helper.assertTrue(front ? push < 0.25 : push > 0.3, "pushed by " + push + " from " + degrees);
-            helper.assertValueEqual(hunter.packets(), front ? 1 : 0, "packets from " + degrees);
+            helper.assertValueEqual(hunter.payloads(GuardHit.class).size(), front ? 1 : 0, "messages from " + degrees);
             hunter.leave();
         }
         helper.succeed();
@@ -68,11 +70,11 @@ public final class GuardGameTests {
     @GameTest(template = "room")
     public static void guardDoesNotStopEverything(GameTestHelper helper) {
         var hunter = guarding(helper, 10);
-        helper.assertValueEqual(blow(hunter, 0, 4, DamageTypes.SONIC_BOOM), 4f, "health lost to a blow that ignores shields");
-        hunter.player.setHealth(20);
+        helper.assertValueEqual(blow(hunter, 0, 4, DamageTypes.SONIC_BOOM), 20f, "health lost to a blow that nothing blocks");
+        hunter.player.setHealth(100);
         hunter.player.invulnerableTime = 0;
         hunter.player.hurt(hunter.player.damageSources().generic(), 3);
-        helper.assertValueEqual(hunter.player.getHealth(), 17f, "health after damage from nowhere");
+        helper.assertValueEqual(hunter.player.getHealth(), 85f, "health after damage from nowhere");
         hunter.succeed();
     }
 
@@ -84,22 +86,21 @@ public final class GuardGameTests {
             helper.assertValueEqual(blow(hunter, 0, 4), 0f, "health lost");
             hunter.ticks(1);
         }
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 88f, "stamina after ten ticks");
+        helper.assertValueEqual(hunter.stamina(), 90f, "stamina after ten ticks");
         blow(hunter, 0, 4);
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 76f, "stamina after the next blow");
-        blow(hunter, 0, 9);
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 61f, "a stronger blow costs the difference");
+        helper.assertValueEqual(hunter.stamina(), 80f, "stamina after the next blow");
+        blow(hunter, 0, 9, SparringDummy.CRUSHING);
+        helper.assertValueEqual(hunter.stamina(), 50f, "a stronger blow costs the difference");
         hunter.succeed();
     }
 
     @GameTest(template = "room")
     public static void tiredGuardBreaks(GameTestHelper helper) {
         var hunter = guarding(helper, 10);
-        blow(hunter, 0, 15);
-        hunter.ticks(10);
-        helper.assertValueEqual(blow(hunter, 0, 19), 19f, "health lost behind a broken guard");
+        hunter.stamina(9);
+        helper.assertValueEqual(blow(hunter, 0, 19), 95f, "health lost behind a broken guard");
         helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance");
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 0f, "stamina");
+        helper.assertValueEqual(hunter.stamina(), 0f, "stamina");
         hunter.succeed();
     }
 
@@ -108,7 +109,7 @@ public final class GuardGameTests {
         for (boolean lowered : new boolean[] {false, true}) {
             var hunter = guarding(helper, CombatRules.PERFECT_GUARD_TICKS - 1);
             helper.assertValueEqual(blow(hunter, 0, 50), 0f, "health lost");
-            helper.assertValueEqual(Combat.get(hunter.player).stamina(), 100f, "stamina");
+            helper.assertValueEqual(hunter.stamina(), 90f, "stamina, as for a weak blow");
             helper.assertValueEqual(hunter.player.getDeltaMovement().horizontalDistance(), 0.0, "push");
             helper.assertValueEqual(hunter.packets(), 1, "the client must learn it");
             hunter.ticks(CombatRules.GUARD_MIN_TICKS);
@@ -178,13 +179,13 @@ public final class GuardGameTests {
         hunter.asks(CombatAction.PRIMARY);
         hunter.asks(CombatAction.SECONDARY);
         hunter.fight(3);
-        helper.assertValueEqual(blow(hunter, 0, 8), 4f, "health lost behind the shoulder");
+        helper.assertValueEqual(blow(hunter, 0, 8), 20f, "health lost behind the shoulder");
         helper.assertValueEqual(hunter.player.getDeltaMovement().horizontalDistance(), 0.0, "push");
         hunter.fight(8);
         double distance = hunter.player.getZ() - from;
         helper.assertTrue(Math.abs(distance - 1.5) < 0.1, "went " + distance + " blocks");
         helper.assertFalse(CombatRules.isBraced(Combat.get(hunter.player)), "the shoulder is back");
-        helper.assertValueEqual(blow(hunter, 0, 8), 8f, "health lost afterwards");
+        helper.assertValueEqual(blow(hunter, 0, 8), 40f, "health lost afterwards");
         hunter.succeed();
     }
 

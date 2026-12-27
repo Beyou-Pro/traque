@@ -5,7 +5,9 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.net.StanceChanged;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -92,14 +94,14 @@ public final class DrawGameTests {
     public static void unequippingPutsAwayAndKeepsStamina(GameTestHelper helper) {
         var hunter = new TestHunter(helper, CENTER);
         double normal = speed(hunter);
-        Combat.store(hunter.player, new CombatState(Stance.SHEATHED, 0, 10, false));
+        Combat.store(hunter.player, new CombatState(Stance.SHEATHED, 0, new Stamina(10), false));
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(3);
-        float stamina = Combat.get(hunter.player).stamina();
+        float stamina = hunter.stamina();
         hunter.packets();
         hunter.equip(ItemStack.EMPTY);
         assertPutAway(helper, hunter, normal);
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), stamina, "stamina");
+        helper.assertValueEqual(hunter.stamina(), stamina, "stamina");
         helper.assertValueEqual(hunter.packets(), 1, "packets for the change");
         hunter.succeed();
     }
@@ -119,7 +121,7 @@ public final class DrawGameTests {
         var hunter = drawn(helper);
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(hunter.player, Level.OVERWORLD, Level.NETHER));
         assertPutAway(helper, hunter, hunter.player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
-        helper.assertValueEqual(hunter.packets(), 1, "packets for the new client entity");
+        helper.assertValueEqual(hunter.payloads(StanceChanged.class).size(), 1, "packets for the new client entity");
         hunter.succeed();
     }
 

@@ -459,7 +459,7 @@ final class ProbeClient {
             }
             SEEN.add(stance);
             sinceChange = 0;
-            Wyverncraft.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, stance, hunter.getX(), Combat.get(hunter).stamina());
+            Wyverncraft.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, stance, hunter.getX(), Combat.get(hunter).stamina().current());
             if (rollFrom != null && (stance == Stance.SHEATHING || stance == Stance.ROLLING)) {
                 double rolled = rollFrom.distanceTo(hunter.position());
                 boolean right = Math.abs(rolled - 3) < 0.5;

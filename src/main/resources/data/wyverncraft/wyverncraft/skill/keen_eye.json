@@ -1,0 +1,10 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"affinity": 4},
+    {"affinity": 8},
+    {"affinity": 12},
+    {"affinity": 16},
+    {"affinity": 20}
+  ]
+}
