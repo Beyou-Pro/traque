@@ -19,7 +19,7 @@ Damage counts out of the 100 health of a hunter, before armour. Distances are th
   chooses them. Health and damage do not.
 - Drawn when it appears, saved as `Height`, held in the game by the attribute `minecraft:generic.scale`. One saved by an older version gets
   a size when it loads.
-- `/summon wyverncraft:corvalith ~ ~ ~ {Height:6.5f}` chooses it. Out of the limits, the nearest limit is used.
+- `/summon wyverncraft:corvalith ~ ~ ~ {Height:6.5f}` chooses it. The limits do not apply to it, but the fight is only tested between them.
 
 ## Between two attacks
 
