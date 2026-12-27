@@ -1,9 +1,14 @@
 package dev.wyverncraft.damage;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.Condition;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.equipment.Equipment;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -43,7 +48,7 @@ public final class WhetstoneItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
-        return USE_TICKS;
+        return user instanceof Player player ? USE_TICKS - (int) Armour.worn(player).value(SkillParameter.SHARPENING_SAVED) : USE_TICKS;
     }
 
     @Override
@@ -61,9 +66,10 @@ public final class WhetstoneItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
-        if (!level.isClientSide && user instanceof Player player && isWorn(player)) {
+        if (user instanceof ServerPlayer player && isWorn(player)) {
             Equipment.weapon(player).remove(Weapons.EDGE_LOST);
             Equipment.of(player).setChanged();
+            Skills.begin(player, Condition.POLISHED);
             sound(level, user, SoundEvents.TRIDENT_RETURN, 1, 1.5f);
         }
         return stack;

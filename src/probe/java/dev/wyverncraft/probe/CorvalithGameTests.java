@@ -4,7 +4,9 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
@@ -14,7 +16,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -25,15 +26,17 @@ import java.util.List;
 @GameTestHolder(Wyverncraft.ID)
 @PrefixGameTestTemplate(false)
 public final class CorvalithGameTests {
-    private static final class Hunt {
+    static final class Hunt {
         final GameTestHelper helper;
         final TestHunter hunter;
-        final Corvalith beast;
+        /** Replaced when a test saves and loads it. */
+        Corvalith beast;
 
         /** The beast looks at the hunter, this far from it. */
         Hunt(GameTestHelper helper, double distance) {
             this.helper = helper;
             hunter = TestHunter.drawn(helper, new BlockPos(4, 2, 1));
+            // Of the ordinary size: only its egg, a command or an old save makes it random.
             beast = Beasts.CORVALITH.get().create(helper.getLevel());
             var at = helper.absoluteVec(new Vec3(4.5, 2, 1.5 + distance));
             beast.moveTo(at.x, at.y, at.z, 180, 0);
@@ -60,6 +63,19 @@ public final class CorvalithGameTests {
             throw new IllegalStateException("no such part");
         }
 
+        CreaturePart<?> part(BeastPart target) {
+            for (var part : beast.getParts()) {
+                if (part instanceof CreaturePart<?> ours && ours.target() == target) return ours;
+            }
+            throw new IllegalStateException("no such part");
+        }
+
+        /** Exactly this much damage on this part, whatever its zones. */
+        void wound(TestHunter by, BeastPart part, float damage) {
+            beast.invulnerableTime = 0;
+            beast.hurt(part(part), by.player.damageSources().playerAttack(by.player), damage);
+        }
+
         void hit(BodyPart part, float damage) {
             beast.invulnerableTime = 0;
             part(part).hurt(hunter.player.damageSources().playerAttack(hunter.player), damage);
@@ -84,7 +100,7 @@ public final class CorvalithGameTests {
         hunt.end();
     }
 
-    @GameTest(template = "room")
+    @GameTest(template = "room", skyAccess = true)
     public static void pounceReachesAndThrows(GameTestHelper helper) {
         var hunt = new Hunt(helper, 5.5);
         hunt.beast.setTarget(hunt.hunter.player);
@@ -100,7 +116,7 @@ public final class CorvalithGameTests {
     }
 
     /** Health lost to one attack: bare, with the whole Wayfarer set, behind a guard, and then the stamina that the guard cost. */
-    @GameTest(template = "room")
+    @GameTest(template = "room", skyAccess = true)
     public static void whatEachAttackTakes(GameTestHelper helper) {
         check(helper, CorvalithMove.KICK, 2.5, 30, 20.5128f, 0, 10);
         check(helper, CorvalithMove.SWEEP, 2.5, 35, 23.9316f, 3.5f, 25);
@@ -138,7 +154,7 @@ public final class CorvalithGameTests {
     public static void aBrokenTailStaggersAndIsRemembered(GameTestHelper helper) {
         var hunt = new Hunt(helper, 5);
         float zone = 45 / 50f;
-        hunt.hit(BodyPart.TAIL, (Corvalith.TAIL_STRENGTH - 5) / zone);
+        hunt.hit(BodyPart.TAIL, (CorvalithBreaks.strength(BeastPart.TAIL) - 5) / zone);
         helper.assertFalse(hunt.beast.isTailBroken(), "not yet");
         hunt.hit(BodyPart.BODY, 30);
         helper.assertFalse(hunt.beast.isTailBroken(), "only the tail counts");
@@ -153,7 +169,7 @@ public final class CorvalithGameTests {
         hunt.end();
     }
 
-    @GameTest(template = "room")
+    @GameTest(template = "room", skyAccess = true)
     public static void itHuntsByItself(GameTestHelper helper) {
         var hunt = new Hunt(helper, 5.5);
         for (int i = 0; i < 400 && hunt.loss() == 0; i++) hunt.ticks(1);
@@ -182,7 +198,7 @@ public final class CorvalithGameTests {
     }
 
     @GameTest(template = "room")
-    public static void theGreatswordHurtsItOnceAndItLeavesItsFeathers(GameTestHelper helper) {
+    public static void theGreatswordHurtsItOnceAndItLeavesItsBody(GameTestHelper helper) {
         var hunt = new Hunt(helper, 2.6);
         hunt.hunter.asks(CombatAction.SECONDARY);
         hunt.hunter.ticks(20);
@@ -192,8 +208,9 @@ public final class CorvalithGameTests {
         hunt.hit(BodyPart.HEAD, 10);
         helper.assertTrue(hunt.beast.isDeadOrDying(), "must die");
         var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, hunt.beast.getBoundingBox().inflate(3));
-        helper.assertTrue(drops.stream().anyMatch(drop -> drop.getItem().is(Items.FEATHER)), "feathers");
-        drops.forEach(ItemEntity::discard);
+        helper.assertTrue(drops.isEmpty(), "nothing on the ground: its body has to be carved");
+        hunt.ticks(100);
+        helper.assertFalse(hunt.beast.isRemoved(), "its body stays");
         hunt.end();
     }
 }

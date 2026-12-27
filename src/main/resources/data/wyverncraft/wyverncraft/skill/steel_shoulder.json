@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"shoulder_through": 0.8},
+    {"shoulder_through": 0.6},
+    {"shoulder_through": 0.4}
+  ]
+}

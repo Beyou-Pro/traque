@@ -21,6 +21,8 @@ public record WeaponStats(float raw, PhysicalType type, Optional<Charge> element
         }
     }
 
+    /** What skills can add at most to an element: these points or this factor, whichever gives more. */
+    private static final float MOST_POINTS = 400, MOST_FACTOR = 2.3f;
 
     /** @param value as shown to players, ten times what an attack of coefficient 1 does on a zone of 100 */
     public record Charge(Element type, float value) {}
@@ -30,11 +32,22 @@ public record WeaponStats(float raw, PhysicalType type, Optional<Charge> element
     }
 
     /**
-     * The same weapon in the hands of somebody with skills.
+     * The same weapon with more strength. The affinity stays between a sure feeble blow and a sure critical one.
      *
      * @param factor of the raw strength, before the points that are added
+     * @param power  factor of the whole
      */
-    public WeaponStats with(float factor, float points, float moreAffinity) {
-        return new WeaponStats(raw * factor + points, type, element, affinity + moreAffinity, scale);
+    public WeaponStats with(float factor, float points, float power, float moreAffinity) {
+        return new WeaponStats((raw * factor + points) * power, type, element, Math.clamp(affinity + moreAffinity, -100, 100), scale);
+    }
+
+    /**
+     * The same weapon with a stronger element, up to a limit. One without an element stays so.
+     *
+     * @param factor of the value, before the points that are added
+     */
+    public WeaponStats withElement(float factor, float points) {
+        return new WeaponStats(raw, type, element.map(charge -> new Charge(charge.type(), Math.min(charge.value() * factor + points,
+                Math.max(charge.value() + MOST_POINTS, charge.value() * MOST_FACTOR)))), affinity, scale);
     }
 }

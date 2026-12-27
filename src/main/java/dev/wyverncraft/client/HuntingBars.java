@@ -1,8 +1,8 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.vitals.Recovery;
@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * Health and stamina, in the top left corner. The length of each frame tells its maximum: a meal makes both longer. Under them
- * comes {@link SharpnessBar}, then the time left to the meal.
+ * comes {@link SharpnessBar}, then the time left to the meal, then {@link SkillMarks}.
  */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 final class HuntingBars {
@@ -51,6 +51,11 @@ final class HuntingBars {
         }
     }
 
+    /** Where {@link SkillMarks} begins. */
+    static int marksTop(LocalPlayer player) {
+        return MEAL_TOP + (Recovery.get(player).mealTicks() > 0 ? 15 : 0);
+    }
+
     private static boolean isMortal() {
         var mode = Minecraft.getInstance().gameMode;
         return mode != null && mode.canHurtPlayer();
@@ -66,7 +71,7 @@ final class HuntingBars {
         }
         CombatState state = Combat.get(mc.player);
         if (isMortal() || !Combat.isResting(state)) {
-            stamina(graphics, state.stamina(), Rolls.cost(mc.player));
+            stamina(graphics, state.stamina(), Skills.handling(mc.player).rollCost());
         }
         int meal = Recovery.get(mc.player).mealTicks();
         if (meal > 0) {

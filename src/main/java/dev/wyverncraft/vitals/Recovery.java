@@ -3,6 +3,9 @@ package dev.wyverncraft.vitals;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.rules.SkillParameter;
+import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.harm.HarmProfiles;
@@ -52,13 +55,15 @@ public final class Recovery {
             return;
         }
         Vitals clipped = before.withRed(before.red().clip(missing(player)));
-        if (clipped.red().healed() > 0) {
-            player.setHealth(player.getHealth() + clipped.red().healed());
+        Worn worn = Armour.worn(player);
+        float speed = worn.value(SkillParameter.RED_HEALING), wear = worn.value(SkillParameter.HUNT_WEAR);
+        if (clipped.red().healed(speed) > 0) {
+            player.setHealth(player.getHealth() + clipped.red().healed(speed));
         }
-        if (clipped.isWearing()) {
+        if (clipped.isWearing(wear)) {
             Combat.changeStamina(player, Stamina::tire);
         }
-        Vitals after = clipped.tick();
+        Vitals after = clipped.tick(speed, wear);
         store(player, after);
         if (before.mealTicks() > 0 && after.mealTicks() == 0) {
             Health.removeMeal(player);
@@ -89,10 +94,6 @@ public final class Recovery {
         Combat.changeStamina(player, Stamina::meal);
         store(player, get(player).withMeal(ticks));
         tell(player);
-    }
-
-    public static void heal(ServerPlayer player, float amount) {
-        player.setHealth(player.getHealth() + amount);
     }
 
     private static void store(Player player, Vitals vitals) {

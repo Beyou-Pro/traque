@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"eating_time": 0.83},
+    {"eating_time": 0.63},
+    {"eating_time": 0.57}
+  ]
+}

@@ -37,7 +37,7 @@ Son épée est équipée, ses mains sont vides : `hunter.weapon()` la lit, `hunt
 simples. [EdgeGameTests](../../src/probe/java/dev/wyverncraft/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
 `@GameTestHolder(Wyverncraft.ID)` et `@PrefixGameTestTemplate(false)`.
 
-`src/probe/resources` contient aussi des talents, des ensembles, un groupe, un talisman et des recettes de Forge inventés pour les tests. Ils existent dans `runClient`, pas dans le jar.
+`src/probe/resources` contient aussi des talents, des ensembles, un groupe, un talisman et des recettes de Forge inventés pour les tests. Ils existent dans `runClient`, pas dans le jar. `TestHunter.jewel("keen_eye")` donne un joyau.
 
 ## Les pièges déjà rencontrés
 
@@ -65,6 +65,11 @@ ailleurs.
 
 **Les animations et les durées sont séparées.** Changer une durée dans `Attacks` ne change pas l'animation.
 
+**Un fichier de `src/probe/resources` cache celui du jeu qui a le même chemin.** Le tag des talismans des tests doit donc aussi citer les vrais,
+sinon ils ne vont plus dans leur case dans `runClient`. Le jar n'est pas touché.
+
+**Une condition et un paramètre ne peuvent pas porter le même nom.** Dans un niveau de talent, les deux s'écrivent à la même place.
+
 **L'arme n'est pas l'objet tenu.** Utilise `Equipment.weapon(player)`. `getMainHandItem()` ne la renvoie que lorsqu'elle est sortie.
 
 **Prévenir après avoir modifié l'arme.** Changer un composant de l'arme équipée sans appeler `setChanged` laisse les autres joueurs avec
@@ -83,6 +88,25 @@ demandent de le remettre à 0.
 
 **Une grande vie n'est pas une invulnérabilité.** Juste après un coup, Minecraft ignore le suivant s'il n'est pas plus fort.
 `HarmTaken` le vérifie avant la garde, pour qu'un coup ignoré ne coûte pas d'endurance.
+
+**`EntityDimensions.fixed` ignore l'attribut de taille.** Les boîtes d'une créature qui change de taille se font avec `scalable`.
+
+**Une salle de test a des murs et un plafond invisibles.** Un grand monstre s'y cogne, et ils cachent sa cible. `skyAccess = true` dans
+`@GameTest` enlève le plafond ; pour un long combat, remets le monstre à sa place à chaque tick, ou place-le bien au-dessus de la salle.
+
+**Un corps est une entité morte, mais présente.** `isAlive()` est faux et le jeu l'enlève après 20 ticks : `Corvalith.tickDeath` remplace ce compte.
+Tout ce qui cherche des ennemis doit demander `isAlive()`.
+
+**Une créature et un joueur se poussent.** Dans un test, un chasseur placé contre un monstre est déplacé avant la fin de son coup :
+`AimGameTests` le remet à sa place à chaque tick.
+
+**La gauche d'un monstre n'est pas celle de l'écran.** Un monstre tourné vers -z a sa patte gauche du côté de -x. La roue donne la gauche du
+**monstre** : face à lui, elle est à droite.
+
+**Le jeu relit le fichier de réglages après l'avoir écrit.** `CameraConfig` ignore cette lecture tant qu'un changement n'est pas enregistré.
+
+**Compter avant de donner.** `Carving` enlève un dépeçage au joueur avant de lui remettre le butin : une sauvegarde entre les deux peut faire
+perdre un objet, jamais en créer deux.
 
 ## Avant de livrer
 

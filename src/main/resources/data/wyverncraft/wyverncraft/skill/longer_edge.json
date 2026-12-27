@@ -1,0 +1,10 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"edge_points": 10},
+    {"edge_points": 20},
+    {"edge_points": 30},
+    {"edge_points": 40},
+    {"edge_points": 50}
+  ]
+}

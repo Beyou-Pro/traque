@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
@@ -69,7 +70,7 @@ public final class Combat {
     /** Server side. Draws or sheathes if the player is able to, and tells whether it did. */
     public static boolean tryStart(ServerPlayer player, CombatAction action) {
         CombatState state = get(player);
-        CombatState next = canFight(player) ? CombatRules.tryStart(state, action) : state;
+        CombatState next = canFight(player) ? CombatRules.tryStart(state, action, Skills.handling(player)) : state;
         if (next == state) {
             return false;
         }
@@ -137,7 +138,7 @@ public final class Combat {
             store(player, next);
         } else {
             if (Swings.isSwinging(next)) {
-                Swings.face(player, player.getYRot());
+                Swings.aim(player, next, player.getYRot());
             }
             enter(player, next);
             broadcast(player);
@@ -150,6 +151,7 @@ public final class Combat {
         if (event.getEntity() instanceof ServerPlayer player) {
             Equipment.tick(player);
             tick(player);
+            Skills.tick(player);
         }
     }
 
@@ -163,6 +165,7 @@ public final class Combat {
 
     /** Server side. Taken out of its slot, broken or replaced: another one has to be drawn first. Lying on the ground takes no weapon. */
     public static void onWeaponTaken(ServerPlayer player) {
+        Skills.weaponChanged(player);
         CombatState state = get(player);
         if (CombatRules.isWeaponOut(state) && state.stance() != Stance.DOWNED) {
             putAway(player);

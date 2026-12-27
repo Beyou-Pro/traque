@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:ice_resistance_jewel"
+  }
+}

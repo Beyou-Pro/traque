@@ -1,5 +1,6 @@
 package dev.wyverncraft.damage.rules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,6 +18,28 @@ public record Edge(List<Integer> points) {
                 || points.stream().mapToInt(Integer::intValue).sum() <= 0) {
             throw new IllegalArgumentException("Not an edge: " + points);
         }
+    }
+
+    /**
+     * The same edge with more points above its best level.
+     *
+     * @param hidden points that this weapon can still reveal, from RED on like the others. Once they are out, the best level goes on.
+     */
+    public Edge with(int more, List<Integer> hidden) {
+        if (more <= 0) {
+            return this;
+        }
+        List<Integer> longer = new ArrayList<>(points);
+        for (int i = 0; i < hidden.size() && more > 0; i++) {
+            int shown = Math.min(more, hidden.get(i));
+            if (i == longer.size()) {
+                longer.add(0);
+            }
+            longer.set(i, longer.get(i) + shown);
+            more -= shown;
+        }
+        longer.set(longer.size() - 1, longer.getLast() + more);
+        return new Edge(longer);
     }
 
     public int max() {

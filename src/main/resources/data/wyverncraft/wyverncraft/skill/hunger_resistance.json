@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"hunt_wear": 0.6667},
+    {"hunt_wear": 0.5},
+    {"hunt_wear": 0}
+  ]
+}

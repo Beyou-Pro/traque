@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -41,20 +42,20 @@ class ProtectionTest {
         HarmProfile harm = HarmProfile.blow(20).with(Element.FIRE, fire);
         // The resistance to another element changes nothing.
         Worn worn = new Worn(defence, Map.of(Element.FIRE, resistance, Element.ICE, -50));
-        assertEquals(taken, Protection.taken(amount, harm, 1, worn), 1e-4);
-        assertEquals(taken / 10, Protection.taken(amount, harm, 0.1f, worn), 1e-4, "through a guard");
-        assertEquals(taken, Protection.taken(amount / 5, harm.scaled(5), 1, worn), 1e-4, "in the health of the game");
+        assertEquals(taken, Protection.taken(amount, harm, 1, worn, Set.of()), 1e-4);
+        assertEquals(taken / 10, Protection.taken(amount, harm, 0.1f, worn, Set.of()), 1e-4, "through a guard");
+        assertEquals(taken, Protection.taken(amount / 5, harm.scaled(5), 1, worn, Set.of()), 1e-4, "in the health of the game");
     }
 
     @Test
     void theFixedPartGoesThroughEverythingButAGuardThatMayStopIt() {
         Worn worn = new Worn(80, Map.of());
         HarmProfile fall = new HarmProfile(5, Map.of(), 1, false, HarmProfile.Blocking.NONE, 0, false, false);
-        assertEquals(20, Protection.taken(4, fall, 1, worn));
+        assertEquals(20, Protection.taken(4, fall, 1, worn, Set.of()));
         HarmProfile half = new HarmProfile(1, Map.of(), 0.5f, false, HarmProfile.Blocking.ORDINARY, 0, false, false);
-        assertEquals(5 + 2.5f, Protection.taken(10, half, 1, worn));
-        assertEquals(5, Protection.taken(10, half, 0, worn));
-        assertEquals(0, Protection.taken(10, new HarmProfile(1, Map.of(), 0.5f, true, HarmProfile.Blocking.ORDINARY, 0, false, false), 0, worn));
+        assertEquals(5 + 2.5f, Protection.taken(10, half, 1, worn, Set.of()));
+        assertEquals(5, Protection.taken(10, half, 0, worn, Set.of()));
+        assertEquals(0, Protection.taken(10, new HarmProfile(1, Map.of(), 0.5f, true, HarmProfile.Blocking.ORDINARY, 0, false, false), 0, worn, Set.of()));
     }
 
     @ParameterizedTest

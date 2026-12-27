@@ -2,6 +2,7 @@ package dev.wyverncraft.damage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.client.ElementColors;
 import dev.wyverncraft.client.SharpnessColors;
@@ -32,7 +33,7 @@ public final class Names {
                 .map(DataResult::success).orElseGet(() -> unknown(name, values)), Names::of);
     }
 
-    static <T> DataResult<T> unknown(String name, Enum<?>[] known) {
+    public static <T> DataResult<T> unknown(String name, Enum<?>[] known) {
         return DataResult.error(() -> "Unknown name \"" + name + "\", expected one of " + Arrays.stream(known).map(Names::of).toList());
     }
 
@@ -46,6 +47,10 @@ public final class Names {
 
     public static MutableComponent text(BodyPart part) {
         return Component.translatable("body_part.wyverncraft." + of(part));
+    }
+
+    public static MutableComponent text(BeastPart part) {
+        return Component.translatable("beast_part.wyverncraft." + of(part));
     }
 
     public static MutableComponent text(Critical critical) {

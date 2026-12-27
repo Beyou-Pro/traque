@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"tag": "minecraft:planks"},
+    {"tag": "minecraft:planks"},
+    {"tag": "minecraft:planks"},
+    {"tag": "minecraft:planks"},
+    {"item": "minecraft:paper"}
+  ],
+  "result": {"id": "wyverncraft:hunting_board", "count": 1}
+}

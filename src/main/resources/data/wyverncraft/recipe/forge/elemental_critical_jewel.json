@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:elemental_critical_jewel"
+  }
+}

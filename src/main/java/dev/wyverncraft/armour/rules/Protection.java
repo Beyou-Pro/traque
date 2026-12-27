@@ -2,6 +2,8 @@ package dev.wyverncraft.armour.rules;
 
 import dev.wyverncraft.harm.rules.HarmProfile;
 
+import java.util.Set;
+
 /** What the guard and the armour let through. The only place where the formula is written. */
 public final class Protection {
     /** The defence that halves a blow. Twice as much leaves a third of it, three times a quarter: never nothing. */
@@ -12,12 +14,12 @@ public final class Protection {
     private Protection() {}
 
     /** Part of a blow that goes through this defence, from 1 down. */
-    public static float defence(int defence) {
-        return (float) HALVING_DEFENCE / (HALVING_DEFENCE + Math.max(0, defence));
+    public static float defence(float defence) {
+        return HALVING_DEFENCE / (HALVING_DEFENCE + Math.max(0, defence));
     }
 
     /** Part of the damage of an element that goes through this resistance, above 1 when it is negative. */
-    public static float resistance(int resistance) {
+    public static float resistance(float resistance) {
         return 1 - Math.clamp(resistance, LEAST_RESISTANCE, MOST_RESISTANCE) / 100f;
     }
 
@@ -26,9 +28,10 @@ public final class Protection {
      *
      * @param amount of damage, on the scale of the profile
      * @param guard  part of the blow that goes through the guard, 1 without one
+     * @param active what the skills of this player wait for and that is true now
      */
-    public static float taken(float amount, HarmProfile harm, float guard, Worn worn) {
-        float reduced = harm.physical() * defence(worn.defence());
+    public static float taken(float amount, HarmProfile harm, float guard, Worn worn, Set<Condition> active) {
+        float reduced = harm.physical() * defence(worn.defence(active));
         for (var element : harm.elements().entrySet()) {
             reduced += element.getValue() * resistance(worn.resistance(element.getKey()));
         }

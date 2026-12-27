@@ -91,29 +91,73 @@ world, not `/reload`. Each level says all that it changes, not what it adds to t
 
     {"family": "weapon", "levels": [{"raw": 3}, {"raw": 5}, {"raw_factor": 1.02, "raw": 8}]}
 
-| Parameter | Changes |
-|---|---|
-| `raw_factor`, then `raw` | raw strength of the weapon |
-| `affinity` | points of affinity |
-| `edge_kept` | chance in percent that a swing takes nothing from the edge, drawn once for the whole swing |
-| `fixed_cost` | factor of what is paid at once: the roll for now. Never under a half. The guard has its own prices |
-| `stamina_refill` | factor of what comes back each tick. The pause before it does not change |
+What only counts at some moments is written under the name of its condition, which can stand beside what always counts:
+
+    {"family": "armour", "levels": [{"rested": {"affinity": 10}}, {"rested": {"affinity": 20}}, {"rested": {"affinity": 30}}]}
 
 - **Two families.** The weapon only gives weapon skills and the armour only armour skills, sets and groups included. A talisman gives both.
   A level on the wrong item stays written on it, is shown as such, and does nothing.
 - Only the weapon in its slot counts, never one in the inventory.
 - All the levels add up, then stop at the highest one of the skill. An unknown skill does nothing and is called so.
-- The client reads the same total as the server, so the roll and the stamina it foresees are right.
-
-| Skill | Family | Levels |
-|---|---|---|
-| `attack` | weapon | raw +3, +5, +7, x 1.02 + 8, x 1.04 + 9 |
-| `keen_eye` | weapon | affinity +4, +8, +12, +16, +20 |
-| `lasting_edge` | weapon | 10, 25, 50 % |
-| `constitution` | armour | fixed cost x 0.9, 0.8, 0.7, 0.6, 0.5: a roll from 25 down to 12.5 |
-| `stamina_regeneration` | armour | refill x 1.1, 1.3, 1.5 |
+- The client reads the same total as the server, so the moves and the stamina it foresees are right.
+- `talents.md` lists the 49 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
 
 A file of 0.8.0 (`{"max_level": 7}`) still loads, as an armour skill without effect.
+
+### Conditions
+
+| Condition | True when |
+|---|---|
+| `full_health`, `low_health` | health at its maximum; at 35 % of it or below |
+| `red_health` | some health is still to come back by itself |
+| `rested` | the stamina has been full for 3 seconds, until 2 seconds after it no longer is |
+| `chain`, `long_chain` | 1 to 4 swings of the blade landed in a row; 5 or more. The swing that lands helps the next ones, not itself. One count for each swing, however many creatures it hits |
+| `riposte` | after a perfect guard |
+| `counter` | after having been thrown to the ground |
+| `polished` | after having sharpened the weapon, until another one takes its place |
+| `draw_attack` | the first attack since the weapon was drawn, begun within 10 ticks |
+| `weak_zone` | the part that is struck has a physical zone of 45 or more. On screen, "weak" still means 60 |
+| `hard_zone` | the blade on a part below 40 |
+| `fire`, `water`, `thunder`, `ice`, `void` | element of the weapon |
+
+`chain`, `long_chain`, `riposte`, `counter` and `polished` last for the `seconds` written with them, and begin again from the start each time.
+They are lost at death, when the player leaves, and as soon as no skill waits for them.
+
+### What a level can change
+
+| Parameter | Changes |
+|---|---|
+| `raw_factor`, then `raw`, then `power` | raw strength of the weapon: factor, points, factor of the whole |
+| `element_factor`, then `element` | element of the weapon, if it has one. In all, at most the greater of + 400 and x 2.3 |
+| `affinity` | points of affinity. The total stays between -100 and 100 |
+| `critical`, `critical_element` | added to what a critical hit multiplies, 1.25 for the physical part and 1 for the element |
+| `breaking` | factor of what counts to break a part, not of the damage |
+| `edge_kept` | chance in percent that a swing takes nothing from the edge, drawn once for the whole swing |
+| `edge_points` | points of edge that only show with this, see `damage-contract.md` |
+| `sharpening_saved` | ticks that the whetstone no longer takes |
+| `charge_time`, `sheathe_speed`, `rise_saved`, `roll_distance`, `roll_safe` | the moves, see `combat-contract.md` |
+| `fixed_cost` | factor of what is paid at once: the roll. Never under a half in all |
+| `guard`, `guard_cost`, `guard_through`, `guard_up`, `shoulder_through`, `push` | the guard, the shoulder and the push, see `base-contract.md`. `guard_cost` never under a half in all |
+| `stamina_refill`, `hunt_wear` | factor of what comes back each tick; pace at which hunting wears the cap, 0 to stop it |
+| `defence_factor`, then `defence` | defence of all the pieces, then points |
+| `defence_kept` | part that is kept of all that the skills add to the defence |
+| `resistance`, `fire_resistance`, ... | points of resistance, to every element or to one |
+| `softening`, `softened` | chance in percent that a blow is softened, and factor of what it then takes |
+| `healing`, `red_healing` | factor of all care received; factor of the pace of the red health |
+| `poison_time`, `effect_time`, `eating_time`, `leftovers` | how long poison lasts, 0 for never; how long the good effects of food and drink last; time to eat; chance in percent to keep what is eaten |
+| `seconds` | how long the condition lasts |
+
+- Values of several skills add up, and factors multiply. The formula is read once, in `Worn.value`: no effect counts twice.
+- `fixed_cost` never touches the guard, nor `guard_cost` the roll.
+- A draw of chance is made by the server, once for each event.
+
+### Seeing them
+
+- **The list:** key K, or the button with a star in the inventory, survival and creative. Every active skill with its icon, level and
+  highest level; what it does now, each condition in green while it is true; what gives it. It also says which levels are lost, over the highest.
+- **The marks:** 13 x 13 under the bars, top left, only for the skills whose condition is true now. A line tells the time left; a gold frame, the
+  strong part of the chain. What depends on the part that is struck is only in the list.
+- **The tooltip** of a jewel and of a talisman says what its skills do at the level it gives.
 
 ## Sets and groups
 
@@ -137,23 +181,34 @@ A file of 0.8.0 (`{"max_level": 7}`) still loads, as an armour skill without eff
 
 | Item | Defence | Gives |
 |---|---|---|
-| `wayfarer_helmet` | 7 | |
-| `wayfarer_chestplate` | 10 | constitution 1 |
-| `wayfarer_belt` | 6 | one armour socket I |
-| `wayfarer_leggings` | 8 | |
-| `wayfarer_boots` | 6 | stamina_regeneration 1 |
+| `wayfarer_helmet` | 7 | armour socket I |
+| `wayfarer_chestplate` | 10 | constitution 1, armour socket II |
+| `wayfarer_belt` | 6 | armour socket I |
+| `wayfarer_leggings` | 8 | armour socket I |
+| `wayfarer_boots` | 6 | stamina_regeneration 1, armour socket I |
 | Whole set | 37, so -32 % | |
-| `hunters_talisman`, `hunters_talisman_ii` | | constitution 1, constitution 2 |
-| every great sword | | attack 1, one weapon socket I. The keen one also lasting_edge 1 |
-| `keen_eye_jewel`, `lasting_edge_jewel` | | weapon jewels I, one level each |
-| `constitution_jewel`, `stamina_jewel` | | armour jewels I, one level each |
+| `hunters_talisman`, `hunters_talisman_ii` | | constitution 1, 2 |
+| `lookouts_talisman`, `lookouts_talisman_ii` | | weak_point 1, 2 |
+| `bulwark_talisman`, `bulwark_talisman_ii` | | guard 1, 2 |
+| `serene_talisman`, `serene_talisman_ii` | | quiet_strength 1, 2 |
+| `hunters_greatsword` | | attack 1, two weapon sockets I |
+| every other great sword | | attack 1, weapon sockets II and I. The keen one also lasting_edge 1 |
+| `<skill>_jewel` | | tier I or II, one level of that skill. `stamina_jewel` gives stamina_regeneration |
+| `keen_eye_jewel_ii`, `guard_jewel_ii`, `constitution_jewel_ii`, `defence_jewel_ii` | | tier II, two levels |
 
 Each piece: FIRE -2, WATER +2, THUNDER -1, ICE +3. The whole set: FIRE -10, WATER +10, THUNDER -5, ICE +15, VOID 0. Reinforcing adds 1 of defence
 three times to each piece: 52 at most.
 
-The most constitution of these items is 1 + 2 + 1 = 4, and the most stamina_regeneration 2, since the belt has a single socket.
+The jewels of tier II are attack, masters_blow, swift_draw, concentration and longer_edge for the weapon; weak_point, full_health,
+last_breath, quiet_strength, chain, grudge, payback, lucky_star and evasion for the armour. The others are of tier I.
+
+Items of 0.10.0 keep what they are: the sockets come with the item, not with each stack, so an old sword or piece has them too.
+
+**The strongest that can be made**, on average over the Corvalith: keen great sword, attack II and keen eye I, chain II in the chestplate, serene
+talisman II. Once five swings have landed and the stamina is full, a hit does 18 % more than the best of 0.10.0; 26 % after a
+perfect guard with two ripostes; 5 % without any condition. For defence, six levels of `defence`: 54 instead of 37, or 40 % less physical damage.
 
 ## Tooltip
 
 Defence; resistances, in red when negative; reinforcement; skills with the level worn and the highest, those of the wrong family marked;
-sockets with what is in them; set with the pieces worn and its tiers, groups, green once reached; total defence worn and the damage it takes away.
+sockets with what is in them; what the skills of a jewel or of a talisman do; set with the pieces worn and its tiers, groups, green once reached; total defence worn and the damage it takes away.

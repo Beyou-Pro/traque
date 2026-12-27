@@ -5,6 +5,8 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.harm.HarmSource;
 import dev.wyverncraft.harm.rules.HarmProfile;
+import dev.wyverncraft.hunt.Hunts;
+import dev.wyverncraft.hunt.rules.Hunt;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** How the attack of a creature finds the players it hurts. */
 public final class BeastBlows {
@@ -37,7 +40,7 @@ public final class BeastBlows {
     private BeastBlows() {}
 
     /**
-     * One tick of an attack. Server side.
+     * One tick of an attack. Server side. The ones who do not take part in the hunt of a reserved beast are not hurt.
      *
      * @param shoulder height the blows come from: a lower wall does not stop them
      * @param type     what the game knows about the blows: their death message, and whether they are heavy
@@ -46,16 +49,21 @@ public final class BeastBlows {
     public static void strike(LivingEntity creature, BeastMove move, int ticks, double shoulder, IntSet touched, Holder<DamageType> type) {
         DamageSource blow = new Blow(type, creature, move.harm());
         double sin = Math.sin(creature.getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(creature.getYRot() * Mth.DEG_TO_RAD);
+        Hunt hunt = Hunts.of(creature);
         for (Player player : creature.level().players()) {
             double x = player.getX() - creature.getX(), z = player.getZ() - creature.getZ(), bottom = player.getY() - creature.getY();
             // A roll only avoids the blow while it is safe: this one can still hit a moment later.
-            if (!touched.contains(player.getId()) && player.isAlive() && !CombatRules.isInvulnerable(Combat.get(player))
+            if (!touched.contains(player.getId()) && player.isAlive() && isHunter(hunt, player) && !CombatRules.isInvulnerable(Combat.get(player))
                     && move.hurts(ticks, x * cos + z * sin, z * cos - x * sin, player.getBbWidth() / 2,
                     bottom, bottom + player.getBbHeight()) && !isWallBefore(creature, shoulder, player)) {
                 touched.add(player.getId());
                 player.hurt(blow, move.damage());
             }
         }
+    }
+
+    private static boolean isHunter(@Nullable Hunt hunt, Player player) {
+        return hunt == null || hunt.has(player.getUUID());
     }
 
     private static boolean isWallBefore(LivingEntity creature, double height, Player player) {

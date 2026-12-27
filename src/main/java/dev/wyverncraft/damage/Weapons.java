@@ -4,18 +4,22 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.rules.GuardStrength;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.Sharpness;
 import dev.wyverncraft.damage.rules.WeaponStats;
+import dev.wyverncraft.equipment.Equipment;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -66,6 +70,10 @@ public final class Weapons {
 
     public static final Supplier<DataComponentType<Edge>> EDGE = COMPONENTS.registerComponentType("edge",
             type -> type.persistent(EDGE_CODEC).networkSynchronized(EDGE_STREAM_CODEC));
+    /** What {@link SkillParameter#EDGE_POINTS} reveals, from RED on. Without it, the best level of the weapon goes on. */
+    public static final Supplier<DataComponentType<List<Integer>>> HIDDEN_EDGE = COMPONENTS.registerComponentType("hidden_edge",
+            type -> type.persistent(Codec.intRange(0, MOST_POINTS).sizeLimitedListOf(Sharpness.values().length))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(Sharpness.values().length))));
     /** Points lost since the last sharpening. Read it with {@link #edgeLost}: anybody can write anything here. */
     public static final Supplier<DataComponentType<Integer>> EDGE_LOST = COMPONENTS.registerComponentType("edge_lost",
             type -> type.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -114,8 +122,14 @@ public final class Weapons {
         return Math.clamp(stack.getOrDefault(EDGE_LOST.get(), 0), 0, edge(stack).max());
     }
 
-    public static Sharpness sharpness(ItemStack stack) {
-        return edge(stack).level(edgeLost(stack));
+    /** The edge of the equipped weapon, with what the skills of the player reveal. */
+    public static Edge edge(Player player) {
+        ItemStack weapon = Equipment.weapon(player);
+        return edge(weapon).with((int) Armour.worn(player).value(SkillParameter.EDGE_POINTS), weapon.getOrDefault(HIDDEN_EDGE.get(), List.of()));
+    }
+
+    public static int edgeLost(Player player) {
+        return Math.clamp(Equipment.weapon(player).getOrDefault(EDGE_LOST.get(), 0), 0, edge(player).max());
     }
 
     public static boolean isGreatsword(ItemStack stack) {

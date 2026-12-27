@@ -29,7 +29,8 @@ invulnerability after a blow, absorption, totem, death and its author, PvP, crea
 | fireballs; wither skulls | half fire; half void | impact 40 |
 | flames, lava, magma; lightning; powder snow; dragon breath | fire; thunder; ice; void | no |
 | cactus, berries, thorns, falling blocks | physical | no |
-| falling, drowning, hunger, magic, poison, wither, sonic boom, the world border, out of the world, `/kill` | direct | no |
+| sonic boom | direct | impact 60, only with Heavy guard |
+| falling, drowning, hunger, magic, poison, wither, the world border, out of the world, `/kill` | direct | no |
 
 - Poison never kills. The enchantments of protection, the Resistance effect and shields do nothing for a player.
 - The armour of the game wears as it did before the change of scale.
@@ -47,22 +48,31 @@ A blow has an impact, apart from its damage. The weapon (`wyverncraft:guard` com
 - What goes through still meets the armour. The direct share ignores the guard, unless the profile says `fixed_blockable`.
 - Not enough stamina: the guard falls and the whole blow lands.
 - Perfect guard: weak reaction, and it cannot fall. A `firm` blow, an explosion for now, keeps a medium reaction.
-- `blocking` is `ordinary`, `guard_up` (goes through until a skill for it exists; nothing uses it yet) or `none`.
+- `blocking` is `ordinary`, `guard_up` or `none`. A `guard_up` blow goes through as a whole, and costs nothing, unless the hunter has Heavy guard: then
+  70, 50 or 20 % goes through, whatever the reaction. Only the sonic boom of the warden is so for now.
+- Skill Guard: 10, 20 or 30 points on both thresholds, and 15, 30 or 50 % less stamina. The price is the one of the new reaction, once.
+- Heavy guard also takes 10, 20 or 30 % off what goes through an ordinary guard.
+- Steel shoulder: during the tackle, 40, 30 or 20 % of the damage instead of 50.
+- Firm footing: ordinary blows push half as far, a quarter, not at all. A heavy one still throws to the ground.
+- Lucky star: one blow of the hunt out of four does 15, 30 or 50 % less, once the guard and the armour have done their part.
 - For 10 ticks after a blow, the next ones only cost what a stronger reaction adds.
 
 ## Stamina
 
 - 100, refilled by 1.25 per tick from 20 ticks after the last cost. A skill makes it faster, another one makes the roll cheaper.
 - Every 5 minutes of hunting take 25 from the cap, never under 25. Hunting means that a Corvalith is after the player; it stops 10 seconds
-  after. Outside, the count waits.
+  after. Outside, the count waits. Hunger resistance: every 7.5 minutes, 10 minutes, never.
 - Saved with the player.
 
 ## Healing
 
 - **Red health:** half of what a blow really took comes back, 1 per second, 3 seconds after the last blow. Healing by other means takes from it.
+  Red recovery: 2, 3 or 4 per second.
   Falls, poison, hunger and the like leave none.
 - A full stomach no longer heals. Peaceful still gives 1 health per second. Hunger hurts five times more, down to the same share as before.
 - The healing, regeneration and absorption effects of the game are worth five times more: Healing I gives 20. What another mod heals by itself is not scaled.
+- Recovery: 10, 20 or 30 % more from all care, meals and mods included, but not from the red health.
+- Poison resistance: 30 or 60 % shorter, then never poisoned.
 
 ## Supplies
 
@@ -78,6 +88,9 @@ Eaten or drunk with the weapon away, in 1.6 seconds, with an effect at the end o
 - The first meal also gives 50 health. Another one during it gives no health: it fills the stamina and keeps the longest of the two times.
 - The time of a meal stops when the player is offline. When it is over, what is above 100 is lost without any damage.
 - A ration or a potion that would do nothing is not used.
+- Hearty appetite, Leftovers and Long potion work on everything that is eaten or drunk, of the game and of other mods too: 27, 21 or 19 ticks instead of
+  32; 10, 25 or 45 % of chance to keep it, without its bowl or bottle then; good effects 10, 25 or 50 % longer. The time of a meal is
+  not an effect: it does not change.
 
 ## On screen
 
@@ -85,9 +98,10 @@ Eaten or drunk with the weapon away, in 1.6 seconds, with an effect at the end o
   game stay.
 - The length of a frame tells its maximum. Red: health that will come back. Yellow line and `+n`: absorption. Hatched brown: stamina worn
   down by the hunt.
+- Under them, the marks of the skills that count now, see `armour-contract.md`.
 - In creative there is no health bar.
 
 ## Not there yet
 
 - A reserve of stamina hidden behind the bar: no armour would use it.
-- Safe places where the time of a meal waits, a camp, a skill to guard what cannot be guarded.
+- Safe places where the time of a meal waits, a camp.

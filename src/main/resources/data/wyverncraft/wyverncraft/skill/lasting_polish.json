@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"polished": {"seconds": 30, "edge_kept": 100}},
+    {"polished": {"seconds": 60, "edge_kept": 100}},
+    {"polished": {"seconds": 90, "edge_kept": 100}}
+  ]
+}

@@ -18,9 +18,24 @@
 | courbe de défense, limites des résistances | `armour/rules/Protection` |
 | défense et résistances d'une pièce | `Wyverncraft.java` |
 | chiffres d'un talent, niveau par niveau | `data/wyverncraft/wyverncraft/skill/<talent>.json` |
+| conditions d'un talent : vie basse, zone fragile, durées de Force tranquille | `armour/rules/Condition`, `SkillTimers` |
+| ce que donne un joyau, et son rang | `Jewels.java` |
+| emplacements de joyau d'une épée ou d'une pièce | `Wyverncraft.java` |
 | coût d'une fabrication, d'une amélioration | `data/wyverncraft/recipe/forge/` |
 | points d'un matériau de renforcement | `data/wyverncraft/data_maps/item/forge_points.json` |
 | attaques du mannequin | `beast/rules/SparringMove` |
+| attaques du Corvalith, distances où il les choisit | `beast/rules/CorvalithMove` |
+| ses pauses : durées, fréquence | `beast/rules/CorvalithThought` |
+| ses tailles : `SMALLEST` et `LARGEST` | `beast/rules/CorvalithSize` |
+| dégâts qui cassent ses parties | `beast/rules/CorvalithBreaks` |
+| temps du corps (`CORPSE_TICKS`), nombre de dépeçages (`CARVINGS`), vitesse à laquelle il tourne (`TURN`) | `beast/Corvalith` |
+| durée d'un dépeçage | `beast/carving/Carving` |
+| les trois vues, les limites des réglages, l'écart à l'épaule | `client/rules/CameraSettings` |
+| vitesse des changements de vue, hauteur dos au mur | `client/rules/CameraView`, `Slack` |
+| suivi de la partie visée | `client/rules/Following` |
+| sensibilité de la roue | `client/rules/Wheel` |
+| distances de visée | `combat/rules/Aiming`, `client/rules/Prey` |
+| butin d'un corps ou d'une partie | `data/wyverncraft/loot_table/beast/` |
 
 Relance `./gradlew test` : plusieurs tests vérifient ces chiffres. Un test qui échoue après un changement voulu se met à jour ; les
 autres signalent un vrai problème.
@@ -81,6 +96,14 @@ Le joueur est immobilisé, tourné et poussé automatiquement : tout cela dépen
 1. `SparringMove` : la nouvelle attaque, puis l'ajouter à un `SparringProgram`.
 2. `SparringPose` : où sont les parties. `SparringPoses` : ce que l'on voit.
 3. `SparringDummy.begin` : le son d'annonce. `landingSound` : le son de l'impact.
+
+## Mettre les parties d'une créature sur la roue
+
+1. La créature implémente `CreaturePart.Owner`. Chaque boîte reçoit, dans son constructeur, le nom de la partie qu'elle couvre.
+2. `wheel()` renvoie une liste **fixe** de `WheelPart(nom, genre, angle, sort)` : 0 degré en haut, puis dans le sens des aiguilles, `CENTRE` au milieu.
+   Les angles n'ont pas à être réguliers et il peut y en avoir plus de quatre. La position dans la liste passe sur le réseau.
+3. Les deux fichiers de langue : `beast_part.wyverncraft.<nom>`.
+4. Un test comme `AimGameTests` : chaque partie peut-elle être touchée de tous les côtés ?
 
 ## Décrire une créature d'un autre mod
 

@@ -2,7 +2,10 @@ package dev.wyverncraft.harm;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.Protection;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.combat.Guards;
 import dev.wyverncraft.harm.rules.HarmProfile;
@@ -19,6 +22,8 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction;
 import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+
+import java.util.Set;
 
 /**
  * Everything that hurts a player is counted here, once: scale, guard, defence and resistances. The game then does the rest on
@@ -40,14 +45,19 @@ final class HarmTaken {
         DamageSource source = event.getSource();
         HarmProfile harm = HarmProfiles.of(source);
         Worn worn = Armour.worn(player);
-        float taken = Protection.taken(event.getAmount(), harm, 1, worn);
+        Set<Condition> active = Skills.now(player);
+        float taken = Protection.taken(event.getAmount(), harm, 1, worn, active);
         // The game is about to refuse it: it costs the guard nothing either.
         if (!isTooSoon(player, source, taken)) {
             float through = Guards.through(player, source, harm);
-            taken = Protection.taken(event.getAmount(), harm, through, worn);
+            taken = Protection.taken(event.getAmount(), harm, through, worn, active);
             if (taken <= 0 && through < 1) {
                 event.setCanceled(true);
                 return;
+            }
+            // Drawn once for each blow of the hunt.
+            if (harm.recoverable() && worn.happens(SkillParameter.SOFTENING, active, player.getRandom().nextFloat())) {
+                taken *= worn.value(SkillParameter.SOFTENED, active);
             }
         }
         if (source.is(NeoForgeMod.POISON_DAMAGE)) {

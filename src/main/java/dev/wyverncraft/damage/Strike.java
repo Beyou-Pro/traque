@@ -2,10 +2,13 @@ package dev.wyverncraft.damage;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.damage.rules.Blow;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.Damage;
@@ -28,6 +31,8 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
 
 /** One of our attacks landing on one creature. For the rest of the game, an ordinary attack of that player. */
 @EventBusSubscriber(modid = Wyverncraft.ID)
@@ -67,11 +72,23 @@ public final class Strike extends DamageSource implements HarmSource {
         BodyPart part = target instanceof CreaturePart<?> ours ? ours.kind() : BodyPart.BODY;
         HitZones zones = zones(target);
         Worn worn = Armour.worn(player);
-        WeaponStats strengthened = weapon.with(worn.value(SkillParameter.RAW_FACTOR), worn.value(SkillParameter.RAW),
-                worn.value(SkillParameter.AFFINITY));
-        Damage damage = Damage.of(strengthened, sharpness, blow, zones, Critical.roll(strengthened.affinity(), player.getRandom().nextFloat()));
+        Set<Condition> active = conditions(player, weapon, blow, zones.of(blow.type()));
+        WeaponStats strengthened = worn.strengthen(weapon, active);
+        Damage damage = Damage.of(strengthened, sharpness, blow, zones, Critical.roll(strengthened.affinity(), player.getRandom().nextFloat()),
+                worn.value(SkillParameter.CRITICAL, active), worn.value(SkillParameter.CRITICAL_ELEMENT, active));
         Element element = damage.elemental() > 0 ? weapon.element().map(WeaponStats.Charge::type).orElse(null) : null;
         return new Strike(player, part, blow, zones, damage, element, at);
+    }
+
+    /** What is true of the player and of this blow. */
+    private static Set<Condition> conditions(ServerPlayer player, WeaponStats weapon, Blow blow, float zone) {
+        Set<Condition> active = Skills.now(player);
+        weapon.element().ifPresent(charge -> active.add(Condition.of(charge.type())));
+        if (Combat.get(player).fresh()) {
+            active.add(Condition.DRAW_ATTACK);
+        }
+        active.add(Condition.of(zone, blow.usesBlade()));
+        return active;
     }
 
     /** @param target a creature, or a part of it */

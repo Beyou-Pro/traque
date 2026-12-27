@@ -28,7 +28,7 @@ class AttacksTest {
         "0, 0", "1, 0", "11, 0", "12, 1", "23, 1", "24, 2", "35, 2", "36, 3", "47, 3", "48, 3", "49, 2", "69, 2", "70, 2",
     })
     void chargeLevels(int ticks, int level) {
-        assertEquals(level, Attacks.chargeLevel(ticks));
+        assertEquals(level, Attacks.chargeLevel(ticks, Handling.NORMAL));
     }
 
     @ParameterizedTest

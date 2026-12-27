@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -149,17 +150,23 @@ public final class DummyGameTests {
         hunter.actionBar();
         helper.runAfterDelay(55, () -> {
             helper.assertValueEqual(dummy.series().hits(), 1, "hits before the end");
-            helper.assertTrue(hunter.actionBar().isEmpty(), "too early");
+            helper.assertTrue(summaries(hunter).isEmpty(), "too early");
         });
         helper.runAfterDelay(65, () -> {
-            helper.assertValueEqual(hunter.actionBar(),
+            helper.assertValueEqual(summaries(hunter),
                     List.of(Component.translatable("message.wyverncraft.training_summary", "10", 1, "10")), "summary");
             helper.assertValueEqual(dummy.series().hits(), 0, "hits of the next series");
         });
         helper.runAfterDelay(100, () -> {
-            helper.assertTrue(hunter.actionBar().isEmpty(), "only one summary");
+            helper.assertTrue(summaries(hunter).isEmpty(), "only one summary");
             hunter.succeed();
         });
+    }
+
+    /** Without what the hunts of the rooms around tell everybody close to them. */
+    private static List<Component> summaries(TestHunter hunter) {
+        return hunter.actionBar().stream().filter(line -> line.getContents() instanceof TranslatableContents text
+                && text.getKey().equals("message.wyverncraft.training_summary")).toList();
     }
 
     @GameTest(template = "room")

@@ -91,7 +91,7 @@ public final class RollGameTests {
     public static void safeOnlyInsideTheWindow(GameTestHelper helper) {
         var hunter = rolling(helper, START);
         for (int tick = 0; tick < CombatRules.ROLL_TICKS; tick++) {
-            boolean safe = tick >= CombatRules.ROLL_SAFE_FROM && tick <= CombatRules.ROLL_SAFE_TO;
+            boolean safe = tick >= CombatRules.ROLL_SAFE_FROM && tick < CombatRules.ROLL_SAFE_FROM + CombatRules.ROLL_SAFE_TICKS;
             helper.assertValueEqual(hit(hunter), !safe, "hurt at tick " + tick);
             hunter.ticks(1);
         }

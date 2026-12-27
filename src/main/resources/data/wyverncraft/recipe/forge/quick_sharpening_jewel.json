@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:grindstone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:quick_sharpening_jewel"
+  }
+}

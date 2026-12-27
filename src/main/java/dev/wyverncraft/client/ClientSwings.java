@@ -35,7 +35,7 @@ public final class ClientSwings {
 
     private ClientSwings() {}
 
-    static boolean isWeaponOut(LocalPlayer player) {
+    public static boolean isWeaponOut(LocalPlayer player) {
         return player != null && !CombatRules.canUseItems(Combat.get(player));
     }
 
@@ -80,7 +80,8 @@ public final class ClientSwings {
         }
     }
 
-    private static boolean isAimingAtUsableBlock(Minecraft mc) {
+    /** Whether the use key would open or switch what the player looks at, even with the weapon out. */
+    public static boolean isAimingAtUsableBlock(Minecraft mc) {
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS
                 || mc.player.isSecondaryUseActive()) {
             return false;
@@ -102,7 +103,7 @@ public final class ClientSwings {
 
     /** Also used when the rules end a charge that was held for too long. */
     static void begin(LocalPlayer player, CombatState state) {
-        Swings.face(player, player.getYRot());
+        Swings.aim(player, state, player.getYRot());
         Combat.store(player, state);
         PlayerAnimations.playFor(player, state);
     }
@@ -141,8 +142,8 @@ public final class ClientSwings {
             ClientCombat.adopt(player, real);
         } else if (mine.stance() == real.stance()) {
             // Already swinging here: keep our own clock, take what the server decided.
-            Combat.store(player, new CombatState(mine.stance(), mine.ticks(), real.stamina(), real.armed(),
-                    real.charge(), real.combo(), real.opening()));
+            Swings.correct(player, message.yaw());
+            Combat.store(player, real.at(mine.ticks()));
             if (mine.combo() != real.combo()) {
                 PlayerAnimations.playFor(player, real);
             }

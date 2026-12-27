@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"hard_zone": {"power": 1.1}},
+    {"hard_zone": {"power": 1.15}},
+    {"hard_zone": {"power": 1.3}}
+  ]
+}

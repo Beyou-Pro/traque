@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"void_resistance": 6},
+    {"void_resistance": 12},
+    {"void_resistance": 20, "defence": 4}
+  ]
+}

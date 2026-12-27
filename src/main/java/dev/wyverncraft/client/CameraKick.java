@@ -50,7 +50,8 @@ public final class CameraKick {
         var mc = Minecraft.getInstance();
         float scale = mc.options.screenEffectScale().get().floatValue();
         if (mc.player != null && mc.options.getCameraType().isFirstPerson() && Combat.get(mc.player).stance() == Stance.DOWNED) {
-            float ticks = Combat.get(mc.player).ticks() + (float) event.getPartialTick();
+            var state = Combat.get(mc.player);
+            float ticks = state.handling().fall(state.ticks() + (float) event.getPartialTick());
             event.setPitch(event.getPitch() + scale * at(FALL_PITCH, ticks));
             event.setRoll(event.getRoll() + scale * at(FALL_ROLL, ticks));
         }

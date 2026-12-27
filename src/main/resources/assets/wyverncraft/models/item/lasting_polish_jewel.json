@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wyverncraft:item/lasting_polish_jewel"
+  }
+}

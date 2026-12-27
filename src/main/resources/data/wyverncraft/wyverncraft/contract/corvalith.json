@@ -1,0 +1,7 @@
+{
+  "species": "wyverncraft:corvalith",
+  "stars": 2,
+  "ticks": 30000,
+  "faints": 2,
+  "reward": "wyverncraft:contract/corvalith"
+}

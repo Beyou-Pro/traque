@@ -389,7 +389,7 @@ class CombatRulesTest {
 
     @Test
     void drawAndSheatheNeedNoStamina() {
-        assertEquals(new CombatState(Stance.DRAWING, 0, new Stamina(0), true),
+        assertEquals(new CombatState(Stance.DRAWING, 0, new Stamina(0), true).withFresh(true),
                 CombatRules.tryStart(enter(Stance.SHEATHED).withStamina(new Stamina(0)), DRAW));
         assertEquals(new CombatState(Stance.SHEATHING, 0, new Stamina(0), false),
                 CombatRules.tryStart(enter(Stance.DRAWN).withStamina(new Stamina(0)), SHEATHE));
@@ -452,8 +452,8 @@ class CombatRulesTest {
     void aCheaperRoll() {
         CombatState tired = CombatState.INITIAL.withStamina(new Stamina(12.5f));
         assertSame(tired, CombatRules.tryStart(tired, ROLL));
-        assertEquals(0, CombatRules.tryStart(tired, ROLL, 12.5f).stamina().current());
-        assertSame(tired, CombatRules.tryStart(tired, ROLL, 12.6f));
+        assertEquals(0, CombatRules.tryStart(tired, ROLL, new Handling(12.5f, 5, 1, 1, 16, 44)).stamina().current());
+        assertSame(tired, CombatRules.tryStart(tired, ROLL, new Handling(12.6f, 5, 1, 1, 16, 44)));
     }
 
     @ParameterizedTest
@@ -585,12 +585,12 @@ class CombatRulesTest {
         assertEquals(Set.of(0, 1, 2), cleaveCombos);
     }
 
-    /** Reaches the stance through play, at tick 0 and with full stamina (except the cost of ROLLING). */
+    /** Reaches the stance through play, at tick 0 and with full stamina (except the cost of ROLLING), long after the weapon was drawn. */
     private static CombatState enter(Stance stance) {
         return switch (stance) {
             case SHEATHED -> CombatState.INITIAL;
             case DRAWING -> CombatRules.tryStart(CombatState.INITIAL, DRAW);
-            case DRAWN -> ticks(enter(Stance.DRAWING), 8);
+            case DRAWN -> ticks(enter(Stance.DRAWING), 8).withFresh(false);
             case SHEATHING -> CombatRules.tryStart(enter(Stance.DRAWN), SHEATHE);
             case ROLLING -> CombatRules.tryStart(CombatState.INITIAL, ROLL);
             case DOWNED -> CombatRules.knockDown(enter(Stance.DRAWN));

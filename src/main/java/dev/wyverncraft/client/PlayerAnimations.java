@@ -5,8 +5,10 @@ import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.equipment.Equipment;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -73,6 +75,20 @@ public final class PlayerAnimations {
             case SHEATHED -> stop(player);
             case DRAWN, ROLLING -> {}
         }
+        keepPace(player, state);
+    }
+
+    /** Called every tick: the skills change how long some moves last. */
+    static void keepPace(AbstractClientPlayer player, CombatState state) {
+        var layer = combatLayer(player);
+        if (layer != null) {
+            layer.pace.speed = switch (state.stance()) {
+                case CHARGING, COILING -> 1 / state.handling().chargeTime();
+                case SHEATHING -> (float) CombatRules.SHEATHE_TICKS / state.handling().sheatheTicks();
+                case DOWNED -> state.ticks() < CombatRules.DOWNED_LANDS ? 1 : state.handling().risingPace();
+                default -> 1;
+            };
+        }
     }
 
     /** The guard takes a blow, then settles again. */
@@ -93,7 +109,7 @@ public final class PlayerAnimations {
             if (state.ticks() == 0) {
                 layer.fadeTo(animation, 2, false);
             } else {
-                layer.startAt(animation, state.ticks());
+                layer.startAt(animation, (int) state.handling().fall(state.ticks()));
             }
         }
     }
@@ -156,11 +172,13 @@ public final class PlayerAnimations {
         private ResourceLocation playing;
         /** Our animations are made for the right hand. */
         private final MirrorModifier leftHanded = new MirrorModifier();
+        private final SpeedModifier pace = new SpeedModifier(1);
 
         private CombatLayer(AbstractClientPlayer player) {
             super(player, (controller, data, setter) -> PlayState.STOP);
             leftHanded.enabled = false;
             addModifierLast(leftHanded);
+            addModifierLast(pace);
         }
 
         private void startAt(ResourceLocation animation, int ticks) {

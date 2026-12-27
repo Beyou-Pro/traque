@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"water_resistance": 6},
+    {"water_resistance": 12},
+    {"water_resistance": 20, "defence": 4}
+  ]
+}

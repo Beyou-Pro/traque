@@ -2,6 +2,12 @@
   "values": [
     "wyverncraft:hunters_talisman",
     "wyverncraft:hunters_talisman_ii",
+    "wyverncraft:lookouts_talisman",
+    "wyverncraft:lookouts_talisman_ii",
+    "wyverncraft:bulwark_talisman",
+    "wyverncraft:bulwark_talisman_ii",
+    "wyverncraft:serene_talisman",
+    "wyverncraft:serene_talisman_ii",
     "minecraft:heart_of_the_sea"
   ]
 }

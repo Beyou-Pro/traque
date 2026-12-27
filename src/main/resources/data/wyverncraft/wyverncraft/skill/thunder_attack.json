@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"thunder": {"element": 40}},
+    {"thunder": {"element_factor": 1.1, "element": 50}},
+    {"thunder": {"element_factor": 1.2, "element": 60}}
+  ]
+}

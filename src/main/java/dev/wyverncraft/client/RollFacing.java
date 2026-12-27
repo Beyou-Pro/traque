@@ -1,12 +1,16 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.client.rules.Ease;
+import dev.wyverncraft.combat.Aims;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
+import net.minecraft.Util;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -17,6 +21,9 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Draws a player facing the roll, or the attack or fall that is locked in its direction. While charging or guarding the
@@ -29,6 +36,20 @@ final class RollFacing {
 
     /** From the middle of the player to the top of the head, in blocks. */
     private static final double LYING_LENGTH = 1.3;
+
+    private static final double TURN_HALF_LIFE = 0.03;
+    /** Milliseconds. */
+    private static final int FORGOTTEN_AFTER = 200;
+
+    private enum Facing {
+        FREE, BLOW, LOOK, PART
+    }
+
+    /** @param late degrees that were still to turn */
+    private record Drawn(Facing facing, float wanted, float late, long at) {}
+
+    /** How each player was last drawn. */
+    private static final Map<Player, Drawn> DRAWN = new WeakHashMap<>();
 
     private static Player turned;
     private static boolean moved;
@@ -44,6 +65,7 @@ final class RollFacing {
         float yaw;
         if (Swings.isSwinging(state)) {
             yaw = player.getData(Wyverncraft.SWING).yaw();
+            yaw += late(player, Facing.BLOW, yaw);
         } else if (state.stance() == Stance.ROLLING) {
             Vec3 direction = player.getData(Wyverncraft.ROLL_DIRECTION);
             if (direction == Vec3.ZERO) {
@@ -51,21 +73,56 @@ final class RollFacing {
             }
             yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
         } else if (state.stance() == Stance.DOWNED) {
-            float back = (state.ticks() + event.getPartialTick() - TURN_BACK_FROM) / (CombatRules.DOWNED_TICKS - TURN_BACK_FROM);
+            float ticks = state.handling().fall(state.ticks() + event.getPartialTick());
+            float back = (ticks - TURN_BACK_FROM) / (CombatRules.DOWNED_TICKS - TURN_BACK_FROM);
             float locked = player.getData(Wyverncraft.SWING).yaw();
             float look = Mth.rotLerp(event.getPartialTick(), player.yHeadRotO, player.yHeadRot);
-            keepOutOfWall(event, locked, state.ticks() + event.getPartialTick());
+            keepOutOfWall(event, locked, ticks);
             yaw = Mth.rotLerp((float) Mth.smoothstep(Mth.clamp(back, 0, 1)), locked, look);
         } else if (Attacks.isCharging(state) || state.stance() == Stance.GUARDING) {
-            save(player);
-            player.yBodyRot = player.yHeadRot;
-            player.yBodyRotO = player.yHeadRotO;
-            return;
+            float look = Mth.rotLerp(event.getPartialTick(), player.yHeadRotO, player.yHeadRot);
+            // Our own charge already faces the part it will go to. Nobody else knows it before the blow.
+            yaw = player instanceof LocalPlayer && Attacks.isCharging(state) ? Aims.yaw(player, look) : look;
+            yaw += late(player, yaw == look ? Facing.LOOK : Facing.PART, yaw);
         } else {
+            // From an attack to a side, back to the look.
+            float real = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot), late = late(player, Facing.FREE, real);
+            if (late != 0) {
+                save(player);
+                player.yBodyRot += late;
+                player.yBodyRotO += late;
+                player.yHeadRot += late;
+                player.yHeadRotO += late;
+            }
             return;
         }
         save(player);
         player.yBodyRot = player.yBodyRotO = player.yHeadRot = player.yHeadRotO = yaw;
+    }
+
+    /**
+     * How far from there the body is still drawn, in degrees. A blow may go far from where the hunter looked: the body turns there in a few
+     * frames. What moves by itself, like the look, is followed without delay.
+     *
+     * @param wanted the yaw it is on its way to
+     */
+    private static float late(Player player, Facing facing, float wanted) {
+        long now = Util.getMillis();
+        Drawn last = DRAWN.get(player);
+        boolean fresh = last != null && now - last.at < FORGOTTEN_AFTER;
+        if (!fresh && facing == Facing.FREE) {
+            DRAWN.remove(player);
+            return 0;
+        }
+        float late = !fresh ? player.yBodyRot - wanted
+                : facing != last.facing || facing == Facing.BLOW ? last.late + last.wanted - wanted : last.late;
+        late = (float) Ease.towards(Mth.wrapDegrees(late), 0, TURN_HALF_LIFE, fresh ? (now - last.at) / 1000.0 : 0);
+        if (facing == Facing.FREE && Math.abs(late) < 1) {
+            DRAWN.remove(player);
+            return 0;
+        }
+        DRAWN.put(player, new Drawn(facing, wanted, late, now));
+        return late;
     }
 
     /** A lying body is longer than the box of the player: draws it further from a wall right behind. */

@@ -1,5 +1,6 @@
 package dev.wyverncraft.client.forge;
 
+import dev.wyverncraft.client.Panel;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.forge.ForgeAnswer;
 import dev.wyverncraft.forge.ForgeMenu;
@@ -45,8 +46,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     private static final int BUTTON_Y = 171, PINNED_Y = 196;
     private static final int SCROLL_STEP = 12, DONE_TICKS = 40;
 
-    private static final int BACK = 0xFF2A2522, EDGE = 0xFF8A6E4B, WELL = 0xFF191614, CHOSEN = 0xFF5A4630, HOVERED = 0xFF3A322B, BAR = 0xFF8A7A66;
-    static final int TEXT = 0xF0E6D8, FAINT = 0x9A8F82, GOOD = 0x7FC97A, BAD = 0xE07A6A, HEADING = 0xD9A860;
+    private static final int CHOSEN = 0xFF5A4630, HOVERED = 0xFF3A322B;
 
     final ForgeCatalogue catalogue = new ForgeCatalogue(this);
     private final ForgeSheet sheet = new ForgeSheet(this);
@@ -184,12 +184,11 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, EDGE);
-        graphics.fill(leftPos + 1, topPos + 1, leftPos + WIDTH - 1, topPos + HEIGHT - 1, BACK);
+        Panel.frame(graphics, leftPos, topPos, WIDTH, HEIGHT);
         for (int i = 0; i < ForgeCatalogue.TABS; i++) {
             int x = leftPos + BORDER + i * TAB_STEP, y = topPos + 4;
-            graphics.fill(x, y, x + TAB, y + TAB, i == catalogue.tab() ? EDGE : WELL);
-            graphics.fill(x + 1, y + 1, x + TAB - 1, y + TAB - 1, i == catalogue.tab() ? CHOSEN : isOver(mouseX, mouseY, BORDER + i * TAB_STEP, 4, TAB, TAB) ? HOVERED : WELL);
+            graphics.fill(x, y, x + TAB, y + TAB, i == catalogue.tab() ? Panel.EDGE : Panel.WELL);
+            graphics.fill(x + 1, y + 1, x + TAB - 1, y + TAB - 1, i == catalogue.tab() ? CHOSEN : isOver(mouseX, mouseY, BORDER + i * TAB_STEP, 4, TAB, TAB) ? HOVERED : Panel.WELL);
             graphics.renderItem(ForgeCatalogue.icon(i), x + 2, y + 2);
         }
         list(graphics, mouseX, mouseY);
@@ -199,17 +198,17 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        line(graphics, ForgeCatalogue.name(catalogue.tab()), SHEET_X, 10, SHEET_WIDTH, HEADING);
+        line(graphics, ForgeCatalogue.name(catalogue.tab()), SHEET_X, 10, SHEET_WIDTH, Panel.HEADING);
         if (catalogue.tab() == ForgeCatalogue.SOCKETS) {
-            line(graphics, Component.translatable("forge.wyverncraft.sockets_help"), BORDER + 2, 51, LIST_WIDTH - 2, FAINT);
+            line(graphics, Component.translatable("forge.wyverncraft.sockets_help"), BORDER + 2, 51, LIST_WIDTH - 2, Panel.FAINT);
         }
         ItemStack icon = sheet.titleIcon();
         if (!icon.isEmpty()) {
             graphics.renderItem(icon, SHEET_X + 1, SHEET_TOP + 1);
             graphics.renderItemDecorations(font, icon, SHEET_X + 1, SHEET_TOP + 1);
-            name(graphics, sheet.title(), SHEET_X + 21, SHEET_TOP + 5, 10, SHEET_WIDTH - 22, TEXT);
+            name(graphics, sheet.title(), SHEET_X + 21, SHEET_TOP + 5, 10, SHEET_WIDTH - 22, Panel.TEXT);
         }
-        line(graphics, message(), SHEET_X, LINES_BOTTOM + 2, SHEET_WIDTH, done > 0 ? GOOD : BAD);
+        line(graphics, message(), SHEET_X, LINES_BOTTOM + 2, SHEET_WIDTH, done > 0 ? Panel.GOOD : Panel.BAD);
     }
 
     /** What keeps the order from being carried out, or that it was. */
@@ -237,7 +236,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
 
     private void list(GuiGraphics graphics, int mouseX, int mouseY) {
         int x = leftPos + BORDER, top = topPos + LIST_TOP, bottom = topPos + LIST_BOTTOM;
-        graphics.fill(x, top, x + LIST_WIDTH, bottom, WELL);
+        graphics.fill(x, top, x + LIST_WIDTH, bottom, Panel.WELL);
         graphics.enableScissor(x, top, x + LIST_WIDTH, bottom);
         List<ForgeCatalogue.Row> rows = catalogue.rows();
         for (int i = 0; i < rows.size(); i++) {
@@ -252,21 +251,21 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             }
             graphics.renderItem(row.icon(), x + 1, y + 1);
             graphics.renderItemDecorations(font, row.icon(), x + 1, y + 1);
-            name(graphics, row.name(), x + 20, y + 5, 9, LIST_WIDTH - 23, row.locked() ? BAD : row.ready() ? TEXT : FAINT);
+            name(graphics, row.name(), x + 20, y + 5, 9, LIST_WIDTH - 23, row.locked() ? Panel.BAD : row.ready() ? Panel.TEXT : Panel.FAINT);
         }
         graphics.disableScissor();
-        bar(graphics, x + LIST_WIDTH, top, bottom, listScroll, rows.size() * ROW);
+        Panel.bar(graphics, x + LIST_WIDTH, top, bottom, listScroll, rows.size() * ROW);
         if (rows.isEmpty()) {
             var text = font.split(Component.translatable(catalogue.tab() == ForgeCatalogue.SOCKETS ? "forge.wyverncraft.no_socket" : "forge.wyverncraft.nothing"), LIST_WIDTH - 8);
             for (int i = 0; i < text.size(); i++) {
-                graphics.drawString(font, text.get(i), x + 4, top + 4 + 10 * i, FAINT);
+                graphics.drawString(font, text.get(i), x + 4, top + 4 + 10 * i, Panel.FAINT);
             }
         }
     }
 
     private void lines(GuiGraphics graphics, int mouseX, int mouseY) {
         int x = leftPos + SHEET_X, top = topPos + LINES_TOP, bottom = topPos + LINES_BOTTOM;
-        graphics.fill(x, top, x + SHEET_WIDTH, bottom, WELL);
+        graphics.fill(x, top, x + SHEET_WIDTH, bottom, Panel.WELL);
         graphics.enableScissor(x, top, x + SHEET_WIDTH, bottom);
         int y = top - sheetScroll;
         for (ForgeSheet.Line line : sheet.lines()) {
@@ -286,30 +285,22 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             y += line.height();
         }
         graphics.disableScissor();
-        bar(graphics, x + SHEET_WIDTH, top, bottom, sheetScroll, sheet.height());
-    }
-
-    private static void bar(GuiGraphics graphics, int right, int top, int bottom, int scroll, int length) {
-        int seen = bottom - top;
-        if (length > seen) {
-            int from = top + seen * scroll / length;
-            graphics.fill(right - 2, from, right, Math.min(bottom, from + Math.max(8, seen * seen / length)), BAR);
-        }
+        Panel.bar(graphics, x + SHEET_WIDTH, top, bottom, sheetScroll, sheet.height());
     }
 
     /** The recipe that is followed, and how far its materials are. */
     private void followed(GuiGraphics graphics) {
         int x = leftPos + BORDER, y = topPos + PINNED_Y, right = leftPos + WIDTH - BORDER;
-        graphics.fill(x, y, right, y + 18, WELL);
+        graphics.fill(x, y, right, y + 18, Panel.WELL);
         ForgeRecipe recipe = pinned.map(catalogue::find).orElse(null);
         if (recipe == null) {
-            line(graphics, Component.translatable("forge.wyverncraft.nothing_pinned"), x + 4, y + 5, right - x - 8, FAINT);
+            line(graphics, Component.translatable("forge.wyverncraft.nothing_pinned"), x + 4, y + 5, right - x - 8, Panel.FAINT);
             return;
         }
         graphics.renderItem(recipe.icon(), x + 1, y + 1);
         x += 20;
         if (recipe.ingredients().isEmpty()) {
-            line(graphics, ForgeCatalogue.name(recipe), x, y + 5, right - x, TEXT);
+            line(graphics, ForgeCatalogue.name(recipe), x, y + 5, right - x, Panel.TEXT);
         }
         var inventory = menu.materials(-1);
         var reserved = ForgeWork.reserve(inventory, recipe.ingredients());
@@ -318,11 +309,11 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             int missing = reserved.missing(i);
             String count = cost.count() - missing + "/" + cost.count();
             if (x + 18 + font.width(count) > right) {
-                graphics.drawString(font, "...", right - 8, y + 5, FAINT);
+                graphics.drawString(font, "...", right - 8, y + 5, Panel.FAINT);
                 return;
             }
             graphics.renderItem(ForgeSheet.shown(cost.ingredient()), x, y + 1);
-            graphics.drawString(font, count, x + 18, y + 5, missing == 0 ? GOOD : BAD);
+            graphics.drawString(font, count, x + 18, y + 5, missing == 0 ? Panel.GOOD : Panel.BAD);
             x += 24 + font.width(count);
         }
     }

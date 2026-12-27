@@ -7,8 +7,8 @@ import dev.wyverncraft.damage.rules.PhysicalType;
 public final class Attacks {
     public static final int CHARGE_LEVEL_TICKS = 12;
     public static final int MAX_CHARGE = 3;
-    /** Held longer than this, the charge drops back to level 2. */
-    public static final int OVERHELD_TICKS = 48;
+    /** Held longer than this once the last level is reached, the charge drops back to level 2. */
+    public static final int OVERHELD_TICKS = 12;
     /** Held this long, the cleave starts by itself. */
     public static final int FORCED_RELEASE_TICKS = 70;
     public static final int LAST_COMBO = 2;
@@ -59,9 +59,20 @@ public final class Attacks {
         return state.stance() == Stance.CHARGING || state.stance() == Stance.COILING;
     }
 
-    /** Charge level reached after this many ticks of charging, from 0 to 3. */
-    public static int chargeLevel(int ticks) {
-        return ticks > OVERHELD_TICKS ? MAX_CHARGE - 1 : Math.min(MAX_CHARGE, ticks / CHARGE_LEVEL_TICKS);
+    /** Charge level of whoever is charging, from 0 to 3. */
+    public static int chargeLevel(CombatState state) {
+        return chargeLevel(state.ticks(), state.handling());
+    }
+
+    static int chargeLevel(int ticks, Handling handling) {
+        if (ticks > handling.chargedAt(MAX_CHARGE) + OVERHELD_TICKS) {
+            return MAX_CHARGE - 1;
+        }
+        int level = 0;
+        while (level < MAX_CHARGE && ticks >= handling.chargedAt(level + 1)) {
+            level++;
+        }
+        return level;
     }
 
     /** Whether the blade, the shoulder or the foot can hurt during this tick. */

@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"riposte": {"seconds": 12, "power": 1.05}},
+    {"riposte": {"seconds": 12, "power": 1.1}},
+    {"riposte": {"seconds": 12, "power": 1.15}}
+  ]
+}

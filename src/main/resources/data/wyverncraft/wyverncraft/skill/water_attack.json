@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"water": {"element": 40}},
+    {"water": {"element_factor": 1.1, "element": 50}},
+    {"water": {"element_factor": 1.2, "element": 60}}
+  ]
+}

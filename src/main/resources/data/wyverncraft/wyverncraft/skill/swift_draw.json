@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"draw_attack": {"affinity": 50}},
+    {"draw_attack": {"affinity": 75}},
+    {"draw_attack": {"affinity": 100}}
+  ]
+}

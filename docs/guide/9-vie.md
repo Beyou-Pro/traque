@@ -12,6 +12,7 @@ Ce que le joueur doit constater est dans [base-contract.md](../base-contract.md)
 | [harm.json](../../src/main/resources/data/wyverncraft/data_maps/damage_type/harm.json) | les profils de Minecraft |
 | [Health](../../src/main/java/dev/wyverncraft/vitals/Health.java) | la vie maximum, et la conversion des anciennes sauvegardes |
 | [Recovery](../../src/main/java/dev/wyverncraft/vitals/Recovery.java) | vie rouge, repas, usure de l'endurance, à chaque tick |
+| [Remedies](../../src/main/java/dev/wyverncraft/vitals/Remedies.java) | ce que les talents changent aux soins, au poison, à ce qu'on mange et boit |
 | [SupplyItem](../../src/main/java/dev/wyverncraft/vitals/SupplyItem.java) | ration, potion, repas |
 
 ## Le trajet d'un coup reçu
@@ -21,7 +22,7 @@ Ce que le joueur doit constater est dans [base-contract.md](../base-contract.md)
    dégât, puis ses tags, puis le profil inconnu.
 3. Si Minecraft va ignorer le coup (trop tôt après un autre), rien d'autre ne se passe.
 4. `Guards.through` donne la part qui passe la garde ou le tacle, et la fait payer.
-5. `Protection.taken` multiplie par l'échelle et applique défense et résistances.
+5. `Protection.taken` multiplie par l'échelle et applique défense et résistances. Puis vient le tirage de Bonne étoile.
 6. Minecraft continue avec ce nombre : ses propres réductions sont mises à zéro, puis viennent l'absorption, la vie, le totem ou la mort.
 7. `Recovery.onDamaged` transforme en vie rouge la moitié de ce qui a vraiment été perdu.
 
@@ -29,7 +30,7 @@ Ce que le joueur doit constater est dans [base-contract.md](../base-contract.md)
 
 - **Ne multiplie jamais par 5 ailleurs.** L'échelle est dans le profil : 5 pour Minecraft, 1 pour nos créatures.
 - **Ne change pas la vie maximum ailleurs que dans `Health`** : les autres modificateurs sont enlevés à chaque tick.
-- Pour soigner un joueur : `Recovery.heal`, en points sur 100.
+- Pour soigner un joueur : `player.heal`, en points sur 100. Le talent Récupération s'y ajoute seul, dans `Remedies`.
 - Pour changer l'endurance hors d'une action : `Combat.changeStamina`, qui prévient le client.
 - Un futur monstre appelle `Recovery.engage(joueur)` à chaque tick où il le chasse, comme le Corvalith.
 

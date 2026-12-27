@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:thunder_attack_jewel"
+  }
+}

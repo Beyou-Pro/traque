@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:emerald",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:lucky_star_jewel"
+  }
+}

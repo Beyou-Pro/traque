@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"thunder_resistance": 6},
+    {"thunder_resistance": 12},
+    {"thunder_resistance": 20, "defence": 4}
+  ]
+}

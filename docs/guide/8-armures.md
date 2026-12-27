@@ -9,9 +9,9 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 |---|---|
 | casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres | des ensembles de monstres |
 | défense et résistances, positives ou négatives | des coups élémentaires chez les monstres |
-| talents d'arme et d'armure, ensembles à paliers, groupes | un ensemble ou un groupe livré qui donne un bonus |
-| cinq talents : Attaque, Œil vif, Fil préservé, Souffle, Régénération d'endurance | les autres talents de la liste |
-| emplacements, quatre joyaux de rang I, deux talismans, renforcement | des joyaux et des emplacements de rang II et plus |
+| talents d'arme et d'armure, conditions, ensembles à paliers, groupes | un ensemble ou un groupe livré qui donne un bonus |
+| 49 talents, tous faisables à la Forge | ceux qui attendent un système : voir [talents.md](../talents.md) |
+| emplacements et joyaux de rang I et II, huit talismans, renforcement | des joyaux et des emplacements de rang III |
 
 ## Qui fait quoi
 
@@ -22,6 +22,9 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 | [OldArmour](../../src/main/java/dev/wyverncraft/equipment/OldArmour.java) | déplace l'armure des mondes de la 0.8.0 et de la 0.9.0 |
 | [ArmourPiece](../../src/main/java/dev/wyverncraft/armour/rules/ArmourPiece.java) | les valeurs d'une pièce |
 | [Skill](../../src/main/java/dev/wyverncraft/armour/rules/Skill.java), [SkillParameter](../../src/main/java/dev/wyverncraft/armour/rules/SkillParameter.java) | un talent et ce que ses niveaux changent |
+| [Condition](../../src/main/java/dev/wyverncraft/armour/rules/Condition.java), [SkillTimers](../../src/main/java/dev/wyverncraft/armour/rules/SkillTimers.java) | quand un talent compte, et combien de temps |
+| [Skills](../../src/main/java/dev/wyverncraft/armour/Skills.java) | ce qui est vrai d'un joueur maintenant, et ce que ses talents changent à ses gestes |
+| [Jewels](../../src/main/java/dev/wyverncraft/Jewels.java) | la liste des joyaux |
 | [ArmourSet](../../src/main/java/dev/wyverncraft/armour/rules/ArmourSet.java), [ArmourGroup](../../src/main/java/dev/wyverncraft/armour/rules/ArmourGroup.java) | les bonus d'un ensemble, d'un groupe |
 | [Socket](../../src/main/java/dev/wyverncraft/armour/rules/Socket.java), [Jewel](../../src/main/java/dev/wyverncraft/armour/rules/Jewel.java), [Reinforcement](../../src/main/java/dev/wyverncraft/armour/rules/Reinforcement.java) | emplacement, joyau, renforcement |
 | [Worn](../../src/main/java/dev/wyverncraft/armour/rules/Worn.java) | **l'addition de tout ce qui est porté** |
@@ -32,8 +35,11 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 | [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) | l'infobulle |
 | [ArmourModel](../../src/main/java/dev/wyverncraft/client/ArmourModel.java), [BeltLayer](../../src/main/java/dev/wyverncraft/client/BeltLayer.java) | l'armure sur le corps |
 
+**Le trajet d'un talent.** Les objets portés donnent des niveaux ; `Worn.of` les additionne, les plafonne et range ce qu'ils changent par condition. Au moment
+d'agir, le code demande `worn.value(PARAMETRE, conditions vraies)`. Il n'y a pas d'autre calcul : un talent ne peut donc pas compter deux fois.
+
 Partout dans le code, `Armour.worn(joueur)` donne le total : `.defence()`, `.resistance(Element.FIRE)`, `.level("wyverncraft:attack")`,
-`.value(SkillParameter.AFFINITY)`. Il fonctionne sur le serveur et chez les clients qui voient ce joueur, et ne refait l'addition que si une
+`.value(SkillParameter.AFFINITY)`. `Skills.value(joueur, ...)` compte aussi les conditions vraies en ce moment. `Armour.worn` fonctionne sur le serveur et chez les clients qui voient ce joueur, et ne refait l'addition que si une
 pièce a changé.
 
 ## La formule
@@ -85,8 +91,9 @@ c'est le cas d'une vieille armure avec Attaque.
 
 ## Ajouter un talisman ou un joyau
 
-Une ligne `talisman(...)` ou `jewel(...)` dans `Wyverncraft.java`, puis les étapes 3 à 6. Un talisman va aussi dans `tags/item/talismans.json`. L'icône est
-un dessin de [make_jewels.py](../../tools/make_jewels.py).
+Un talisman : une ligne `talisman(...)` dans `Wyverncraft.java`, et son nom dans `tags/item/talismans.json`. Un joyau : le nom du talent dans la bonne liste de
+[Jewels](../../src/main/java/dev/wyverncraft/Jewels.java). Puis les étapes 3 à 6. L'icône vient de [make_jewels.py](../../tools/make_jewels.py), qui met le dessin du talent sur une
+gemme : il suffit d'y ajouter le nom et de le relancer.
 
 ## Ajouter un ensemble ou un groupe
 
@@ -118,20 +125,28 @@ Un bonus est toujours un talent d'armure. Un effet propre à un ensemble se fait
    ```
 
    Chaque niveau dit **tout** ce qu'il change, pas ce qu'il ajoute au précédent. Les mots possibles sont dans `SkillParameter`.
+   Pour un effet qui ne compte pas toujours, l'écrire sous sa condition : `{"low_health": {"raw": 5}}`, ou `{"riposte": {"seconds": 12, "power": 1.05}}` pour une
+   condition qui dure. Les conditions sont dans `Condition`.
 2. Les deux fichiers de langue : `skill.wyverncraft.montalent`.
+3. Son dessin de 7 x 7 et ses couleurs dans [skill_glyphs.py](../../tools/skill_glyphs.py), puis `python3 tools/make_jewels.py`.
+4. De quoi l'obtenir : un joyau, un talisman ou une pièce, et sa recette. Un test en jeu refuse un talent que la Forge ne donne pas.
 
-Si un paramètre existant suffit, c'est fini : aucun code. Sinon :
+Si les paramètres et les conditions existants suffisent, c'est fini : aucun code. La liste des talents, les marques et les infobulles suivent seules. Sinon :
 
-3. `SkillParameter` : le nouveau paramètre et ses bornes.
-4. L'effet, là où il agit : `Armour.worn(joueur).value(SkillParameter.MON_PARAMETRE)`. `Strike.of` et `Rolls.cost` montrent comment faire.
-   [talents.md](../talents.md) dit où brancher chaque talent proposé.
-5. S'il change une durée ou une règle de `CombatRules`, le client et le serveur doivent lire la même valeur, sinon l'anticipation se trompe : la passer
-   en paramètre de la règle, comme `rollCost`.
+5. `SkillParameter` : le nouveau paramètre et ses bornes.
+6. L'effet, là où il agit : `Skills.value(joueur, SkillParameter.MON_PARAMETRE)`. `Strike.of` et `Remedies` montrent comment faire.
+7. Son texte : `skill_effect.wyverncraft.mon_parametre` dans les deux langues. `AssetsTest` le réclame.
+8. S'il change une durée ou une règle de `CombatRules`, le client et le serveur doivent lire la même valeur, sinon l'anticipation se trompe : l'ajouter à
+   `Handling`, et à `PlayerAnimations.keepPace` si l'animation doit suivre.
+
+Une nouvelle condition : une valeur de `Condition` (sur le réseau, donc à la fin de la liste et avec un nouveau `PROTOCOL`), son texte `condition.wyverncraft.<nom>`, et l'endroit
+où elle devient vraie : `Skills.now` si elle se lit sur le joueur, `Skills.begin` si elle dure, `Strike.conditions` si elle dépend du coup.
 
 Les fichiers de talents, d'ensembles et de groupes se lisent au chargement du monde : `/reload` ne suffit pas.
 
 ## Les tests
 
 `WornTest` (addition, familles, maximum, paliers), `ReinforcementTest`, `ProtectionTest` (formule), `ArmourDataTest` (fichiers), `ArmourGameTests` (cases, mort, anciens
-mondes, dégâts), `SkillGameTests` (effet réel de chaque talent). Les talents et bonus inventés pour les tests sont dans `src/probe/resources/data/probe` ; le cœur de
+mondes, dégâts), `SkillTimersTest` (durées et enchaînement), `ShippedSkillsTest` (chiffres des fichiers livrés),
+`SkillGameTests` et `EffectGameTests` (effet réel de chaque talent, au niveau 1 et au maximum, et rien sans sa condition). Les talents et bonus inventés pour les tests sont dans `src/probe/resources/data/probe` ; le cœur de
 la mer y sert de talisman. Rien de cela n'est dans le jar.

@@ -1,6 +1,11 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.Condition;
+import dev.wyverncraft.armour.rules.SkillParameter;
+import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.GuardReaction;
@@ -36,16 +41,20 @@ public final class Guards {
      */
     public static float through(ServerPlayer player, DamageSource source, HarmProfile harm) {
         CombatState state = Combat.get(player);
-        if (!isBlow(source, harm) || !Combat.canFight(player)) {
+        if (!isBlow(player, source, harm) || !Combat.canFight(player)) {
             return 1;
         }
-        return CombatRules.isBraced(state) ? CombatRules.BRACED_DAMAGE
+        return CombatRules.isBraced(state) ? CombatRules.BRACED_DAMAGE * Armour.worn(player).value(SkillParameter.SHOULDER_THROUGH)
                 : state.stance() == Stance.GUARDING && isInFront(player, source.getSourcePosition()) ? guard(player, state, source, harm) : 1;
     }
 
-    /** Something that comes from somewhere and that a weapon could stop. */
-    private static boolean isBlow(DamageSource source, HarmProfile harm) {
-        return source.getSourcePosition() != null && harm.blocking() == HarmProfile.Blocking.ORDINARY;
+    /** Something that comes from somewhere and that the weapon of this player could stop. The shoulder needs an ordinary blow. */
+    private static boolean isBlow(ServerPlayer player, DamageSource source, HarmProfile harm) {
+        return source.getSourcePosition() != null && switch (harm.blocking()) {
+            case ORDINARY -> true;
+            case GUARD_UP -> Combat.get(player).stance() == Stance.GUARDING && Armour.worn(player).value(SkillParameter.GUARD_UP) > 0;
+            case NONE -> false;
+        };
     }
 
     private static boolean isInFront(ServerPlayer player, Vec3 from) {
@@ -57,13 +66,14 @@ public final class Guards {
 
     private static float guard(ServerPlayer player, CombatState state, DamageSource source, HarmProfile harm) {
         Swing guard = player.getData(Wyverncraft.SWING);
-        GuardReaction reaction = Weapons.guard(Equipment.weapon(player)).against(harm.impact());
+        Worn worn = Armour.worn(player);
+        GuardReaction reaction = Weapons.guard(Equipment.weapon(player)).with(worn.value(SkillParameter.GUARD)).against(harm.impact());
         GuardReaction paid = guard.blocked() != null && state.ticks() - guard.blockedAt() < PAID_TICKS ? guard.blocked() : null;
         if (paid != null && reaction.compareTo(paid) <= 0) {
-            return (CombatRules.isPerfect(guard.blockedAt()) ? reaction.perfected(harm.firm()) : reaction).through;
+            return through(CombatRules.isPerfect(guard.blockedAt()) ? reaction.perfected(harm.firm()) : reaction, harm, worn);
         }
         GuardReaction felt = CombatRules.isPerfect(state.ticks()) ? reaction.perfected(harm.firm()) : reaction;
-        var block = CombatRules.block(state, Math.max(0, felt.cost - (paid == null ? 0 : paid.cost)));
+        var block = CombatRules.block(state, worn.guardCost(Math.max(0, felt.cost - (paid == null ? 0 : paid.cost))));
         Combat.enter(player, block.state());
         if (!block.held()) {
             Combat.broadcast(player);
@@ -73,7 +83,9 @@ public final class Guards {
         player.setData(Wyverncraft.SWING, guard.withBlock(state.ticks(), reaction));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new GuardHit(player.getId(), block.state()));
         SwingEffects.guard(player, block.perfect());
-        if (!block.perfect()) {
+        if (block.perfect()) {
+            Skills.begin(player, Condition.RIPOSTE);
+        } else {
             Vec3 from = source.getSourcePosition();
             Vec3 away = new Vec3(player.getX() - from.x, 0, player.getZ() - from.z).normalize()
                     .scale(felt == GuardReaction.STRONG ? STRONG_PUSH : PUSH);
@@ -81,12 +93,18 @@ public final class Guards {
             // Sends the push to the client, which moves its own player.
             player.hurtMarked = true;
         }
-        return felt.through;
+        return through(felt, harm, worn);
+    }
+
+    /** A blow made to ignore the guard goes through by as much as the skill lets it, whatever the reaction. */
+    private static float through(GuardReaction reaction, HarmProfile harm, Worn worn) {
+        return harm.blocking() == HarmProfile.Blocking.GUARD_UP ? 1 - worn.value(SkillParameter.GUARD_UP)
+                : reaction.through * worn.value(SkillParameter.GUARD_THROUGH);
     }
 
     /** Whether the guard still up or the shoulder took a blow from there: no knockdown then. */
     static boolean withstands(ServerPlayer player, CombatState state, DamageSource source) {
-        return isBlow(source, HarmProfiles.of(source))
+        return isBlow(player, source, HarmProfiles.of(source))
                 && (CombatRules.isBraced(state) || state.stance() == Stance.GUARDING && isInFront(player, source.getSourcePosition()));
     }
 
@@ -99,8 +117,13 @@ public final class Guards {
 
     @SubscribeEvent
     static void onKnockback(LivingKnockBackEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && isSteady(player, event.getRatioX(), event.getRatioZ())) {
-            event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            float push = Armour.worn(player).value(SkillParameter.PUSH);
+            if (push == 0 || isSteady(player, event.getRatioX(), event.getRatioZ())) {
+                event.setCanceled(true);
+            } else {
+                event.setStrength(event.getStrength() * push);
+            }
         }
     }
 

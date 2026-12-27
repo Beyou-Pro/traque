@@ -2,6 +2,7 @@ package dev.wyverncraft.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.combat.rules.Attacks;
@@ -90,7 +91,7 @@ public final class ClientCombat {
             return;
         }
         if (Swings.isTurned(state)) {
-            Swings.face(player, message.yaw());
+            Swings.correct(player, message.yaw());
         }
         // The server closes the chests, but does not know about the player's own inventory.
         if (self && thrown && Minecraft.getInstance().screen instanceof AbstractContainerScreen<?>) {
@@ -190,6 +191,7 @@ public final class ClientCombat {
                     Combat.store(player, next);
                 }
             }
+            Skills.followTick(player);
         } else if (event.getEntity() instanceof AbstractClientPlayer other) {
             CombatState state = Combat.get(other);
             // The charge level and the fall of the others follow their ticks. The server tells when they end.
@@ -202,6 +204,7 @@ public final class ClientCombat {
         }
         if (event.getEntity() instanceof AbstractClientPlayer player) {
             CombatState state = Combat.get(player);
+            PlayerAnimations.keepPace(player, state);
             if (state.stance() == Stance.DRAWN) {
                 PlayerAnimations.holdGuard(player);
             } else if (state.stance() == Stance.DOWNED && state.ticks() == CombatRules.DOWNED_LANDS) {

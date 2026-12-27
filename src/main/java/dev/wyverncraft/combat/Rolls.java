@@ -1,7 +1,7 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -30,12 +30,7 @@ public final class Rolls {
         CombatState state = Combat.get(player);
         boolean able = Combat.canFight(player) && player.onGround() && !player.isPassenger() && !player.isSleeping()
                 && !player.isInWater() && !player.getAbilities().flying;
-        return able ? CombatRules.tryStart(state, CombatAction.ROLL, cost(player)) : state;
-    }
-
-    /** What a roll costs to this player. */
-    public static float cost(Player player) {
-        return Armour.worn(player).cost(CombatRules.ROLL_COST);
+        return able ? CombatRules.tryStart(state, CombatAction.ROLL, Skills.handling(player)) : state;
     }
 
     /** A clean unit vector, or null if the client sent anything else. */
@@ -61,9 +56,10 @@ public final class Rolls {
 
     /** Moves a rolling player for one tick. Collisions and gravity stay the game's own. */
     public static void push(Player player) {
-        if (Combat.get(player).stance() == Stance.ROLLING && Combat.canFight(player)) {
-            Vec3 direction = player.getData(Wyverncraft.ROLL_DIRECTION);
-            player.setDeltaMovement(direction.x * SPEED, player.getDeltaMovement().y, direction.z * SPEED);
+        CombatState state = Combat.get(player);
+        if (state.stance() == Stance.ROLLING && Combat.canFight(player)) {
+            Vec3 direction = player.getData(Wyverncraft.ROLL_DIRECTION).scale(SPEED * state.handling().rollDistance());
+            player.setDeltaMovement(direction.x, player.getDeltaMovement().y, direction.z);
         }
     }
 

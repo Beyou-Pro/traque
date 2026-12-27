@@ -10,7 +10,9 @@ import java.util.Set;
 
 import static dev.wyverncraft.beast.rules.CorvalithMove.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,7 +20,7 @@ class CorvalithMoveTest {
     private static Set<CorvalithMove> choices(double distance, double angle, boolean broken) {
         Set<CorvalithMove> all = EnumSet.noneOf(CorvalithMove.class);
         for (double roll = 0; roll < 1; roll += 0.05) {
-            CorvalithMove move = choose(distance, angle, broken, null, roll);
+            CorvalithMove move = choose(distance, angle, broken, null, false, roll);
             if (move != null) all.add(move);
         }
         return all;
@@ -30,7 +32,25 @@ class CorvalithMoveTest {
         assertEquals(EnumSet.of(SWEEP), choices(2, 170, false));
         assertEquals(EnumSet.of(POUNCE, SHARDS), choices(6, 0, false));
         assertEquals(EnumSet.of(POUNCE), choices(9, 0, false));
-        assertNull(choose(15, 0, false, null, 0.5));
+        assertNull(choose(15, 0, false, null, false, 0.5));
+    }
+
+    /** What is not in front has to be turned to, except for the sweep, and even that one can wait. */
+    @Test
+    void itHasToFaceItsTarget() {
+        assertEquals(EnumSet.of(KICK, SWEEP), choices(3, 30, false));
+        assertEquals(EnumSet.of(SWEEP), choices(4, 90, false));
+        assertEquals(EnumSet.noneOf(CorvalithMove.class), choices(7, 45, false));
+        assertNull(choose(3, 120, false, null, true, 0.5));
+        assertNotNull(choose(3, 0, false, null, true, 0.5));
+    }
+
+    @Test
+    void aBiggerOneReachesFurtherAndHurtsAsMuch() {
+        var big = KICK.move().scaled(1.2);
+        assertEquals(KICK.move().damage(), big.damage());
+        assertTrue(big.hurts(12, 0, 5.6, 0.3, 0, 1.8));
+        assertFalse(KICK.move().hurts(12, 0, 5.6, 0.3, 0, 1.8));
     }
 
     @Test
@@ -43,9 +63,9 @@ class CorvalithMoveTest {
     @Test
     void neverTwiceTheSameWhileItHasAChoice() {
         for (double roll = 0; roll < 1; roll += 0.05) {
-            assertNotEquals(KICK, choose(2, 0, false, KICK, roll));
+            assertNotEquals(KICK, choose(2, 0, false, KICK, false, roll));
         }
-        assertEquals(POUNCE, choose(9, 0, false, POUNCE, 0.5));
+        assertEquals(POUNCE, choose(9, 0, false, POUNCE, false, 0.5));
     }
 
     @Test
@@ -79,7 +99,7 @@ class CorvalithMoveTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"0, 0", "0.5, 0", "7, 6.2", "50, 11"})
+    @CsvSource({"0, 0", "0.5, 0", "7, 5.5", "50, 13"})
     void theLeapStopsBeforeItsTarget(double distance, double leapt) {
         assertEquals(leapt, leapStep(distance) * LEAP_TICKS, 1e-9);
     }
@@ -88,5 +108,6 @@ class CorvalithMoveTest {
     @ValueSource(ints = {0, 1, 2, 30, 69})
     void staggeringHurtsNobody(int tick) {
         assertTrue(!STAGGER.move().hurts(tick, 0, 0, 0.3, 0, 1.8));
+        assertTrue(!TOPPLE.move().hurts(tick, 0, 0, 0.3, 0, 1.8));
     }
 }

@@ -5,11 +5,13 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.BeltItem;
 import dev.wyverncraft.armour.rules.ArmourPiece;
-import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.SkillFamily;
+import dev.wyverncraft.armour.rules.SkillTimers;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.beast.carving.Carving;
+import dev.wyverncraft.combat.Aim;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swing;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -26,6 +28,8 @@ import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.harm.HarmProfiles;
+import dev.wyverncraft.hunt.Board;
+import dev.wyverncraft.hunt.HunterPoints;
 import dev.wyverncraft.net.WyverncraftNetwork;
 import dev.wyverncraft.vitals.Health;
 import dev.wyverncraft.vitals.Recovery;
@@ -61,19 +65,26 @@ public final class Wyverncraft {
 
     /** The skills of our own items. What they do is in {@code data/wyverncraft/wyverncraft/skill}. */
     private static final String ATTACK = ID + ":attack", KEEN_EYE = ID + ":keen_eye", LASTING_EDGE = ID + ":lasting_edge", CONSTITUTION = ID + ":constitution",
-            STAMINA_REGENERATION = ID + ":stamina_regeneration";
+            STAMINA_REGENERATION = ID + ":stamina_regeneration", WEAK_POINT = ID + ":weak_point", GUARD = ID + ":guard",
+            QUIET_STRENGTH = ID + ":quiet_strength";
 
     /** Edge of the weapons that give up some strength for an element. */
     private static final Edge ELEMENTAL_EDGE = new Edge(List.of(30, 30, 40, 40, 20));
+    /** What a skill can reveal of them, see {@link Weapons#HIDDEN_EDGE}. */
+    private static final List<Integer> ELEMENTAL_HIDDEN_EDGE = List.of(0, 0, 0, 0, 20, 30), HUNTERS_HIDDEN_EDGE = List.of(0, 0, 0, 20, 30);
+    private static final List<Socket> SMALL_SOCKETS = List.of(new Socket(SkillFamily.WEAPON, 1), new Socket(SkillFamily.WEAPON, 1)),
+            LARGE_SOCKETS = List.of(new Socket(SkillFamily.WEAPON, 2), new Socket(SkillFamily.WEAPON, 1));
 
-    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY, Edge.ORDINARY, Map.of(ATTACK, 1));
+    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY, Edge.ORDINARY, HUNTERS_HIDDEN_EDGE,
+            Map.of(ATTACK, 1), SMALL_SOCKETS);
     public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword", Element.FIRE);
     public static final DeferredItem<Item> TIDE_GREATSWORD = greatsword("tide_greatsword", Element.WATER);
     public static final DeferredItem<Item> STORM_GREATSWORD = greatsword("storm_greatsword", Element.THUNDER);
     public static final DeferredItem<Item> FROST_GREATSWORD = greatsword("frost_greatsword", Element.ICE);
     public static final DeferredItem<Item> VOID_GREATSWORD = greatsword("void_greatsword", Element.VOID);
     public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
-            new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)), Map.of(ATTACK, 1, LASTING_EDGE, 1));
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)),
+            List.of(), Map.of(ATTACK, 1, LASTING_EDGE, 1), LARGE_SOCKETS);
     public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, TIDE_GREATSWORD,
             STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD);
     public static final DeferredItem<Item> WHETSTONE =
@@ -92,26 +103,25 @@ public final class Wyverncraft {
     private static final Map<Element, Integer> WAYFARER = Map.of(Element.FIRE, -2, Element.WATER, 2, Element.THUNDER, -1, Element.ICE, 3);
     private static final Reinforcement WAYFARER_REINFORCEMENT = new Reinforcement(1, List.of(10, 30, 60));
     private static final ResourceLocation WAYFARER_LOOK = id("textures/entity/armour/wayfarer.png");
-    public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", ArmorItem.Type.HELMET, "helmet", 7, Map.of());
-    public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", ArmorItem.Type.CHESTPLATE, "chest", 10, Map.of(CONSTITUTION, 1));
+    public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", ArmorItem.Type.HELMET, "helmet", 7, Map.of(), 1);
+    public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", ArmorItem.Type.CHESTPLATE, "chest", 10, Map.of(CONSTITUTION, 1), 2);
     public static final DeferredItem<Item> WAYFARER_BELT = ITEMS.registerItem("wayfarer_belt",
-            properties -> new BeltItem(WAYFARER_LOOK, wayfarer(properties, 6, Map.of(), new Socket(SkillFamily.ARMOUR, 1))));
-    public static final DeferredItem<Item> WAYFARER_LEGGINGS = armour("wayfarer_leggings", ArmorItem.Type.LEGGINGS, "leggings", 8, Map.of());
-    public static final DeferredItem<Item> WAYFARER_BOOTS = armour("wayfarer_boots", ArmorItem.Type.BOOTS, "boots", 6, Map.of(STAMINA_REGENERATION, 1));
+            properties -> new BeltItem(WAYFARER_LOOK, wayfarer(properties, 6, Map.of(), 1)));
+    public static final DeferredItem<Item> WAYFARER_LEGGINGS = armour("wayfarer_leggings", ArmorItem.Type.LEGGINGS, "leggings", 8, Map.of(), 1);
+    public static final DeferredItem<Item> WAYFARER_BOOTS = armour("wayfarer_boots", ArmorItem.Type.BOOTS, "boots", 6, Map.of(STAMINA_REGENERATION, 1), 1);
     /** Of 0.8.0 and 0.9.0, when the hands had a slot. Nobody makes them any more, but the old ones take the place of the boots. */
-    public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", ArmorItem.Type.BOOTS, "gloves", 6, Map.of());
+    public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", ArmorItem.Type.BOOTS, "gloves", 6, Map.of(), 0);
     public static final List<DeferredItem<Item>> ARMOUR =
             List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES);
 
     public static final DeferredItem<Item> HUNTERS_TALISMAN = talisman("hunters_talisman", Map.of(CONSTITUTION, 1));
     public static final DeferredItem<Item> HUNTERS_TALISMAN_II = talisman("hunters_talisman_ii", Map.of(CONSTITUTION, 2));
-    public static final List<DeferredItem<Item>> TALISMANS = List.of(HUNTERS_TALISMAN, HUNTERS_TALISMAN_II);
+    public static final List<DeferredItem<Item>> TALISMANS = List.of(HUNTERS_TALISMAN, HUNTERS_TALISMAN_II,
+            talisman("lookouts_talisman", Map.of(WEAK_POINT, 1)), talisman("lookouts_talisman_ii", Map.of(WEAK_POINT, 2)),
+            talisman("bulwark_talisman", Map.of(GUARD, 1)), talisman("bulwark_talisman_ii", Map.of(GUARD, 2)),
+            talisman("serene_talisman", Map.of(QUIET_STRENGTH, 1)), talisman("serene_talisman_ii", Map.of(QUIET_STRENGTH, 2)));
 
-    public static final DeferredItem<Item> KEEN_EYE_JEWEL = jewel("keen_eye_jewel", SkillFamily.WEAPON, KEEN_EYE);
-    public static final DeferredItem<Item> LASTING_EDGE_JEWEL = jewel("lasting_edge_jewel", SkillFamily.WEAPON, LASTING_EDGE);
-    public static final DeferredItem<Item> CONSTITUTION_JEWEL = jewel("constitution_jewel", SkillFamily.ARMOUR, CONSTITUTION);
-    public static final DeferredItem<Item> STAMINA_JEWEL = jewel("stamina_jewel", SkillFamily.ARMOUR, STAMINA_REGENERATION);
-    public static final List<DeferredItem<Item>> JEWELS = List.of(KEEN_EYE_JEWEL, LASTING_EDGE_JEWEL, CONSTITUTION_JEWEL, STAMINA_JEWEL);
+    public static final List<DeferredItem<Item>> JEWELS = Jewels.register(ITEMS);
 
     /** What the player wears besides armour. Copied after a death only when the game keeps the inventory. */
     public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
@@ -135,9 +145,21 @@ public final class Wyverncraft {
     public static final Supplier<AttachmentType<Swing>> SWING =
             ATTACHMENTS.register("swing", () -> AttachmentType.builder(() -> new Swing(0)).build());
 
+    /** The part the player aims at. Not saved. */
+    public static final Supplier<AttachmentType<Aim>> AIM =
+            ATTACHMENTS.register("aim", () -> AttachmentType.builder(() -> Aim.NONE).build());
+
+    /** What the player is carving. Not saved. */
+    public static final Supplier<AttachmentType<Carving.Work>> CARVING =
+            ATTACHMENTS.register("carving", () -> AttachmentType.builder(() -> Carving.Work.NONE).build());
+
     /** All that is worn, added up. Not saved: see {@link Armour#worn}. */
     public static final Supplier<AttachmentType<Armour.Known>> WORN =
             ATTACHMENTS.register("worn", () -> AttachmentType.builder(() -> Armour.Known.NOTHING).build());
+
+    /** What the player earned for the skills that wait for it. Lost at death, and not saved. */
+    public static final Supplier<AttachmentType<SkillTimers>> SKILL_TIMERS =
+            ATTACHMENTS.register("skill_timers", () -> AttachmentType.builder(() -> SkillTimers.NONE).build());
 
     public Wyverncraft(IEventBus modBus) {
         Weapons.register(modBus);
@@ -147,43 +169,45 @@ public final class Wyverncraft {
         TrainingDummies.register(modBus);
         Forge.register(modBus);
         Beasts.register(modBus);
+        Board.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(HarmProfiles::register);
+        modBus.addListener(HunterPoints::register);
         modBus.addListener(Health::giveBase);
         modBus.addListener(Wyverncraft::fillCreativeTabs);
     }
 
     private static DeferredItem<Item> greatsword(String name, Element element) {
         return greatsword(name, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(element, 300)), 0), ELEMENTAL_EDGE,
-                Map.of(ATTACK, 1));
+                ELEMENTAL_HIDDEN_EDGE, Map.of(ATTACK, 1), LARGE_SOCKETS);
     }
 
-    private static DeferredItem<Item> greatsword(String name, WeaponStats stats, Edge edge, Map<String, Integer> skills) {
-        var gives = new ArmourPiece(0, Map.of(), skills, Optional.empty(), List.of(), List.of(new Socket(SkillFamily.WEAPON, 1)));
+    private static DeferredItem<Item> greatsword(String name, WeaponStats stats, Edge edge, List<Integer> hiddenEdge, Map<String, Integer> skills,
+                                                 List<Socket> sockets) {
+        var gives = new ArmourPiece(0, Map.of(), skills, Optional.empty(), List.of(), sockets);
         return ITEMS.registerItem(name, properties -> new GreatswordItem(properties.stacksTo(1)
-                .component(Weapons.STATS, stats).component(Weapons.EDGE, edge).component(Armour.PIECE, gives)));
+                .component(Weapons.STATS, stats).component(Weapons.EDGE, edge).component(Weapons.HIDDEN_EDGE, hiddenEdge)
+                .component(Armour.PIECE, gives)));
     }
 
-    private static Item.Properties wayfarer(Item.Properties properties, int defence, Map<String, Integer> skills, Socket... sockets) {
+    /** @param socket tier of its only socket, 0 for none */
+    private static Item.Properties wayfarer(Item.Properties properties, int defence, Map<String, Integer> skills, int socket) {
         return properties.stacksTo(1).component(Armour.PIECE,
-                new ArmourPiece(defence, WAYFARER, skills, Optional.of(id("wayfarer").toString()), List.of(), List.of(sockets)))
+                new ArmourPiece(defence, WAYFARER, skills, Optional.of(id("wayfarer").toString()), List.of(),
+                        socket == 0 ? List.of() : List.of(new Socket(SkillFamily.ARMOUR, socket))))
                 .component(Armour.REINFORCEMENT, WAYFARER_REINFORCEMENT);
     }
 
     /** @param shape see {@link ArmourItem#shape} */
-    private static DeferredItem<Item> armour(String name, ArmorItem.Type type, String shape, int defence, Map<String, Integer> skills) {
-        return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK, wayfarer(properties, defence, skills)));
+    private static DeferredItem<Item> armour(String name, ArmorItem.Type type, String shape, int defence, Map<String, Integer> skills,
+                                             int socket) {
+        return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK, wayfarer(properties, defence, skills, socket)));
     }
 
     private static DeferredItem<Item> talisman(String name, Map<String, Integer> skills) {
         return ITEMS.registerItem(name, properties -> new Item(properties.stacksTo(1)
                 .component(Armour.PIECE, new ArmourPiece(0, Map.of(), skills, Optional.empty()))));
-    }
-
-    /** One level of one skill, for the smallest socket. */
-    private static DeferredItem<Item> jewel(String name, SkillFamily kind, String skill) {
-        return ITEMS.registerItem(name, properties -> new Item(properties.component(Armour.JEWEL, new Jewel(kind, 1, Map.of(skill, 1)))));
     }
 
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {

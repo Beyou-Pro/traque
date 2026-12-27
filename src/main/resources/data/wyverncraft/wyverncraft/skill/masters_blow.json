@@ -1,0 +1,10 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"critical": 0.03},
+    {"critical": 0.06},
+    {"critical": 0.09},
+    {"critical": 0.12},
+    {"critical": 0.15}
+  ]
+}

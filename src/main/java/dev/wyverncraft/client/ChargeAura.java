@@ -103,7 +103,7 @@ public final class ChargeAura extends RenderLayer<AbstractClientPlayer, PlayerMo
             return;
         }
         CombatState state = Combat.get(player);
-        int level = Attacks.isCharging(state) ? Attacks.chargeLevel(state.ticks()) : 0;
+        int level = Attacks.isCharging(state) ? Attacks.chargeLevel(state) : 0;
         if (level == 0 && GLOWS.isEmpty()) {
             return;
         }

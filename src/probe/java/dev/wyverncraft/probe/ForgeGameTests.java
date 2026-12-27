@@ -294,7 +294,7 @@ public final class ForgeGameTests {
             helper.assertValueEqual(asks(hunter, ours("reinforce_wayfarer_helmet"), 20, material), ForgeOutcome.MISSING, "paid with " + material);
         }
         helper.assertValueEqual(asks(hunter, ours("reinforce_wayfarer_belt"), 20, Items.IRON_INGOT), ForgeOutcome.NO_TARGET, "the recipe of another piece");
-        for (int[] order : new int[][] {{20, 0, 1}, {20, -1, 1}, {-5, 0, 1}, {99, 0, 1}, {20, 0, 99}, {20, 0, -7}, {20, 0, JewelRequest.REMOVE}}) {
+        for (int[] order : new int[][] {{20, 1, 1}, {20, -1, 1}, {-5, 0, 1}, {99, 0, 1}, {20, 0, 99}, {20, 0, -7}, {20, 0, JewelRequest.REMOVE}}) {
             helper.assertValueEqual(sets(hunter, order[0], order[1], order[2]), ForgeOutcome.UNKNOWN, "jewel " + Arrays.toString(order));
         }
         assertSame(helper, player, before, "for wrong slots");
@@ -319,7 +319,7 @@ public final class ForgeGameTests {
         ForgeMenu.answer(player, new ForgeRequest(id + 1, 1, ours("wayfarer_belt"), -1, NO_MATERIAL));
         helper.assertValueEqual(hunter.payloads(ForgeAnswer.class).size(), 1, "answers");
         helper.assertValueEqual(content(player), Map.of("leather", 61, "iron_ingot", 63, "string", 62, "wayfarer_belt", 1), "paid once");
-        player.getInventory().setItem(10, Wyverncraft.CONSTITUTION_JEWEL.toStack(3));
+        player.getInventory().setItem(10, TestHunter.jewel("constitution", 3));
         int belt = player.getInventory().findSlotMatchingItem(Wyverncraft.WAYFARER_BELT.toStack());
         var set = new JewelRequest(id, 1, belt, 0, 10);
         ForgeMenu.answer(player, set);
@@ -352,11 +352,11 @@ public final class ForgeGameTests {
             helper.assertValueEqual(asks(hunter, "wayfarer_helmet"), ForgeOutcome.DONE, "once the leather leaves its slot");
             helper.assertTrue(player.getInventory().getItem(3).is(Wyverncraft.WAYFARER_HELMET), "in its place");
             // A jewel has nowhere to go either.
-            player.getInventory().setItem(3, jewelled(Wyverncraft.WAYFARER_BELT.toStack(), Wyverncraft.STAMINA_JEWEL.toStack()));
+            player.getInventory().setItem(3, jewelled(Wyverncraft.WAYFARER_BELT.toStack(), TestHunter.jewel("stamina")));
             before = inventory(player);
             helper.assertValueEqual(sets(hunter, 3, 0, JewelRequest.REMOVE), ForgeOutcome.FULL, "taking a jewel out");
             assertSame(helper, player, before, "with the jewel in place");
-            player.getInventory().setItem(7, Wyverncraft.STAMINA_JEWEL.toStack(63));
+            player.getInventory().setItem(7, TestHunter.jewel("stamina", 63));
             helper.assertValueEqual(sets(hunter, 3, 0, JewelRequest.REMOVE), ForgeOutcome.DONE, "on a stack that has room");
             helper.assertValueEqual(player.getInventory().getItem(7).getCount(), 64, "jewels");
             hunter.leave();
@@ -418,7 +418,7 @@ public final class ForgeGameTests {
     public static void reinforcingOneLevelAtATime(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        var belt = jewelled(marked(Wyverncraft.WAYFARER_BELT.toStack()), Wyverncraft.CONSTITUTION_JEWEL.toStack());
+        var belt = jewelled(marked(Wyverncraft.WAYFARER_BELT.toStack()), TestHunter.jewel("constitution"));
         hold(player, belt, new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.DIAMOND, 5), Wyverncraft.WAYFARER_BELT.toStack());
         var recipe = ours("reinforce_wayfarer_belt");
         helper.assertValueEqual(asks(hunter, recipe, 0, Items.IRON_INGOT), ForgeOutcome.DONE, "first level");
@@ -433,7 +433,7 @@ public final class ForgeGameTests {
         helper.assertValueEqual(done.get(Armour.REINFORCED), new Reinforcement.State(3, 0), "nothing left to keep points for");
         helper.assertValueEqual(Armour.piece(done).defence(), 9, "defence at the highest level");
         helper.assertValueEqual(done.getHoverName().getString(), "Mine", "name");
-        helper.assertTrue(Armour.jewels(done).getFirst().is(Wyverncraft.CONSTITUTION_JEWEL), "jewel");
+        helper.assertTrue(Armour.jewels(done).getFirst().is(TestHunter.jewel("constitution").getItem()), "jewel");
         var before = inventory(player);
         helper.assertValueEqual(asks(hunter, recipe, 0, Items.IRON_INGOT), ForgeOutcome.AT_HIGHEST, "a fourth level");
         assertSame(helper, player, before, "at the highest level");
@@ -453,7 +453,7 @@ public final class ForgeGameTests {
     public static void aWeaponBecomesAnother(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        var sword = jewelled(marked(Wyverncraft.HUNTERS_GREATSWORD.toStack()), Wyverncraft.KEEN_EYE_JEWEL.toStack());
+        var sword = jewelled(marked(Wyverncraft.HUNTERS_GREATSWORD.toStack()), TestHunter.jewel("keen_eye"));
         sword.set(Weapons.EDGE_LOST, 40);
         // As a command could write it: the nature of the item is that of its kind.
         sword.set(Weapons.STATS, new WeaponStats(999, PhysicalType.PIERCING, Optional.empty(), 0));
@@ -465,7 +465,7 @@ public final class ForgeGameTests {
         helper.assertTrue(made.is(Wyverncraft.EMBER_GREATSWORD), "made: " + made);
         helper.assertValueEqual(Weapons.stats(made), Weapons.stats(Wyverncraft.EMBER_GREATSWORD.toStack()), "stats");
         helper.assertValueEqual(Weapons.edgeLost(made), 0, "the recipe gives a new edge");
-        helper.assertTrue(made.getHoverName().getString().equals("Mine") && Armour.jewels(made).getFirst().is(Wyverncraft.KEEN_EYE_JEWEL), "name and jewel");
+        helper.assertTrue(made.getHoverName().getString().equals("Mine") && Armour.jewels(made).getFirst().is(TestHunter.jewel("keen_eye").getItem()), "name and jewel");
         helper.assertValueEqual(content(player), Map.of(), "all paid");
         // What the result cannot hold would be lost.
         hold(player, sword, new ItemStack(Items.DIRT, 5));
@@ -502,13 +502,13 @@ public final class ForgeGameTests {
     public static void jewelsGoInAndOut(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        hold(player, Wyverncraft.HUNTERS_GREATSWORD.toStack(), Wyverncraft.KEEN_EYE_JEWEL.toStack(2), Wyverncraft.STAMINA_JEWEL.toStack(),
+        hold(player, Wyverncraft.HUNTERS_GREATSWORD.toStack(), TestHunter.jewel("keen_eye", 2), TestHunter.jewel("stamina"),
                 SkillGameTests.jewel(SkillFamily.WEAPON, 2, SkillGameTests.KEEN_EYE, 3), new ItemStack(Items.DIRT));
         var before = inventory(player);
         for (int wrong : new int[] {2, 3, 4, 20}) {
             helper.assertValueEqual(sets(hunter, 0, 0, wrong), ForgeOutcome.SOCKET, "the item of slot " + wrong);
         }
-        helper.assertValueEqual(sets(hunter, 0, 1, 1), ForgeOutcome.UNKNOWN, "a socket that does not exist");
+        helper.assertValueEqual(sets(hunter, 0, 2, 1), ForgeOutcome.UNKNOWN, "a socket that does not exist");
         assertSame(helper, player, before, "for a jewel that does not fit");
         helper.assertValueEqual(sets(hunter, 0, 0, 1), ForgeOutcome.DONE, "set");
         helper.assertValueEqual(player.getInventory().getItem(1).getCount(), 1, "one jewel left");
@@ -546,8 +546,8 @@ public final class ForgeGameTests {
     public static void nothingIsMadeOrLostByChance(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        hold(player, Wyverncraft.HUNTERS_GREATSWORD.toStack(), Wyverncraft.WAYFARER_BELT.toStack(), Wyverncraft.KEEN_EYE_JEWEL.toStack(3),
-                Wyverncraft.STAMINA_JEWEL.toStack(2), Wyverncraft.LASTING_EDGE_JEWEL.toStack(), Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hold(player, Wyverncraft.HUNTERS_GREATSWORD.toStack(), Wyverncraft.WAYFARER_BELT.toStack(), TestHunter.jewel("keen_eye", 3),
+                TestHunter.jewel("stamina", 2), TestHunter.jewel("lasting_edge"), Wyverncraft.HUNTERS_GREATSWORD.toStack());
         for (int i = 6; i < HELD; i++) {
             player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
         }

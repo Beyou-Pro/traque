@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"charge_time": 0.95},
+    {"charge_time": 0.9},
+    {"charge_time": 0.85}
+  ]
+}

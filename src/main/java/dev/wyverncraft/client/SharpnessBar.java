@@ -1,6 +1,5 @@
 package dev.wyverncraft.client;
 
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
 import dev.wyverncraft.equipment.Equipment;
@@ -52,24 +51,22 @@ final class SharpnessBar {
         if (mc.options.hideGui || mc.player.isSpectator() || weapon.isEmpty()) {
             return;
         }
-        follow(weapon);
+        follow(weapon, ShownEdge.of(weapon));
         draw(graphics, HuntingBars.width(graphics));
     }
 
-    private static void follow(ItemStack weapon) {
-        Edge newEdge = Weapons.edge(weapon);
-        int newLost = Weapons.edgeLost(weapon);
-        boolean same = weapon.is(item) && newEdge.equals(edge);
-        if (same && newLost == lost) {
+    private static void follow(ItemStack weapon, ShownEdge now) {
+        boolean same = weapon.is(item) && now.edge().equals(edge);
+        if (same && now.lost() == lost) {
             return;
         }
         Sharpness before = level;
-        boolean sharpened = same && newLost < lost;
+        boolean sharpened = same && now.lost() < lost;
         item = weapon.getItem();
-        edge = newEdge;
-        lost = newLost;
-        level = edge.level(lost);
-        share = (float) edge.leftInLevel(lost) / edge.points().get(level.ordinal());
+        edge = now.edge();
+        lost = now.lost();
+        level = now.level();
+        share = now.share();
         behind = NOTHING_LEFT;
         for (int i = level.ordinal() - 1; i >= 0; i--) {
             if (edge.points().get(i) > 0) {

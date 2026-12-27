@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"guard_through": 0.9, "guard_up": 0.3},
+    {"guard_through": 0.8, "guard_up": 0.5},
+    {"guard_through": 0.7, "guard_up": 0.8}
+  ]
+}
