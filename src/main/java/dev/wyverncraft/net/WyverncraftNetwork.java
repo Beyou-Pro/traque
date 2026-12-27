@@ -1,7 +1,11 @@
 package dev.wyverncraft.net;
 
 import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.beast.carving.CarveRequest;
+import dev.wyverncraft.beast.carving.Carving;
+import dev.wyverncraft.beast.carving.CarvingChanged;
 import dev.wyverncraft.client.CameraKick;
+import dev.wyverncraft.client.ClientCarving;
 import dev.wyverncraft.client.ClientCombat;
 import dev.wyverncraft.client.ClientRolls;
 import dev.wyverncraft.client.ClientSwings;
@@ -15,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "11";
+    private static final String PROTOCOL = "12";
 
     private WyverncraftNetwork() {}
 
@@ -62,5 +66,11 @@ public final class WyverncraftNetwork {
         // Guard
         registrar.playToClient(GuardHit.TYPE, GuardHit.CODEC,
                 (message, context) -> ClientCombat.onGuardHit(message));
+
+        // Carving
+        registrar.playToServer(CarveRequest.TYPE, CarveRequest.CODEC, (message, context) ->
+                Carving.answer((ServerPlayer) context.player(), message));
+        registrar.playToClient(CarvingChanged.TYPE, CarvingChanged.CODEC,
+                (message, context) -> ClientCarving.onChanged(message));
     }
 }

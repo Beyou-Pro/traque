@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
+import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +31,8 @@ class AssetsTest {
             "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
-            "hunters_talisman", "hunters_talisman_ii"
+            "hunters_talisman", "hunters_talisman_ii",
+            "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
@@ -98,6 +100,12 @@ class AssetsTest {
         JsonObject english = json("lang/en_us.json");
         assertTrue(english.has("item.wyverncraft.hunters_greatsword"));
         assertEquals(english.keySet(), json("lang/fr_fr.json").keySet());
+    }
+
+    @ParameterizedTest
+    @EnumSource(BeastPart.class)
+    void everyPartOfABeastHasItsName(BeastPart part) throws IOException {
+        assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name().toLowerCase(Locale.ROOT)));
     }
 
     private static void requireOurs(String id, String folder, String extension) {

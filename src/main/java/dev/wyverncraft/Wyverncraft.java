@@ -10,6 +10,7 @@ import dev.wyverncraft.armour.rules.SkillFamily;
 import dev.wyverncraft.armour.rules.SkillTimers;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.beast.carving.Carving;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swing;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -140,6 +141,10 @@ public final class Wyverncraft {
     /** The last attack. Not saved. */
     public static final Supplier<AttachmentType<Swing>> SWING =
             ATTACHMENTS.register("swing", () -> AttachmentType.builder(() -> new Swing(0)).build());
+
+    /** What the player is carving. Not saved. */
+    public static final Supplier<AttachmentType<Carving.Work>> CARVING =
+            ATTACHMENTS.register("carving", () -> AttachmentType.builder(() -> Carving.Work.NONE).build());
 
     /** All that is worn, added up. Not saved: see {@link Armour#worn}. */
     public static final Supplier<AttachmentType<Armour.Known>> WORN =
