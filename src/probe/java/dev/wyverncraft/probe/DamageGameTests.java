@@ -393,9 +393,11 @@ public final class DamageGameTests {
         var spikes = new ItemStack(Items.LEATHER_CHESTPLATE);
         spikes.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.THORNS), 10);
         golem.setItemSlot(EquipmentSlot.CHEST, spikes);
-        float before = hunter.player.getHealth();
+        // Not the health: a light sting has already healed by the end of the swing.
+        var taken = Stats.CUSTOM.get(Stats.DAMAGE_TAKEN);
+        int before = hunter.player.getStats().getValue(taken);
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 6.73, "behind armour");
-        helper.assertTrue(hunter.player.getHealth() < before, "thorns must sting");
+        helper.assertTrue(hunter.player.getStats().getValue(taken) > before, "thorns must sting");
         hunter.succeed();
     }
 
