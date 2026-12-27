@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "wyverncraft:hunting_ration"},
+    {"tag": "c:foods/cooked_meat"},
+    {"tag": "c:mushrooms"},
+    {"item": "minecraft:sweet_berries"},
+    {"item": "minecraft:bowl"}
+  ],
+  "result": {"id": "wyverncraft:hearty_meal", "count": 1}
+}

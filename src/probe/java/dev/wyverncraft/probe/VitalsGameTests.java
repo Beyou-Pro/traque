@@ -303,6 +303,69 @@ public final class VitalsGameTests {
         hunter.succeed();
     }
 
+    @GameTest(template = "room")
+    public static void suppliesDoWhatTheySay(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, PLACE);
+        var player = hunter.player;
+        player.setHealth(50);
+        use(helper, hunter, Wyverncraft.HUNTING_POTION);
+        health(helper, player, 85, 100, "potion");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(Items.GLASS_BOTTLE)), "the bottle is given back");
+        use(helper, hunter, Wyverncraft.HUNTING_POTION);
+        health(helper, player, 100, 100, "never above the maximum");
+
+        Combat.changeStamina(player, stamina -> new Stamina(40, 50, 100, 20));
+        use(helper, hunter, Wyverncraft.HUNTING_RATION);
+        helper.assertValueEqual(Combat.get(player).stamina().cap(), 75f, "cap after a ration");
+        player.setHealth(70);
+        use(helper, hunter, Wyverncraft.CAMP_MEAL);
+        health(helper, player, 120, 150, "meal");
+        helper.assertTrue(Math.abs(Recovery.get(player).mealTicks() - 60_000) <= 10, "50 minutes: " + Recovery.get(player).mealTicks());
+        helper.assertTrue(player.getInventory().contains(new ItemStack(Items.BOWL)), "the bowl is given back");
+        use(helper, hunter, Wyverncraft.HEARTY_MEAL);
+        health(helper, player, 120, 150, "better meal");
+        helper.assertTrue(Math.abs(Recovery.get(player).mealTicks() - 84_000) <= 10, "70 minutes: " + Recovery.get(player).mealTicks());
+
+        // Nothing to heal, nothing to give back, or the weapon out: nothing is wasted.
+        player.setHealth(150);
+        for (var item : Wyverncraft.SUPPLIES) {
+            boolean meal = item == Wyverncraft.CAMP_MEAL || item == Wyverncraft.HEARTY_MEAL;
+            player.setItemInHand(InteractionHand.MAIN_HAND, item.toStack());
+            player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            helper.assertValueEqual(player.isUsingItem(), meal, "useful now: " + item.getId());
+            player.stopUsingItem();
+        }
+        Combat.tryStart(player, CombatAction.DRAW);
+        hunter.ticks(10);
+        item(player, Wyverncraft.CAMP_MEAL).use(player.level(), player, InteractionHand.OFF_HAND);
+        helper.assertFalse(player.isUsingItem(), "not with the weapon out");
+        hunter.succeed();
+    }
+
+    private static Item item(ServerPlayer player, DeferredItem<Item> item) {
+        player.setItemInHand(InteractionHand.OFF_HAND, item.toStack());
+        return item.get();
+    }
+
+    @GameTest(template = "room")
+    public static void suppliesCanBeCrafted(GameTestHelper helper) {
+        ItemStack ration = Wyverncraft.HUNTING_RATION.toStack();
+        var made = Map.of(
+                Wyverncraft.HUNTING_RATION, List.of(new ItemStack(Items.BREAD), new ItemStack(Items.CARROT), new ItemStack(Items.SUGAR)),
+                Wyverncraft.CAMP_MEAL, List.of(ration, new ItemStack(Items.COOKED_BEEF), new ItemStack(Items.BOWL)),
+                Wyverncraft.HEARTY_MEAL, List.of(ration, new ItemStack(Items.COOKED_MUTTON), new ItemStack(Items.RED_MUSHROOM),
+                        new ItemStack(Items.SWEET_BERRIES), new ItemStack(Items.BOWL)),
+                Wyverncraft.HUNTING_POTION, List.of(new ItemStack(Items.GLASS_BOTTLE), new ItemStack(Items.DANDELION), new ItemStack(Items.APPLE)));
+        made.forEach((item, ingredients) -> {
+            var grid = CraftingInput.of(ingredients.size() == 5 ? 5 : 3, 1, ingredients);
+            var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel());
+            helper.assertTrue(recipe.isPresent(), "recipe of " + item.getId());
+            var result = recipe.get().value().assemble(grid, helper.getLevel().registryAccess());
+            helper.assertTrue(result.is(item) && result.getCount() == (item == Wyverncraft.HUNTING_RATION ? 2 : 1), "made: " + result);
+        });
+        helper.succeed();
+    }
+
     /** 300 seconds under the eyes of a beast, then the next ones. */
     @GameTest(template = "room")
     public static void theHuntWearsTheStamina(GameTestHelper helper) {

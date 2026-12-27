@@ -13,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -128,7 +127,7 @@ final class HuntingBars {
         pose.pushPose();
         pose.translate(LEFT - 1, MEAL_TOP, 0);
         pose.scale(0.75f, 0.75f, 1);
-        graphics.renderItem(player, Items.MUSHROOM_STEW.getDefaultInstance(), 0, 0, 0);
+        graphics.renderItem(player, Wyverncraft.CAMP_MEAL.toStack(), 0, 0, 0);
         pose.popPose();
         // Rounded up: the last minute is not 0.
         graphics.drawString(Minecraft.getInstance().font, Component.translatable("hud.wyverncraft.minutes", Mth.positiveCeilDiv(ticks, TICKS_PER_MINUTE)),

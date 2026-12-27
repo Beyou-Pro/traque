@@ -23,6 +23,7 @@ import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.net.WyverncraftNetwork;
 import dev.wyverncraft.vitals.Health;
 import dev.wyverncraft.vitals.Recovery;
+import dev.wyverncraft.vitals.SupplyItem;
 import dev.wyverncraft.vitals.rules.Vitals;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -66,6 +67,15 @@ public final class Wyverncraft {
             STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD);
     public static final DeferredItem<Item> WHETSTONE =
             ITEMS.registerItem("whetstone", properties -> new WhetstoneItem(properties.stacksTo(1)));
+
+    public static final DeferredItem<Item> HUNTING_RATION = ITEMS.registerItem("hunting_ration", SupplyItem::ration);
+    public static final DeferredItem<Item> HUNTING_POTION =
+            ITEMS.registerItem("hunting_potion", properties -> SupplyItem.potion(properties.stacksTo(10), 35));
+    public static final DeferredItem<Item> CAMP_MEAL =
+            ITEMS.registerItem("camp_meal", properties -> SupplyItem.meal(properties.stacksTo(4), 50));
+    public static final DeferredItem<Item> HEARTY_MEAL =
+            ITEMS.registerItem("hearty_meal", properties -> SupplyItem.meal(properties.stacksTo(4), 70));
+    public static final List<DeferredItem<Item>> SUPPLIES = List.of(HUNTING_RATION, HUNTING_POTION, CAMP_MEAL, HEARTY_MEAL);
 
     /** First armour: a coat of leather and cloth under a few plates. Warm, but it burns, and the iron draws the lightning. */
     private static final Map<Element, Integer> WAYFARER = Map.of(Element.FIRE, -2, Element.WATER, 2, Element.THUNDER, -1, Element.ICE, 3);
@@ -134,6 +144,8 @@ public final class Wyverncraft {
             GREATSWORDS.forEach(event::accept);
             event.accept(WHETSTONE);
             ARMOUR.forEach(event::accept);
+        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            SUPPLIES.forEach(event::accept);
         }
     }
 
