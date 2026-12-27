@@ -7,6 +7,7 @@ rarities and the special worlds of the specification do not exist yet.
 
 - Personal, without a ceiling. It gives neither health nor strength, and changes neither what appears nor what can be attacked.
 - Points for this rank: `50 x (rank - 1) + 10 x (rank - 1)²`. So 60 points for rank 2, 140 for 3, 240 for 4, 360 for 5.
+- Shown above the inventory and in the hunter's menu.
 - Only a completed hunt gives points: data map `entity_type/hunter_points.json`, `{"first": 100, "again": 80}` for the Corvalith. `first` counts
   once for each hunter and species. Without an entry, a hunt gives nothing.
 
@@ -14,7 +15,7 @@ rarities and the special worlds of the specification do not exist yet.
 
 - 1 to 8 hunters. Somebody without a party hunts as a party of one. The leader invites, dismisses and names the next leader.
 - An invitation waits for 2 minutes. When the leader leaves, the next member leads. A party of one is dissolved. Saved, also for those who are away.
-- `/hunt invite|accept|decline|leave|dismiss|promote|contract|claim|abandon`, for everybody. The hunting book (key H) sends the same commands.
+- `/hunt invite|accept|decline|leave|dismiss|promote|contract|claim|abandon`, for everybody. The screens of the contracts and of the party send the same commands.
 
 ## A free beast, then a reserved one
 
@@ -35,7 +36,8 @@ rarities and the special worlds of the specification do not exist yet.
 
 ## Contracts
 
-- The **Hunting Board** (4 planks and 1 paper, anywhere in a crafting grid) opens the hunting book on its contracts. The key H opens the same book, and so does the hunter's menu (key G). Nothing has to be hunted first.
+- The **Hunting Board** (4 planks and 1 paper, anywhere in a crafting grid) opens the contracts. So do the key H and the hunter's menu (key G). They are
+  folded by difficulty, in stars: only the easiest level is open at first. Nothing has to be hunted first.
 - One contract for each file `data/<namespace>/wyverncraft/contract/<name>.json`, sent to the clients: `species` (a `Quarry` with a habitat), `stars`, `ticks` (30000), `faints` (2),
   `reward` (a loot table). Texts: `contract.<namespace>.<name>` and the same with `.reward`. Its points are those of the species.
 - The leader takes it for the whole party, whose hunters do not change any more. Refused during a fight, in peaceful, or when one of them already has a hunt or a contract.
