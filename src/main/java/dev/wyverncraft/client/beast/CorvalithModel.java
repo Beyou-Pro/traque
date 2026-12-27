@@ -3,6 +3,7 @@ package dev.wyverncraft.client.beast;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.rules.CorvalithMove;
+import dev.wyverncraft.client.Geometry;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -48,7 +49,7 @@ final class CorvalithModel extends HierarchicalModel<Corvalith> {
     }
 
     static LayerDefinition createBodyLayer() {
-        return BeastGeometry.read("corvalith");
+        return Geometry.read("corvalith");
     }
 
     @Override

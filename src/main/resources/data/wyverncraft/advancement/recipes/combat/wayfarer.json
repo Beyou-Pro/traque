@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_leather": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:leather"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_leather"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wyverncraft:wayfarer_helmet",
+      "wyverncraft:wayfarer_chestplate",
+      "wyverncraft:wayfarer_gloves",
+      "wyverncraft:wayfarer_belt",
+      "wyverncraft:wayfarer_leggings"
+    ]
+  }
+}

@@ -27,7 +27,7 @@ public final class Names {
         return value.name().toLowerCase(Locale.ROOT);
     }
 
-    static <E extends Enum<E>> Codec<E> codec(E[] values) {
+    public static <E extends Enum<E>> Codec<E> codec(E[] values) {
         return Codec.STRING.comapFlatMap(name -> Arrays.stream(values).filter(value -> of(value).equals(name)).findFirst()
                 .map(DataResult::success).orElseGet(() -> unknown(name, values)), Names::of);
     }
