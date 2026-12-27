@@ -50,10 +50,11 @@ public final class RarityFrame implements IItemDecorator {
         graphics.fill(x + ICON, y, x + ICON + 1, y + ICON, BEFORE, color);
 
         String number = String.valueOf(rarity);
-        graphics.fill(x, y, x + 4 + 4 * number.length(), y + 6, BEFORE, dark);
-        glyph(graphics, R, x, y, color);
+        // A pixel away from the frame, or the letters would melt into it.
+        graphics.fill(x, y, x + 5 + 4 * number.length(), y + 7, BEFORE, dark);
+        glyph(graphics, R, x + 1, y + 1, color);
         for (int i = 0; i < number.length(); i++) {
-            glyph(graphics, DIGITS[number.charAt(i) - '0'], x + 4 + 4 * i, y, color);
+            glyph(graphics, DIGITS[number.charAt(i) - '0'], x + 5 + 4 * i, y + 1, color);
         }
     }
 
