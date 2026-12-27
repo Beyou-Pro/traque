@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:brick",
+      "count": 6
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:ember_tiler_chestplate"
+  }
+}

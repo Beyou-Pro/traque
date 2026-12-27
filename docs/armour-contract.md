@@ -199,6 +199,20 @@ They are lost at death, when the player leaves, and as soon as no skill waits fo
 Each piece: FIRE -2, WATER +2, THUNDER -1, ICE +3. The whole set: FIRE -10, WATER +10, THUNDER -5, ICE +15, VOID 0. Reinforcing adds 1 of defence
 three times to each piece: 52 at most.
 
+### The trade armours
+
+Four sets with a look of their own, one for each trade: `edge_surveyor`, `flood_warden`, `ember_tiler`, `spore_watcher`. Their pieces are
+`<set>_helmet`, `_chestplate`, `_belt`, `_leggings` and `_boots`.
+
+- **Provisional numbers.** Each piece has the defence, the sockets and the reinforcement of the Wayfarer piece of the same slot, without any skill. Only the
+  resistances differ, until the rarities and the progression are settled.
+- For each piece: surveyor WATER, THUNDER and ICE +1; warden WATER +4, ICE +1, THUNDER -3; tiler FIRE +4, WATER -2; watcher VOID +2, WATER +2, FIRE -2.
+- Sleeves and gloves belong to the chestplate. The accessory (satchel, floats, apron, drawers) belongs to the belt and never shows without it.
+- Pieces of all sets can be mixed, the Wayfarer ones too.
+- What hangs from the waist follows the hips: a thigh that rises pushes what is in front of it, a leg that goes back what is behind it. It hangs straight when
+  sneaking.
+- The lamp of the watcher's hood shines in the dark, but lights nothing around.
+
 The jewels of tier II are attack, masters_blow, swift_draw, concentration and longer_edge for the weapon; weak_point, full_health,
 last_breath, quiet_strength, chain, grudge, payback, lucky_star and evasion for the armour. The others are of tier I.
 

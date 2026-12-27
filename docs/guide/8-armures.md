@@ -77,9 +77,24 @@ Chaque talent est d'arme ou d'armure. L'arme équipée ne donne que des talents 
 talents d'armure ; le talisman donne les deux. Un niveau posé sur le mauvais objet y reste écrit, l'infobulle le signale, et il ne fait rien :
 c'est le cas d'une vieille armure avec Attaque.
 
+## Les armures de métier
+
+Quatre ensembles ont leurs propres formes : `edge_surveyor` (Arpenteur des lisières), `flood_warden` (Garde des crues), `ember_tiler` (Tuilier des braises) et
+`spore_watcher` (Veilleur des spores). Leur demande est dans la référence du projet, leurs valeurs sont provisoires.
+
+- **Un fichier par ensemble**, `tools/armour_<ensemble>.py` : boîtes, matières et icônes. [trade_armour.py](../../tools/trade_armour.py) contient ce qu'ils partagent, dont la
+  distance au corps que chaque pièce doit respecter pour pouvoir être mélangée. `python3 tools/make_trade_armours.py flood_warden` refait un seul ensemble.
+- [Look](../../src/main/java/dev/wyverncraft/armour/Look.java) relie un ensemble à sa géométrie et à sa texture.
+- **Ce qui pend à la taille** (pans de manteau, tablier, sacoche) va dans un os `<pièce>_front_left`, `_front_right`, `_back_left` ou `_back_right`. `ArmourModel.follow` le pousse
+  avec la jambe.
+- **Ce qui brille** dans le noir va dans `helmet_glow`.
+- Les valeurs, dans `Wyverncraft.trade`, valent pour les quatre ; seules les résistances changent, dans `TRADE_ARMOUR`.
+
+Un cinquième : copier un fichier `armour_*.py`, l'ajouter à `SETS` dans [make_trade_armours.py](../../tools/make_trade_armours.py), ajouter une ligne à `TRADE_ARMOUR`, puis les étapes 2 à 6 ci-dessous.
+
 ## Ajouter une pièce
 
-1. `Wyverncraft.java` : une ligne `armour("monset_helmet", ArmorItem.Type.HELMET, "helmet", défense, talents)`, puis l'ajouter à la liste
+1. `Wyverncraft.java` : une ligne `armour("monset_helmet", ArmorItem.Type.HELMET, "helmet", défense, talents, emplacement)`, puis l'ajouter à la liste
    `ARMOUR`. Le mot entre guillemets est la forme : `helmet`, `chest`, `leggings`, `boots` ou `gloves`. Les méthodes `armour` et `wayfarer` donnent les
    résistances, l'apparence et le nom de l'arpenteur : pour un deuxième ensemble, en faire des paramètres.
 2. Une ceinture est un `BeltItem`, à ajouter au tag `data/wyverncraft/tags/item/belts.json`. **Sans cela, aucune case ne l'accepte.**
@@ -111,7 +126,7 @@ gemme : il suffit d'y ajouter le nom et de le relancer.
 2. Un groupe : `armour_group/mongroupe.json`, `{"pieces": 3, "skills": {...}}`. Chaque pièce dit ses groupes dans son composant.
 3. Les deux fichiers de langue : `armour_set.wyverncraft.monset`, `armour_group.wyverncraft.mongroupe`.
 4. [make_armour.py](../../tools/make_armour.py) : une ligne dans `SETS` avec ses couleurs, puis `python3 tools/make_armour.py`. Il fabrique la texture portée et
-   les icônes. Tous les ensembles partagent la même forme ; une autre forme demanderait une autre géométrie.
+   les icônes. Ces ensembles partagent la forme de l'arpenteur ; pour une autre forme, partir d'une armure de métier.
 5. Ses pièces, comme ci-dessus.
 
 Un bonus est toujours un talent d'armure. Un effet propre à un ensemble se fait donc avec un talent que seul cet ensemble donne.

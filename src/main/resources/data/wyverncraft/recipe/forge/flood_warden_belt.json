@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bamboo",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:flood_warden_belt"
+  }
+}

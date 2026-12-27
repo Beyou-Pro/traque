@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.BeltItem;
+import dev.wyverncraft.armour.Look;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.SkillFamily;
@@ -52,6 +53,7 @@ import org.slf4j.Logger;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import java.util.function.Supplier;
 
 @Mod(Wyverncraft.ID)
@@ -102,7 +104,7 @@ public final class Wyverncraft {
     /** First armour: a coat of leather and cloth under a few plates. Warm, but it burns, and the iron draws the lightning. */
     private static final Map<Element, Integer> WAYFARER = Map.of(Element.FIRE, -2, Element.WATER, 2, Element.THUNDER, -1, Element.ICE, 3);
     private static final Reinforcement WAYFARER_REINFORCEMENT = new Reinforcement(1, List.of(10, 30, 60));
-    private static final ResourceLocation WAYFARER_LOOK = id("textures/entity/armour/wayfarer.png");
+    private static final Look WAYFARER_LOOK = Look.of("armour", "wayfarer");
     public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", ArmorItem.Type.HELMET, "helmet", 7, Map.of(), 1);
     public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", ArmorItem.Type.CHESTPLATE, "chest", 10, Map.of(CONSTITUTION, 1), 2);
     public static final DeferredItem<Item> WAYFARER_BELT = ITEMS.registerItem("wayfarer_belt",
@@ -111,8 +113,18 @@ public final class Wyverncraft {
     public static final DeferredItem<Item> WAYFARER_BOOTS = armour("wayfarer_boots", ArmorItem.Type.BOOTS, "boots", 6, Map.of(STAMINA_REGENERATION, 1), 1);
     /** Of 0.8.0 and 0.9.0, when the hands had a slot. Nobody makes them any more, but the old ones take the place of the boots. */
     public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", ArmorItem.Type.BOOTS, "gloves", 6, Map.of(), 0);
-    public static final List<DeferredItem<Item>> ARMOUR =
-            List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES);
+    /**
+     * What people wear for their trade, made by tools/make_trade_armours.py. Worth as much as the first armour, without its skills: they only differ
+     * by their resistances until their place in the progression is settled.
+     */
+    public static final List<DeferredItem<Item>> TRADE_ARMOUR = Stream.of(
+            trade("edge_surveyor", Map.of(Element.WATER, 1, Element.THUNDER, 1, Element.ICE, 1)),
+            trade("flood_warden", Map.of(Element.WATER, 4, Element.ICE, 1, Element.THUNDER, -3)),
+            trade("ember_tiler", Map.of(Element.FIRE, 4, Element.WATER, -2)),
+            trade("spore_watcher", Map.of(Element.VOID, 2, Element.WATER, 2, Element.FIRE, -2))).flatMap(List::stream).toList();
+    public static final List<DeferredItem<Item>> ARMOUR = Stream.concat(
+            Stream.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES),
+            TRADE_ARMOUR.stream()).toList();
 
     public static final DeferredItem<Item> HUNTERS_TALISMAN = talisman("hunters_talisman", Map.of(CONSTITUTION, 1));
     public static final DeferredItem<Item> HUNTERS_TALISMAN_II = talisman("hunters_talisman_ii", Map.of(CONSTITUTION, 2));
@@ -193,8 +205,13 @@ public final class Wyverncraft {
 
     /** @param socket tier of its only socket, 0 for none */
     private static Item.Properties wayfarer(Item.Properties properties, int defence, Map<String, Integer> skills, int socket) {
+        return piece(properties, "wayfarer", WAYFARER, defence, skills, socket);
+    }
+
+    private static Item.Properties piece(Item.Properties properties, String set, Map<Element, Integer> resistances, int defence,
+                                         Map<String, Integer> skills, int socket) {
         return properties.stacksTo(1).component(Armour.PIECE,
-                new ArmourPiece(defence, WAYFARER, skills, Optional.of(id("wayfarer").toString()), List.of(),
+                new ArmourPiece(defence, resistances, skills, Optional.of(id(set).toString()), List.of(),
                         socket == 0 ? List.of() : List.of(new Socket(SkillFamily.ARMOUR, socket))))
                 .component(Armour.REINFORCEMENT, WAYFARER_REINFORCEMENT);
     }
@@ -203,6 +220,17 @@ public final class Wyverncraft {
     private static DeferredItem<Item> armour(String name, ArmorItem.Type type, String shape, int defence, Map<String, Integer> skills,
                                              int socket) {
         return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK, wayfarer(properties, defence, skills, socket)));
+    }
+
+    /** @param resistances of each piece */
+    private static List<DeferredItem<Item>> trade(String set, Map<Element, Integer> resistances) {
+        var look = Look.of("armour/" + set, set);
+        return List.of(
+                ITEMS.registerItem(set + "_helmet", p -> new ArmourItem(ArmorItem.Type.HELMET, "helmet", look, piece(p, set, resistances, 7, Map.of(), 1))),
+                ITEMS.registerItem(set + "_chestplate", p -> new ArmourItem(ArmorItem.Type.CHESTPLATE, "chest", look, piece(p, set, resistances, 10, Map.of(), 2))),
+                ITEMS.registerItem(set + "_belt", p -> new BeltItem(look, piece(p, set, resistances, 6, Map.of(), 1))),
+                ITEMS.registerItem(set + "_leggings", p -> new ArmourItem(ArmorItem.Type.LEGGINGS, "leggings", look, piece(p, set, resistances, 8, Map.of(), 1))),
+                ITEMS.registerItem(set + "_boots", p -> new ArmourItem(ArmorItem.Type.BOOTS, "boots", look, piece(p, set, resistances, 6, Map.of(), 1))));
     }
 
     private static DeferredItem<Item> talisman(String name, Map<String, Integer> skills) {

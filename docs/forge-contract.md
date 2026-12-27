@@ -58,6 +58,31 @@ In the recipe manager of the game, type `wyverncraft:forge`, so any data pack ca
 | `wayfarer_leggings` | 4 | 1 | 2 |
 | Whole set | 16 | 6 | 10 |
 
+Prices of the trade armours, provisional like their numbers:
+
+| Armour | Price |
+|---|---|
+| `edge_surveyor_helmet` | 1 leather, 1 red dye, 2 string |
+| `edge_surveyor_chestplate` | 4 leather, 2 green dye, 2 string |
+| `edge_surveyor_belt` | 3 leather, 2 paper, 2 string |
+| `edge_surveyor_leggings` | 4 leather, 1 yellow dye, 2 string |
+| `edge_surveyor_boots` | 3 leather, 2 string |
+| `flood_warden_helmet` | 5 copper ingot, 1 leather |
+| `flood_warden_chestplate` | 5 leather, 2 blue dye, 1 honeycomb |
+| `flood_warden_belt` | 3 leather, 1 copper ingot, 4 bamboo |
+| `flood_warden_leggings` | 4 leather, 1 ink sac, 2 string |
+| `flood_warden_boots` | 4 leather, 1 honeycomb |
+| `ember_tiler_helmet` | 2 iron ingot, 1 leather, 1 glass pane |
+| `ember_tiler_chestplate` | 4 leather, 6 brick, 2 gold nugget |
+| `ember_tiler_belt` | 3 leather, 1 iron ingot, 2 red dye |
+| `ember_tiler_leggings` | 4 leather, 1 charcoal, 2 string |
+| `ember_tiler_boots` | 3 leather, 1 iron ingot |
+| `spore_watcher_helmet` | 3 white wool, 1 glowstone dust, 1 leather |
+| `spore_watcher_chestplate` | 4 leather, 2 purple dye, 2 string |
+| `spore_watcher_belt` | 3 leather, 1 copper ingot, 1 barrel |
+| `spore_watcher_leggings` | 4 leather, 1 purple dye, 2 string |
+| `spore_watcher_boots` | 3 leather, 2 string |
+
 | Weapon | Price |
 |---|---|
 | `hunters_greatsword` | 6 iron ingots, 1 log of any wood, 2 leather |
@@ -140,7 +165,7 @@ A jewel of tier I costs 2 amethyst shards and what is in the table; one of tier 
 | `swift_draw_jewel` | 4 leather |
 | `weak_point_jewel` | 1 spyglass |
 
-Reinforcing a Wayfarer piece: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
+Reinforcing a piece of the Wayfarer or of a trade armour: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
 `data/wyverncraft/data_maps/item/forge_points.json`:
 
 | Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond |

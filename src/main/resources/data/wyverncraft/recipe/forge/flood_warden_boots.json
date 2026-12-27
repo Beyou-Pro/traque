@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:honeycomb",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:flood_warden_boots"
+  }
+}
