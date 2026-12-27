@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.rules.Appearing;
 import dev.wyverncraft.beast.rules.Appearing.Moment;
+import dev.wyverncraft.hunt.Contracts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,8 @@ import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,10 +64,15 @@ public final class BeastSpawning {
                 case THUNDER -> thunder;
             };
         }
+
+        /** When it is seen the most. */
+        public Moment best() {
+            return Arrays.stream(Moment.values()).max(Comparator.comparingDouble(this::at)).orElseThrow();
+        }
     }
 
     private static final DataMapType<EntityType<?>, Habitat> HABITATS =
-            DataMapType.builder(Wyverncraft.id("habitat"), Registries.ENTITY_TYPE, Habitat.CODEC).build();
+            DataMapType.builder(Wyverncraft.id("habitat"), Registries.ENTITY_TYPE, Habitat.CODEC).synced(Habitat.CODEC, false).build();
 
     private BeastSpawning() {}
 
@@ -141,11 +149,17 @@ public final class BeastSpawning {
         Moment moment = moment(level, at);
         int chosen = Appearing.pick(species.stream().map(one -> habitat(one).at(moment)).toList(), random);
         // Another one may have come next to it at this very tick.
-        if (chosen < 0 || !Dwellers.of(level).hasPlace(level, at) || !(species.get(chosen).create(level) instanceof Mob beast)) {
+        return chosen < 0 || !Dwellers.of(level).hasPlace(level, at) ? null : appear(level, species.get(chosen), at, MobSpawnType.NATURAL);
+    }
+
+    /** Puts one there. Null for what is no creature. */
+    @Nullable
+    public static Mob appear(ServerLevel level, EntityType<?> species, BlockPos at, MobSpawnType reason) {
+        if (!(species.create(level) instanceof Mob beast)) {
             return null;
         }
         beast.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
-        EventHooks.finalizeMobSpawn(beast, level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null);
+        EventHooks.finalizeMobSpawn(beast, level, level.getCurrentDifficultyAt(at), reason, null);
         level.addFreshEntity(beast);
         Dwellers.of(level).see(beast);
         return beast;
@@ -154,7 +168,12 @@ public final class BeastSpawning {
     /** Whether one could live there now, whatever the biome and the moment. */
     public static boolean isGoodPlace(ServerLevel level, BlockPos at) {
         return isFarFromHomes(level, at) && !level.hasNearbyAlivePlayer(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Appearing.FROM_PLAYERS)
-                && hasRoom(level, at) && Dwellers.of(level).hasPlace(level, at);
+                && hasRoom(level, at) && Dwellers.of(level).hasPlace(level, at) && !Contracts.isKept(level, at);
+    }
+
+    /** Whether no other great beast is close, whatever the regions. */
+    public static boolean isAlone(ServerLevel level, BlockPos at) {
+        return Dwellers.of(level).isAlone(level, at);
     }
 
     /** From the beginning of the world, and from the beds of those who are connected. */

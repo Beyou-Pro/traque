@@ -20,6 +20,9 @@ public interface Quarry {
     /** False while it gets its strength back from the last hunt. */
     boolean canBeReserved();
 
+    /** It only exists for a contract: it goes with it. */
+    void setForContract();
+
     /** Its hunt has just been won by these hunters. Called as it dies. */
     void wonBy(List<UUID> hunters);
 }

@@ -1,6 +1,6 @@
 # Hunts, parties, hunter rank and appearances
 
-What the hunters get. `hunt/rules` and `beast/rules` (`Appearing`, `Territory`) hold every number. The Hunting Board, the contracts, the
+What the hunters get. `hunt/rules` and `beast/rules` (`Appearing`, `Territory`) hold every number, `Order` those of the contracts. The
 rarities and the special worlds of the specification do not exist yet.
 
 ## Hunter rank
@@ -14,7 +14,7 @@ rarities and the special worlds of the specification do not exist yet.
 
 - 1 to 8 hunters. Somebody without a party hunts as a party of one. The leader invites, dismisses and names the next leader.
 - An invitation waits for 2 minutes. When the leader leaves, the next member leads. A party of one is dissolved. Saved, also for those who are away.
-- `/hunt invite|accept|decline|leave|dismiss|promote|abandon`, for everybody. The hunting book (key H) sends the same commands.
+- `/hunt invite|accept|decline|leave|dismiss|promote|contract|claim|abandon`, for everybody. The hunting book (key H) sends the same commands.
 
 ## A free beast, then a reserved one
 
@@ -32,6 +32,22 @@ rarities and the special worlds of the specification do not exist yet.
   tail. The loot of a broken part goes to the hunters who had hurt it.
 - **Given up**: no points. The beast goes home with all its health, and nobody can reserve it for 30 seconds. What is broken stays broken.
 - A beast that dies free gives no points, and everybody may carve it.
+
+## Contracts
+
+- The **Hunting Board** (4 planks and 1 paper, anywhere in a crafting grid) opens the hunting book on its contracts. The key H opens the same book. Nothing has to be hunted first.
+- One contract for each file `data/<namespace>/wyverncraft/contract/<name>.json`, sent to the clients: `species` (a `Quarry` with a habitat), `stars`, `ticks` (30000), `faints` (2),
+  `reward` (a loot table). Texts: `contract.<namespace>.<name>` and the same with `.reward`. Its points are those of the species.
+- The leader takes it for the whole party, whose hunters do not change any more. Refused during a fight, in peaceful, or when one of them already has a hunt or a contract.
+- **Its site** is in the habitat of the species, on land and nearly flat: the search starts 160 to 400 blocks away and ends at 1600, 128 blocks from the world spawn, 96 from the beds and
+  from any other great beast. It only reads what the world will be made of: nothing is loaded. An arrow and a distance lead to it. The hour and the weather change nothing.
+- The beast appears when a hunter is within **112 blocks** of the site, at a good place 48 blocks around it at most and 48 from any player. It is reserved at once, and the time starts then.
+  No other great beast appears by itself within 256 blocks of a site that waits.
+- No good place for 20 seconds with a hunter within 64 blocks: another site is chosen, and they are told. Nobody comes for one hour: the contract is lost, without any penalty.
+- **Health** of the beast for 1 to 8 hunters: x1, 1.55, 2, 2.4, 2.75, 3.1, 3.4, 3.7. Its blows stay the same. It does not change afterwards.
+- It ends like any hunt, but with **5 minutes** without anybody instead of 2, and after **more than 2 faints**, all hunters together. A lost contract takes its beast away, and nothing is given.
+- **Reward**: each rewarded hunter rolls the table once, on top of the points and of what they carve. It is written in the hunting book first, and given when 3 slots are free: at once, when they
+  come back to life, when they connect, or with "Claim".
 
 ## Territory
 

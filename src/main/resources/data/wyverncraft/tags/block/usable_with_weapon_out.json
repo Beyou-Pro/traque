@@ -5,6 +5,7 @@
     "#minecraft:fence_gates",
     "#minecraft:buttons",
     "minecraft:lever",
-    "minecraft:ender_chest"
+    "minecraft:ender_chest",
+    "wyverncraft:hunting_board"
   ]
 }

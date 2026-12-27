@@ -2,10 +2,15 @@ package dev.wyverncraft.client.hunt;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastSpawning;
 import dev.wyverncraft.client.Panel;
+import dev.wyverncraft.damage.Names;
+import dev.wyverncraft.hunt.Contract;
+import dev.wyverncraft.hunt.HunterPoints;
 import dev.wyverncraft.hunt.rules.HunterRank;
 import dev.wyverncraft.hunt.rules.Party;
 import dev.wyverncraft.net.HuntBookChanged;
+import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,12 +20,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,13 +41,25 @@ public final class HuntScreen extends Screen {
 
     private static final int WIDTH = 300, HEIGHT = 226, BORDER = 8, COLUMN = (WIDTH - 3 * BORDER) / 2;
     private static final int RANK_TOP = 24, LISTS_TOP = 58, ROW = 13, HUNT_TOP = 178;
+    /** On the page of the contracts: their list, and the sheet of one. */
+    private static final int CONTRACT_ROWS = 5, LIST = 116, SHEET = WIDTH - 3 * BORDER - LIST;
     private static final int BAR = 0xFFE0B040, BAR_LIGHT = 0xFFF3D27E;
 
-    private int left, top, page;
+    private int left, top, page, contractPage;
     private List<PlayerInfo> others = List.of();
+    private boolean showsContracts;
+    /** The contract whose sheet is open. */
+    @Nullable
+    private ResourceLocation chosen;
 
-    private HuntScreen() {
+    private HuntScreen(boolean showsContracts) {
         super(Component.translatable("hunts.wyverncraft.title"));
+        this.showsContracts = showsContracts;
+    }
+
+    /** What the board does. */
+    public static void openContracts() {
+        Minecraft.getInstance().setScreen(new HuntScreen(true));
     }
 
     @SubscribeEvent
@@ -45,7 +67,7 @@ public final class HuntScreen extends Screen {
         var mc = Minecraft.getInstance();
         while (KEY.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
-                mc.setScreen(new HuntScreen());
+                mc.setScreen(new HuntScreen(false));
             }
         }
     }
@@ -82,6 +104,63 @@ public final class HuntScreen extends Screen {
         top = (height - HEIGHT) / 2;
         others = invitable();
         HuntBookChanged book = ClientHunts.book();
+        tab(0, "hunts.wyverncraft.tab_party", false);
+        tab(1, "hunts.wyverncraft.tab_contracts", true);
+        if (book.hunt().isPresent()) {
+            wide(left + WIDTH - BORDER - 92, top + HUNT_TOP + 14, 92, "hunts.wyverncraft.abandon", "abandon");
+        } else if (book.rewards() > 0) {
+            wide(left + WIDTH - BORDER - 92, top + HUNT_TOP + 24, 92, "hunts.wyverncraft.claim", "claim");
+        }
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds(left + WIDTH - BORDER - 60, top + 4, 60, 16).build());
+        if (showsContracts) {
+            initContracts(book);
+        } else {
+            initParty(book);
+        }
+    }
+
+    private void tab(int place, String name, boolean contracts) {
+        var button = Button.builder(Component.translatable(name), pressed -> {
+            showsContracts = contracts;
+            refresh();
+        }).bounds(left + 94 + place * 68, top + 4, 66, 16).build();
+        button.active = showsContracts != contracts;
+        addRenderableWidget(button);
+    }
+
+    private void initContracts(HuntBookChanged book) {
+        var all = Contract.all(minecraft.player.registryAccess());
+        List<ResourceLocation> ids = all.keySet().stream().sorted(Comparator.comparingInt((ResourceLocation id) -> all.get(id).stars())
+                .thenComparing(ResourceLocation::toString)).toList();
+        if (chosen == null || !ids.contains(chosen)) {
+            chosen = ids.isEmpty() ? null : ids.getFirst();
+        }
+        int y = top + LISTS_TOP + 14, pages = Math.max(1, Mth.positiveCeilDiv(ids.size(), CONTRACT_ROWS));
+        contractPage = Math.min(contractPage, pages - 1);
+        for (ResourceLocation id : ids.stream().skip((long) contractPage * CONTRACT_ROWS).limit(CONTRACT_ROWS).toList()) {
+            var button = Button.builder(Component.literal(font.plainSubstrByWidth(Contract.name(id).getString(), LIST - 8)), pressed -> {
+                chosen = id;
+                refresh();
+            }).bounds(left + BORDER, y, LIST, 16).build();
+            button.active = !id.equals(chosen);
+            addRenderableWidget(button);
+            y += 18;
+        }
+        if (pages > 1) {
+            addRenderableWidget(Button.builder(Component.translatable("hunts.wyverncraft.more"), pressed -> {
+                contractPage = (contractPage + 1) % pages;
+                refresh();
+            }).bounds(left + BORDER, top + HUNT_TOP - 20, LIST, 16).build());
+        }
+        if (chosen != null) {
+            var take = Button.builder(Component.translatable("hunts.wyverncraft.take"), pressed -> send("contract " + chosen))
+                    .bounds(left + 2 * BORDER + LIST, top + HUNT_TOP - 20, SHEET, 16).build();
+            take.active = leads() && book.hunt().isEmpty();
+            addRenderableWidget(take);
+        }
+    }
+
+    private void initParty(HuntBookChanged book) {
         UUID self = minecraft.player.getUUID();
         int y = top + LISTS_TOP + 14;
         for (HuntBookChanged.Member member : book.party()) {
@@ -113,10 +192,6 @@ public final class HuntScreen extends Screen {
                 }).bounds(x, top + HUNT_TOP - 38, COLUMN, 16).build());
             }
         }
-        if (book.hunt().isPresent()) {
-            wide(left + WIDTH - BORDER - 92, top + HUNT_TOP + 14, 92, "hunts.wyverncraft.abandon", "abandon");
-        }
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds(left + WIDTH - BORDER - 60, top + 4, 60, 16).build());
     }
 
     private static int rows() {
@@ -147,7 +222,48 @@ public final class HuntScreen extends Screen {
         Panel.frame(graphics, left, top, WIDTH, HEIGHT);
         graphics.drawString(font, title, left + BORDER, top + 8, Panel.HEADING);
         rank(graphics, book.points());
+        hunt(graphics, book);
+        if (showsContracts) {
+            contracts(graphics);
+        } else {
+            party(graphics, book);
+        }
+    }
 
+    /** The sheet of the chosen contract. */
+    private void contracts(GuiGraphics graphics) {
+        int x = left + BORDER, y = top + LISTS_TOP;
+        graphics.drawString(font, Component.translatable("hunts.wyverncraft.contracts"), x, y, Panel.HEADING);
+        Contract contract = chosen == null ? null : Contract.all(minecraft.player.registryAccess()).get(chosen);
+        if (contract == null) {
+            graphics.drawWordWrap(font, Component.translatable("hunts.wyverncraft.no_contract"), x, y + 16, LIST, Panel.FAINT);
+            return;
+        }
+        x += LIST + BORDER;
+        graphics.drawString(font, contract.species().getDescription(), x, y, Panel.HEADING);
+        String stars = "★".repeat(contract.stars());
+        graphics.drawString(font, stars, x + SHEET - font.width(stars), y, BAR);
+        HunterPoints points = HunterPoints.of(contract.species());
+        List<Component> lines = new ArrayList<>();
+        BeastSpawning.Habitat habitat = BeastSpawning.habitat(contract.species());
+        if (habitat != null) {
+            lines.add(Component.translatable("biome_tag." + habitat.biomes().location().toLanguageKey()));
+            lines.add(Component.translatable("hunts.wyverncraft.best", Component.translatable("moment.wyverncraft." + Names.of(habitat.best()))));
+        }
+        lines.add(Component.translatable("hunts.wyverncraft.terms", contract.ticks() / 1200, contract.faints()));
+        lines.add(Component.translatable("hunts.wyverncraft.gives", points.first(), points.again()));
+        lines.add(Component.translatable(Util.makeDescriptionId("contract", chosen) + ".reward"));
+        y += 13;
+        for (Component line : lines) {
+            for (var part : font.split(line, SHEET)) {
+                graphics.drawString(font, part, x, y, Panel.TEXT);
+                y += 9;
+            }
+            y += 2;
+        }
+    }
+
+    private void party(GuiGraphics graphics, HuntBookChanged book) {
         int x = left + BORDER, y = top + LISTS_TOP;
         graphics.drawString(font, Component.translatable("hunts.wyverncraft.party", Math.max(1, book.party().size()), Party.MOST), x, y, Panel.HEADING);
         if (book.party().isEmpty()) {
@@ -181,15 +297,19 @@ public final class HuntScreen extends Screen {
                 y += ROW;
             }
         }
+    }
 
-        x = left + BORDER;
-        y = top + HUNT_TOP;
+    private void hunt(GuiGraphics graphics, HuntBookChanged book) {
+        int x = left + BORDER, y = top + HUNT_TOP;
         graphics.fill(x, y - 2, left + WIDTH - BORDER, y - 1, Panel.EDGE);
         graphics.drawString(font, Component.translatable("hunts.wyverncraft.hunt"), x, y + 3, Panel.HEADING);
         if (book.hunt().isPresent()) {
             HuntBookChanged.Current hunt = book.hunt().get();
             graphics.drawString(font, hunt.species().getDescription(), x, y + 16, Panel.TEXT);
-            graphics.drawString(font, Component.translatable("hunts.wyverncraft.time", ClientHunts.timeLeft()), x, y + 28, ClientHunts.timeColor());
+            graphics.drawString(font, hunt.open() ? Component.translatable("hunts.wyverncraft.time", ClientHunts.timeLeft())
+                    : Component.translatable("hunts.wyverncraft.go", ClientHunts.way(hunt.site().orElseThrow())), x, y + 28, hunt.open() ? ClientHunts.timeColor() : Panel.TEXT);
+        } else if (book.rewards() > 0) {
+            graphics.drawString(font, Component.translatable("hunts.wyverncraft.owed", book.rewards()), x, y + 16, Panel.GOOD);
         } else {
             graphics.drawWordWrap(font, Component.translatable("hunts.wyverncraft.no_hunt"), x, y + 16, WIDTH - 2 * BORDER, Panel.FAINT);
         }

@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.hunt.rules.HunterRank;
+import dev.wyverncraft.hunt.rules.Order;
 import dev.wyverncraft.hunt.rules.Party;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -63,6 +64,11 @@ public final class HuntBook extends SavedData {
             Codec.STRING.fieldOf("dimension").forGetter(Hunt.Place::dimension),
             Codec.DOUBLE.fieldOf("x").forGetter(Hunt.Place::x),
             Codec.DOUBLE.fieldOf("z").forGetter(Hunt.Place::z)).apply(fields, Hunt.Place::new));
+    private static final Codec<Hunt.Terms> TERMS = RecordCodecBuilder.create(fields -> fields.group(
+            Codec.STRING.fieldOf("contract").forGetter(Hunt.Terms::contract),
+            Codec.INT.fieldOf("ticks").forGetter(Hunt.Terms::ticks),
+            Codec.INT.fieldOf("absent").forGetter(Hunt.Terms::absentTicks),
+            Codec.INT.fieldOf("faints").forGetter(Hunt.Terms::faints)).apply(fields, Hunt.Terms::new));
     private static final Codec<Hunt> HUNT = RecordCodecBuilder.create(fields -> fields.group(
             UUIDUtil.CODEC.fieldOf("beast").forGetter(Hunt::beast),
             Codec.STRING.fieldOf("species").forGetter(Hunt::species),
@@ -70,22 +76,42 @@ public final class HuntBook extends SavedData {
             Entry.CODEC.listOf().fieldOf("hunters").forGetter(hunt -> hunt.hunters().entrySet().stream()
                     .map(hunter -> new Entry(hunter.getKey(), hunter.getValue())).toList()),
             Codec.INT.fieldOf("left").forGetter(Hunt::ticksLeft),
-            Codec.INT.fieldOf("absent").forGetter(Hunt::absentTicks))
-            .apply(fields, (beast, species, place, hunters, left, absent) -> new Hunt(beast, species, place, shares(hunters), left, absent)));
+            Codec.INT.fieldOf("absent").forGetter(Hunt::absentTicks),
+            TERMS.optionalFieldOf("terms", Hunt.Terms.FREE).forGetter(Hunt::terms),
+            Codec.INT.optionalFieldOf("faints", 0).forGetter(Hunt::faints))
+            .apply(fields, (beast, species, place, hunters, left, absent, terms, faints) ->
+                    new Hunt(beast, species, place, terms, shares(hunters), left, absent, faints)));
+    private static final Codec<Order> ORDER = RecordCodecBuilder.create(fields -> fields.group(
+            UUIDUtil.CODEC.fieldOf("id").forGetter(Order::id),
+            Codec.STRING.fieldOf("contract").forGetter(Order::contract),
+            PLACE.fieldOf("site").forGetter(Order::site),
+            UUIDUtil.CODEC.listOf().fieldOf("hunters").forGetter(Order::hunters),
+            Codec.INT.fieldOf("left").forGetter(Order::ticksLeft)).apply(fields, Order::new));
     private static final Codec<HuntBook> CODEC = RecordCodecBuilder.create(fields -> fields.group(
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, HUNTER).fieldOf("hunters").forGetter(book -> book.hunters),
             PARTY.listOf().fieldOf("parties").forGetter(book -> List.copyOf(book.parties.values())),
-            HUNT.listOf().fieldOf("hunts").forGetter(book -> List.copyOf(book.hunts.values()))).apply(fields, HuntBook::new));
+            HUNT.listOf().fieldOf("hunts").forGetter(book -> List.copyOf(book.hunts.values())),
+            ORDER.listOf().optionalFieldOf("orders", List.of()).forGetter(HuntBook::orders),
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING.listOf()).optionalFieldOf("rewards", Map.of()).forGetter(book -> book.rewards)).apply(fields, HuntBook::new));
 
     private final Map<UUID, Hunter> hunters;
     private final Map<UUID, Party> parties = new HashMap<>();
     /** By beast. */
     private final Map<UUID, Hunt> hunts = new HashMap<>();
+    private final Map<UUID, Order> orders = new HashMap<>();
+    /** The contracts that were won and whose reward each hunter has not taken yet. */
+    private final Map<UUID, List<String>> rewards;
 
-    private HuntBook(Map<UUID, Hunter> hunters, List<Party> parties, List<Hunt> hunts) {
+    private static HuntBook empty() {
+        return new HuntBook(Map.of(), List.of(), List.of(), List.of(), Map.of());
+    }
+
+    private HuntBook(Map<UUID, Hunter> hunters, List<Party> parties, List<Hunt> hunts, List<Order> orders, Map<UUID, List<String>> rewards) {
         this.hunters = new HashMap<>(hunters);
         parties.forEach(party -> this.parties.put(party.id(), party));
         hunts.forEach(hunt -> this.hunts.put(hunt.beast(), hunt));
+        orders.forEach(order -> this.orders.put(order.id(), order));
+        this.rewards = new HashMap<>(rewards);
     }
 
     private static Map<UUID, Hunt.Share> shares(List<Entry> hunters) {
@@ -95,13 +121,13 @@ public final class HuntBook extends SavedData {
     }
 
     public static HuntBook of(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(() -> new HuntBook(Map.of(), List.of(), List.of()), HuntBook::load), NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(HuntBook::empty, HuntBook::load), NAME);
     }
 
     /** What cannot be read is told in the log and left out. */
     public static HuntBook load(CompoundTag tag, HolderLookup.Provider registries) {
         return CODEC.parse(NbtOps.INSTANCE, tag.get(TAG)).resultOrPartial(problem -> Wyverncraft.LOGGER.error("Hunts not read entirely: {}", problem))
-                .orElseGet(() -> new HuntBook(Map.of(), List.of(), List.of()));
+                .orElseGet(HuntBook::empty);
     }
 
     @Override
@@ -154,6 +180,56 @@ public final class HuntBook extends SavedData {
     @Nullable
     public Hunt huntBy(UUID hunter) {
         return hunts.values().stream().filter(hunt -> hunt.has(hunter)).findFirst().orElse(null);
+    }
+
+    /** The contract this hunter has taken and whose beast is not there yet, or null. */
+    @Nullable
+    public Order orderBy(UUID hunter) {
+        return orders.values().stream().filter(order -> order.hunters().contains(hunter)).findFirst().orElse(null);
+    }
+
+    public List<Order> orders() {
+        return List.copyOf(orders.values());
+    }
+
+    void put(Order order) {
+        orders.put(order.id(), order);
+        setDirty();
+    }
+
+    void remove(Order order) {
+        orders.remove(order.id());
+        setDirty();
+    }
+
+    /** Whether one of them already has a hunt or a contract. */
+    public boolean isBusy(Party party) {
+        return party.members().stream().anyMatch(member -> huntBy(member) != null || orderBy(member) != null);
+    }
+
+    public List<String> rewards(UUID hunter) {
+        return rewards.getOrDefault(hunter, List.of());
+    }
+
+    void owe(UUID hunter, String contract) {
+        rewards.put(hunter, Stream.concat(rewards(hunter).stream(), Stream.of(contract)).toList());
+        setDirty();
+    }
+
+    /** Takes the oldest one out of the book, or gives null. */
+    @Nullable
+    String takeReward(UUID hunter) {
+        List<String> owed = rewards(hunter);
+        if (owed.isEmpty()) {
+            return null;
+        }
+        if (owed.size() == 1) {
+            rewards.remove(hunter);
+        } else {
+            rewards.put(hunter, owed.subList(1, owed.size()));
+        }
+        setDirty();
+        return owed.getFirst();
     }
 
     public List<Hunt> hunts() {

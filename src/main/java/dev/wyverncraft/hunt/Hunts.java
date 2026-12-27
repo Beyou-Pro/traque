@@ -4,6 +4,7 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.rules.Territory;
 import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.hunt.rules.HunterRank;
+import dev.wyverncraft.hunt.rules.Order;
 import dev.wyverncraft.hunt.rules.Party;
 import dev.wyverncraft.net.HuntBookChanged;
 import net.minecraft.ChatFormatting;
@@ -131,24 +132,25 @@ public final class Hunts {
         if (!beast.canBeReserved()) {
             return;
         }
-        if (party.members().stream().anyMatch(member -> book.huntBy(member) != null)) {
+        if (book.isBusy(party)) {
             hunter.displayClientMessage(Component.translatable("message.wyverncraft.hunt_busy"), true);
         } else if (beast.engagement().hit(party, taken, beast.getMaxHealth(), beast.level().getGameTime())) {
-            open(beast, party, hunter);
+            open(beast, new Hunt.Place(beast.level().dimension().location().toString(), beast.home().getX() + 0.5, beast.home().getZ() + 0.5), party.members(),
+                    Hunt.Terms.FREE);
         }
     }
 
     // From its beginning to its end
 
-    private static <T extends LivingEntity & Quarry> void open(T beast, Party party, ServerPlayer last) {
-        HuntBook book = HuntBook.of(last.server);
-        var hunt = new Hunt(beast.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(beast.getType()).toString(),
-                new Hunt.Place(beast.level().dimension().location().toString(), beast.home().getX() + 0.5, beast.home().getZ() + 0.5), party.members());
-        party.members().stream().filter(beast::wasStruckBy).forEach(hunt::struck);
-        hunt.struck(last.getUUID());
-        book.open(hunt);
-        beast.engagement().clear();
-        Component name = beast.getType().getDescription(), hunters = names(last.server, hunt);
+    /** From now on this beast is theirs alone. Its hunters who already struck it have their part. */
+    static void open(LivingEntity beast, Hunt.Place place, List<UUID> party, Hunt.Terms terms) {
+        MinecraftServer server = beast.getServer();
+        Quarry quarry = (Quarry) beast;
+        var hunt = new Hunt(beast.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(beast.getType()).toString(), place, party, terms);
+        party.stream().filter(quarry::wasStruckBy).forEach(hunt::struck);
+        HuntBook.of(server).open(hunt);
+        quarry.engagement().clear();
+        Component name = beast.getType().getDescription(), hunters = names(server, hunt);
         for (ServerPlayer player : ((ServerLevel) beast.level()).players()) {
             if (hunt.has(player.getUUID())) {
                 player.displayClientMessage(Component.translatable("message.wyverncraft.hunt_open", name).withStyle(ChatFormatting.GOLD), true);
@@ -157,7 +159,7 @@ public final class Hunts {
                 player.displayClientMessage(Component.translatable("message.wyverncraft.hunt_others", name, hunters), true);
             }
         }
-        tell(last.server, hunt.hunters().keySet());
+        tell(server, hunt.hunters().keySet());
     }
 
     /** The beast has just died. A second call gives nothing more. */
@@ -186,6 +188,9 @@ public final class Hunts {
                 sound(player, SoundEvents.PLAYER_LEVELUP, 1);
             }
         }
+        if (hunt.terms().isContract()) {
+            Contracts.won(server, book, hunt, rewarded);
+        }
         tell(server, hunt.hunters().keySet());
     }
 
@@ -208,7 +213,7 @@ public final class Hunts {
         HuntBook book = HuntBook.of(player.server);
         Hunt hunt = book.huntBy(player.getUUID());
         if (hunt == null) {
-            return false;
+            return Contracts.giveUp(player);
         }
         if (hunt.giveUp(player.getUUID())) {
             book.close(hunt.beast());
@@ -242,8 +247,11 @@ public final class Hunts {
         Hunt.Outcome outcome = hunt.tick(present);
         book.setDirty();
         if (outcome != Hunt.Outcome.GOES_ON) {
-            cancel(server, hunt.beast(), Component.translatable(outcome == Hunt.Outcome.OUT_OF_TIME
-                    ? "message.wyverncraft.hunt_out_of_time" : "message.wyverncraft.hunt_left"));
+            cancel(server, hunt.beast(), Component.translatable(switch (outcome) {
+                case OUT_OF_TIME -> "message.wyverncraft.hunt_out_of_time";
+                case TOO_MANY_FAINTS -> "message.wyverncraft.hunt_faints";
+                default -> "message.wyverncraft.hunt_left";
+            }));
         }
     }
 
@@ -275,6 +283,10 @@ public final class Hunts {
         }
     }
 
+    private static HuntBookChanged.Site site(Hunt.Place place) {
+        return new HuntBookChanged.Site(place.dimension(), place.x(), place.z());
+    }
+
     /** Everything the hunting book of this player shows. */
     static void tell(ServerPlayer player) {
         HuntBook book = HuntBook.of(player.server);
@@ -283,8 +295,15 @@ public final class Hunts {
                 new HuntBookChanged.Member(id, book.hunter(id).name(), book.hunter(id).rank(), player.server.getPlayerList().getPlayer(id) != null)).toList();
         Optional<HuntBookChanged.Current> current = Optional.ofNullable(book.huntBy(player.getUUID())).map(hunt ->
                 new HuntBookChanged.Current(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(hunt.species())), hunt.ticksLeft(),
-                        hunt.hunters().size()));
-        PacketDistributor.sendToPlayer(player, new HuntBookChanged(book.hunter(player.getUUID()).points(), members, Parties.invitedBy(player), current));
+                        hunt.hunters().size(), true, hunt.terms().isContract() ? Optional.of(site(hunt.place())) : Optional.empty()));
+        Order order = book.orderBy(player.getUUID());
+        Contract contract = order == null ? null : Contract.of(player.registryAccess(), order.contract());
+        if (contract != null) {
+            current = Optional.of(new HuntBookChanged.Current(contract.species(), order.ticksLeft(), order.hunters().size(), false,
+                    Optional.of(site(order.site()))));
+        }
+        PacketDistributor.sendToPlayer(player, new HuntBookChanged(book.hunter(player.getUUID()).points(), members, Parties.invitedBy(player), current,
+                book.rewards(player.getUUID()).size()));
     }
 
     @SubscribeEvent

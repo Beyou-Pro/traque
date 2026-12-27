@@ -84,12 +84,16 @@ public final class Dwellers extends SavedData {
         if (emptyUntil.values().removeIf(until -> until <= now)) {
             setDirty();
         }
+        return isAlone(level, at) && !emptyUntil.containsKey(region)
+                && dwellers.values().stream().noneMatch(other -> Appearing.region(other.getX(), other.getZ()) == region);
+    }
+
+    boolean isAlone(ServerLevel level, BlockPos at) {
         // One that should be loaded and is not does not exist any more.
         if (dwellers.entrySet().removeIf(dweller -> level.areEntitiesLoaded(ChunkPos.asLong(dweller.getValue())) && level.getEntity(dweller.getKey()) == null)) {
             setDirty();
         }
-        return !emptyUntil.containsKey(region) && dwellers.values().stream().noneMatch(other -> Appearing.region(other.getX(), other.getZ()) == region
-                || isWithin(other, at, Appearing.APART));
+        return dwellers.values().stream().noneMatch(other -> isWithin(other, at, Appearing.APART));
     }
 
     static boolean isWithin(BlockPos a, BlockPos b, int distance) {

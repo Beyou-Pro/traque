@@ -112,7 +112,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     private static final int THOUGHT_LENGTH_SHIFT = 8;
 
     private static final String HEIGHT_TAG = "Height", PARTS_TAG = "PartDamage", FLED_TAG = "Fled", CORPSE_TAG = "CorpseTicks", HUNTERS_TAG = "Hunters",
-            NATURAL_TAG = "Natural", SEEN_TAG = "Seen", HOME_TAG = "Home", RESERVED_TAG = "Reserved", RESTS_TAG = "RestsUntil", TAIL_TAG = "SeveredTail", OLD_TAIL_BROKEN_TAG = "TailBroken", OLD_TAIL_DAMAGE_TAG = "TailDamage";
+            NATURAL_TAG = "Natural", SEEN_TAG = "Seen", HOME_TAG = "Home", RESERVED_TAG = "Reserved", RESTS_TAG = "RestsUntil", CONTRACT_TAG = "ForContract", TAIL_TAG = "SeveredTail", OLD_TAIL_BROKEN_TAG = "TailBroken", OLD_TAIL_DAMAGE_TAG = "TailDamage";
     private static final CorvalithMove[] MOVES = CorvalithMove.values();
     private static final CorvalithThought[] THOUGHTS = CorvalithThought.values();
     /** Its left leg is on the left of the wheel, as from behind it. */
@@ -156,6 +156,8 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     private UUID severedTail;
     /** It appeared by itself. Then the last time when somebody was close to it. */
     private boolean natural;
+    /** It only exists for a contract. */
+    private boolean forContract;
     private long seen;
     private final Engagement engagement = new Engagement();
     /** The middle of its territory: where it was on its first tick. */
@@ -327,6 +329,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         }
         tag.putBoolean(RESERVED_TAG, reserved);
         tag.putLong(RESTS_TAG, restsUntil);
+        tag.putBoolean(CONTRACT_TAG, forContract);
         if (severedTail != null) {
             tag.putUUID(TAIL_TAG, severedTail);
         }
@@ -357,6 +360,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         settle(NbtUtils.readBlockPos(tag, HOME_TAG).orElse(null));
         reserved = tag.getBoolean(RESERVED_TAG);
         restsUntil = tag.getLong(RESTS_TAG);
+        forContract = tag.getBoolean(CONTRACT_TAG);
         severedTail = tag.hasUUID(TAIL_TAG) ? tag.getUUID(TAIL_TAG) : null;
     }
 
@@ -434,6 +438,9 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         super.customServerAiStep();
         stateTicks++;
         live();
+        if (isRemoved()) {
+            return;
+        }
         call();
         LivingEntity target = getTarget();
         if (target instanceof ServerPlayer hunter) {
@@ -697,6 +704,12 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     }
 
     @Override
+    public void setForContract() {
+        forContract = true;
+        reserved = true;
+    }
+
+    @Override
     public void wonBy(List<UUID> hunters) {
         carvings.keepFor(hunters);
         Carving.showToAll(this, this);
@@ -721,6 +734,11 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         }
         boolean hunted = Hunts.of(this) != null;
         if (reserved && !hunted) {
+            if (forContract) {
+                ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY() + getHeight() / 2, getZ(), 60, 1.5, 1.5, 1.5, 0.05);
+                discard();
+                return;
+            }
             recover();
         }
         reserved = hunted;

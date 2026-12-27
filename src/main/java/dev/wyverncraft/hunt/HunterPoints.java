@@ -17,13 +17,13 @@ public record HunterPoints(int first, int again) {
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("first").forGetter(HunterPoints::first),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("again").forGetter(HunterPoints::again)).apply(fields, HunterPoints::new));
     private static final DataMapType<EntityType<?>, HunterPoints> MAP =
-            DataMapType.builder(Wyverncraft.id("hunter_points"), Registries.ENTITY_TYPE, CODEC).build();
+            DataMapType.builder(Wyverncraft.id("hunter_points"), Registries.ENTITY_TYPE, CODEC).synced(CODEC, false).build();
 
     public static void register(RegisterDataMapTypesEvent event) {
         event.register(MAP);
     }
 
-    static HunterPoints of(EntityType<?> species) {
+    public static HunterPoints of(EntityType<?> species) {
         HunterPoints points = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(species).getData(MAP);
         return points == null ? NONE : points;
     }

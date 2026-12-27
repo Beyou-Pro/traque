@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wyverncraft:block/hunting_board"
+    },
+    "facing=east": {
+      "model": "wyverncraft:block/hunting_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wyverncraft:block/hunting_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wyverncraft:block/hunting_board",
+      "y": 270
+    }
+  }
+}

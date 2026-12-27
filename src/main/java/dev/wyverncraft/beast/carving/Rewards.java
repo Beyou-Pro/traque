@@ -33,6 +33,11 @@ public final class Rewards {
      * @param why shown before what was given
      */
     public static void give(ServerPlayer player, Entity from, ResourceKey<LootTable> table, Component why) {
+        player.displayClientMessage(giveQuietly(player, from, table, why), true);
+    }
+
+    /** @return the line to show */
+    public static Component giveQuietly(ServerPlayer player, Entity from, ResourceKey<LootTable> table, Component why) {
         var params = new LootParams.Builder(player.serverLevel()).withParameter(LootContextParams.THIS_ENTITY, player)
                 .withParameter(LootContextParams.ORIGIN, from.position()).withLuck(player.getLuck()).create(LootContextParamSets.GIFT);
         List<Component> given = new ArrayList<>();
@@ -43,10 +48,9 @@ public final class Rewards {
             }
         }
         if (given.isEmpty()) {
-            player.displayClientMessage(why, true);
-            return;
+            return why;
         }
-        player.displayClientMessage(Component.translatable("message.wyverncraft.reward", why, ComponentUtils.formatList(given, Component.literal(", "))), true);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.5f);
+        return Component.translatable("message.wyverncraft.reward", why, ComponentUtils.formatList(given, Component.literal(", ")));
     }
 }

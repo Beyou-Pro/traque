@@ -9,6 +9,7 @@ import dev.wyverncraft.hunt.rules.Party;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,7 +23,7 @@ import java.util.function.Function;
 /** {@code /hunt}, for everybody. The buttons of the hunting book send the same commands, so that one place checks them. */
 @EventBusSubscriber(modid = Wyverncraft.ID)
 public final class HuntCommand {
-    private static final String PLAYER = "player";
+    private static final String PLAYER = "player", CONTRACT = "contract";
 
     private HuntCommand() {}
 
@@ -43,6 +44,10 @@ public final class HuntCommand {
                         .executes(context -> answer(context, player -> Parties.dismiss(player, StringArgumentType.getString(context, PLAYER))))))
                 .then(Commands.literal("promote").then(member()
                         .executes(context -> answer(context, player -> Parties.promote(player, StringArgumentType.getString(context, PLAYER))))))
+                .then(Commands.literal("claim").executes(context -> answer(context, Contracts::claim)))
+                .then(Commands.literal("contract").then(Commands.argument(CONTRACT, ResourceLocationArgument.id())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(Contract.all(context.getSource().registryAccess()).keySet(), builder))
+                        .executes(context -> answer(context, player -> Contracts.take(player, ResourceLocationArgument.getId(context, CONTRACT))))))
                 .then(Commands.literal("abandon").executes(context -> answer(context, player -> Hunts.giveUp(player) ? Optional.empty()
                         : Optional.of(Component.translatable("party.wyverncraft.no_hunt"))))));
     }

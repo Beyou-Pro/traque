@@ -114,4 +114,41 @@ class HuntRulesTest {
         for (int i = 1; i < Hunt.TICKS; i++) assertEquals(Hunt.Outcome.GOES_ON, slow.tick(Set.of(A)));
         assertEquals(Hunt.Outcome.OUT_OF_TIME, slow.tick(Set.of(A)));
     }
+
+    @Test
+    void aContractEndsAfterOneFaintTooMany() {
+        var hunt = new Hunt(BEAST, "a:b", HERE, List.of(A, B), Hunt.Terms.contract("a:c", 2 * Hunt.CONTRACT_ABSENT_TICKS, 2));
+        hunt.faint();
+        hunt.faint();
+        assertEquals(Hunt.Outcome.GOES_ON, hunt.tick(Set.of(A)));
+        hunt.faint();
+        assertEquals(Hunt.Outcome.TOO_MANY_FAINTS, hunt.tick(Set.of(A)));
+        // Who comes back from far away has more time than in a free hunt.
+        var other = new Hunt(BEAST, "a:b", HERE, List.of(A), Hunt.Terms.contract("a:c", 2 * Hunt.CONTRACT_ABSENT_TICKS, 2));
+        for (int i = 1; i < Hunt.CONTRACT_ABSENT_TICKS; i++) assertEquals(Hunt.Outcome.GOES_ON, other.tick(Set.of()));
+        assertEquals(Hunt.Outcome.LEFT_ALONE, other.tick(Set.of()));
+    }
+
+    @Test
+    void theBeastOfAContractIsStrongerForMoreHunters() {
+        assertEquals(1, Order.strength(1));
+        for (int hunters = 2; hunters <= Party.MOST; hunters++) {
+            assertTrue(Order.strength(hunters) > Order.strength(hunters - 1), "longer together");
+            assertTrue(Order.strength(hunters) / hunters < Order.strength(hunters - 1) / (hunters - 1), "but less work for each");
+        }
+        assertEquals(3.7, Order.strength(Party.MOST));
+    }
+
+    @Test
+    void anOrderWaitsThenExpires() {
+        var order = new Order(BEAST, "a:c", HERE, List.of(A, B), 100);
+        assertFalse(order.wait(80));
+        assertTrue(order.wait(20));
+        for (int i = 20; i < Order.STUCK_TICKS; i += 20) assertFalse(order.stuck(true, 20));
+        assertTrue(order.stuck(true, 20));
+        assertFalse(order.stuck(false, 20));
+        assertFalse(order.stuck(true, 20), "counted again from the start");
+        assertFalse(order.giveUp(A));
+        assertTrue(order.giveUp(B));
+    }
 }
