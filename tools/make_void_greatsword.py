@@ -1,6 +1,6 @@
 """Builds the void greatsword: a near black blade in pieces, held together by the rift that eats it. Needs Pillow and numpy.
 
-Usage: python tools/make_void_greatsword.py [assets/traque folder]
+Usage: python tools/make_void_greatsword.py [assets/wyverncraft folder]
 """
 import math
 import random

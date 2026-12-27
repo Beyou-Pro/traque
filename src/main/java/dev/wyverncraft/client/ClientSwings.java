@@ -1,0 +1,163 @@
+package dev.wyverncraft.client;
+
+import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.combat.Combat;
+import dev.wyverncraft.combat.Knockdowns;
+import dev.wyverncraft.combat.Swings;
+import dev.wyverncraft.combat.rules.CombatAction;
+import dev.wyverncraft.combat.rules.CombatRules;
+import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.net.AttackAnswer;
+import dev.wyverncraft.net.AttackRequest;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** The mouse with the weapon in hand. Attacks start at once on this client, then follow the answer of the server. */
+@EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
+public final class ClientSwings {
+    /** Blocks that open or switch without having a menu. */
+    private static final TagKey<Block> USABLE_WITH_WEAPON_OUT =
+            TagKey.create(Registries.BLOCK, Wyverncraft.id("usable_with_weapon_out"));
+
+    private ClientSwings() {}
+
+    static boolean isWeaponOut(LocalPlayer player) {
+        return player != null && !CombatRules.canUseItems(Combat.get(player));
+    }
+
+    /** Takes the clicks before the game turns them into its own attacks and uses. */
+    @SubscribeEvent
+    static void onBeforeTick(ClientTickEvent.Pre event) {
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && Knockdowns.isDown(mc.player)) {
+            ClientCombat.consumeAll(mc.options.keyAttack);
+            ClientCombat.consumeAll(mc.options.keyUse);
+            return;
+        }
+        boolean weaponOut = isWeaponOut(mc.player);
+        if (weaponOut && mc.gameMode.isDestroying()) {
+            mc.gameMode.stopDestroyBlock();
+        }
+        if (!weaponOut && (mc.player == null || !drawsByClick(mc))) {
+            return;
+        }
+        if (ClientCombat.consumeAll(mc.options.keyAttack)) {
+            ClientActions.pressLeft(mc.player);
+        }
+        if (weaponOut && !isAimingAtUsableBlock(mc) && ClientCombat.consumeAll(mc.options.keyUse)) {
+            ClientActions.pressRight(mc.player);
+        }
+    }
+
+    /** With the weapon on the back, the left button hits and mines as usual, unless there is nothing in the hand to do it with. */
+    private static boolean drawsByClick(Minecraft mc) {
+        return Combat.canFight(mc.player) && mc.player.getMainHandItem().isEmpty()
+                && (mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.BLOCK);
+    }
+
+    /** The game repeats a held right click, so stopping the first one is not enough. */
+    @SubscribeEvent
+    static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        var mc = Minecraft.getInstance();
+        if (Knockdowns.isDown(mc.player) || event.isUseItem() && isWeaponOut(mc.player)
+                && (Combat.get(mc.player).stance() == Stance.COILING || !isAimingAtUsableBlock(mc))) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
+    private static boolean isAimingAtUsableBlock(Minecraft mc) {
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS
+                || mc.player.isSecondaryUseActive()) {
+            return false;
+        }
+        var block = mc.level.getBlockState(hit.getBlockPos());
+        return block.is(USABLE_WITH_WEAPON_OUT) || block.getMenuProvider(mc.level, hit.getBlockPos()) != null;
+    }
+
+    static boolean tryStart(LocalPlayer player, CombatAction action) {
+        CombatState next = Swings.start(player, action);
+        if (next == Combat.get(player)) {
+            return false;
+        }
+        begin(player, next);
+        ClientActions.sent(next.stance());
+        PacketDistributor.sendToServer(new AttackRequest(action, player.getYRot()));
+        return true;
+    }
+
+    /** Also used when the rules end a charge that was held for too long. */
+    static void begin(LocalPlayer player, CombatState state) {
+        Swings.face(player, player.getYRot());
+        Combat.store(player, state);
+        PlayerAnimations.playFor(player, state);
+    }
+
+    /** Ends the charge or the guard that nothing holds any more, as soon as the rules allow it. */
+    static void letGo(LocalPlayer player, boolean leftHeld, boolean bothHeld, boolean guardHeld) {
+        CombatState state = Combat.get(player);
+        if (state.stance() == Stance.CHARGING && !leftHeld || state.stance() == Stance.COILING && !bothHeld) {
+            tryStart(player, CombatAction.RELEASE);
+        } else if (state.stance() == Stance.GUARDING && !guardHeld
+                && state.ticks() >= CombatRules.GUARD_MIN_TICKS + ClientActions.REST_TICKS) {
+            tryStart(player, CombatAction.LOWER);
+        }
+    }
+
+    /** The attack itself carries the player forward, a heavy blow backwards. */
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof LocalPlayer player) {
+            Swings.push(player);
+            Knockdowns.push(player);
+        }
+    }
+
+    public static void onAnswer(AttackAnswer message) {
+        var player = Minecraft.getInstance().player;
+        if (!ClientActions.answered() || player == null) {
+            return;
+        }
+        CombatState mine = Combat.get(player);
+        CombatState real = message.state();
+        if (!message.accepted() || !ClientActions.wasPredicted(real.stance())) {
+            if (mine.stance() != real.stance()) {
+                PlayerAnimations.stop(player);
+            }
+            ClientCombat.adopt(player, real);
+        } else if (mine.stance() == real.stance()) {
+            // Already swinging here: keep our own clock, take what the server decided.
+            Combat.store(player, new CombatState(mine.stance(), mine.ticks(), real.stamina(), real.armed(),
+                    real.charge(), real.combo(), real.opening()));
+            if (mine.combo() != real.combo()) {
+                PlayerAnimations.playFor(player, real);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    static void onMovementInput(MovementInputUpdateEvent event) {
+        if (CombatRules.isRooted(Combat.get(event.getEntity()))) {
+            var input = event.getInput();
+            input.leftImpulse = 0;
+            input.forwardImpulse = 0;
+            input.jumping = false;
+            // Sneaking would hold a thrown player back at the edge of a block.
+            input.shiftKeyDown &= !Knockdowns.isDown(event.getEntity());
+        }
+    }
+}

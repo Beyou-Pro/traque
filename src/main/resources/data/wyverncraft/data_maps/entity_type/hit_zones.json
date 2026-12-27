@@ -1,0 +1,12 @@
+{
+  "values": {
+    "wyverncraft:sparring_dummy": {
+      "head": {"severing": 75, "crushing": 75, "piercing": 75, "fire": 30, "water": 5, "thunder": 15, "ice": 10, "void": 0},
+      "body": {"severing": 50, "crushing": 50, "piercing": 50, "fire": 20, "water": 5, "thunder": 15, "ice": 10, "void": 0},
+      "arm": {"severing": 30, "crushing": 30, "piercing": 30, "fire": 5, "water": 5, "thunder": 15, "ice": 10, "void": 0}
+    },
+    "wyverncraft:training_dummy": {
+      "body": {"severing": 50, "crushing": 50, "piercing": 50, "fire": 15, "water": 15, "thunder": 15, "ice": 15, "void": 15}
+    }
+  }
+}

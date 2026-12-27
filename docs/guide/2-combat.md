@@ -1,15 +1,15 @@
 # 2. Combat
 
-Les chiffres sont dans [CombatRules](../../src/main/java/dev/traque/combat/rules/CombatRules.java) (postures, endurance, garde) et
-[Attacks](../../src/main/java/dev/traque/combat/rules/Attacks.java) (durées, puissance et trajet des attaques).
+Les chiffres sont dans [CombatRules](../../src/main/java/dev/wyverncraft/combat/rules/CombatRules.java) (postures, endurance, garde) et
+[Attacks](../../src/main/java/dev/wyverncraft/combat/rules/Attacks.java) (durées, puissance et trajet des attaques).
 
 ## L'arme équipée
 
 **L'arme est celle de l'emplacement, partout :** `Equipment.weapon(player)`. Une épée lourde tenue en main ou rangée dans la barre
 d'objets n'est qu'un bagage.
 
-[Equipment](../../src/main/java/dev/traque/equipment/Equipment.java) est un petit inventaire d'une case attaché au joueur.
-[WeaponSlot](../../src/main/java/dev/traque/equipment/WeaponSlot.java) est la case que l'on voit dans l'écran d'inventaire.
+[Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) est un petit inventaire d'une case attaché au joueur.
+[WeaponSlot](../../src/main/java/dev/wyverncraft/equipment/WeaponSlot.java) est la case que l'on voit dans l'écran d'inventaire.
 
 - **Changer l'arme :** `Equipment.setWeapon(joueur, arme)`.
 - **Modifier l'arme elle-même** (son usure, par exemple) : appeler ensuite `Equipment.of(joueur).setChanged()`, sinon les autres
@@ -21,9 +21,9 @@ d'objets n'est qu'un bagage.
 **Arme sortie.** `Equipment.isHotbarLocked(joueur)` répond oui. Alors :
 
 - la main principale tient l'arme pour tout le jeu, autres mods compris : `getMainHandItem()` la renvoie
-  ([PlayerMixin](../../src/main/java/dev/traque/mixin/PlayerMixin.java)). L'objet de la barre est mis de côté, intact ;
-- la barre d'objets est bloquée deux fois : chez le client ([HotbarLock](../../src/main/java/dev/traque/client/HotbarLock.java)) pour que rien ne bouge à
-  l'écran, et sur le serveur ([ServerGamePacketListenerImplMixin](../../src/main/java/dev/traque/mixin/ServerGamePacketListenerImplMixin.java)), qui ne fait pas
+  ([PlayerMixin](../../src/main/java/dev/wyverncraft/mixin/PlayerMixin.java)). L'objet de la barre est mis de côté, intact ;
+- la barre d'objets est bloquée deux fois : chez le client ([HotbarLock](../../src/main/java/dev/wyverncraft/client/HotbarLock.java)) pour que rien ne bouge à
+  l'écran, et sur le serveur ([ServerGamePacketListenerImplMixin](../../src/main/java/dev/wyverncraft/mixin/ServerGamePacketListenerImplMixin.java)), qui ne fait pas
   confiance au client ;
 - l'arme ne peut pas être retirée de sa case à la main (`WeaponSlot.mayPickup`) : ce serait plus rapide que de rengainer.
 
@@ -120,7 +120,7 @@ duquel on peut enchaîner.
 
 ## La garde
 
-[Guards](../../src/main/java/dev/traque/combat/Guards.java) écoute `LivingIncomingDamageEvent`.
+[Guards](../../src/main/java/dev/wyverncraft/combat/Guards.java) écoute `LivingIncomingDamageEvent`.
 
 - Elle couvre 120 degrés devant, et seulement les coups qu'un bouclier pourrait arrêter.
 - **Garde parfaite :** coup reçu avant le 5e tick. Rien ne passe, aucune endurance perdue, et `opening` vaut 40 ticks.
@@ -134,13 +134,13 @@ en continu viderait l'endurance en une seconde.
 
 ## La mise au sol
 
-Un type de dégât présent dans le tag [traque:heavy](../../src/main/resources/data/traque/tags/damage_type/heavy.json) est un coup
+Un type de dégât présent dans le tag [wyverncraft:heavy](../../src/main/resources/data/wyverncraft/tags/damage_type/heavy.json) est un coup
 lourd. Une fois les dégâts réellement pris, `Knockdowns.knockDown` passe le joueur en `DOWNED`, sauf si sa garde ou son tacle a
 tenu, s'il est dans l'eau, sur une monture ou en vol. Il est invulnérable jusqu'à ce qu'il soit debout.
 
 ## La mémoire des touches
 
-[ClientActions](../../src/main/java/dev/traque/client/ClientActions.java) rend les contrôles agréables :
+[ClientActions](../../src/main/java/dev/wyverncraft/client/ClientActions.java) rend les contrôles agréables :
 
 - Une touche pressée trop tôt est retenue 8 ticks, ou 40 pendant qu'on dégaine.
 - Un bouton maintenu relance l'attaque suivante (`leftUnused`), une garde maintenue se relève (`guardWanted`).

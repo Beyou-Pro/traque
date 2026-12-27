@@ -1,6 +1,6 @@
 """Builds the whetstone: a worn bar of fine grit with a hollow in the middle, tied with a cord. Needs Pillow and numpy.
 
-Usage: python tools/make_whetstone.py [assets/traque folder]
+Usage: python tools/make_whetstone.py [assets/wyverncraft folder]
 """
 import json
 import random
@@ -46,7 +46,7 @@ def main():
     paint().save(assets / "textures/item/whetstone.png")
     model = {
         "gui_light": "side",
-        "textures": {"blade": "traque:item/whetstone", "particle": "traque:item/whetstone"},
+        "textures": {"blade": "wyverncraft:item/whetstone", "particle": "wyverncraft:item/whetstone"},
         "elements": [box(name, lo, hi, zone, x0=2, y1=10) for name, lo, hi, zone in PARTS],
         "display": DISPLAY,
     }

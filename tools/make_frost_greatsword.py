@@ -1,6 +1,6 @@
 """Builds the frost greatsword: jagged pale ice that grew around a bar of dark metal. Needs Pillow and numpy.
 
-Usage: python tools/make_frost_greatsword.py [assets/traque folder]
+Usage: python tools/make_frost_greatsword.py [assets/wyverncraft folder]
 """
 import math
 import random

@@ -80,14 +80,14 @@ neoForge {
             server()
             programArgument '--nogui'
             gameDirectory = project.file('run/probe-server')
-            systemProperty 'traque.probe', 'server'
+            systemProperty 'wyverncraft.probe', 'server'
         }
         ['Hunter', 'Watcher'].each { who ->
             "probe${who}" {
                 client()
                 gameDirectory = project.file("run/probe-${who.toLowerCase()}")
                 programArguments.addAll '--username', who, '--quickPlayMultiplayer', 'localhost:25590'
-                systemProperty 'traque.probe', who.toLowerCase()
+                systemProperty 'wyverncraft.probe', who.toLowerCase()
             }
         }
 

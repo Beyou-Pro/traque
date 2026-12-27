@@ -1,6 +1,6 @@
 """Builds the ember greatsword: two charred plates around a core that still burns. Needs Pillow and numpy.
 
-Usage: python tools/make_ember_greatsword.py [assets/traque folder]
+Usage: python tools/make_ember_greatsword.py [assets/wyverncraft folder]
 """
 import math
 import random

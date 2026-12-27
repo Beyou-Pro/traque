@@ -5,7 +5,7 @@ charms of the mod may follow, so nothing should assume that it stays alone, but 
 
 ## The weapon slot
 
-- One stack, only an item of `traque:greatswords`. No other mod is needed.
+- One stack, only an item of `wyverncraft:greatswords`. No other mod is needed.
 - Shown in the player's inventory, survival and creative, with an outline of a great sword when empty. Clicks, shift-click,
   number keys and dragging work as with an armour slot.
 - Right click with a great sword in the main hand, not aiming at something that reacts: puts it in the slot; the one that was

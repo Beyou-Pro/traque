@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.wyverncraft.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CreativeModeInventoryScreenMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "KeyMappingMixin", "LocalPlayerMixin",
+    "PlayerRendererMixin"
+  ],
+  "mixins": ["InventoryMenuMixin", "InventoryMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

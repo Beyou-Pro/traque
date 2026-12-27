@@ -1,6 +1,6 @@
 """Paints the sparring dummy: entity texture, the cloth band of each program, its red eyes, inventory icon and item model. Needs Pillow.
 
-Usage: python tools/make_sparring_dummy.py [assets/traque folder]
+Usage: python tools/make_sparring_dummy.py [assets/wyverncraft folder]
 """
 import json
 import math
@@ -148,14 +148,14 @@ def icon():
 
 
 def main():
-    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque")
+    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/wyverncraft")
     for folder in ("textures/entity", "textures/item", "models/item"):
         (assets / folder).mkdir(parents=True, exist_ok=True)
     paint().save(assets / "textures/entity/sparring_dummy.png")
     bands().save(assets / "textures/entity/sparring_dummy_bands.png")
     eyes().save(assets / "textures/entity/sparring_dummy_eyes.png")
     icon().save(assets / "textures/item/sparring_dummy.png")
-    model = {"parent": "minecraft:item/generated", "textures": {"layer0": "traque:item/sparring_dummy"}}
+    model = {"parent": "minecraft:item/generated", "textures": {"layer0": "wyverncraft:item/sparring_dummy"}}
     (assets / "models/item/sparring_dummy.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
 
 

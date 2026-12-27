@@ -1,0 +1,40 @@
+package dev.wyverncraft.client;
+
+import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.client.dummy.DummyClient;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+
+@Mod(value = Wyverncraft.ID, dist = Dist.CLIENT)
+@EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
+public final class WyverncraftClient {
+    public WyverncraftClient(IEventBus modBus) {
+        SheathedWeaponLayer.install(modBus);
+        ChargeAura.install(modBus);
+        DummyClient.install(modBus);
+    }
+
+    @SubscribeEvent
+    static void onSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(PlayerAnimations::registerLayer);
+    }
+
+    @SubscribeEvent
+    static void onRegisterKeys(RegisterKeyMappingsEvent event) {
+        event.register(ClientCombat.GUARD_KEY);
+        event.register(ClientCombat.SHEATHE_KEY);
+        event.register(ClientRolls.ROLL_KEY);
+    }
+
+    @SubscribeEvent
+    static void onRegisterLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Wyverncraft.id("stamina"), StaminaBar::render);
+        event.registerAboveAll(Wyverncraft.id("sharpness"), SharpnessBar::render);
+    }
+}

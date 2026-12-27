@@ -1,7 +1,7 @@
 """Paints the marks of damage numbers: a jagged burst behind critical ones, chevrons pointing down beside feeble ones.
 Needs Pillow.
 
-Usage: python tools/make_damage_marks.py [assets/traque folder]
+Usage: python tools/make_damage_marks.py [assets/wyverncraft folder]
 """
 import math
 import sys
@@ -30,7 +30,7 @@ def chevrons(x, y):
 
 
 def main():
-    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque")
+    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/wyverncraft")
     img = Image.new("RGBA", SIZE, (0, 0, 0, 0))
     for (w, h), left, colour in ((BURST, 0, burst), (CHEVRONS, BURST[0] + 2, chevrons)):
         for y in range(h):

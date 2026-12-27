@@ -1,6 +1,6 @@
 """Builds the storm greatsword: a fork of dark steel wound with copper, and arcs jumping between its two prongs. Needs Pillow and numpy.
 
-Usage: python tools/make_storm_greatsword.py [assets/traque folder]
+Usage: python tools/make_storm_greatsword.py [assets/wyverncraft folder]
 """
 import math
 import random

@@ -1,6 +1,6 @@
 """Builds the greatsword and roll animations. Needs numpy.
 
-Usage: python tools/make_animations.py [assets/traque folder]
+Usage: python tools/make_animations.py [assets/wyverncraft folder]
 
 Poses are written as "where the hands and the blade are", and the bone angles are worked out from that.
 Units are model pixels: x to the player's left, y down (ground at 24), z backwards.
@@ -784,7 +784,7 @@ def unwind(animation, tick, turn):
 
 
 def main():
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque") / "player_animations"
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/wyverncraft") / "player_animations"
     folder.mkdir(parents=True, exist_ok=True)
     baked = {}
     for name, spec in ANIMATIONS.items():

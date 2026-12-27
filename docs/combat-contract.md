@@ -11,13 +11,13 @@
 - Speed x0.6, no sprint and no item use in every stance except SHEATHED. ROLLING moves the player itself.
 - The weapon is the one in the weapon slot, see `equipment-contract.md`. Losing it returns to SHEATHED at once.
 - While the weapon is out the hotbar is locked.
-- Animation ids: `traque:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `traque:roll` (weapon on the back) and `traque:roll_armed`.
-- Item id: `traque:hunters_greatsword`. All names, shapes, textures and motions are original to Traque.
+- Animation ids: `wyverncraft:great_sword_draw`, `_sheathe`, `_idle`, `_walk`, `wyverncraft:roll` (weapon on the back) and `wyverncraft:roll_armed`.
+- Item id: `wyverncraft:hunters_greatsword`. All names, shapes, textures and motions are original to Wyverncraft.
 
 # Attacks and guard
 
 `combat/rules` holds every number (timings, damage, blade paths, forward steps). This page says what the player gets.
-All names, motions, sounds and shapes are original to Traque.
+All names, motions, sounds and shapes are original to Wyverncraft.
 
 ## Controls
 
@@ -58,11 +58,11 @@ Third person, on every charging player: a small, soft, translucent glow hugging 
 Nothing at level 0, white at level 1, yellow at level 2, red at level 3, yellow again when the charge is overheld.
 It replaces the charge particles; the chimes stay. In first person, a few motes of the same colour instead.
 
-## Animation ids (`traque:`)
+## Animation ids (`wyverncraft:`)
 
 `great_sword_charge` (12 ticks then holds), `great_sword_charge_heavy`, `great_sword_charge_fall` (same, combo 1 and 2),
 `great_sword_cleave` (26), `great_sword_cleave_heavy` (30), `great_sword_cleave_fall` (48), `great_sword_sweep` (18),
 `great_sword_tackle` (18), `great_sword_bound` (26), `great_sword_charge_upswing` (12 then holds), `great_sword_upswing` (24), `great_sword_guard` (4 then holds),
 `great_sword_guard_hit` (8, back to the guard pose), `great_sword_kick` (14, starts and ends in the guard pose).
 
-- Training dummy: entity and item `traque:training_dummy`.
+- Training dummy: entity and item `wyverncraft:training_dummy`.

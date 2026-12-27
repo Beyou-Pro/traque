@@ -1,47 +1,47 @@
 # 5. Affichage
 
-Tout est dans `client/` et ne tourne que chez le joueur. [TraqueClient](../../src/main/java/dev/traque/client/TraqueClient.java) branche les
+Tout est dans `client/` et ne tourne que chez le joueur. [WyverncraftClient](../../src/main/java/dev/wyverncraft/client/WyverncraftClient.java) branche les
 touches, les jauges et les couches de rendu.
 
 ## Les animations du joueur
 
-[PlayerAnimations](../../src/main/java/dev/traque/client/PlayerAnimations.java) relie les postures aux animations : `playFor(player, state)`
+[PlayerAnimations](../../src/main/java/dev/wyverncraft/client/PlayerAnimations.java) relie les postures aux animations : `playFor(player, state)`
 contient un `switch` avec un cas par posture. Une animation absente est ignorée sans erreur ; une faute de frappe dans son nom se
 voit donc seulement en jeu.
 
-[PoseFade](../../src/main/java/dev/traque/client/PoseFade.java) fait la transition depuis la pose visible à l'écran, par le plus court chemin.
+[PoseFade](../../src/main/java/dev/wyverncraft/client/PoseFade.java) fait la transition depuis la pose visible à l'écran, par le plus court chemin.
 Celle de la bibliothèque pouvait faire tourner un bras dans le mauvais sens.
 
-[RollFacing](../../src/main/java/dev/traque/client/RollFacing.java) tourne le corps dans la direction de l'attaque, seulement pendant le dessin.
+[RollFacing](../../src/main/java/dev/wyverncraft/client/RollFacing.java) tourne le corps dans la direction de l'attaque, seulement pendant le dessin.
 La caméra et la vraie rotation ne changent pas.
 
 ## Les autres éléments
 
 | Fichier | Affiche |
 |---|---|
-| [SheathedWeaponLayer](../../src/main/java/dev/traque/client/SheathedWeaponLayer.java) | l'arme dans le dos |
-| [ShownHands](../../src/main/java/dev/traque/client/ShownHands.java) | ce que les mains **semblent** tenir |
-| [WeaponSlotFrame](../../src/main/java/dev/traque/client/WeaponSlotFrame.java) | le cadre de l'emplacement d'arme |
-| [HotbarDimming](../../src/main/java/dev/traque/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
-| [ChargeAura](../../src/main/java/dev/traque/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
-| [StaminaBar](../../src/main/java/dev/traque/client/StaminaBar.java) | l'endurance |
-| [SharpnessBar](../../src/main/java/dev/traque/client/SharpnessBar.java) | la jauge de tranchant |
-| [WeaponTooltip](../../src/main/java/dev/traque/client/WeaponTooltip.java) | les lignes de texte de l'infobulle |
-| [SharpnessTooltip](../../src/main/java/dev/traque/client/SharpnessTooltip.java) | la barre de couleur sous la ligne « Tranchant » |
-| [Sharpening](../../src/main/java/dev/traque/client/Sharpening.java) | le geste de l'aiguisoir |
-| [CameraKick](../../src/main/java/dev/traque/client/CameraKick.java) | la secousse d'un coup, l'inclinaison d'une chute |
-| [ElementEffects](../../src/main/java/dev/traque/client/ElementEffects.java) | les particules d'élément |
-| [GroundDust](../../src/main/java/dev/traque/client/GroundDust.java) | la poussière au sol |
-| [DamageNumbers](../../src/main/java/dev/traque/client/dummy/DamageNumbers.java) | les chiffres de dégâts |
+| [SheathedWeaponLayer](../../src/main/java/dev/wyverncraft/client/SheathedWeaponLayer.java) | l'arme dans le dos |
+| [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) | ce que les mains **semblent** tenir |
+| [WeaponSlotFrame](../../src/main/java/dev/wyverncraft/client/WeaponSlotFrame.java) | le cadre de l'emplacement d'arme |
+| [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
+| [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
+| [StaminaBar](../../src/main/java/dev/wyverncraft/client/StaminaBar.java) | l'endurance |
+| [SharpnessBar](../../src/main/java/dev/wyverncraft/client/SharpnessBar.java) | la jauge de tranchant |
+| [WeaponTooltip](../../src/main/java/dev/wyverncraft/client/WeaponTooltip.java) | les lignes de texte de l'infobulle |
+| [SharpnessTooltip](../../src/main/java/dev/wyverncraft/client/SharpnessTooltip.java) | la barre de couleur sous la ligne « Tranchant » |
+| [Sharpening](../../src/main/java/dev/wyverncraft/client/Sharpening.java) | le geste de l'aiguisoir |
+| [CameraKick](../../src/main/java/dev/wyverncraft/client/CameraKick.java) | la secousse d'un coup, l'inclinaison d'une chute |
+| [ElementEffects](../../src/main/java/dev/wyverncraft/client/ElementEffects.java) | les particules d'élément |
+| [GroundDust](../../src/main/java/dev/wyverncraft/client/GroundDust.java) | la poussière au sol |
+| [DamageNumbers](../../src/main/java/dev/wyverncraft/client/dummy/DamageNumbers.java) | les chiffres de dégâts |
 
-Les couleurs sont dans [SharpnessColors](../../src/main/java/dev/traque/client/SharpnessColors.java) et
-[ElementColors](../../src/main/java/dev/traque/client/ElementColors.java). Le serveur s'en sert aussi pour ses textes : elles ne doivent donc
+Les couleurs sont dans [SharpnessColors](../../src/main/java/dev/wyverncraft/client/SharpnessColors.java) et
+[ElementColors](../../src/main/java/dev/wyverncraft/client/ElementColors.java). Le serveur s'en sert aussi pour ses textes : elles ne doivent donc
 importer aucune classe du client.
 
 ## Les mixins
 
 Un mixin modifie directement le code de Minecraft. À n'utiliser que si aucun événement NeoForge ne convient.
-Leur liste est dans [traque.mixins.json](../../src/main/resources/traque.mixins.json) ; un mixin absent de cette liste ne fait rien.
+Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncraft.mixins.json) ; un mixin absent de cette liste ne fait rien.
 
 **Des deux côtés**
 

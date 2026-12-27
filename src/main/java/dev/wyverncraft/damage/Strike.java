@@ -1,0 +1,79 @@
+package dev.wyverncraft.damage;
+
+import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.damage.rules.Blow;
+import dev.wyverncraft.damage.rules.Critical;
+import dev.wyverncraft.damage.rules.Damage;
+import dev.wyverncraft.damage.rules.Element;
+import dev.wyverncraft.damage.rules.HitZones;
+import dev.wyverncraft.damage.rules.PhysicalType;
+import dev.wyverncraft.damage.rules.Sharpness;
+import dev.wyverncraft.damage.rules.WeaponStats;
+import dev.wyverncraft.net.ElementImpact;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+
+/** One of our attacks landing on one creature. For the rest of the game, an ordinary attack of that player. */
+@EventBusSubscriber(modid = Wyverncraft.ID)
+public final class Strike extends DamageSource {
+    private static final double SEEN_FROM = 32;
+    /** Elemental zone from which a creature is sensitive: an ordinary one has 15. */
+    private static final float SENSITIVE_FROM = 20;
+
+    public final BodyPart part;
+    public final PhysicalType type;
+    /** Value of the physical zone. */
+    public final float zone;
+    /** Before what the creature itself changes. */
+    public final Damage damage;
+    /** Null when it does nothing. */
+    @Nullable
+    public final Element element;
+    private final boolean sensitive;
+    private final Vec3 at;
+
+    private Strike(ServerPlayer player, BodyPart part, Blow blow, HitZones zones, Damage damage, @Nullable Element element, Vec3 at) {
+        super(player.damageSources().playerAttack(player).typeHolder(), player);
+        this.part = part;
+        this.type = blow.type();
+        this.zone = zones.of(blow.type());
+        this.damage = damage;
+        this.element = element;
+        this.sensitive = element != null && zones.of(element) >= SENSITIVE_FROM;
+        this.at = at;
+    }
+
+    /** @param target the creature, or the part of it that is hit */
+    public static Strike of(ServerPlayer player, WeaponStats weapon, Sharpness sharpness, Blow blow, Entity target, Vec3 at) {
+        BodyPart part = target instanceof CreaturePart<?> ours ? ours.kind() : BodyPart.BODY;
+        HitZones zones = zones(target);
+        Damage damage = Damage.of(weapon, sharpness, blow, zones, Critical.roll(weapon.affinity(), player.getRandom().nextFloat()));
+        Element element = damage.elemental() > 0 ? weapon.element().map(WeaponStats.Charge::type).orElse(null) : null;
+        return new Strike(player, part, blow, zones, damage, element, at);
+    }
+
+    /** @param target a creature, or a part of it */
+    public static HitZones zones(Entity target) {
+        return target instanceof CreaturePart<?> part ? Zones.of(part.getParent(), part.kind()) : Zones.of(target, BodyPart.BODY);
+    }
+
+    @SubscribeEvent
+    static void onDamaged(LivingDamageEvent.Post event) {
+        if (event.getSource() instanceof Strike strike && strike.element != null && event.getEntity().level() instanceof ServerLevel level
+                && event.getNewDamage() + event.getReduction(DamageContainer.Reduction.ABSORPTION) > 0) {
+            PacketDistributor.sendToPlayersNear(level, null, strike.at.x, strike.at.y, strike.at.z, SEEN_FROM,
+                    new ElementImpact(strike.at, strike.element, strike.sensitive));
+        }
+    }
+}
