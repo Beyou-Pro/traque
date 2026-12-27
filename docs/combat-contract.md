@@ -7,7 +7,8 @@
 - ROLL: from SHEATHED, DRAWN or SHEATHING, costs 25 stamina, refused if there is less.
   ROLLING lasts 12 ticks, then DRAWN if `armed`, else SHEATHED. A roll out of SHEATHING keeps the weapon out.
 - Invulnerable while ROLLING with 2 <= ticks <= 6.
-- Stamina: full regeneration in 80 ticks, paused while ROLLING, never outside 0..100.
+- Stamina: +1.25 per tick, from 20 ticks after the last cost, not while GUARDING nor during a charge. Never above its cap, which a long
+  hunt wears down and a meal raises, see `base-contract.md`.
 - Speed x0.6, no sprint and no item use in every stance except SHEATHED. ROLLING moves the player itself.
 - The weapon is the one in the weapon slot, see `equipment-contract.md`. Losing it returns to SHEATHED at once.
 - While the weapon is out the hotbar is locked.
@@ -45,9 +46,9 @@ All names, motions, sounds and shapes are original to Wyverncraft.
 - Main combo: cleave, heavy cleave, mountainfall (`combo` 0, 1, 2). Each can be charged. Then it starts over.
 - Running combo: sweep, tackle, bounding sweep. Three right clicks.
 - Tackle out of a charge: the next charge is one combo step further. Half damage and no push while the shoulder is forward.
-- Guard: 120 degrees in front, no walking, no stamina refill. A blow costs 3 stamina per damage, at least 10.
-  Without enough stamina the guard falls and the blow lands.
-- Perfect guard: a blow within the first 5 ticks costs nothing and opens 40 ticks (`opening`) during which the left
+- Guard: 120 degrees in front, no walking, no stamina refill. A blow costs 10, 25 or 40 stamina and lets 0, 10 or 20 % through,
+  after its impact, see `base-contract.md`. Without enough stamina the guard falls and the blow lands.
+- Perfect guard: a blow within the first 5 ticks costs 10 stamina or what is left, lets nothing through, and opens 40 ticks (`opening`) during which the left
   mouse, R held or not, starts a charge of the mountainfall straight away.
 - Any attack can be followed by a roll, the guard or another attack from its `cancelFrom` tick.
 - One swing hurts a given target once. Walls between the player and the target stop the hit.

@@ -1,7 +1,7 @@
-# Armour (0.8.0)
+# Armour
 
 A hunter wears five pieces of armour and a talisman in slots of the mod, with the weapon slot of `equipment-contract.md`. The four
-armour slots of the game stay, and keep working. Names, shapes, textures and texts are original to Wyverncraft; the mechanics are
+armour slots of the game stay, and fill the places that our pieces leave empty, see Protection. Names, shapes, textures and texts are original to Wyverncraft; the mechanics are
 inspired by Monster Hunter Wilds, see the sources in `talents.md`.
 
 ## Slots
@@ -27,18 +27,22 @@ Data component `wyverncraft:armour` (persistent, synchronised), so `/give` and d
 
 ## Protection
 
-`armour/rules/Protection` is plain Java and holds the only formula. For a player, server side:
+`armour/rules/Protection` is plain Java and holds the only formula. For a player, server side, each share of a blow is reduced by
+what stops it, then they add up. See `base-contract.md` for the scale and the guard.
 
-    taken = damage x 80 / (80 + total defence) x (1 - total resistance / 100)
+    physical share x 80 / (80 + total defence)
+    share of an element x (1 - total resistance / 100)
+    direct share: nothing reduces it
 
-- 80 of defence halves a blow, 160 leaves a third: each point helps less than the one before, and nothing is ever stopped whole.
+- 80 of defence halves a physical blow, 160 leaves a third: each point helps less than the one before, and nothing is ever stopped whole.
 - The resistance counts between -100 (double damage) and 75 (a quarter). Whatever is above or below is lost.
-- Applied last: after the guard, then the armour, effects and enchantments of the game. Both armours multiply: neither is wasted.
-  A guard therefore costs the stamina of the whole blow, whatever is worn.
-- Damage that goes around armour in the game (`bypasses_armor`: falling, burning, drowning, hunger, magic) ignores the defence, but
-  not the resistance. Damage out of the world and `/kill` ignore both.
-- Example: Corvalith POUNCE, 11 damage, whole Wayfarer set (37): 11 x 80 / 117 = 7.5. In lava, 4 damage, FIRE -10:
-  4 x 80 / 117 x 1.1 = 3.0. Burning, 1 damage: 1.1.
+- **One piece counts for each part of the body.** Ours if it is worn, otherwise the one of the game: helmet, chestplate, leggings, and
+  the boots of the game against our gloves. Our belt has no counterpart. A piece of the game is worth `2 x armour + toughness` of
+  defence, shown in its tooltip: whole iron 30, whole diamond 48. It gives no resistance.
+- The armour, Protection enchantments, Resistance effect and shields of the game no longer reduce anything for a player.
+  Creatures keep them all.
+- Example, whole Wayfarer set (37): Corvalith POUNCE, 55 physical, takes 55 x 80 / 117 = 37.6. SHARDS, 25 physical and 15 of the
+  void, take 32.1. Lava, 20 of fire, FIRE -10: 22.
 
 ### Elements of what hurts players
 
@@ -46,15 +50,15 @@ Damage type tags `wyverncraft:element/<element>`:
 
 | Element | Damage types now |
 |---|---|
-| FIRE | all of `#minecraft:is_fire`: flames, lava, magma, campfires, fireballs |
+| FIRE | all of `#minecraft:is_fire`: flames, lava, magma, campfires; half of a fireball |
 | THUNDER | lightning |
 | ICE | powder snow |
-| VOID | wither and wither skulls, dragon breath, sonic boom of the warden |
+| VOID | dragon breath, half of a wither skull |
 | WATER | none. Drowning is a lack of air, not a blow |
 
 - The elemental blade of another hunter: the resistance only counts for the elemental part of the blow.
-- Not reachable yet: WATER, except from a tide greatsword; and no beast of ours has an elemental blow. A damage type in the tag is
-  enough for that.
+- The tags are for blows made of one element only. Mixed blows have a line of their own in `harm.json`: fireballs are half fire.
+- SHARDS of the Corvalith are 15 of the void out of 40. WATER only comes from a tide greatsword for now.
 
 ## Skills
 

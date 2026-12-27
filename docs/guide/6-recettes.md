@@ -6,6 +6,11 @@
 |---|---|
 | durée ou puissance d'une attaque | `combat/rules/Attacks` |
 | endurance, garde, roulade, mise au sol | constantes en haut de `combat/rules/CombatRules` |
+| réactions de la garde, seuils par défaut | `combat/rules/GuardReaction`, `GuardStrength` |
+| plafond, usure et retour de l'endurance | `combat/rules/Stamina` |
+| vie maximum, apport d'un repas, vie rouge | `vitals/rules/Vitals`, `RedHealth` |
+| soin ou durée d'une potion, d'un repas | `Wyverncraft.java` |
+| ce qu'une source de dégâts fait au joueur | `data/wyverncraft/data_maps/damage_type/harm.json` |
 | puissance ou tranchant d'une épée | `Wyverncraft.java` |
 | multiplicateurs du tranchant | `damage/rules/Sharpness` |
 | usure par coup | `damage/rules/Edge.cost` |
@@ -84,11 +89,29 @@ Aucun code. Dans un datapack, `data/wyverncraft/data_maps/entity_type/hit_zones.
 
 ## Donner un élément à un coup de créature
 
-Ajoute son type de dégât au tag `data/wyverncraft/tags/damage_type/element/<élément>.json`. Les résistances des joueurs suivent.
+Pour une attaque de nos créatures : `.with(Element.FIRE, 0.4f)` sur son `HarmProfile`, dans son enum d'attaques.
+
+Pour un type de dégât de Minecraft ou d'un autre mod : le tag `data/wyverncraft/tags/damage_type/element/<élément>.json` si tout le coup est
+de cet élément, sinon une ligne à son nom dans `harm.json`, qui l'emporte sur les tags :
+
+```json
+"autre_mod:flamme": {"elements": {"fire": 0.5}, "blocking": "ordinary", "impact": 40, "recoverable": true}
+```
+
+Le reste du coup est physique. Sans ligne ni tag, le coup est physique, multiplié par 5, impossible à garder, et noté une fois dans
+le journal.
 
 ## Ajouter un coup lourd
 
-Ajoute le type de dégât au tag `data/wyverncraft/tags/damage_type/heavy.json`. Garde, tacle et mise au sol suivent.
+Ajoute le type de dégât au tag `data/wyverncraft/tags/damage_type/heavy.json`. La mise au sol suit. Pour
+que la garde soit bousculée, donne-lui aussi un `impact` de plus de 50.
+
+## Ajouter une ration, un repas ou une potion
+
+1. `Wyverncraft.java` : une ligne avec `SupplyItem.potion(...)`, `meal(...)` ou `ration(...)`, et son nom dans `SUPPLIES`.
+2. Une recette dans `data/wyverncraft/recipe/`, et la recette dans une avancée de `advancement/recipes/food/` pour qu'elle apparaisse dans le livre.
+3. Les deux fichiers de langue : `item.wyverncraft.<nom>`.
+4. L'icône : un dessin dans [make_supplies.py](../../tools/make_supplies.py), puis `python3 tools/make_supplies.py`.
 
 ## Ajouter un message réseau
 
@@ -101,5 +124,5 @@ Ajoute le type de dégât au tag `data/wyverncraft/tags/damage_type/heavy.json`.
 
 ## Ajouter une jauge à l'écran
 
-Une classe avec `render(GuiGraphics, DeltaTracker)`, enregistrée dans `WyverncraftClient.onRegisterLayers`. `StaminaBar` est le modèle le plus
+Une classe avec `render(GuiGraphics, DeltaTracker)`, enregistrée dans `WyverncraftClient.onRegisterLayers`. `SharpnessBar` est le modèle le plus
 simple. Penser à `hideGui` et au mode spectateur.

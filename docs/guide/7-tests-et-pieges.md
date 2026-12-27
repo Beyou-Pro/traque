@@ -72,6 +72,12 @@ l'ancienne valeur.
 
 **Les composants d'objet sont partagés.** Ne modifie jamais une valeur lue sur un `ItemStack` : remplace-la avec `set`.
 
+**`invulnerableTime` ne baisse pas dans les tests.** `TestHunter` ne fait avancer que `doTick()`. Deux coups de suite sur le même joueur
+demandent de le remettre à 0.
+
+**Une grande vie n'est pas une invulnérabilité.** Juste après un coup, Minecraft ignore le suivant s'il n'est pas plus fort.
+`HarmTaken` le vérifie avant la garde, pour qu'un coup ignoré ne coûte pas d'endurance.
+
 ## Avant de livrer
 
 1. `./gradlew build` et `./gradlew runGameTestServer`.

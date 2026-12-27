@@ -29,18 +29,21 @@ if (next == state) return; // refusé
 | Mémoire des touches | | [ClientActions](../../src/main/java/dev/wyverncraft/client/ClientActions.java) |
 | Sons et particules des coups | [SwingEffects](../../src/main/java/dev/wyverncraft/combat/SwingEffects.java) | [ElementEffects](../../src/main/java/dev/wyverncraft/client/ElementEffects.java) |
 | Arme et armure équipées | [Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) |
-| Défense et résistances | [ArmourProtection](../../src/main/java/dev/wyverncraft/armour/ArmourProtection.java) | [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) |
+| Dégâts reçus par un joueur | [HarmTaken](../../src/main/java/dev/wyverncraft/harm/HarmTaken.java) | [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) |
+| Vie rouge, repas, usure de l'endurance | [Recovery](../../src/main/java/dev/wyverncraft/vitals/Recovery.java) | [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) |
 | Interdictions, arme sortie | [WeaponRestrictions](../../src/main/java/dev/wyverncraft/combat/WeaponRestrictions.java) | [HotbarLock](../../src/main/java/dev/wyverncraft/client/HotbarLock.java) |
 
 ## Où vit l'état
 
-Quatre « attachments » NeoForge, déclarés dans [Wyverncraft](../../src/main/java/dev/wyverncraft/Wyverncraft.java), accrochent des données à
-chaque joueur. Seul `EQUIPMENT` est sauvegardé : quitter le jeu range l'arme, mais elle reste équipée, comme l'armure.
+Cinq « attachments » NeoForge, déclarés dans [Wyverncraft](../../src/main/java/dev/wyverncraft/Wyverncraft.java), accrochent des données à
+chaque joueur. `EQUIPMENT`, `VITALS` et l'endurance de `COMBAT` sont sauvegardés. Quitter le jeu range l'arme, mais elle reste
+équipée, comme l'armure.
 
 | Attachment | Contenu |
 |---|---|
 | `EQUIPMENT` | l'arme, l'armure et le talisman ; à lire avec `Equipment.weapon(player)`, jamais nulle, vide sans arme, et `Armour.worn(player)` pour le total de l'armure |
 | `COMBAT` | le `CombatState` ; à lire avec `Combat.get(player)` |
+| `VITALS` | les `Vitals` : vie rouge, repas, chasse ; à lire avec `Recovery.get(player)`. La vie elle-même reste celle de Minecraft |
 | `SWING` | l'attaque ou la garde en cours : direction verrouillée, cibles déjà touchées, dernier blocage, usure déjà comptée |
 | `ROLL_DIRECTION` | la direction de la dernière roulade |
 
@@ -80,6 +83,8 @@ Enregistrés dans [WyverncraftNetwork](../../src/main/java/dev/wyverncraft/net/W
 | `StanceChanged` | serveur vers clients | nouvelle posture d'un joueur |
 | `EquipmentChanged` | serveur vers clients | ce qu'un joueur porte dans un emplacement, ou la même arme après usure |
 | `GuardHit` | serveur vers clients | la garde a encaissé un coup |
+| `StaminaChanged` | serveur vers le joueur | son endurance a changé sans action : ration, repas, longue chasse |
+| `VitalsChanged` | serveur vers le joueur | sa vie rouge et le temps de son repas |
 | `Impact` | serveur vers l'attaquant | son coup a touché |
 | `ElementImpact` | serveur vers les joueurs proches | particules d'élément |
 | `DamageShown` | serveur vers clients | chiffres au-dessus d'un mannequin |

@@ -62,6 +62,7 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - A blow that is not ours (vanilla weapon, arrow) on a part: multiplied by the zone / 50; arrows PIERCING, axes and swords
   SEVERING, the rest CRUSHING.
 - What the game does next (armour of vanilla mobs, resistance) applies to the total.
+- Against another hunter the total counts five times, see `base-contract.md`.
 
 ## Shown to players
 

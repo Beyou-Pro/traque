@@ -26,7 +26,7 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 | [Protection](../../src/main/java/dev/wyverncraft/armour/rules/Protection.java) | la formule de défense, écrite à ce seul endroit |
 | [SkillEffects](../../src/main/java/dev/wyverncraft/armour/rules/SkillEffects.java) | les chiffres des talents |
 | [Armour](../../src/main/java/dev/wyverncraft/armour/Armour.java) | le composant d'objet, la lecture des talents et des ensembles |
-| [ArmourProtection](../../src/main/java/dev/wyverncraft/armour/ArmourProtection.java) | applique la formule aux dégâts reçus |
+| [HarmTaken](../../src/main/java/dev/wyverncraft/harm/HarmTaken.java) | applique la formule aux dégâts reçus |
 | [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) | l'infobulle |
 | [ArmourLayer](../../src/main/java/dev/wyverncraft/client/ArmourLayer.java) | l'armure sur le corps |
 | [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | le panneau et les cadres |
@@ -37,19 +37,25 @@ Il fonctionne sur le serveur et chez les clients qui voient ce joueur.
 ## La formule
 
 ```
-dégâts reçus = dégâts x 80 / (80 + défense) x (1 - résistance / 100)
+part physique  = part x 80 / (80 + défense)
+part d'élément = part x (1 - résistance / 100)
+dégâts reçus   = dégâts x échelle x (parts réduites x garde + part directe)
 ```
 
 | Défense portée | 0 | 20 | 37 | 80 | 160 | 240 |
 |---|---|---|---|---|---|---|
 | Dégâts reçus | 100 % | 80 % | 68 % | 50 % | 33 % | 25 % |
 
-**Exemple :** le bond du Corvalith fait 11. Avec l'ensemble d'arpenteur (37), il reste 11 x 80 / 117 = **7.5**.
+Le tableau vaut pour un coup entièrement physique.
+
+**Exemple :** le bond du Corvalith fait 55. Avec l'ensemble d'arpenteur (37), il reste 55 x 80 / 117 = **37.6**. Ses éclats font 40,
+dont 15 du néant : 25 x 80 / 117 + 15 = **32.1**.
 
 - La résistance compte entre -100 (dégâts doublés) et 75 (un quart).
-- La formule passe en dernier, après la garde et après l'armure de Minecraft. Les deux armures se multiplient.
-- Chute, brûlure, faim et noyade ignorent la défense, comme l'armure de Minecraft. Contre la brûlure, la résistance au feu compte quand même.
-- Un coup reçoit son élément par le tag de son type de dégât, `data/wyverncraft/tags/damage_type/element/<élément>.json`.
+- L'armure de Minecraft ne réduit plus rien elle-même. Chaque pièce sans composant `wyverncraft:armour` donne une défense de
+  2 x armure + robustesse, si nous n'avons pas de pièce au même endroit : nos gants remplacent ses bottes, notre ceinture n'a pas d'équivalent.
+- Chute, faim et noyade ignorent tout. Un feu entier ne regarde que la résistance au feu, pas la défense.
+- Les enchantements de protection et l'effet Résistance ne comptent pas pour un joueur.
 
 ## Essayer sans recompiler
 

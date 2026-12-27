@@ -11,10 +11,13 @@ chaque coup dans `onDamageTaken`. [HitSeries](../../src/main/java/dev/wyverncraf
 
 [BeastMove](../../src/main/java/dev/wyverncraft/beast/rules/BeastMove.java) décrit une attaque :
 
-`BeastMove(ticks, lockFrom, hitsFrom, hitsTo, damage, heavy, zone)`
+`BeastMove(ticks, lockFrom, hitsFrom, hitsTo, damage, harm, heavy, zone)`
 
 - `lockFrom` : à partir de ce tick, la créature ne tourne plus vers sa cible. C'est ce qui rend l'esquive possible.
-- `heavy` : met au sol et traverse en partie la garde.
+- `damage` : en points de vie du joueur, sur 100, avant son armure.
+- `harm` : le profil du coup. `HarmProfile.blow(35)` est un coup physique qui pousse la garde de 35 ; `.with(Element.VOID, 0.375f)`
+  en fait en partie un coup d'élément.
+- `heavy` : met au sol.
 - `Zone(reach, height, halfWidth, from, to)` : une part de disque autour de la créature, qui peut tourner de `from` à `to` pendant
   l'attaque. Angles en degrés, 0 devant, positif à gauche.
 
@@ -22,9 +25,9 @@ Les trois attaques du mannequin sont dans [SparringMove](../../src/main/java/dev
 
 | Attaque | Durée | Frappe | Dégâts | Parade prévue |
 |---|---|---|---|---|
-| `SLAM` | 44 | 24–26 | 6 | garde |
-| `SPIN` | 52 | 30–35 | 5 | roulade ou tacle |
-| `CRUSH` | 72 | 40–42 | 12, lourd | tacle ou roulade |
+| `SLAM` | 44 | 24–26 | 30 | garde |
+| `SPIN` | 52 | 30–35 | 25 | roulade ou tacle |
+| `CRUSH` | 72 | 40–42 | 60, lourd | tacle ou roulade |
 
 [SparringProgram](../../src/main/java/dev/wyverncraft/beast/rules/SparringProgram.java) donne leur ordre.
 

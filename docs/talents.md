@@ -29,7 +29,7 @@ Les valeurs séparées par « / » vont du niveau 1 au maximum.
 | Revanche | 3 | après une mise au sol, puissance +10 / 15 / 25 % pendant 20 secondes | `Knockdowns`, `Strike.of` | Petit ajout : une durée |
 | Briseur | 3 | dégâts +10 / 20 / 30 % pour casser une partie | `Corvalith`, queue | Prêt, mais seule la queue du Corvalith se casse |
 | Fureur partagée | 5 | puissance +2 à +10 %, affinité +3 à +15 % contre un monstre enragé | `Strike.of` | Plus tard : colère des monstres |
-| Rancune | 5 | puissance +2 à +10 % tant que des dégâts récents peuvent être regagnés | `Strike.of` | Plus tard : vie récupérable |
+| Rancune | 5 | puissance +2 à +10 % tant qu'il reste de la vie rouge | `Strike.of`, `Recovery` | Prêt |
 
 ## Éléments
 
@@ -57,14 +57,13 @@ Les valeurs séparées par « / » vont du niveau 1 au maximum.
 |---|---|---|---|---|
 | Défense | 7 | défense +4 / 8 / 12 / 16 / 20 / 26 / 32 ; dès le niveau 4, +3 à toutes les résistances | `Worn` | Prêt |
 | Résistance au feu, à l'eau, à la foudre, à la glace, au néant (cinq talents) | 3 | résistance +6 / 12 / 20 ; au niveau 3, défense +10 | `Worn` | Prêt. L'eau ne servira que contre d'autres joueurs pour l'instant |
-| Vitalité | 3 | vie maximum +2 / 4 / 6 (1, 2 ou 3 cœurs) | attribut `MAX_HEALTH` | Prêt |
-| Bonne étoile | 3 | une fois sur quatre, dégâts reçus -15 / 30 / 50 % | `ArmourProtection` | Prêt |
-| Garde | 3 | endurance dépensée en garde -15 / 30 / 50 % | `CombatRules.block` | Prêt |
-| Garde lourde | 3 | un coup lourd traverse la garde à 20 / 10 / 0 % au lieu de 30 % | `Guards.through` | Prêt |
-| Épaule d'acier | 3 | pendant le tacle, dégâts reçus x0.4 / 0.3 / 0.2 au lieu de x0.5 | `Guards.onDamage` | Prêt |
+| Bonne étoile | 3 | une fois sur quatre, dégâts reçus -15 / 30 / 50 % | `HarmTaken` | Prêt |
+| Garde | 3 | endurance dépensée en garde -15 / 30 / 50 % | `Guards.through` | Prêt |
+| Garde lourde | 3 | seuils de réaction de la garde +5 / 10 / 15 : plus de coups pris avec une réaction faible ou moyenne | `GuardStrength` | Prêt |
+| Épaule d'acier | 3 | pendant le tacle, dégâts reçus x0.4 / 0.3 / 0.2 au lieu de x0.5 | `Guards.through` | Prêt |
 | Pied ferme | 3 | recul des coups ordinaires -50 / 75 / 100 % | `Guards.onKnockback` | Prêt |
 | Relevé rapide | 3 | au sol 38 / 32 / 26 ticks au lieu de 44 | `CombatRules`, client et serveur | Petit ajout : l'animation doit suivre |
-| Récupération | 3 | soins reçus +10 / 20 / 30 % | événement de soin | Prêt |
+| Récupération | 3 | soins reçus +10 / 20 / 30 % | `Recovery.heal` et l'événement de soin | Prêt |
 | Résistance au poison | 3 | durée du poison -30 / -60 % / immunité | événement d'effet | Prêt |
 | Résistance à l'étourdissement, à la paralysie, au sommeil | 3 | durée -30 / -60 % / immunité | | Plus tard : ces altérations |
 | Sang-froid | 3 | résiste aux cris faibles / les ignore / ignore aussi les cris forts | | Plus tard : cris des monstres |
@@ -75,7 +74,7 @@ Les valeurs séparées par « / » vont du niveau 1 au maximum.
 | Talent | Max | Effet par niveau | Où dans le code | État |
 |---|---|---|---|---|
 | Souffle | 5 | la roulade coûte -10 / 20 / 30 / 40 / 50 % : 12.5 au lieu de 25 au maximum | `CombatRules`, client et serveur | Petit ajout : la règle doit recevoir le niveau |
-| Second souffle | 3 | l'endurance remonte 10 / 30 / 50 % plus vite | `CombatRules.tick`, client et serveur | Petit ajout : idem |
+| Second souffle | 3 | l'endurance remonte 10 / 30 / 50 % plus vite | `Stamina`, client et serveur | Petit ajout : idem |
 | Esquive | 5 | invulnérable 6 / 7 / 8 / 9 / 10 ticks pendant la roulade, au lieu de 5 (sur 12) | `CombatRules.isInvulnerable` | Petit ajout : idem |
 | Longue roulade | 3 | distance de la roulade +10 / 20 / 30 % | `Rolls.push` | Prêt |
 | Marathonien | 3 | actions qui vident l'endurance en continu -15 / 30 / 50 % | | Plus tard : aucune action de ce type |
@@ -98,7 +97,7 @@ Les valeurs séparées par « / » vont du niveau 1 au maximum.
 | Arpenteur (existe) | rien | rien | voulu : premier ensemble simple |
 | Corvalith | éviter un coup en roulant rend 10 d'endurance | en plus, affinité +15 % pendant 8 secondes | Petit ajout |
 | Forge (feu) | dégâts de feu reçus -10 % | en plus, 15 % de chances qu'un coup enflamme la cible 3 secondes | Prêt |
-| Rempart (garde) | une garde parfaite rend 1 cœur, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout |
+| Rempart (garde) | une garde parfaite rend 5 points de vie, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout |
 | Marée (endurance) | sous 30 % d'endurance, elle remonte 25 % plus vite | en plus, puissance +5 % quand elle est pleine | Petit ajout |
 | Veilleur (défense) | vie pleine : dégâts reçus -5 % | vie pleine : dégâts reçus -10 % | Prêt |
 
@@ -110,7 +109,7 @@ clairement la façon de jouer, et ensemble ils suffisent à rendre deux ensemble
 ## Ce qui vient de Monster Hunter Wilds
 
 Les mécanismes sont inspirés du jeu. Les noms des talents plus particuliers et toutes les descriptions sont les nôtres, et les chiffres sont
-adaptés aux 20 points de vie de Minecraft.
+adaptés aux 100 points de vie du mod. Vitalité, qui augmentait la vie maximum, est retirée de la liste : seuls les repas la changent.
 
 | Constat sur Wilds | Ici | Source |
 |---|---|---|

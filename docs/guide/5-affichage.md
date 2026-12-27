@@ -26,7 +26,7 @@ La caméra et la vraie rotation ne changent pas.
 | [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) | l'infobulle d'une pièce d'armure |
 | [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
 | [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
-| [StaminaBar](../../src/main/java/dev/wyverncraft/client/StaminaBar.java) | l'endurance |
+| [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) | la vie à la place des cœurs, l'endurance, le temps du repas |
 | [SharpnessBar](../../src/main/java/dev/wyverncraft/client/SharpnessBar.java) | la jauge de tranchant |
 | [WeaponTooltip](../../src/main/java/dev/wyverncraft/client/WeaponTooltip.java) | les lignes de texte de l'infobulle |
 | [SharpnessTooltip](../../src/main/java/dev/wyverncraft/client/SharpnessTooltip.java) | la barre de couleur sous la ligne « Tranchant » |
@@ -83,6 +83,7 @@ python3 tools/make_tide_greatsword.py
 | `make_empty_slot.py` | les contours affichés dans nos emplacements vides |
 | `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |
 | `make_whetstone.py` | l'aiguisoir |
+| `make_supplies.py` | les icônes de la ration, des repas et de la potion |
 | `make_dummy.py`, `make_sparring_dummy.py` | les mannequins |
 | `make_corvalith.py` | la forme et les textures du Corvalith |
 | `make_aura.py`, `make_damage_marks.py` | la lueur de charge, les marques des critiques |

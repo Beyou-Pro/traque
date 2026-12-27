@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.8.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.9.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -13,6 +13,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [6. Recettes](6-recettes.md) | Ajouter une épée, un élément, une attaque, un message réseau, etc. |
 | [7. Tests et pièges](7-tests-et-pieges.md) | Vérifier son travail, et les erreurs déjà rencontrées |
 | [8. Armures](8-armures.md) | Les pièces, le talisman, la défense, les talents, les bonus de set |
+| [9. Vie et dégâts reçus](9-vie.md) | Les 100 points de vie, ce qui blesse le joueur, la vie rouge, les repas |
 
 ## Démarrer
 
@@ -38,8 +39,12 @@ src/main/java/dev/wyverncraft/
     rules/           ses règles et ses chiffres, sans aucune classe Minecraft
   damage/            armes, zones, coups, aiguisoir
     rules/           la formule de dégâts, sans aucune classe Minecraft
-  armour/            pièces d'armure, talents, ensembles, protection
+  armour/            pièces d'armure, talents, ensembles
     rules/           addition et formule de défense, sans aucune classe Minecraft
+  harm/              tout ce qui blesse un joueur, compté à un seul endroit
+    rules/           le profil d'un coup, sans aucune classe Minecraft
+  vitals/            vie maximum, vie rouge, repas, rations, potions
+    rules/           leurs règles, sans aucune classe Minecraft
   equipment/         les emplacements de l'inventaire : arme, armure, talisman
   beast/             les monstres, et les parties du corps des créatures
     rules/           attaques des créatures, sans aucune classe Minecraft
@@ -61,12 +66,17 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 |---|---|
 | tick | 1/20 de seconde, le battement du jeu |
 | `Stance` | posture : ce que le joueur est en train de faire avec l'arme |
-| `CombatState` | posture, plus endurance, niveau de charge et étape du combo |
+| `CombatState` | posture, plus endurance (`Stamina`), niveau de charge et étape du combo |
 | motion | part de la puissance de l'arme utilisée par une attaque (valeur de mouvement) |
 | `Equipment` | ce que le joueur porte en plus de l'armure de Minecraft : arme, cinq pièces, talisman |
 | `Place` | un emplacement de `Equipment` |
 | `Worn` | total de l'armure portée : défense, résistances, talents |
 | skill, set | talent, ensemble d'armure |
+| `HarmProfile` | ce qu'une source de dégâts fait à un joueur : échelle, éléments, poussée sur la garde |
+| `GuardReaction` | réaction de la garde : faible, moyenne ou forte ; elle fixe l'endurance dépensée et ce qui passe |
+| `Vitals` | vie rouge, temps du repas, durée de la chasse |
+| red health | vie rouge : la part perdue qui revient seule |
+| supply | ration, repas ou potion |
 | `Edge` | réserve de tranchant d'une arme ; `Sharpness` est son niveau actuel |
 | cleave | attaque chargée du combo principal ; la 3e s'appelle « mountainfall » dans le code |
 | bound (`LEAPING`) | large balayage en avançant, après un tacle |

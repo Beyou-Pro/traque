@@ -92,3 +92,5 @@ Une arme ordinaire de Minecraft qui touche une partie du corps voit ses dégâts
 [Strike](../../src/main/java/dev/wyverncraft/damage/Strike.java) est notre source de dégâts. Pour le jeu, c'est une attaque normale de joueur : le
 butin, les statistiques et les épines fonctionnent. Pour nous, elle garde le détail du coup (partie, zone, élément, critique), relu
 par les mannequins pour afficher les chiffres.
+
+Contre un autre joueur, le total est multiplié par 5, comme tous les dégâts de Minecraft (voir [Vie et dégâts reçus](9-vie.md)).
