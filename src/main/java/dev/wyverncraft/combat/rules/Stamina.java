@@ -42,12 +42,15 @@ public record Stamina(float current, float cap, float nominal, int pause) {
         return cost > 0 ? new Stamina(current - cost, cap, nominal, PAUSE_TICKS) : this;
     }
 
-    /** @param held whether what the hunter does keeps it from refilling */
-    Stamina tick(boolean held) {
+    /**
+     * @param held   whether what the hunter does keeps it from refilling
+     * @param refill factor of what comes back
+     */
+    Stamina tick(boolean held, float refill) {
         if (pause > 0) {
             return new Stamina(current, cap, nominal, pause - 1);
         }
-        return held || current >= cap ? this : new Stamina(current + REFILL_PER_TICK, cap, nominal, 0);
+        return held || current >= cap ? this : new Stamina(current + REFILL_PER_TICK * refill, cap, nominal, 0);
     }
 
     /** A long hunt. */

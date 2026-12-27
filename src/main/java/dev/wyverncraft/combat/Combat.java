@@ -3,6 +3,8 @@ package dev.wyverncraft.combat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -59,7 +61,7 @@ public final class Combat {
 
     /** The state one tick later. Whoever gets up without a weapon no longer has it out. */
     public static CombatState next(Player player, CombatState state) {
-        CombatState next = CombatRules.tick(state);
+        CombatState next = CombatRules.tick(state, Armour.worn(player).value(SkillParameter.STAMINA_REFILL));
         return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN && !canFight(player)
                 ? new CombatState(Stance.SHEATHED, 0, next.stamina(), false) : next;
     }

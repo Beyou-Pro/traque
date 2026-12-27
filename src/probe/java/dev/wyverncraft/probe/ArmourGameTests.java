@@ -48,12 +48,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
-/** The slots of the armour and the talisman, and what is worn in them. Skills and bonuses are made up: see the data of the probe. */
+/** The slots of the armour and the talisman, and what is worn in them. */
 @GameTestHolder(Wyverncraft.ID)
 @PrefixGameTestTemplate(false)
 public final class ArmourGameTests {
     private static final BlockPos PLACE = new BlockPos(4, 2, 2);
-    private static final String CALM = "probe:calm", ATTACK = "wyverncraft:attack", TESTER = "probe:tester";
 
     private static TestHunter bare(GameTestHelper helper) {
         var hunter = new TestHunter(helper, PLACE);
@@ -64,17 +63,17 @@ public final class ArmourGameTests {
     /** The five pieces of the set, then the talisman of the tests. */
     static List<ItemStack> all() {
         var all = new ArrayList<>(Wyverncraft.ARMOUR.subList(0, 5).stream().map(piece -> piece.toStack()).toList());
-        all.add(talisman(Map.of(ATTACK, 1)));
+        all.add(talisman(Map.of("wyverncraft:attack", 1)));
         return all;
     }
 
-    private static ItemStack talisman(Map<String, Integer> skills) {
+    static ItemStack talisman(Map<String, Integer> skills) {
         var stack = new ItemStack(Items.HEART_OF_THE_SEA);
         stack.set(Armour.PIECE, new ArmourPiece(0, Map.of(), skills, Optional.empty()));
         return stack;
     }
 
-    private static ItemStack piece(int index, int defence, Map<Element, Integer> resistances, Map<String, Integer> skills, String set) {
+    static ItemStack piece(int index, int defence, Map<Element, Integer> resistances, Map<String, Integer> skills, String set) {
         var stack = Wyverncraft.ARMOUR.get(index).toStack();
         stack.set(Armour.PIECE, new ArmourPiece(defence, resistances, skills, Optional.ofNullable(set)));
         return stack;
@@ -91,7 +90,7 @@ public final class ArmourGameTests {
         }
     }
 
-    private static void undress(ServerPlayer player) {
+    static void undress(ServerPlayer player) {
         player.getInventory().armor.clear();
         Equipment.of(player).clearContent();
     }
@@ -346,7 +345,7 @@ public final class ArmourGameTests {
     private static Map<String, ItemStack> oldPieces(GameTestHelper helper) {
         var unbreaking = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.UNBREAKING);
         var gloves = Wyverncraft.WAYFARER_GLOVES.toStack();
-        gloves.set(Armour.PIECE, new ArmourPiece(9, Map.of(Element.ICE, 7), Map.of(ATTACK, 2), Optional.of("wyverncraft:wayfarer")));
+        gloves.set(Armour.PIECE, new ArmourPiece(9, Map.of(Element.ICE, 7), Map.of("wyverncraft:attack", 2), Optional.of("wyverncraft:wayfarer")));
         gloves.enchant(unbreaking, 2);
         var helmet = Wyverncraft.WAYFARER_HELMET.toStack();
         helmet.set(DataComponents.CUSTOM_NAME, Component.literal("Old hat"));
@@ -582,57 +581,6 @@ public final class ArmourGameTests {
         wear(player, List.of(piece(0, 80, Map.of(Element.FIRE, 100), Map.of(), null)));
         assertNear(helper, 20 * 0.25, loss(player, sources.lava(), 4), "never less than a quarter, and no defence");
         hunter.succeed();
-    }
-
-    // Skills and bonuses
-
-    @GameTest(template = "room")
-    public static void skillsAddUpAndStop(GameTestHelper helper) {
-        var hunter = bare(helper);
-        var player = hunter.player;
-        wear(player, List.of(piece(1, 0, Map.of(), Map.of(ATTACK, 2), null), talisman(Map.of(ATTACK, 1, CALM, 1, "probe:unknown", 4))));
-        helper.assertValueEqual(Armour.worn(player).skills(), Map.of(ATTACK, 3, CALM, 1), "skills");
-        for (int i = 0; i < 5; i++) {
-            wear(player, List.of(piece(i, 0, Map.of(), Map.of(ATTACK, 2), null)));
-        }
-        helper.assertValueEqual(Armour.worn(player).level(ATTACK), 7, "never above the highest level");
-        hunter.succeed();
-    }
-
-    @GameTest(template = "room")
-    public static void setBonusesNeedEnoughPieces(GameTestHelper helper) {
-        var hunter = bare(helper);
-        var player = hunter.player;
-        var expected = List.of(Map.of(), Map.of(CALM, 1), Map.of(CALM, 1), Map.of(CALM, 2, ATTACK, 1), Map.of(CALM, 2, ATTACK, 1));
-        for (int i = 0; i < 5; i++) {
-            wear(player, List.of(piece(i, 0, Map.of(), Map.of(), TESTER)));
-            helper.assertValueEqual(Armour.worn(player).skills(), expected.get(i), "skills with " + (i + 1) + " pieces");
-        }
-        undress(player);
-        wear(player, all().subList(0, 5));
-        helper.assertValueEqual(Armour.worn(player).skills(), Map.of(), "the first set gives nothing");
-        hunter.succeed();
-    }
-
-    @GameTest(template = "room")
-    public static void attackStrengthensTheWeapon(GameTestHelper helper) {
-        float[] losses = new float[2];
-        for (int i = 0; i < 2; i++) {
-            var hunter = TestHunter.drawn(helper, PLACE);
-            if (i == 1) {
-                wear(hunter.player, List.of(piece(1, 0, Map.of(), Map.of(ATTACK, 5), null)));
-            }
-            var golem = hunter.golem(4.5, 4.5);
-            hunter.asks(CombatAction.SECONDARY);
-            hunter.ticks(30);
-            losses[i] = golem.getMaxHealth() - golem.getHealth();
-            golem.discard();
-            hunter.leave();
-        }
-        helper.assertTrue(losses[0] > 0, "the sweep must land");
-        // Rounded to the tenth, like all our damage.
-        helper.assertTrue(Math.abs(losses[0] * 1.15 - losses[1]) <= 0.051, losses[0] + " then " + losses[1]);
-        helper.succeed();
     }
 
     // Making it

@@ -436,6 +436,26 @@ class CombatRulesTest {
         assertEquals(100, ticks(state, 20).stamina().current());
     }
 
+    /** A skill changes the pace, never the wait. */
+    @ParameterizedTest
+    @CsvSource({"1.1, 1.375", "1.3, 1.625", "1.5, 1.875"})
+    void staminaComesBackFaster(float refill, float eachTick) {
+        CombatState state = CombatRules.tryStart(CombatState.INITIAL, ROLL);
+        for (int i = 0; i < 20; i++) {
+            state = CombatRules.tick(state, refill);
+            assertEquals(75, state.stamina().current());
+        }
+        assertEquals(75 + eachTick, CombatRules.tick(state, refill).stamina().current(), 1e-4);
+    }
+
+    @Test
+    void aCheaperRoll() {
+        CombatState tired = CombatState.INITIAL.withStamina(new Stamina(12.5f));
+        assertSame(tired, CombatRules.tryStart(tired, ROLL));
+        assertEquals(0, CombatRules.tryStart(tired, ROLL, 12.5f).stamina().current());
+        assertSame(tired, CombatRules.tryStart(tired, ROLL, 12.6f));
+    }
+
     @ParameterizedTest
     @ValueSource(floats = {99, 99.99f, 100})
     void staminaStopsAtTheMaximum(float stamina) {

@@ -40,7 +40,7 @@ class ProtectionTest {
     void defenceMeetsThePhysicalPartAndEachResistanceItsElement(float amount, float fire, int defence, int resistance, float taken) {
         HarmProfile harm = HarmProfile.blow(20).with(Element.FIRE, fire);
         // The resistance to another element changes nothing.
-        Worn worn = new Worn(defence, Map.of(Element.FIRE, resistance, Element.ICE, -50), Map.of(), Map.of());
+        Worn worn = new Worn(defence, Map.of(Element.FIRE, resistance, Element.ICE, -50));
         assertEquals(taken, Protection.taken(amount, harm, 1, worn), 1e-4);
         assertEquals(taken / 10, Protection.taken(amount, harm, 0.1f, worn), 1e-4, "through a guard");
         assertEquals(taken, Protection.taken(amount / 5, harm.scaled(5), 1, worn), 1e-4, "in the health of the game");
@@ -48,7 +48,7 @@ class ProtectionTest {
 
     @Test
     void theFixedPartGoesThroughEverythingButAGuardThatMayStopIt() {
-        Worn worn = new Worn(80, Map.of(), Map.of(), Map.of());
+        Worn worn = new Worn(80, Map.of());
         HarmProfile fall = new HarmProfile(5, Map.of(), 1, false, HarmProfile.Blocking.NONE, 0, false, false);
         assertEquals(20, Protection.taken(4, fall, 1, worn));
         HarmProfile half = new HarmProfile(1, Map.of(), 0.5f, false, HarmProfile.Blocking.ORDINARY, 0, false, false);
@@ -61,11 +61,5 @@ class ProtectionTest {
     @CsvSource({"2, 0, 4", "8, 2, 18", "3, 3, 9", "0, 0, 0", "-4, 0, 0"})
     void vanillaArmourCountsTwicePlusItsToughness(double armour, double toughness, int defence) {
         assertEquals(defence, Protection.vanillaDefence(armour, toughness));
-    }
-
-    @Test
-    void attackStrengthens() {
-        assertEquals(1, SkillEffects.attack(0));
-        assertEquals(1.21f, SkillEffects.attack(7), 1e-6);
     }
 }

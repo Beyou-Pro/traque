@@ -41,7 +41,8 @@ public final class Weapons {
             STRENGTH.fieldOf("raw").forGetter(WeaponStats::raw),
             Names.codec(PhysicalType.values()).optionalFieldOf("type", PhysicalType.SEVERING).forGetter(WeaponStats::type),
             CHARGE.optionalFieldOf("element").forGetter(WeaponStats::element),
-            AFFINITY.optionalFieldOf("affinity", 0f).forGetter(WeaponStats::affinity)).apply(fields, WeaponStats::new));
+            AFFINITY.optionalFieldOf("affinity", 0f).forGetter(WeaponStats::affinity),
+            Names.codec(WeaponStats.Scale.values()).optionalFieldOf("scale", WeaponStats.Scale.GREATSWORD_V1).forGetter(WeaponStats::scale)).apply(fields, WeaponStats::new));
 
     static final StreamCodec<ByteBuf, WeaponStats> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT, WeaponStats::raw,
@@ -49,6 +50,7 @@ public final class Weapons {
             ByteBufCodecs.optional(StreamCodec.composite(Names.streamCodec(Element.values()), WeaponStats.Charge::type,
                     ByteBufCodecs.FLOAT, WeaponStats.Charge::value, WeaponStats.Charge::new)), WeaponStats::element,
             ByteBufCodecs.FLOAT, WeaponStats::affinity,
+            Names.streamCodec(WeaponStats.Scale.values()), WeaponStats::scale,
             WeaponStats::new);
 
     /** Far above any use, and low enough for every sum. */

@@ -284,7 +284,7 @@ public final class DamageGameTests {
         var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD);
         var golem = hunter.golem(4.5, 4.5);
         String replace = "item replace entity @s weapon.mainhand with wyverncraft:hunters_greatsword";
-        hunter.command(replace + "[wyverncraft:weapon_stats={raw:200,type:\"piercing\",affinity:-500},wyverncraft:edge=[0,0,99]]");
+        hunter.command(replace + "[wyverncraft:weapon_stats={raw:200,type:\"piercing\",affinity:-500},wyverncraft:edge=[0,0,99],!wyverncraft:armour]");
         helper.assertValueEqual(Weapons.stats(hunter.weapon()),
                 new WeaponStats(200, PhysicalType.PIERCING, Optional.empty(), -100), "stats");
         draw(hunter);
@@ -293,7 +293,7 @@ public final class DamageGameTests {
             hunter.command(replace + "[wyverncraft:weapon_stats=" + wrong + "]");
             helper.assertValueEqual(Weapons.stats(hunter.weapon()).raw(), 200f, "after " + wrong);
         }
-        hunter.command(replace + "[!wyverncraft:weapon_stats,wyverncraft:edge=[0,0,99]]");
+        hunter.command(replace + "[!wyverncraft:weapon_stats,wyverncraft:edge=[0,0,99],!wyverncraft:armour]");
         helper.assertFalse(hunter.weapon().has(Weapons.STATS.get()), "no stats left");
         draw(hunter);
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7, "without stats");

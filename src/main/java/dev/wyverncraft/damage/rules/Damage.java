@@ -8,7 +8,7 @@ public record Damage(float physical, float elemental, Critical critical) {
     private static final float ELEMENT_SCALE = 10;
 
     public static Damage of(WeaponStats weapon, Sharpness sharpness, Blow blow, HitZones zones, Critical critical) {
-        double physical = (double) weapon.raw() * blow.motion() * zones.of(blow.type()) / 100
+        double physical = (double) weapon.raw() * weapon.scale().factor * blow.motion() * zones.of(blow.type()) / 100
                 * (blow.usesBlade() ? sharpness.physical() : 1) * critical.multiplier();
         double elemental = weapon.element().map(charge ->
                 charge.value() / ELEMENT_SCALE * blow.element() * (double) zones.of(charge.type()) / 100 * sharpness.elemental()).orElse(0.0);

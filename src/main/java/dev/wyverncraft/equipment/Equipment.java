@@ -1,6 +1,8 @@
 package dev.wyverncraft.equipment;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.damage.Weapons;
@@ -52,6 +54,7 @@ public final class Equipment extends SimpleContainer {
     /** The weapon after the last change that was noticed. */
     private ItemStack known = ItemStack.EMPTY;
     private boolean filled;
+    private float refill = SkillParameter.STAMINA_REFILL.neutral();
     /** The hotbar slot that stays selected while the weapon is out. */
     private int heldSlot;
     /** Just read from a save of 0.8.0 or 0.9.0, see {@link OldArmour#settle}. */
@@ -130,6 +133,7 @@ public final class Equipment extends SimpleContainer {
             // Broken or used up where it was.
             mine.setChanged();
         }
+        mine.followRefill(player);
         if (mine.changed) {
             mine.changed = false;
             for (Place place : Place.values()) {
@@ -138,6 +142,15 @@ public final class Equipment extends SimpleContainer {
                     mine.tell(player, place);
                 }
             }
+        }
+    }
+
+    /** The client counts its stamina by itself: it starts again from the right amount when the pace changes. */
+    private void followRefill(ServerPlayer player) {
+        float now = Armour.worn(player).value(SkillParameter.STAMINA_REFILL);
+        if (now != refill) {
+            refill = now;
+            Combat.changeStamina(player, stamina -> stamina);
         }
     }
 

@@ -13,20 +13,20 @@ class StaminaTest {
     void refillsAfterThePauseAtTwentyFivePerSecond() {
         Stamina stamina = Stamina.FULL.spend(60);
         for (int tick = 0; tick < 20; tick++) {
-            stamina = stamina.tick(false);
+            stamina = stamina.tick(false, 1);
             assertEquals(40, stamina.current());
         }
-        stamina = stamina.tick(false);
+        stamina = stamina.tick(false, 1);
         assertEquals(41.25f, stamina.current());
         for (int tick = 1; tick < 20; tick++) {
-            stamina = stamina.tick(false);
+            stamina = stamina.tick(false, 1);
         }
         assertEquals(65, stamina.current());
     }
 
     @Test
     void anotherExpenseStartsThePauseAgain() {
-        Stamina stamina = Stamina.FULL.spend(10).tick(false).tick(false);
+        Stamina stamina = Stamina.FULL.spend(10).tick(false, 1).tick(false, 1);
         assertEquals(18, stamina.pause());
         assertEquals(new Stamina(80, 100, 100, 20), stamina.spend(10));
         assertEquals(stamina, stamina.spend(0));
@@ -36,7 +36,7 @@ class StaminaTest {
     void isOnlyFullOnceThePauseIsOver() {
         assertTrue(Stamina.FULL.isFull());
         assertFalse(new Stamina(100, 100, 100, 1).isFull());
-        assertTrue(new Stamina(100, 100, 100, 1).tick(false).isFull());
+        assertTrue(new Stamina(100, 100, 100, 1).tick(false, 1).isFull());
         assertTrue(new Stamina(50, 50, 100, 0).isFull());
     }
 
@@ -49,7 +49,7 @@ class StaminaTest {
             assertEquals(new Stamina(cap, cap, 150, 0), stamina);
         }
         // Enough for one roll, and it never refills further.
-        assertEquals(25, stamina.tick(false).current());
+        assertEquals(25, stamina.tick(false, 1).current());
     }
 
     @ParameterizedTest

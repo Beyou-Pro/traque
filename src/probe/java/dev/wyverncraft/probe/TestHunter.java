@@ -2,6 +2,7 @@ package dev.wyverncraft.probe;
 
 import com.mojang.authlib.GameProfile;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Knockdowns;
 import dev.wyverncraft.combat.Swings;
@@ -73,10 +74,11 @@ final class TestHunter {
         packets();
     }
 
-    /** With an edge that changes no physical damage and does not wear out. Its element is as strong as if it were green. */
+    /** Without skill, and with an edge that changes no physical damage and does not wear out. Its element is as strong as if it were green. */
     static ItemStack yellow(DeferredItem<Item> weapon) {
         var stack = weapon.toStack();
         var stats = Weapons.stats(stack);
+        stack.remove(Armour.PIECE);
         stack.set(Weapons.EDGE, new Edge(List.of(0, 0, 10000)));
         stack.set(Weapons.STATS, new WeaponStats(stats.raw(), stats.type(), stats.element()
                 .map(charge -> new WeaponStats.Charge(charge.type(), charge.value() / 0.75f)), stats.affinity()));

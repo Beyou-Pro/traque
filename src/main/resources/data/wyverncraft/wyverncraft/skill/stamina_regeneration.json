@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"stamina_refill": 1.1},
+    {"stamina_refill": 1.3},
+    {"stamina_refill": 1.5}
+  ]
+}

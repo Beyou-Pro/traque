@@ -31,19 +31,28 @@ public final class CombatRules {
 
     private CombatRules() {}
 
-    /** The state after the action, or the same instance when the action is refused. */
+    /** For somebody without skills. */
     public static CombatState tryStart(CombatState state, CombatAction action) {
+        return tryStart(state, action, ROLL_COST);
+    }
+
+    /**
+     * The state after the action, or the same instance when the action is refused.
+     *
+     * @param rollCost what a roll really costs to this player
+     */
+    public static CombatState tryStart(CombatState state, CombatAction action, float rollCost) {
         Stance stance = state.stance();
         Stamina stamina = state.stamina();
         boolean free = stance == DRAWN || canCancel(state);
         return switch (action) {
             case DRAW -> stance == SHEATHED ? new CombatState(DRAWING, 0, stamina, true) : state;
             case SHEATHE -> stance == DRAWN ? new CombatState(SHEATHING, 0, stamina, false) : state;
-            case ROLL -> stamina.current() >= ROLL_COST
+            case ROLL -> stamina.current() >= rollCost
                     && (free || stance == SHEATHED || stance == SHEATHING || stance == GUARDING
                     || Attacks.isCharging(state))
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
-                    ? new CombatState(ROLLING, 0, stamina.spend(ROLL_COST), stance != SHEATHED) : state;
+                    ? new CombatState(ROLLING, 0, stamina.spend(rollCost), stance != SHEATHED) : state;
             case PRIMARY -> {
                 if (state.opening() > 0 && (free || stance == GUARDING)) {
                     yield begin(CHARGING, stamina, Attacks.LAST_COMBO);
@@ -95,9 +104,18 @@ public final class CombatRules {
         return new CombatState(state.stance() == COILING ? RISING : CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks), state.combo(), 0);
     }
 
-    /** The state one tick later. */
+    /** For somebody without skills. */
     public static CombatState tick(CombatState state) {
-        Stamina stamina = state.stamina().tick(state.stance() == GUARDING || Attacks.isCharging(state));
+        return tick(state, 1);
+    }
+
+    /**
+     * The state one tick later.
+     *
+     * @param refill factor of the stamina that comes back
+     */
+    public static CombatState tick(CombatState state, float refill) {
+        Stamina stamina = state.stamina().tick(state.stance() == GUARDING || Attacks.isCharging(state), refill);
         int ticks = state.ticks() + 1;
         if (ticks >= duration(state)) {
             return Attacks.isCharging(state) ? strike(state, ticks, stamina)

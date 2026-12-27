@@ -2,7 +2,8 @@ package dev.wyverncraft.damage;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
-import dev.wyverncraft.armour.rules.SkillEffects;
+import dev.wyverncraft.armour.rules.SkillParameter;
+import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.damage.rules.Blow;
@@ -65,8 +66,10 @@ public final class Strike extends DamageSource implements HarmSource {
     public static Strike of(ServerPlayer player, WeaponStats weapon, Sharpness sharpness, Blow blow, Entity target, Vec3 at) {
         BodyPart part = target instanceof CreaturePart<?> ours ? ours.kind() : BodyPart.BODY;
         HitZones zones = zones(target);
-        WeaponStats strengthened = weapon.times(SkillEffects.attack(Armour.worn(player).level(SkillEffects.ATTACK)));
-        Damage damage = Damage.of(strengthened, sharpness, blow, zones, Critical.roll(weapon.affinity(), player.getRandom().nextFloat()));
+        Worn worn = Armour.worn(player);
+        WeaponStats strengthened = weapon.with(worn.value(SkillParameter.RAW_FACTOR), worn.value(SkillParameter.RAW),
+                worn.value(SkillParameter.AFFINITY));
+        Damage damage = Damage.of(strengthened, sharpness, blow, zones, Critical.roll(strengthened.affinity(), player.getRandom().nextFloat()));
         Element element = damage.elemental() > 0 ? weapon.element().map(WeaponStats.Charge::type).orElse(null) : null;
         return new Strike(player, part, blow, zones, damage, element, at);
     }

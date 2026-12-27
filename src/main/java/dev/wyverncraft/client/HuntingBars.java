@@ -2,7 +2,7 @@ package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.rules.CombatRules;
+import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.vitals.Recovery;
@@ -66,7 +66,7 @@ final class HuntingBars {
         }
         CombatState state = Combat.get(mc.player);
         if (isMortal() || !Combat.isResting(state)) {
-            stamina(graphics, state.stamina());
+            stamina(graphics, state.stamina(), Rolls.cost(mc.player));
         }
         int meal = Recovery.get(mc.player).mealTicks();
         if (meal > 0) {
@@ -107,12 +107,12 @@ final class HuntingBars {
         }
     }
 
-    private static void stamina(GuiGraphics graphics, Stamina stamina) {
+    private static void stamina(GuiGraphics graphics, Stamina stamina, float roll) {
         int width = length(graphics, stamina.nominal()), bottom = STAMINA_TOP + STAMINA_HEIGHT;
         int cap = length(graphics, stamina.cap()), filled = length(graphics, stamina.current());
         graphics.fill(LEFT - 1, STAMINA_TOP - 1, LEFT + width + 1, bottom + 1, FRAME);
         graphics.fill(LEFT, STAMINA_TOP, LEFT + cap, bottom, EMPTY);
-        graphics.fill(LEFT, STAMINA_TOP, LEFT + filled, bottom, stamina.current() >= CombatRules.ROLL_COST ? READY : TOO_LOW);
+        graphics.fill(LEFT, STAMINA_TOP, LEFT + filled, bottom, stamina.current() >= roll ? READY : TOO_LOW);
         if (cap < width) {
             // Out of reach until a ration.
             graphics.fill(LEFT + cap, STAMINA_TOP, LEFT + width, bottom, WORN);

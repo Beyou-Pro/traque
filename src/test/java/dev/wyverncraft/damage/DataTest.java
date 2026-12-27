@@ -35,8 +35,7 @@ class DataTest {
     @Test
     void statsAreWrittenAndReadBack() {
         var written = Weapons.CODEC.encodeStart(JsonOps.INSTANCE, EMBER).getOrThrow();
-        assertEquals(JsonParser.parseString("{\"raw\": 90, \"element\": {\"type\": \"fire\", \"value\": 300}}").toString(),
-                written.toString().replace(".0", ""));
+        assertEquals(JsonParser.parseString("{\"raw\": 90, \"element\": {\"type\": \"fire\", \"value\": 300}}"), written);
         assertEquals(EMBER, Weapons.CODEC.parse(JsonOps.INSTANCE, written).getOrThrow());
         assertEquals(Weapons.ORDINARY, read(Weapons.CODEC, "{'raw': 100}").getOrThrow());
         for (var stats : new WeaponStats[] {EMBER, new WeaponStats(1.5f, PhysicalType.PIERCING, Optional.empty(), -30)}) {
@@ -49,7 +48,7 @@ class DataTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{'raw': -1}", "{'raw': 1e60}", "{'raw': 'NaN'}", "{'raw': 90, 'type': 'magic'}", "{'raw': 90, 'affinity': 1e60}",
-            "{'raw': 90, 'element': {'type': 'fire', 'value': -5}}", "{'raw': 90, 'element': {'type': 'steam', 'value': 5}}"})
+            "{'raw': 90, 'scale': 'greatsword_v0'}", "{'raw': 90, 'element': {'type': 'fire', 'value': -5}}", "{'raw': 90, 'element': {'type': 'steam', 'value': 5}}"})
     void wrongStatsAreRefused(String json) {
         assertTrue(read(Weapons.CODEC, json).isError(), json);
     }

@@ -1,6 +1,7 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
@@ -48,6 +49,8 @@ public final class EdgeGameTests {
 
     static ItemStack worn(DeferredItem<Item> weapon, int lost) {
         var stack = weapon.toStack();
+        // Without what the skills change.
+        stack.remove(Armour.PIECE);
         stack.set(Weapons.EDGE_LOST, lost);
         return stack;
     }
