@@ -18,7 +18,9 @@ import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Blow;
+import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Element;
@@ -639,7 +641,7 @@ public final class EffectGameTests {
                 blows++;
             }
             near(helper, before - beast.getHealth(), 6 * blows, "the beast does not suffer more");
-            helper.assertValueEqual(blows, (int) Math.ceil(Corvalith.TAIL_STRENGTH / (6 * (1 + level * 0.1)) - 1e-4), "blows at level " + level);
+            helper.assertValueEqual(blows, (int) Math.ceil(CorvalithBreaks.strength(BeastPart.TAIL) / (6 * (1 + level * 0.1)) - 1e-4), "blows at level " + level);
             beast.discard();
             hunter.leave();
         }
