@@ -7,8 +7,8 @@
     "PlayerRendererMixin"
   ],
   "mixins": [
-    "AbsorptionEffectMixin", "FoodDataMixin", "HealingEffectsMixin", "InventoryMenuMixin", "InventoryMixin", "LivingEntityAccessor", "PlayerMixin",
-    "ServerGamePacketListenerImplMixin"
+    "AbsorptionEffectMixin", "FoodDataMixin", "HealingEffectsMixin", "InventoryMenuMixin", "InventoryMixin", "ItemStackMixin", "LivingEntityAccessor",
+    "LivingEntityMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

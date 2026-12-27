@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.armour.rules.ArmourGroup;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
+import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.Skill;
@@ -22,12 +23,16 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** How the armour and the skills are written, in files, on items and in packets. An error says which field is wrong. */
 final class ArmourData {
@@ -87,10 +92,21 @@ final class ArmourData {
     static final StreamCodec<ByteBuf, Reinforcement.State> REINFORCED_STREAM = StreamCodec.composite(ByteBufCodecs.VAR_INT,
             Reinforcement.State::level, ByteBufCodecs.VAR_INT, Reinforcement.State::credit, Reinforcement.State::new);
 
+    /** What a level can say: the parameters that always count, and under each condition those that only count then. */
+    private static final Enum<?>[] LEVEL_KEYS = Stream.concat(Arrays.stream(SkillParameter.values()),
+            Arrays.stream(Condition.values()).filter(condition -> condition != Condition.ALWAYS)).toArray(Enum<?>[]::new);
+    private static final Codec<Enum<?>> LEVEL_KEY = Codec.STRING.comapFlatMap(name -> Arrays.stream(LEVEL_KEYS)
+            .filter(key -> Names.of(key).equals(name)).findFirst().<DataResult<Enum<?>>>map(DataResult::success)
+            .orElseGet(() -> Names.unknown(name, LEVEL_KEYS)), Names::of);
+    private static final Codec<Map<SkillParameter, Float>> CHANGES = Codec.dispatchedMap(Names.codec(SkillParameter.values()), ArmourData::change);
+    /** Flat, like the first files: {@code {"raw": 3, "full_health": {"raw": 5}}}. */
+    private static final Codec<Map<Condition, Map<SkillParameter, Float>>> LEVEL = Codec.<Enum<?>, Object>dispatchedMap(LEVEL_KEY,
+            key -> key instanceof SkillParameter parameter ? change(parameter) : named(Names.of(key), CHANGES))
+            .xmap(ArmourData::readLevel, ArmourData::writeLevel).validate(ArmourData::timed);
+
     private static final Codec<Skill> SKILL_NOW = RecordCodecBuilder.create(fields -> fields.group(
             named("family", FAMILY).fieldOf("family").forGetter(Skill::family),
-            named("levels", Codec.unboundedMap(Names.codec(SkillParameter.values()), Codec.FLOAT).validate(ArmourData::inBounds)
-                    .listOf(1, MOST_LEVELS)).fieldOf("levels").forGetter(Skill::levels)).apply(fields, Skill::new));
+            named("levels", LEVEL.listOf(1, MOST_LEVELS)).fieldOf("levels").forGetter(Skill::levels)).apply(fields, Skill::new));
     /** Of 0.8.0 and 0.9.0: only a highest level, that does nothing by itself. All the skills came from the armour then. */
     private static final Codec<Skill> SKILL_THEN = Codec.intRange(1, MOST_LEVELS).fieldOf("max_level")
             .xmap(most -> new Skill(SkillFamily.ARMOUR, Collections.nCopies(most, Map.of())), Skill::maxLevel).codec();
@@ -122,11 +138,41 @@ final class ArmourData {
                 : DataResult.error(() -> "two of them need the same number of pieces");
     }
 
-    private static DataResult<Map<SkillParameter, Float>> inBounds(Map<SkillParameter, Float> level) {
-        for (var entry : level.entrySet()) {
-            SkillParameter parameter = entry.getKey();
-            if (!(entry.getValue() >= parameter.least && entry.getValue() <= parameter.most)) {
-                return DataResult.error(() -> Names.of(parameter) + " must be from " + parameter.least + " to " + parameter.most + ": " + entry.getValue());
+    private static Codec<Float> change(SkillParameter parameter) {
+        return Codec.FLOAT.validate(value -> value >= parameter.least && value <= parameter.most ? DataResult.success(value)
+                : DataResult.error(() -> Names.of(parameter) + " must be from " + parameter.least + " to " + parameter.most + ": " + value));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<Condition, Map<SkillParameter, Float>> readLevel(Map<Enum<?>, Object> written) {
+        Map<Condition, Map<SkillParameter, Float>> level = new EnumMap<>(Condition.class);
+        written.forEach((key, value) -> {
+            if (key instanceof SkillParameter parameter) {
+                level.computeIfAbsent(Condition.ALWAYS, any -> new EnumMap<>(SkillParameter.class)).put(parameter, (Float) value);
+            } else {
+                level.put((Condition) key, (Map<SkillParameter, Float>) value);
+            }
+        });
+        return level;
+    }
+
+    private static Map<Enum<?>, Object> writeLevel(Map<Condition, Map<SkillParameter, Float>> level) {
+        Map<Enum<?>, Object> written = new LinkedHashMap<>();
+        level.forEach((condition, changes) -> {
+            if (condition == Condition.ALWAYS) {
+                written.putAll(changes);
+            } else {
+                written.put(condition, changes);
+            }
+        });
+        return written;
+    }
+
+    private static DataResult<Map<Condition, Map<SkillParameter, Float>>> timed(Map<Condition, Map<SkillParameter, Float>> level) {
+        for (var part : level.entrySet()) {
+            if (part.getKey().isTimed() != part.getValue().getOrDefault(SkillParameter.SECONDS, 0f) > 0) {
+                return DataResult.error(() -> part.getKey().isTimed() ? Names.of(part.getKey()) + " needs its seconds"
+                        : "seconds only go with what ends by itself, not with " + Names.of(part.getKey()));
             }
         }
         return DataResult.success(level);

@@ -8,6 +8,7 @@ import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.SkillFamily;
+import dev.wyverncraft.armour.rules.SkillTimers;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.combat.Combat;
@@ -138,6 +139,10 @@ public final class Wyverncraft {
     /** All that is worn, added up. Not saved: see {@link Armour#worn}. */
     public static final Supplier<AttachmentType<Armour.Known>> WORN =
             ATTACHMENTS.register("worn", () -> AttachmentType.builder(() -> Armour.Known.NOTHING).build());
+
+    /** What the player earned for the skills that wait for it. Lost at death, and not saved. */
+    public static final Supplier<AttachmentType<SkillTimers>> SKILL_TIMERS =
+            ATTACHMENTS.register("skill_timers", () -> AttachmentType.builder(() -> SkillTimers.NONE).build());
 
     public Wyverncraft(IEventBus modBus) {
         Weapons.register(modBus);

@@ -50,7 +50,7 @@ public final class SupplyItem extends Item {
 
     public static SupplyItem potion(Properties properties, int health) {
         return new SupplyItem(properties.craftRemainder(Items.GLASS_BOTTLE), UseAnim.DRINK, Player::isHurt,
-                player -> Recovery.heal(player, health), Component.translatable("tooltip.wyverncraft.potion", health));
+                player -> player.heal(health), Component.translatable("tooltip.wyverncraft.potion", health));
     }
 
     public static SupplyItem meal(Properties properties, int minutes) {

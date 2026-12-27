@@ -141,8 +141,7 @@ public final class ClientSwings {
             ClientCombat.adopt(player, real);
         } else if (mine.stance() == real.stance()) {
             // Already swinging here: keep our own clock, take what the server decided.
-            Combat.store(player, new CombatState(mine.stance(), mine.ticks(), real.stamina(), real.armed(),
-                    real.charge(), real.combo(), real.opening()));
+            Combat.store(player, real.at(mine.ticks()));
             if (mine.combo() != real.combo()) {
                 PlayerAnimations.playFor(player, real);
             }

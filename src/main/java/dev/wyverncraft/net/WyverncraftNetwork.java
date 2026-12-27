@@ -1,5 +1,6 @@
 package dev.wyverncraft.net;
 
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.client.CameraKick;
 import dev.wyverncraft.client.ClientCombat;
 import dev.wyverncraft.client.ClientRolls;
@@ -14,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "10";
+    private static final String PROTOCOL = "11";
 
     private WyverncraftNetwork() {}
 
@@ -34,9 +35,11 @@ public final class WyverncraftNetwork {
         registrar.playToClient(VitalsChanged.TYPE, VitalsChanged.CODEC,
                 (message, context) -> Recovery.follow(context.player(), message));
 
-        // Equipment
+        // Equipment and skills
         registrar.playToClient(EquipmentChanged.TYPE, EquipmentChanged.CODEC,
                 (message, context) -> ClientCombat.onEquipmentChanged(message));
+        registrar.playToClient(SkillTimersChanged.TYPE, SkillTimersChanged.CODEC,
+                (message, context) -> Skills.follow(context.player(), message));
 
         // Roll
         registrar.playToServer(RollRequest.TYPE, RollRequest.CODEC, (message, context) ->

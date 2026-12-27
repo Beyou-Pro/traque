@@ -30,13 +30,17 @@ public record RedHealth(float amount, int pause) {
         return amount > missing ? new RedHealth(missing, pause) : this;
     }
 
-    /** Health to give back during this tick. */
-    public float healed() {
-        return pause > 0 ? 0 : Math.min(POINT, amount);
+    /**
+     * Health to give back during this tick.
+     *
+     * @param speed factor of what comes back each second
+     */
+    public float healed(float speed) {
+        return pause > 0 ? 0 : Math.min(POINT * speed, amount);
     }
 
     /** One tick later, {@link #healed} being given. */
-    public RedHealth tick() {
-        return pause > 0 ? new RedHealth(amount, pause - 1) : new RedHealth(amount - healed(), NEXT_TICKS - 1);
+    public RedHealth tick(float speed) {
+        return pause > 0 ? new RedHealth(amount, pause - 1) : new RedHealth(amount - healed(speed), NEXT_TICKS - 1);
     }
 }

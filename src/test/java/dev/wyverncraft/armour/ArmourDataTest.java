@@ -6,6 +6,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
+import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.Skill;
@@ -23,9 +24,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What players and data packs may write. */
@@ -91,12 +94,29 @@ class ArmourDataTest {
         assertEquals(new Skill(SkillFamily.ARMOUR, Collections.nCopies(7, Map.of())), skill);
         assertEquals(skill, again(ArmourData.SKILL, skill));
         skill = read(ArmourData.SKILL, "{'family': 'weapon', 'levels': [{'affinity': 5}, {'affinity': 10, 'raw': 1}]}").getOrThrow();
-        assertEquals(Map.of(SkillParameter.AFFINITY, 10f, SkillParameter.RAW, 1f), skill.level(2));
+        assertEquals(Map.of(Condition.ALWAYS, Map.of(SkillParameter.AFFINITY, 10f, SkillParameter.RAW, 1f)), skill.level(2));
+        assertEquals(skill, again(ArmourData.SKILL, skill));
+        skill = read(ArmourData.SKILL,
+                "{'family': 'armour', 'levels': [{'raw': 1, 'full_health': {'raw': 2}, 'chain': {'seconds': 5, 'power': 1.5}}]}").getOrThrow();
+        assertEquals(Map.of(Condition.ALWAYS, Map.of(SkillParameter.RAW, 1f), Condition.FULL_HEALTH, Map.of(SkillParameter.RAW, 2f),
+                Condition.CHAIN, Map.of(SkillParameter.SECONDS, 5f, SkillParameter.POWER, 1.5f)), skill.level(1));
         assertEquals(skill, again(ArmourData.SKILL, skill));
         for (var wrong : List.of("{}", "{'family': 'weapon', 'levels': []}", "{'levels': [{}]}", "{'family': 'weapon', 'levels': [{'luck': 1}]}",
-                "{'family': 'weapon', 'levels': [{'affinity': 101}]}", "{'family': 'armour', 'levels': [{'fixed_cost': -1}]}")) {
+                "{'family': 'weapon', 'levels': [{'affinity': 101}]}", "{'family': 'armour', 'levels': [{'fixed_cost': -1}]}",
+                "{'family': 'weapon', 'levels': [{'always': {'raw': 1}}]}",
+                "{'family': 'weapon', 'levels': [{'full_health': 3}]}", "{'family': 'weapon', 'levels': [{'full_health': {'chain': {}}}]}",
+                "{'family': 'weapon', 'levels': [{'chain': {'raw': 1}}]}", "{'family': 'weapon', 'levels': [{'full_health': {'raw': 1, 'seconds': 2}}]}",
+                "{'family': 'weapon', 'levels': [{'seconds': 2}]}")) {
             assertTrue(read(ArmourData.SKILL, wrong).isError(), wrong);
         }
+        // Both are keys of a level.
+        for (var condition : Condition.values()) {
+            for (var parameter : SkillParameter.values()) {
+                assertNotEquals(condition.name(), parameter.name());
+            }
+        }
+        var error = read(ArmourData.SKILL, "{'family': 'weapon', 'levels': [{'raw': 1}, {'red_health': {'affinity': 101}}]}").error().orElseThrow().message();
+        assertTrue(error.contains("red_health") && error.contains("affinity must be from -100"), error);
     }
 
     @Test
@@ -119,8 +139,9 @@ class ArmourDataTest {
     @Test
     void ourFilesAreRight() throws Exception {
         var attack = file(ArmourData.SKILL, "skill/attack");
-        assertEquals(new Skill(SkillFamily.WEAPON, List.of(Map.of(SkillParameter.RAW, 3f), Map.of(SkillParameter.RAW, 5f), Map.of(SkillParameter.RAW, 7f),
-                Map.of(SkillParameter.RAW_FACTOR, 1.02f, SkillParameter.RAW, 8f), Map.of(SkillParameter.RAW_FACTOR, 1.04f, SkillParameter.RAW, 9f))), attack);
+        assertEquals(new Skill(SkillFamily.WEAPON, Stream.of(Map.of(SkillParameter.RAW, 3f), Map.of(SkillParameter.RAW, 5f), Map.of(SkillParameter.RAW, 7f),
+                Map.of(SkillParameter.RAW_FACTOR, 1.02f, SkillParameter.RAW, 8f), Map.of(SkillParameter.RAW_FACTOR, 1.04f, SkillParameter.RAW, 9f))
+                .map(level -> Map.of(Condition.ALWAYS, level)).toList()), attack);
         assertLevels("keen_eye", SkillFamily.WEAPON, SkillParameter.AFFINITY, 4, 8, 12, 16, 20);
         assertLevels("lasting_edge", SkillFamily.WEAPON, SkillParameter.EDGE_KEPT, 10, 25, 50);
         assertLevels("constitution", SkillFamily.ARMOUR, SkillParameter.FIXED_COST, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f);
@@ -133,7 +154,7 @@ class ArmourDataTest {
         assertEquals(family, skill.family(), name);
         assertEquals(values.length, skill.maxLevel(), name);
         for (int i = 0; i < values.length; i++) {
-            assertEquals(Map.of(parameter, values[i]), skill.level(i + 1), name);
+            assertEquals(Map.of(Condition.ALWAYS, Map.of(parameter, values[i])), skill.level(i + 1), name);
         }
     }
 

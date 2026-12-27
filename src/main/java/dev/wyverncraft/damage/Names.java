@@ -32,7 +32,7 @@ public final class Names {
                 .map(DataResult::success).orElseGet(() -> unknown(name, values)), Names::of);
     }
 
-    static <T> DataResult<T> unknown(String name, Enum<?>[] known) {
+    public static <T> DataResult<T> unknown(String name, Enum<?>[] known) {
         return DataResult.error(() -> "Unknown name \"" + name + "\", expected one of " + Arrays.stream(known).map(Names::of).toList());
     }
 

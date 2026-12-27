@@ -43,8 +43,8 @@ final class SharpnessTooltip {
         var lines = event.getTooltipElements();
         for (int i = 0; i < lines.size(); i++) {
             if (lines.get(i).left().filter(SharpnessTooltip::isOurLine).isPresent()) {
-                Edge edge = Weapons.edge(event.getItemStack());
-                lines.add(i + 1, Either.right(new Bar(edge, edge.left(Weapons.edgeLost(event.getItemStack())))));
+                ShownEdge shown = ShownEdge.of(event.getItemStack());
+                lines.add(i + 1, Either.right(new Bar(shown.edge(), shown.edge().left(shown.lost()))));
                 return;
             }
         }

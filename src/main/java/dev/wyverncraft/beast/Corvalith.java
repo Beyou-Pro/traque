@@ -1,8 +1,11 @@
 package dev.wyverncraft.beast;
 
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.CorvalithMove;
+import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.vitals.Recovery;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -389,11 +392,16 @@ public final class Corvalith extends Monster implements CreaturePart.Owner {
     public void onDamageTaken(DamageContainer hit) {
         super.onDamageTaken(hit);
         if (struck == BodyPart.TAIL && !isTailBroken() && hit.getNewDamage() > 0) {
-            tailDamage += hit.getNewDamage();
+            tailDamage += hit.getNewDamage() * breaking(hit.getSource());
             if (tailDamage >= TAIL_STRENGTH && !isDeadOrDying()) {
                 breakTail();
             }
         }
+    }
+
+    /** Only for the tail: a hunter with the skill for it does not hurt the beast more. */
+    private static float breaking(DamageSource source) {
+        return source instanceof Strike && source.getEntity() instanceof Player hunter ? Skills.value(hunter, SkillParameter.BREAKING) : 1;
     }
 
     private void breakTail() {

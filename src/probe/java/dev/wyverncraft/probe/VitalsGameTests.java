@@ -244,7 +244,7 @@ public final class VitalsGameTests {
         health(helper, player, 90, 100, "half and no more");
 
         hurt(hunter, blow, 4);
-        Recovery.heal(player, 25);
+        player.heal(25);
         hunter.ticks(1);
         helper.assertValueEqual(Recovery.get(player).red().amount(), 5f, "red health never goes past the maximum");
         player.setHealth(50);

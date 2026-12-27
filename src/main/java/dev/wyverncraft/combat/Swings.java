@@ -2,6 +2,8 @@ package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.combat.rules.Attacks;
@@ -73,7 +75,7 @@ public final class Swings {
         CombatState state = Combat.get(player);
         boolean able = isAttack(action) && Combat.canFight(player)
                 && (action == CombatAction.RELEASE || action == CombatAction.LOWER || !player.isPassenger() && !player.isSleeping());
-        return able ? CombatRules.tryStart(state, action) : state;
+        return able ? CombatRules.tryStart(state, action, Skills.handling(player)) : state;
     }
 
     /** Begins a new swing in that direction. */
@@ -90,7 +92,7 @@ public final class Swings {
         }
         double step = Attacks.advance(state);
         // One more push of zero at the end, or the player would slide on, and fly off a ledge.
-        if (step > 0 || state.ticks() > 0 && Attacks.advance(oneTickBefore(state)) > 0) {
+        if (step > 0 || state.ticks() > 0 && Attacks.advance(state.at(state.ticks() - 1)) > 0) {
             float yaw = player.getData(Wyverncraft.SWING).yaw() * Mth.DEG_TO_RAD;
             double x = -Math.sin(yaw) * step, z = Math.cos(yaw) * step;
             boolean stopped = step > 0 && isBodyAhead(player, x, z);
@@ -110,10 +112,6 @@ public final class Swings {
                 : entity instanceof LivingEntity && entity.isPickable();
     }
 
-    private static CombatState oneTickBefore(CombatState state) {
-        return new CombatState(state.stance(), state.ticks() - 1, state.stamina(), state.armed(), state.charge(), state.combo(), 0);
-    }
-
     /** Server side. Every request gets exactly one answer, the client counts on it. */
     public static void answer(ServerPlayer player, AttackRequest request) {
         CombatState state = Combat.get(player);
@@ -130,9 +128,9 @@ public final class Swings {
     /** Server side, once per tick of an active player. */
     static void tick(ServerPlayer player, CombatState before, CombatState now) {
         if (Attacks.isCharging(now)) {
-            int level = Attacks.chargeLevel(now.ticks());
-            if (level != Attacks.chargeLevel(before.ticks())) {
-                SwingEffects.charge(player, level, level < Attacks.chargeLevel(before.ticks()));
+            int level = Attacks.chargeLevel(now), last = Attacks.chargeLevel(before);
+            if (level != last) {
+                SwingEffects.charge(player, level, level < last);
             }
         } else if (Attacks.isHitting(now)) {
             if (!Attacks.isHitting(before)) {
@@ -157,7 +155,7 @@ public final class Swings {
         Blow blow = Attacks.blow(state, stats.type());
         // The whole swing cuts with the edge it began with.
         int worn = swing.weapon() == weapon ? swing.worn() : 0;
-        Sharpness sharpness = Weapons.edge(weapon).level(Weapons.edgeLost(weapon) - worn);
+        Sharpness sharpness = Weapons.edge(player).level(Weapons.edgeLost(player) - worn);
         boolean impact = false;
         int cost = 0;
         Vec3 chest = player.position().add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
@@ -182,8 +180,13 @@ public final class Swings {
         }
         // Whoever dies from thorns no longer holds the weapon.
         if (cost > worn && Equipment.weapon(player) == weapon) {
-            boolean spared = swing.weapon() == weapon ? swing.spared() : Armour.worn(player).keepsEdge(player.getRandom().nextFloat());
+            boolean first = swing.weapon() != weapon;
+            boolean spared = first ? Armour.worn(player).happens(SkillParameter.EDGE_KEPT, Skills.now(player), player.getRandom().nextFloat())
+                    : swing.spared();
             player.setData(Wyverncraft.SWING, swing.withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
+            if (first) {
+                Skills.landed(player);
+            }
         }
         if (impact) {
             PacketDistributor.sendToPlayer(player, new Impact(state.charge()));
@@ -192,8 +195,8 @@ public final class Swings {
 
     /** Takes points from the edge, and tells how many it still had to give. */
     private static int wear(ServerPlayer player, ItemStack weapon, int points) {
-        Edge edge = Weapons.edge(weapon);
-        int before = Weapons.edgeLost(weapon), after = Math.min(before + points, edge.max());
+        Edge edge = Weapons.edge(player);
+        int before = Weapons.edgeLost(player), after = Math.min(before + points, edge.max());
         if (after != before) {
             weapon.set(Weapons.EDGE_LOST, after);
             Equipment.of(player).setChanged();

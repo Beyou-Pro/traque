@@ -83,11 +83,11 @@ public final class EdgeGameTests {
         near(helper, loss(hunter, golem, CombatAction.PRIMARY, CombatAction.SECONDARY), 5, "the shoulder does not care");
         hunter.leave();
         hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD, 0);
-        helper.assertValueEqual(Weapons.sharpness(hunter.weapon()), Sharpness.BLUE, "ember");
+        helper.assertValueEqual(sharpness(hunter), Sharpness.BLUE, "ember");
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7.6 + 2.6, "ember, blue");
         hunter.leave();
         hunter = drawn(helper, Wyverncraft.KEEN_GREATSWORD, 0);
-        helper.assertValueEqual(Weapons.sharpness(hunter.weapon()), Sharpness.WHITE, "keen");
+        helper.assertValueEqual(sharpness(hunter), Sharpness.WHITE, "keen");
         hunter.weapon().set(Weapons.STATS, new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 0));
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 8.3, "keen, white");
         hunter.succeed();
@@ -215,7 +215,11 @@ public final class EdgeGameTests {
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.command(replace + "[wyverncraft:edge=[10,0,20],wyverncraft:edge_lost=999]");
         helper.assertValueEqual(lost(hunter), 30, "too much loss");
-        helper.assertValueEqual(Weapons.sharpness(hunter.weapon()), Sharpness.RED, "sharpness");
+        helper.assertValueEqual(sharpness(hunter), Sharpness.RED, "sharpness");
         hunter.succeed();
+    }
+
+    private static Sharpness sharpness(TestHunter hunter) {
+        return Weapons.edge(hunter.player).level(Weapons.edgeLost(hunter.player));
     }
 }

@@ -1,6 +1,8 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
@@ -61,8 +63,9 @@ public final class Knockdowns {
         if (player.containerMenu != player.inventoryMenu) {
             player.closeContainer();
         }
-        Combat.enter(player, CombatRules.knockDown(state));
+        Combat.enter(player, CombatRules.knockDown(state, Skills.handling(player)));
         Combat.broadcast(player);
+        Skills.begin(player, Condition.COUNTER);
         SwingEffects.thrown(player);
         // The game sends this speed to the client. Without it, the push of the blow itself would come on top.
         Vec3 way = way(player).scale(CombatRules.thrown(0));

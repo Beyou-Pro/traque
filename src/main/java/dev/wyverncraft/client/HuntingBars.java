@@ -1,8 +1,8 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.vitals.Recovery;
@@ -66,7 +66,7 @@ final class HuntingBars {
         }
         CombatState state = Combat.get(mc.player);
         if (isMortal() || !Combat.isResting(state)) {
-            stamina(graphics, state.stamina(), Rolls.cost(mc.player));
+            stamina(graphics, state.stamina(), Skills.handling(mc.player).rollCost());
         }
         int meal = Recovery.get(mc.player).mealTicks();
         if (meal > 0) {

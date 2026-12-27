@@ -2,6 +2,7 @@ package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
 import dev.wyverncraft.armour.rules.Carrier;
@@ -48,8 +49,9 @@ public final class EquipmentTooltip {
         if (player != null) {
             Worn worn = Armour.worn(player);
             if (Armour.piece(stack, player.getEquipmentSlotForItem(stack)) != null && worn.defence() > 0) {
-                lines.add(Component.translatable("tooltip.wyverncraft.worn", worn.defence(),
-                        Math.round(100 * (1 - Protection.defence(worn.defence())))).withStyle(ChatFormatting.DARK_GREEN));
+                float defence = worn.defence(Skills.now(player));
+                lines.add(Component.translatable("tooltip.wyverncraft.worn", Math.round(defence),
+                        Math.round(100 * (1 - Protection.defence(defence)))).withStyle(ChatFormatting.DARK_GREEN));
             }
             Place place = Place.of(stack);
             if (place != null && Equipment.of(player).get(place) != stack) {
@@ -90,7 +92,7 @@ public final class EquipmentTooltip {
             lines.add(Component.translatable("tooltip.wyverncraft.affinity", (stats.affinity() > 0 ? "+" : "") + HitSeries.format(stats.affinity()))
                     .withStyle(stats.affinity() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
-        var sharpness = Weapons.sharpness(stack);
+        var sharpness = ShownEdge.of(stack).level();
         lines.add(Component.translatable(SharpnessTooltip.LINE, Names.text(sharpness), String.format(Locale.ROOT, "%.2f", sharpness.physical()))
                 .withColor(SharpnessColors.of(sharpness)));
     }

@@ -45,11 +45,11 @@ class DamageTest {
     /** Attack 5 on the first weapon: the factor first, then the points. The element and the kind of weapon stay the same. */
     @Test
     void skillsAddToTheWeapon() {
-        var weapon = new WeaponStats(100, SEVERING, Optional.empty(), -20).with(1.04f, 9, 5);
+        var weapon = new WeaponStats(100, SEVERING, Optional.empty(), -20).with(1.04f, 9, 1, 5);
         assertEquals(113, weapon.raw(), 1e-4);
         assertEquals(-15, weapon.affinity());
         assertEquals(113, plain(weapon, new Blow(SEVERING, 1, 0), zones(100, 0), Critical.NONE).total());
-        assertEquals(EMBER, EMBER.with(1, 0, 0));
+        assertEquals(EMBER, EMBER.with(1, 0, 1, 0).withElement(1, 0));
     }
 
     /** 33 x 0.33 x 0.33 = 3.5937: rounding on the way would end elsewhere. */

@@ -25,7 +25,7 @@ public record HarmProfile(float scale, Map<Element, Float> elements, float fixed
     public enum Blocking {
         /** Any raised guard. */
         ORDINARY,
-        /** Only a guard with the skill for it. No such skill exists yet: it goes through as a whole. */
+        /** Only a guard with the skill for it. It goes through any other as a whole. */
         GUARD_UP,
         NONE
     }

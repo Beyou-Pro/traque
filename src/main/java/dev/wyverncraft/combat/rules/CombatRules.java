@@ -8,12 +8,15 @@ public final class CombatRules {
     public static final int SHEATHE_TICKS = 16;
     public static final int ROLL_TICKS = 12;
     public static final int ROLL_SAFE_FROM = 2;
-    public static final int ROLL_SAFE_TO = 6;
+    public static final int ROLL_SAFE_TICKS = 5;
     public static final float ROLL_COST = 25;
     public static final float DRAWN_SPEED = 0.6f;
 
     /** A move this young still becomes the upswing when the second mouse button follows the first. */
     public static final int BOTH_TICKS = 3;
+
+    /** Time after having drawn the weapon during which an attack still counts as part of it. */
+    public static final int FRESH_TICKS = 10;
 
     /** The guard cannot be lowered sooner, so tapping the key is not a way to always guard perfectly. */
     public static final int GUARD_MIN_TICKS = 10;
@@ -33,20 +36,25 @@ public final class CombatRules {
 
     /** For somebody without skills. */
     public static CombatState tryStart(CombatState state, CombatAction action) {
-        return tryStart(state, action, ROLL_COST);
+        return tryStart(state, action, Handling.NORMAL);
     }
 
     /**
      * The state after the action, or the same instance when the action is refused.
      *
-     * @param rollCost what a roll really costs to this player
+     * @param handling of this player, for the whole move that begins
      */
-    public static CombatState tryStart(CombatState state, CombatAction action, float rollCost) {
+    public static CombatState tryStart(CombatState state, CombatAction action, Handling handling) {
+        CombatState next = start(state, action, handling.rollCost());
+        return next == state ? state : next.withHandling(handling);
+    }
+
+    private static CombatState start(CombatState state, CombatAction action, float rollCost) {
         Stance stance = state.stance();
         Stamina stamina = state.stamina();
         boolean free = stance == DRAWN || canCancel(state);
         return switch (action) {
-            case DRAW -> stance == SHEATHED ? new CombatState(DRAWING, 0, stamina, true) : state;
+            case DRAW -> stance == SHEATHED ? new CombatState(DRAWING, 0, stamina, true).withFresh(true) : state;
             case SHEATHE -> stance == DRAWN ? new CombatState(SHEATHING, 0, stamina, false) : state;
             case ROLL -> stamina.current() >= rollCost
                     && (free || stance == SHEATHED || stance == SHEATHING || stance == GUARDING
@@ -60,20 +68,20 @@ public final class CombatRules {
                 if (stance == GUARDING) {
                     yield begin(KICKING, stamina, 0);
                 }
-                yield free ? begin(CHARGING, stamina, nextCombo(state)) : state;
+                yield free ? begin(CHARGING, stamina, nextCombo(state)).withFresh(isFresh(state)) : state;
             }
             case RELEASE -> Attacks.isCharging(state) ? strike(state, state.ticks(), stamina) : state;
             case SECONDARY -> {
                 if (stance == CHARGING || stance == SWEEPING && free) {
                     yield begin(TACKLING, stamina, Math.min(state.combo() + 1, Attacks.LAST_COMBO));
                 }
-                yield free ? begin(stance == TACKLING ? LEAPING : SWEEPING, stamina, 0) : state;
+                yield free ? begin(stance == TACKLING ? LEAPING : SWEEPING, stamina, 0).withFresh(isFresh(state)) : state;
             }
             case BOTH -> free || state.ticks() <= BOTH_TICKS
                     && (stance == CHARGING || stance == SWEEPING || stance == TACKLING || stance == LEAPING
                     // The left button was tapped, not held.
                     || stance == CLEAVING && state.charge() == 0)
-                    ? begin(COILING, stamina, 0) : state;
+                    ? begin(COILING, stamina, 0).withFresh(isFresh(state)) : state;
             case GUARD -> free ? new CombatState(GUARDING, 0, stamina, true, 0, 0, state.opening()) : state;
             case LOWER -> stance == GUARDING && state.ticks() >= GUARD_MIN_TICKS
                     ? new CombatState(DRAWN, 0, stamina, true, 0, 0, state.opening()) : state;
@@ -82,6 +90,11 @@ public final class CombatRules {
 
     private static CombatState begin(Stance stance, Stamina stamina, int combo) {
         return new CombatState(stance, 0, stamina, true, 0, combo, 0);
+    }
+
+    /** Whether the attack that starts from here is the first one since the weapon was drawn. */
+    private static boolean isFresh(CombatState state) {
+        return state.fresh() && !canCancel(state) && (state.stance() != DRAWN || state.ticks() <= FRESH_TICKS);
     }
 
     /** Step of a cleave charged from here. */
@@ -101,7 +114,8 @@ public final class CombatRules {
 
     /** The blow that ends a charge. */
     private static CombatState strike(CombatState state, int chargedTicks, Stamina stamina) {
-        return new CombatState(state.stance() == COILING ? RISING : CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks), state.combo(), 0);
+        return new CombatState(state.stance() == COILING ? RISING : CLEAVING, 0, stamina, true, Attacks.chargeLevel(chargedTicks, state.handling()),
+                state.combo(), 0).withFresh(state.fresh());
     }
 
     /** For somebody without skills. */
@@ -119,18 +133,17 @@ public final class CombatRules {
         int ticks = state.ticks() + 1;
         if (ticks >= duration(state)) {
             return Attacks.isCharging(state) ? strike(state, ticks, stamina)
-                    : new CombatState(state.armed() ? DRAWN : SHEATHED, 0, stamina, state.armed());
+                    : new CombatState(state.armed() ? DRAWN : SHEATHED, 0, stamina, state.armed()).withFresh(state.stance() == DRAWING);
         }
-        return new CombatState(state.stance(), ticks, stamina, state.armed(), state.charge(), state.combo(),
-                Math.max(0, state.opening() - 1));
+        return state.at(ticks).withStamina(stamina).withOpening(Math.max(0, state.opening() - 1));
     }
 
     private static int duration(CombatState state) {
         return switch (state.stance()) {
             case DRAWING -> DRAW_TICKS;
-            case SHEATHING -> SHEATHE_TICKS;
+            case SHEATHING -> state.handling().sheatheTicks();
             case ROLLING -> ROLL_TICKS;
-            case DOWNED -> DOWNED_TICKS;
+            case DOWNED -> state.handling().downedTicks();
             case CHARGING, COILING -> Attacks.FORCED_RELEASE_TICKS;
             case SHEATHED, DRAWN, GUARDING -> Integer.MAX_VALUE;
             case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> Attacks.move(state).ticks();
@@ -159,9 +172,14 @@ public final class CombatRules {
                 : new Block(state.withStamina(left), true, false);
     }
 
-    /** A heavy blow throws the hunter to the ground. The weapon stays where it was. */
+    /** For somebody without skills. */
     public static CombatState knockDown(CombatState state) {
-        return new CombatState(DOWNED, 0, state.stamina(), state.armed());
+        return knockDown(state, Handling.NORMAL);
+    }
+
+    /** A heavy blow throws the hunter to the ground. The weapon stays where it was. */
+    public static CombatState knockDown(CombatState state, Handling handling) {
+        return new CombatState(DOWNED, 0, state.stamina(), state.armed()).withHandling(handling);
     }
 
     /** Blocks a thrown hunter flies during this tick. The slide on the ground makes the rest of the three blocks. */
@@ -176,7 +194,7 @@ public final class CombatRules {
 
     public static boolean isInvulnerable(CombatState state) {
         return state.stance() == DOWNED
-                || state.stance() == ROLLING && state.ticks() >= ROLL_SAFE_FROM && state.ticks() <= ROLL_SAFE_TO;
+                || state.stance() == ROLLING && state.ticks() >= ROLL_SAFE_FROM && state.ticks() < ROLL_SAFE_FROM + state.handling().rollSafe();
     }
 
     /** Whether the player can neither walk nor jump. */

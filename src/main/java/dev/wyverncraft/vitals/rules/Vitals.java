@@ -29,15 +29,20 @@ public record Vitals(RedHealth red, int mealTicks, int huntedTicks, int engagedT
         return new Vitals(red, mealTicks, huntedTicks, ENGAGED_TICKS);
     }
 
-    /** The clocks one tick later. Out of the hunt, the one of the hunt waits. */
-    public Vitals tick() {
-        boolean hunting = engagedTicks > 0;
-        return new Vitals(red.tick(), Math.max(0, mealTicks - 1), hunting ? (huntedTicks + 1) % WEAR_TICKS : huntedTicks,
+    /**
+     * The clocks one tick later. Out of the hunt, the one of the hunt waits.
+     *
+     * @param speed of the red health, see {@link RedHealth#healed}
+     * @param wear  pace at which hunting wears the stamina, 1 without any skill. At 0 it does not count.
+     */
+    public Vitals tick(float speed, float wear) {
+        boolean hunting = engagedTicks > 0 && wear > 0;
+        return new Vitals(red.tick(speed), Math.max(0, mealTicks - 1), isWearing(wear) ? 0 : hunting ? huntedTicks + 1 : huntedTicks,
                 Math.max(0, engagedTicks - 1));
     }
 
     /** Whether this tick of the hunt is the one that wears the stamina. To read before {@link #tick}. */
-    public boolean isWearing() {
-        return engagedTicks > 0 && huntedTicks == WEAR_TICKS - 1;
+    public boolean isWearing(float wear) {
+        return engagedTicks > 0 && wear > 0 && huntedTicks + 1 >= Math.round(WEAR_TICKS / wear);
     }
 }

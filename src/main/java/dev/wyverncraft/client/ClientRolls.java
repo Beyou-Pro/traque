@@ -63,9 +63,7 @@ public final class ClientRolls {
         if (player instanceof LocalPlayer) {
             // Already rolling here: keep our own clock, take what the server decided.
             if (ClientActions.answered()) {
-                CombatState mine = Combat.get(player);
-                Combat.store(player, new CombatState(
-                        mine.stance(), mine.ticks(), message.state().stamina(), message.state().armed()));
+                Combat.store(player, message.state().at(Combat.get(player).ticks()));
             }
         } else if (player != null) {
             begin(player, new Vec3(message.x(), 0, message.z()), message.state());

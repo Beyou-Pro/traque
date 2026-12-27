@@ -148,7 +148,10 @@ public final class Armour {
         return place == Place.WEAPON ? Carrier.WEAPON : place == Place.TALISMAN ? Carrier.TALISMAN : Carrier.ARMOUR;
     }
 
-    private static void addSource(List<Worn.Source> sources, Carrier carrier, ItemStack stack, @Nullable ArmourPiece piece) {
+    /** An item that a player wears, and what it counts for. */
+    public record Equipped(ItemStack stack, Worn.Source source) {}
+
+    private static void add(List<Equipped> equipped, Carrier carrier, ItemStack stack, @Nullable ArmourPiece piece) {
         if (piece != null) {
             List<Jewel> jewels = new ArrayList<>();
             if (stack.has(JEWELS.get())) {
@@ -160,21 +163,27 @@ public final class Armour {
                     }
                 }
             }
-            sources.add(new Worn.Source(carrier, piece, jewels));
+            equipped.add(new Equipped(stack, new Worn.Source(carrier, piece, jewels)));
         }
+    }
+
+    /** From head to foot, then the weapon, the belt and the talisman. */
+    public static List<Equipped> equipped(Player player) {
+        List<Equipped> equipped = new ArrayList<>();
+        for (EquipmentSlot slot : SLOTS) {
+            ItemStack stack = player.getItemBySlot(slot);
+            add(equipped, Carrier.ARMOUR, stack, piece(stack, slot));
+        }
+        for (Place place : Place.values()) {
+            ItemStack stack = Equipment.of(player).get(place);
+            add(equipped, carrier(stack), stack, piece(stack));
+        }
+        return equipped;
     }
 
     /** All that this player wears, both on the server and on the clients that see the player. */
     public static Worn worn(Player player) {
-        List<Worn.Source> sources = new ArrayList<>();
-        for (EquipmentSlot slot : SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
-            addSource(sources, Carrier.ARMOUR, stack, piece(stack, slot));
-        }
-        for (Place place : Place.values()) {
-            ItemStack stack = Equipment.of(player).get(place);
-            addSource(sources, carrier(stack), stack, piece(stack));
-        }
+        List<Worn.Source> sources = equipped(player).stream().map(Equipped::source).toList();
         Known known = player.getData(Wyverncraft.WORN);
         if (!known.sources().equals(sources)) {
             known = new Known(sources, Worn.of(sources, catalogue(player.registryAccess())));

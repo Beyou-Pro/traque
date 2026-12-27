@@ -51,10 +51,11 @@ final class RollFacing {
             }
             yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
         } else if (state.stance() == Stance.DOWNED) {
-            float back = (state.ticks() + event.getPartialTick() - TURN_BACK_FROM) / (CombatRules.DOWNED_TICKS - TURN_BACK_FROM);
+            float ticks = state.handling().fall(state.ticks() + event.getPartialTick());
+            float back = (ticks - TURN_BACK_FROM) / (CombatRules.DOWNED_TICKS - TURN_BACK_FROM);
             float locked = player.getData(Wyverncraft.SWING).yaw();
             float look = Mth.rotLerp(event.getPartialTick(), player.yHeadRotO, player.yHeadRot);
-            keepOutOfWall(event, locked, state.ticks() + event.getPartialTick());
+            keepOutOfWall(event, locked, ticks);
             yaw = Mth.rotLerp((float) Mth.smoothstep(Mth.clamp(back, 0, 1)), locked, look);
         } else if (Attacks.isCharging(state) || state.stance() == Stance.GUARDING) {
             save(player);

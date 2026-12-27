@@ -1,6 +1,6 @@
 package dev.wyverncraft.damage.rules;
 
-/** Only the physical damage changes, or elemental weapons would profit twice. */
+/** Only the physical damage changes, or elemental weapons would profit twice. Skills can change both. */
 public enum Critical {
     NONE(1), CRITICAL(1.25f), FEEBLE(0.75f);
 
@@ -10,8 +10,14 @@ public enum Critical {
         this.multiplier = multiplier;
     }
 
-    public float multiplier() {
-        return multiplier;
+    /** @param bonus what skills add, only to a critical hit */
+    public float physical(float bonus) {
+        return this == CRITICAL ? multiplier + bonus : multiplier;
+    }
+
+    /** @param bonus what skills add, only to a critical hit */
+    public float elemental(float bonus) {
+        return this == CRITICAL ? 1 + bonus : 1;
     }
 
     /** @param roll random number from 0 included to 1 excluded */
