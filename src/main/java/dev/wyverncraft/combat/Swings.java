@@ -108,7 +108,7 @@ public final class Swings {
     }
 
     private static boolean isBody(Entity entity) {
-        return entity instanceof CreaturePart<?> part ? part.kind() == BodyPart.BODY
+        return entity instanceof CreaturePart<?> part ? part.kind() == BodyPart.BODY && part.isPickable()
                 : entity instanceof LivingEntity && entity.isPickable();
     }
 

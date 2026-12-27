@@ -46,5 +46,6 @@ public final class WyverncraftClient {
         event.registerAboveAll(Wyverncraft.id("hunting_bars"), HuntingBars::render);
         event.registerAboveAll(Wyverncraft.id("sharpness"), SharpnessBar::render);
         event.registerAboveAll(Wyverncraft.id("skills"), SkillMarks::render);
+        event.registerAboveAll(Wyverncraft.id("carving"), ClientCarving::render);
     }
 }

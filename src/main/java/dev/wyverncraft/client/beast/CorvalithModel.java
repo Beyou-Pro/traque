@@ -1,51 +1,55 @@
 package dev.wyverncraft.client.beast;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.Corvalith;
-import dev.wyverncraft.beast.rules.CorvalithMove;
+import dev.wyverncraft.beast.CorvalithPoses;
+import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.client.Geometry;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
-import static dev.wyverncraft.client.beast.CorvalithPoses.*;
+import static dev.wyverncraft.beast.CorvalithPoses.*;
 
-/** The boxes come from tools/make_corvalith.py. This class only moves them. */
-final class CorvalithModel extends HierarchicalModel<Corvalith> {
+/** The boxes come from tools/make_corvalith.py, the poses from {@link CorvalithPoses}. This class only moves the boxes, and adds the breath and the walk. */
+final class CorvalithModel extends HierarchicalModel<Corvalith> implements CorvalithPoses.Bones {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(Wyverncraft.id("corvalith"), "main");
-    /** Degrees each joint of a leg folds for each pixel the body goes down, so that the feet stay on the ground. */
-    private static final float FOLD = 5.7f;
     private static final float STRIDE = 34;
 
-    private final ModelPart root, body, neck, head, jaw, crystals, stump;
-    private final ModelPart[] tail = new ModelPart[3];
-    private final Leg right, left;
+    private final ModelPart root;
+    /** By name, with the root. */
+    private final Map<String, ModelPart> bones = new HashMap<>();
     private final float[] pose = new float[SIZE];
-
-    private record Leg(ModelPart arm, ModelPart thigh, ModelPart shin, ModelPart foot) {}
+    private float opacity = 1;
 
     CorvalithModel(ModelPart root) {
         this.root = root;
-        body = root.getChild("body");
-        neck = body.getChild("neck");
-        head = neck.getChild("head");
-        jaw = head.getChild("jaw");
-        tail[0] = body.getChild("tail_0");
-        tail[1] = tail[0].getChild("tail_1");
-        tail[2] = tail[1].getChild("tail_2");
-        crystals = tail[2].getChild("tail_crystals");
-        stump = tail[2].getChild("tail_stump");
-        right = leg("right");
-        left = leg("left");
+        ModelPart body = root.getChild("body"), neck = body.getChild("neck"), head = neck.getChild("head");
+        ModelPart tail0 = body.getChild("tail_0"), tail1 = tail0.getChild("tail_1"), tail2 = tail1.getChild("tail_2");
+        bones.putAll(Map.of(ROOT, root, "body", body, "neck", neck, "head", head, "tail_0", tail0, "tail_1", tail1, "tail_2", tail2));
+        name(head, "jaw", "crest", "crest_broken");
+        name(tail1, "tail_stump");
+        name(tail2, "tail_cut");
+        for (String side : new String[] {"right", "left"}) {
+            name(body, side + "_arm");
+            name(root, side + "_leg");
+            name(bones.get(side + "_leg"), side + "_shin", side + "_thigh", side + "_bare");
+            name(bones.get(side + "_shin"), side + "_foot", side + "_scar");
+        }
     }
 
-    private Leg leg(String side) {
-        ModelPart thigh = root.getChild(side + "_leg"), shin = thigh.getChild(side + "_shin");
-        return new Leg(body.getChild(side + "_arm"), thigh, shin, shin.getChild(side + "_foot"));
+    private void name(ModelPart parent, String... names) {
+        for (String name : names) {
+            bones.put(name, parent.getChild(name));
+        }
     }
 
     static LayerDefinition createBodyLayer() {
@@ -54,37 +58,41 @@ final class CorvalithModel extends HierarchicalModel<Corvalith> {
 
     @Override
     public void setupAnim(Corvalith beast, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+        float partial = age - beast.tickCount;
+        show(beast.isBroken(BeastPart.HEAD), beast.isBroken(BeastPart.RIGHT_LEG), beast.isBroken(BeastPart.LEFT_LEG), beast.isTailBroken());
+        opacity = beast.opacity(partial);
+        beast.pose(partial, headYaw, headPitch, pose);
+        if (beast.isAlive()) {
+            breathe(age);
+            if (beast.move() == null) {
+                walk(limbSwing, Math.min(1, limbSwingAmount));
+                walk(beast.steps(partial) * 0.75f, beast.stepping(partial) * 0.45f);
+            }
+        }
+        take(pose, beast.turned(partial));
+    }
+
+    /** What is broken and what is not. */
+    void show(boolean crest, boolean right, boolean left, boolean tail) {
+        bones.get("crest").visible = !crest;
+        bones.get("crest_broken").visible = crest;
+        wound("right", right);
+        wound("left", left);
+        bones.get("tail_2").visible = !tail;
+        bones.get("tail_stump").visible = tail;
+        bones.get("tail_cut").visible = false;
+    }
+
+    private void wound(String side, boolean broken) {
+        bones.get(side + "_thigh").visible = !broken;
+        bones.get(side + "_bare").visible = broken;
+        bones.get(side + "_scar").visible = broken;
+    }
+
+    /** Takes this pose instead of the one it had. */
+    void take(float[] pose, float turned) {
         root.getAllParts().forEach(ModelPart::resetPose);
-        crystals.visible = !beast.isTailBroken();
-        stump.visible = beast.isTailBroken();
-
-        CorvalithMove move = beast.move();
-        float ticks = beast.moveTicks(age - beast.tickCount), still = 1;
-        if (move == null) {
-            Arrays.fill(pose, 0);
-        } else {
-            CorvalithPoses.at(move, ticks, pose);
-            still = Mth.clamp(Math.max(1 - ticks / 5, 1 - (move.move().ticks() - ticks) / 5), 0, 1);
-            root.yRot = (float) -move.turn(ticks) * Mth.DEG_TO_RAD;
-        }
-        breathe(age);
-        walk(limbSwing, Math.min(1, limbSwingAmount) * still);
-
-        body.y += pose[DOWN];
-        turn(body, pose[BODY]);
-        turn(neck, pose[NECK] + headPitch * 0.3f * still);
-        turn(head, pose[HEAD] + headPitch * 0.7f * still);
-        neck.yRot += headYaw * 0.4f * still * Mth.DEG_TO_RAD;
-        head.yRot += headYaw * 0.5f * still * Mth.DEG_TO_RAD;
-        turn(jaw, pose[JAW]);
-        // Without its crystals the tail hangs.
-        float up = pose[TAIL] - (beast.isTailBroken() ? 7 : 0);
-        for (ModelPart length : tail) {
-            turn(length, up);
-            length.yRot += pose[WAG] * Mth.DEG_TO_RAD;
-        }
-        bend(right, pose[RIGHT], pose[RIGHT + 1]);
-        bend(left, pose[LEFT], pose[LEFT + 1]);
+        CorvalithPoses.apply(pose, turned, this);
     }
 
     private void breathe(float age) {
@@ -98,30 +106,48 @@ final class CorvalithModel extends HierarchicalModel<Corvalith> {
 
     private void walk(float swing, float amount) {
         // Long legs: fewer strides than a small creature at the same speed.
-        float step = swing * 0.42f, stride = Mth.cos(step) * amount;
+        float step = swing * 0.36f, stride = Mth.cos(step) * amount;
         pose[RIGHT] += STRIDE * stride;
         pose[LEFT] -= STRIDE * stride;
         // The leg that comes forward folds.
         pose[RIGHT + 1] += 40 * Math.max(0, Mth.sin(step)) * amount;
         pose[LEFT + 1] += 40 * Math.max(0, -Mth.sin(step)) * amount;
         pose[DOWN] += (1 + Mth.cos(step * 2)) * 0.8f * amount;
-        pose[BODY] += 7 * amount;
-        pose[NECK] += (-9 + 5 * Mth.cos(step * 2 + 0.8f)) * amount;
+        pose[BODY] += 4 * amount;
+        pose[NECK] += (-5 + 5 * Mth.cos(step * 2 + 0.8f)) * amount;
         pose[TAIL] += 2 * amount;
         pose[WAG] += 7 * Mth.sin(step) * amount;
     }
 
-    private void bend(Leg leg, float thigh, float shin) {
-        float fold = pose[DOWN] * FOLD;
-        leg.thigh.y += pose[DOWN];
-        turn(leg.thigh, thigh - fold);
-        turn(leg.shin, shin + 2 * fold);
-        turn(leg.foot, -(thigh + shin) * 0.8f - fold);
-        turn(leg.arm, pose[ARMS]);
+    @Override
+    public void move(String bone, float x, float y) {
+        ModelPart part = bones.get(bone);
+        part.x += x;
+        part.y += y;
     }
 
-    private static void turn(ModelPart part, float degrees) {
-        part.xRot += degrees * Mth.DEG_TO_RAD;
+    @Override
+    public void turn(String bone, float x, float y, float z) {
+        ModelPart part = bones.get(bone);
+        part.xRot += x * Mth.DEG_TO_RAD;
+        part.yRot += y * Mth.DEG_TO_RAD;
+        part.zRot += z * Mth.DEG_TO_RAD;
+    }
+
+    /** The end of the tail alone, as a hunter finds it on the ground: its middle where the model is drawn. */
+    void drawSeveredTail(PoseStack stack, VertexConsumer buffer, int light, int overlay, int color) {
+        ModelPart tail = bones.get("tail_2");
+        tail.resetPose();
+        tail.visible = true;
+        bones.get("tail_cut").visible = true;
+        tail.setPos(0, 0, -11);
+        tail.setRotation(0, 0, 0);
+        tail.render(stack, buffer, light, overlay, color);
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack stack, VertexConsumer buffer, int light, int overlay, int color) {
+        super.renderToBuffer(stack, buffer, light, overlay, FastColor.ARGB32.color((int) (FastColor.ARGB32.alpha(color) * opacity), color));
     }
 
     @Override
