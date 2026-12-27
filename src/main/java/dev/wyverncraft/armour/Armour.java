@@ -23,23 +23,26 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Supplier;
 
 /** What an item is worth as armour, and the skills and sets that data packs define. */
@@ -47,7 +50,7 @@ public final class Armour {
     /** Far above any use, and low enough for every sum. */
     private static final int MOST_DEFENCE = 1000, MOST_LEVELS = 100;
 
-    private static final Set<Place> ARMOUR = EnumSet.complementOf(EnumSet.of(Place.WEAPON));
+    private static final List<EquipmentSlot> SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 
     /** A skill, in {@code data/<namespace>/wyverncraft/skill/<name>.json}. Its name is the text {@code skill.<namespace>.<name>}. */
     public record Skill(int maxLevel) {}
@@ -83,10 +86,16 @@ public final class Armour {
     public static final Supplier<DataComponentType<ArmourPiece>> PIECE = COMPONENTS.registerComponentType("armour",
             type -> type.persistent(CODEC).networkSynchronized(STREAM_CODEC));
 
+    private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Wyverncraft.ID);
+    /** Shared by all our pieces: the game asks for one, but only its sound is used. */
+    static final DeferredHolder<ArmorMaterial, ArmorMaterial> MATERIAL = MATERIALS.register("hunting", () -> new ArmorMaterial(Map.of(), 0,
+            SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(Wyverncraft.id("hunting"))), 0, 0));
+
     private Armour() {}
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
+        MATERIALS.register(modBus);
         // Clients get them too, for the tooltips.
         modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> {
             event.dataPackRegistry(SKILLS, SKILL_CODEC, SKILL_CODEC);
@@ -118,35 +127,16 @@ public final class Armour {
         return defence > 0 ? new ArmourPiece(defence, Map.of(), Map.of(), Optional.empty()) : null;
     }
 
-    /** The slot of the game that covers the same part of the body, null for the belt and the talisman. Our gloves go with the boots. */
-    @Nullable
-    private static EquipmentSlot twin(Place place) {
-        return switch (place) {
-            case HELMET -> EquipmentSlot.HEAD;
-            case CHEST -> EquipmentSlot.CHEST;
-            case GLOVES -> EquipmentSlot.FEET;
-            case LEGGINGS -> EquipmentSlot.LEGS;
-            case WEAPON, BELT, TALISMAN -> null;
-        };
-    }
-
-    /** One piece for each part of the body: ours, or else the one of the game. */
-    @Nullable
-    private static ArmourPiece piece(Player player, Place place) {
-        ItemStack ours = Equipment.of(player).get(place);
-        EquipmentSlot twin = twin(place);
-        return !ours.isEmpty() || twin == null ? piece(ours) : piece(player.getItemBySlot(twin), twin);
-    }
-
     /** All that this player wears, both on the server and on the clients that see the player. */
     public static Worn worn(Player player) {
         List<ArmourPiece> pieces = new ArrayList<>();
-        for (Place place : ARMOUR) {
-            ArmourPiece piece = piece(player, place);
-            if (piece != null) {
-                pieces.add(piece);
-            }
+        for (EquipmentSlot slot : SLOTS) {
+            pieces.add(piece(player.getItemBySlot(slot), slot));
         }
+        for (Place place : List.of(Place.BELT, Place.TALISMAN)) {
+            pieces.add(piece(Equipment.of(player).get(place)));
+        }
+        pieces.removeIf(Objects::isNull);
         var registries = player.registryAccess();
         return Worn.of(pieces, skill -> maxLevel(registries, skill), set -> set(registries, set).orElse(null));
     }

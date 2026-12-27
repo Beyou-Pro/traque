@@ -1,6 +1,6 @@
 """Builds the armour: the boxes that every set shares, the texture of each set and the icons of its pieces. Needs Pillow.
 
-The boxes are written to geometry/armour.json, which ArmourLayer reads: this script is the only place that knows them.
+The boxes are written to geometry/armour.json, which ArmourModel reads: this script is the only place that knows them.
 Units are pixels of the player model, x to the left of the player, y down, z backwards, from the joint of each limb.
 A new set only needs a line in SETS, with its own colours. Boxes that it must not have can be left transparent.
 
@@ -53,6 +53,7 @@ def build():
         box(f"chest_{name}", (x + out, -3, -3), (5, 3, 6), "shoulder", .35)
         box(f"chest_{name}", (x + out, 0, -3), (5, 2, 6), "lame", .05, hide=("top",))
 
+        # Nobody makes gloves any more, but those of the first versions are still worn.
         box(f"gloves_{name}", (x, 5, -2), (4, 5, 4), "glove", .85, hide=("top",))
         box(f"gloves_{name}", (x, 4, -2), (4, 1, 4), "cuff", 1.12)
         box(f"gloves_{name}", (x if out else x + 3, 5, -2), (1, 3, 4), "plate", 1.0)
@@ -64,10 +65,11 @@ def build():
     box("belt_body", (-6, 10, -1), (2, 3, 3), "pouch", .2)
 
     for name in ("right_leg", "left_leg"):
-        box(f"leggings_{name}", (-2, 0, -2), (4, 8, 4), "trousers", .55, hide=("bottom",))
-        box(f"leggings_{name}", (-2, 7, -2), (4, 5, 4), "boot", .95)
-        box(f"leggings_{name}", (-2, 6, -2), (4, 1, 4), "cuff", 1.05)
+        box(f"leggings_{name}", (-2, 0, -2), (4, 10, 4), "trousers", .55, hide=("bottom",))
         box(f"leggings_{name}", (-1, 3, -4), (2, 3, 1), "plate", .55)
+        box(f"boots_{name}", (-2, 7, -2), (4, 5, 4), "boot", .95)
+        box(f"boots_{name}", (-2, 6, -2), (4, 1, 4), "cuff", 1.05)
+        box(f"boots_{name}", (-1, 10, -4), (2, 2, 1), "plate", .7)
 
 
 def pack():
@@ -116,6 +118,8 @@ def paint(tones, material, x, y, w, h, face, rng):
             return strap
         return leather if face in ("left", "right") else cloth
     if material in ("sleeve", "trousers"):
+        if material == "trousers" and side and y == h - 1:
+            return strap
         return cloth if material == "sleeve" else shade(tones["leather"], .3 + noise + (.1 if y % 3 == 0 else 0))
     if material in ("plate", "brow", "shoulder", "lame", "ridge", "buckle"):
         metal = tones["gold" if material in ("ridge", "buckle") else "metal"]
@@ -238,13 +242,31 @@ sksksgssssgskkks
 ...slMms.mMls...
 ...slmms.mmls...
 ...slnns.nnls...
+...sklks.klks...
+...sklks.klks...
+...sklks.klks...
+...sklks.klks...
 ...skkks.kkks...
 ...sssss.ssss...
-..sllLs..sLlls..
-..slLls..slLls..
-.skllls..slllks.
-.skkkks..skkkks.
-.ssssss..ssssss.
+................
+................
+""",
+    "boots": """
+................
+................
+.sssss....sssss.
+.sLLLs....sLLLs.
+.sssss....sssss.
+.sllks....sklls.
+.sllks....sklls.
+.sLlks....sklLs.
+.ggggs....sgggg.
+.sllks....skllss
+sslllss..sslllls
+sMmllls..slllmMs
+smmllls..slllmms
+snnkkks..skkknns
+sssssss..sssssss
 ................
 """,
 }

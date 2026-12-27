@@ -39,10 +39,9 @@ final class ArmourTooltip {
         if (piece == null) {
             return;
         }
-        Place place = Place.of(stack);
-        boolean equipped = place != null && Equipment.of(player).get(place) == stack;
         List<Component> lines = lines(piece, Armour.worn(player), player.registryAccess());
-        if (place != null && !equipped) {
+        Place place = Place.of(stack);
+        if (place != null && Equipment.of(player).get(place) != stack) {
             lines.add(Component.translatable("tooltip.wyverncraft.equip").withStyle(ChatFormatting.DARK_GRAY));
         }
         event.getToolTip().addAll(Math.min(1, event.getToolTip().size()), lines);

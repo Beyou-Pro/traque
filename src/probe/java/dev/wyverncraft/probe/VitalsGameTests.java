@@ -8,8 +8,6 @@ import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.dummy.SparringDummy;
-import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.harm.HarmSource;
 import dev.wyverncraft.harm.rules.HarmProfile;
@@ -35,6 +33,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -404,7 +403,7 @@ public final class VitalsGameTests {
             var player = hunter.player;
             var strongest = Wyverncraft.WAYFARER_CHESTPLATE.toStack();
             strongest.set(Armour.PIECE, new ArmourPiece(1000, Map.of(Element.VOID, 100), Map.of(), Optional.empty()));
-            Equipment.of(player).set(Place.CHEST, strongest);
+            player.setItemSlot(EquipmentSlot.CHEST, strongest);
             if (how.equals("void")) {
                 hurt(hunter, player.damageSources().fellOutOfWorld(), 4);
                 health(helper, player, 80, 100, "the void");

@@ -8,8 +8,6 @@ import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
-import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.vitals.Recovery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -118,7 +116,7 @@ public final class CorvalithGameTests {
             var hunt = new Hunt(helper, distance);
             var player = hunt.hunter.player;
             if (i == 1) {
-                Wyverncraft.ARMOUR.forEach(piece -> Equipment.of(player).set(Place.of(piece.toStack()), piece.toStack()));
+                ArmourGameTests.wear(player, ArmourGameTests.all());
             }
             hunt.beast.setTarget(player);
             hunt.beast.begin(move);

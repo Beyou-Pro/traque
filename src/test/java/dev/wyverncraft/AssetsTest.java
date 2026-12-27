@@ -23,7 +23,7 @@ class AssetsTest {
     @ValueSource(strings = {
             "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
-            "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings"
+            "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");

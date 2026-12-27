@@ -7,5 +7,5 @@
     "S": {"item": "minecraft:string"}
   },
   "pattern": ["S S", "L L", "I I"],
-  "result": {"id": "wyverncraft:wayfarer_gloves", "count": 1}
+  "result": {"id": "wyverncraft:wayfarer_boots", "count": 1}
 }

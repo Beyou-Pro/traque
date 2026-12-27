@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The panel of the armour belongs to the inventory: a click beside a slot must not throw the carried item on the ground. */
+/** The panel of the armour that waits belongs to the inventory: a click beside a slot must not throw the carried item on the ground. */
 @Mixin(InventoryScreen.class)
 abstract class InventoryScreenMixin {
     @Inject(method = "hasClickedOutside", at = @At("RETURN"), cancellable = true)

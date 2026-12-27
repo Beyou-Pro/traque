@@ -7,6 +7,8 @@ import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.net.EquipmentChanged;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,10 +33,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Arrays;
 
-/** What a player wears besides the armour of the game, one item in each {@link Place}. The server owns it, clients keep a copy for every player they see. */
+/**
+ * What a player wears besides the armour of the game: one item in each {@link Place}, then the {@link OldArmour} that waits for
+ * some room. The server owns it, clients keep a copy for every player they see.
+ */
 @EventBusSubscriber(modid = Wyverncraft.ID)
 public final class Equipment extends SimpleContainer {
     private static final int WEAPON = Place.WEAPON.ordinal();
+    /** The first slot of what waits. */
+    static final int WAITING = Place.values().length;
+    private static final String WAITING_KEY = "waiting";
 
     private final Player owner;
     /** Whether the other players may have to be told. */
@@ -46,9 +54,13 @@ public final class Equipment extends SimpleContainer {
     private boolean filled;
     /** The hotbar slot that stays selected while the weapon is out. */
     private int heldSlot;
+    /** Just read from a save of 0.8.0 or 0.9.0, see {@link OldArmour#settle}. */
+    boolean fromOldSave;
+    /** Pieces of old armour that found their slot taken, until the player is told. */
+    int displaced;
 
     public Equipment(IAttachmentHolder owner) {
-        super(Place.values().length);
+        super(WAITING + OldArmour.MOST);
         this.owner = (Player) owner;
         Arrays.fill(told, ItemStack.EMPTY);
     }
@@ -74,6 +86,21 @@ public final class Equipment extends SimpleContainer {
         setItem(place.ordinal(), stack);
     }
 
+    /** Whether some old armour still waits for room in the inventory. */
+    public boolean isWaiting() {
+        for (int i = WAITING; i < getContainerSize(); i++) {
+            if (!getItem(i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the curse of binding keeps this item where it is worn. */
+    static boolean isBound(Player player, ItemStack worn) {
+        return !player.isCreative() && EnchantmentHelper.has(worn, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
+    }
+
     /** Whether the weapon is out: it is what the main hand holds then, and the hotbar item is put aside. */
     public static boolean isHotbarLocked(Player player) {
         return CombatRules.isWeaponOut(Combat.get(player)) && Weapons.isGreatsword(weapon(player));
@@ -96,6 +123,9 @@ public final class Equipment extends SimpleContainer {
     /** Server side, once per tick. */
     public static void tick(ServerPlayer player) {
         Equipment mine = of(player);
+        if (mine.isWaiting() && player.isAlive()) {
+            OldArmour.makeRoom(player);
+        }
         if (mine.filled && mine.known.isEmpty()) {
             // Broken or used up where it was.
             mine.setChanged();
@@ -159,7 +189,8 @@ public final class Equipment extends SimpleContainer {
         Player player = event.getEntity();
         ItemStack held = event.getItemStack();
         Place place = Place.of(held);
-        if (event.getHand() != InteractionHand.MAIN_HAND || place == null || !CombatRules.canUseItems(Combat.get(player))) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || place == null || !CombatRules.canUseItems(Combat.get(player))
+                || isBound(player, of(player).get(place))) {
             return;
         }
         if (player instanceof ServerPlayer hunter) {
@@ -205,8 +236,9 @@ public final class Equipment extends SimpleContainer {
     static void onClone(PlayerEvent.Clone event) {
         if (event.isWasDeath() && event.getEntity() instanceof ServerPlayer player && (event.getOriginal().isSpectator()
                 || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY))) {
-            for (Place place : Place.values()) {
-                of(player).set(place, of(event.getOriginal()).get(place));
+            Equipment before = of(event.getOriginal()), after = of(player);
+            for (int i = 0; i < before.getContainerSize(); i++) {
+                after.setItem(i, before.getItem(i));
             }
         }
     }
@@ -221,6 +253,11 @@ public final class Equipment extends SimpleContainer {
             for (Place place : Place.values()) {
                 equipment.set(place, ItemStack.parseOptional(registries, tag.getCompound(place.key)));
             }
+            var waiting = tag.getList(WAITING_KEY, Tag.TAG_COMPOUND);
+            for (int i = 0; i < OldArmour.MOST; i++) {
+                equipment.setItem(WAITING + i, ItemStack.parseOptional(registries, waiting.getCompound(i)));
+            }
+            OldArmour.read(equipment, tag, registries);
             return equipment;
         }
 
@@ -231,6 +268,13 @@ public final class Equipment extends SimpleContainer {
                 if (!equipment.get(place).isEmpty()) {
                     tag.put(place.key, equipment.get(place).save(registries));
                 }
+            }
+            if (equipment.isWaiting()) {
+                var waiting = new ListTag();
+                for (int i = WAITING; i < equipment.getContainerSize(); i++) {
+                    waiting.add(equipment.getItem(i).saveOptional(registries));
+                }
+                tag.put(WAITING_KEY, waiting);
             }
             return tag.isEmpty() ? null : tag;
         }

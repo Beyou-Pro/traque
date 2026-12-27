@@ -3,6 +3,7 @@ package dev.wyverncraft;
 import com.mojang.logging.LogUtils;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
+import dev.wyverncraft.armour.BeltItem;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.combat.Combat;
@@ -26,6 +27,7 @@ import dev.wyverncraft.vitals.Recovery;
 import dev.wyverncraft.vitals.SupplyItem;
 import dev.wyverncraft.vitals.rules.Vitals;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
@@ -79,13 +81,17 @@ public final class Wyverncraft {
 
     /** First armour: a coat of leather and cloth under a few plates. Warm, but it burns, and the iron draws the lightning. */
     private static final Map<Element, Integer> WAYFARER = Map.of(Element.FIRE, -2, Element.WATER, 2, Element.THUNDER, -1, Element.ICE, 3);
-    public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", "wayfarer", 7, WAYFARER);
-    public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", "wayfarer", 10, WAYFARER);
-    public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", "wayfarer", 6, WAYFARER);
-    public static final DeferredItem<Item> WAYFARER_BELT = armour("wayfarer_belt", "wayfarer", 6, WAYFARER);
-    public static final DeferredItem<Item> WAYFARER_LEGGINGS = armour("wayfarer_leggings", "wayfarer", 8, WAYFARER);
+    private static final ResourceLocation WAYFARER_LOOK = id("textures/entity/armour/wayfarer.png");
+    public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", ArmorItem.Type.HELMET, "helmet", 7);
+    public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", ArmorItem.Type.CHESTPLATE, "chest", 10);
+    public static final DeferredItem<Item> WAYFARER_BELT = ITEMS.registerItem("wayfarer_belt",
+            properties -> new BeltItem(WAYFARER_LOOK, properties.stacksTo(1).component(Armour.PIECE, wayfarer(6))));
+    public static final DeferredItem<Item> WAYFARER_LEGGINGS = armour("wayfarer_leggings", ArmorItem.Type.LEGGINGS, "leggings", 8);
+    public static final DeferredItem<Item> WAYFARER_BOOTS = armour("wayfarer_boots", ArmorItem.Type.BOOTS, "boots", 6);
+    /** Of 0.8.0 and 0.9.0, when the hands had a slot. Nobody makes them any more, but the old ones take the place of the boots. */
+    public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", ArmorItem.Type.BOOTS, "gloves", 6);
     public static final List<DeferredItem<Item>> ARMOUR =
-            List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_GLOVES, WAYFARER_BELT, WAYFARER_LEGGINGS);
+            List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES);
 
     /** What the player wears besides armour. Copied after a death only when the game keeps the inventory. */
     public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
@@ -132,18 +138,21 @@ public final class Wyverncraft {
                 .component(Weapons.STATS, stats).component(Weapons.EDGE, edge)));
     }
 
-    /** Without skills for now. @param set also the name of its texture */
-    private static DeferredItem<Item> armour(String name, String set, int defence, Map<Element, Integer> resistances) {
-        var piece = new ArmourPiece(defence, resistances, Map.of(), Optional.of(id(set).toString()));
-        return ITEMS.registerItem(name, properties -> new ArmourItem(properties.stacksTo(1).component(Armour.PIECE, piece),
-                id("textures/entity/armour/" + set + ".png")));
+    private static ArmourPiece wayfarer(int defence) {
+        return new ArmourPiece(defence, WAYFARER, Map.of(), Optional.of(id("wayfarer").toString()));
+    }
+
+    /** @param shape see {@link ArmourItem#shape} */
+    private static DeferredItem<Item> armour(String name, ArmorItem.Type type, String shape, int defence) {
+        return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK,
+                properties.stacksTo(1).component(Armour.PIECE, wayfarer(defence))));
     }
 
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             GREATSWORDS.forEach(event::accept);
             event.accept(WHETSTONE);
-            ARMOUR.forEach(event::accept);
+            ARMOUR.stream().filter(piece -> piece != WAYFARER_GLOVES).forEach(event::accept);
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             SUPPLIES.forEach(event::accept);
         }
