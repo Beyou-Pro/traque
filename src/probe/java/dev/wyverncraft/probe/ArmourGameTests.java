@@ -316,7 +316,7 @@ public final class ArmourGameTests {
         var worn = all();
         for (var stack : worn) {
             stack.set(Armour.REINFORCED, new Reinforcement.State(1, 3));
-            stack.set(Armour.JEWELS, ItemContainerContents.fromItems(List.of(Wyverncraft.STAMINA_JEWEL.toStack())));
+            stack.set(Armour.JEWELS, ItemContainerContents.fromItems(List.of(TestHunter.jewel("stamina"))));
         }
         wear(hunter.player, worn);
         var saved = hunter.player.saveWithoutId(new CompoundTag());

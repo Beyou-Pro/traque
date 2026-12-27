@@ -1,0 +1,8 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"guard": 10, "guard_cost": 0.85},
+    {"guard": 20, "guard_cost": 0.7},
+    {"guard": 30, "guard_cost": 0.5}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"breaking": 1.1},
+    {"breaking": 1.2},
+    {"breaking": 1.3}
+  ]
+}

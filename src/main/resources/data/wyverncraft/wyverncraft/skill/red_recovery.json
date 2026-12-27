@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"red_healing": 2},
+    {"red_healing": 3},
+    {"red_healing": 4}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:recovery_jewel"
+  }
+}

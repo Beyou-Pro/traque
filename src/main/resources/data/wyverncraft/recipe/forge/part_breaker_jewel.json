@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:part_breaker_jewel"
+  }
+}

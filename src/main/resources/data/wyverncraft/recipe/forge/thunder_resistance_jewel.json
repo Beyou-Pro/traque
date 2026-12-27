@@ -1,0 +1,17 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:thunder_resistance_jewel"
+  }
+}

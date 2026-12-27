@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"sheathe_speed": 1.1},
+    {"sheathe_speed": 1.2},
+    {"sheathe_speed": 1.4}
+  ]
+}

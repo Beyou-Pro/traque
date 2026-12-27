@@ -53,7 +53,7 @@ final class ForgeCatalogue {
             case WEAPONS -> Wyverncraft.HUNTERS_GREATSWORD.toStack();
             case ARMOUR -> Wyverncraft.WAYFARER_CHESTPLATE.toStack();
             case TALISMANS -> Wyverncraft.HUNTERS_TALISMAN.toStack();
-            case JEWELS -> Wyverncraft.KEEN_EYE_JEWEL.toStack();
+            case JEWELS -> Wyverncraft.JEWELS.getFirst().toStack();
             case UPGRADES -> new ItemStack(Items.ANVIL);
         };
     }

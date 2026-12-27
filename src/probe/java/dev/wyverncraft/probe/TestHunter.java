@@ -19,6 +19,7 @@ import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.net.AttackRequest;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -83,6 +84,15 @@ final class TestHunter {
         stack.set(Weapons.STATS, new WeaponStats(stats.raw(), stats.type(), stats.element()
                 .map(charge -> new WeaponStats.Charge(charge.type(), charge.value() / 0.75f)), stats.affinity()));
         return stack;
+    }
+
+    /** One of our own jewels: "keen_eye" or "keen_eye_jewel_ii". */
+    static ItemStack jewel(String name) {
+        return jewel(name, 1);
+    }
+
+    static ItemStack jewel(String name, int count) {
+        return new ItemStack(BuiltInRegistries.ITEM.get(Wyverncraft.id(name.contains("_jewel") ? name : name + "_jewel")), count);
     }
 
     /** In the slot. The hands stay empty. */

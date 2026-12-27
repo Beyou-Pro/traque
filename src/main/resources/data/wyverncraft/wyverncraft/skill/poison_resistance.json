@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"poison_time": 0.7},
+    {"poison_time": 0.4},
+    {"poison_time": 0}
+  ]
+}

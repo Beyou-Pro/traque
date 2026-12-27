@@ -1,0 +1,10 @@
+{
+  "family": "armour",
+  "levels": [
+    {"chain": {"seconds": 5, "raw": 5, "element": 50}, "long_chain": {"seconds": 5, "raw": 10, "element": 80}},
+    {"chain": {"seconds": 5, "raw": 5, "element": 50}, "long_chain": {"seconds": 5, "raw": 12, "element": 100}},
+    {"chain": {"seconds": 5, "raw": 5, "element": 50}, "long_chain": {"seconds": 5, "raw": 14, "element": 120}},
+    {"chain": {"seconds": 5, "raw": 5, "element": 50}, "long_chain": {"seconds": 5, "raw": 16, "element": 160}},
+    {"chain": {"seconds": 5, "raw": 5, "element": 50}, "long_chain": {"seconds": 5, "raw": 18, "element": 200}}
+  ]
+}

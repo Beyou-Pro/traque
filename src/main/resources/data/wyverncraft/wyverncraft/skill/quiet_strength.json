@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"rested": {"affinity": 10}},
+    {"rested": {"affinity": 20}},
+    {"rested": {"affinity": 30}}
+  ]
+}

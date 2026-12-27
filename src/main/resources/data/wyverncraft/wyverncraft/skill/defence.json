@@ -1,0 +1,12 @@
+{
+  "family": "armour",
+  "levels": [
+    {"defence": 2},
+    {"defence": 4},
+    {"defence_factor": 1.05, "defence": 4},
+    {"defence_factor": 1.05, "defence": 8, "resistance": 3},
+    {"defence_factor": 1.08, "defence": 8, "resistance": 3},
+    {"defence_factor": 1.08, "defence": 14, "resistance": 5},
+    {"defence_factor": 1.1, "defence": 14, "resistance": 5}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"counter": {"seconds": 30, "raw": 10}},
+    {"counter": {"seconds": 35, "raw": 15}},
+    {"counter": {"seconds": 45, "raw": 25}}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "family": "armour",
+  "levels": [
+    {"low_health": {"defence": 20}},
+    {"low_health": {"power": 1.05, "defence": 20}},
+    {"low_health": {"power": 1.05, "defence": 40}},
+    {"low_health": {"power": 1.1, "defence": 40}},
+    {"low_health": {"power": 1.3, "defence_kept": 0}}
+  ]
+}

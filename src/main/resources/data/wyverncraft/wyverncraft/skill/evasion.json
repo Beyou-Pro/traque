@@ -1,0 +1,10 @@
+{
+  "family": "armour",
+  "levels": [
+    {"roll_safe": 1},
+    {"roll_safe": 2},
+    {"roll_safe": 3},
+    {"roll_safe": 4},
+    {"roll_safe": 5}
+  ]
+}

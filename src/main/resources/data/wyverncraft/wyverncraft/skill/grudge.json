@@ -1,0 +1,10 @@
+{
+  "family": "armour",
+  "levels": [
+    {"red_health": {"raw": 5}},
+    {"red_health": {"raw": 10}},
+    {"red_health": {"raw": 15}},
+    {"red_health": {"raw": 20}},
+    {"red_health": {"raw": 25}}
+  ]
+}

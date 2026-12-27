@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"softening": 25, "softened": 0.85},
+    {"softening": 25, "softened": 0.7},
+    {"softening": 25, "softened": 0.5}
+  ]
+}

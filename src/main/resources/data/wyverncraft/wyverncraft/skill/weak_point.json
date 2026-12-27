@@ -1,0 +1,10 @@
+{
+  "family": "armour",
+  "levels": [
+    {"weak_zone": {"affinity": 5}},
+    {"weak_zone": {"affinity": 10}},
+    {"weak_zone": {"affinity": 15}},
+    {"weak_zone": {"affinity": 20}},
+    {"weak_zone": {"affinity": 30}}
+  ]
+}

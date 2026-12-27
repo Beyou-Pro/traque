@@ -1,0 +1,7 @@
+{
+  "family": "weapon",
+  "levels": [
+    {"sharpening_saved": 20},
+    {"sharpening_saved": 40}
+  ]
+}

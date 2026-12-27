@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "jewels",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:full_health_jewel"
+  }
+}

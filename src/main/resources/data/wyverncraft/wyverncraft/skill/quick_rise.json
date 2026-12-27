@@ -1,0 +1,8 @@
+{
+  "family": "armour",
+  "levels": [
+    {"rise_saved": 6},
+    {"rise_saved": 12},
+    {"rise_saved": 18}
+  ]
+}
