@@ -96,8 +96,8 @@ public final class MenuScreen extends Screen {
         y = top + ROWS_TOP;
         switch (category) {
             case HUNT -> {
-                entry("contracts", Board.ITEM, null, () -> true, menu -> HuntScreen.open(menu, true));
-                entry("party", () -> Items.WRITABLE_BOOK, HuntScreen.KEY, () -> true, menu -> HuntScreen.open(menu, false));
+                entry("contracts", Board.ITEM, HuntScreen.KEY, () -> true, menu -> HuntScreen.open(menu, true));
+                entry("party", () -> Items.WRITABLE_BOOK, null, () -> true, menu -> HuntScreen.open(menu, false));
                 entry("rewards", () -> Items.CHEST, null, () -> ClientHunts.book().rewards() > 0, menu -> minecraft.player.connection.sendCommand("hunt claim"));
             }
             case EQUIPMENT -> {

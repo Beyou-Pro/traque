@@ -11,8 +11,9 @@ Le contrat est [hunt-contract.md](../hunt-contract.md) (en anglais). Tout se dé
 | [BeastSpawning](../../src/main/java/dev/wyverncraft/beast/BeastSpawning.java) et [Dwellers](../../src/main/java/dev/wyverncraft/beast/Dwellers.java) | Les apparitions, et la place des monstres, même non chargés |
 | [Contract](../../src/main/java/dev/wyverncraft/hunt/Contract.java) et [Contracts](../../src/main/java/dev/wyverncraft/hunt/Contracts.java) | Un contrat (fichier de données), et tout son déroulement jusqu'à la récompense |
 | [Sites](../../src/main/java/dev/wyverncraft/hunt/Sites.java) | Trouver un lieu lointain sans rien charger, puis une bonne place une fois sur zone |
-| [Board](../../src/main/java/dev/wyverncraft/hunt/Board.java) | Le Tableau de chasse, qui ouvre seulement le livre à la page des contrats |
-| [ClientHunts](../../src/main/java/dev/wyverncraft/client/hunt/ClientHunts.java) et [HuntScreen](../../src/main/java/dev/wyverncraft/client/hunt/HuntScreen.java) | Le chrono, la flèche et le livre de chasse (H) |
+| [Board](../../src/main/java/dev/wyverncraft/hunt/Board.java) | Le Tableau de chasse, qui ouvre seulement l'écran des contrats |
+| [ClientHunts](../../src/main/java/dev/wyverncraft/client/hunt/ClientHunts.java) et [HuntScreen](../../src/main/java/dev/wyverncraft/client/hunt/HuntScreen.java) | Le chrono et la flèche ; les contrats, rangés par difficulté (H), et le groupe |
+| [RankStrip](../../src/main/java/dev/wyverncraft/client/hunt/RankStrip.java) | Le rang de chasseur au-dessus de l'inventaire |
 
 ## Une chasse
 
