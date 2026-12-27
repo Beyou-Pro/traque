@@ -1,5 +1,11 @@
 {
   "values": {
+    "wyverncraft:corvalith": {
+      "head": {"severing": 70, "crushing": 75, "piercing": 60, "fire": 15, "water": 10, "thunder": 30, "ice": 10, "void": 5},
+      "body": {"severing": 45, "crushing": 45, "piercing": 50, "fire": 15, "water": 5, "thunder": 20, "ice": 10, "void": 5},
+      "tail": {"severing": 60, "crushing": 45, "piercing": 35, "fire": 10, "water": 5, "thunder": 25, "ice": 5, "void": 0},
+      "leg": {"severing": 40, "crushing": 50, "piercing": 40, "fire": 10, "water": 5, "thunder": 15, "ice": 10, "void": 5}
+    },
     "wyverncraft:sparring_dummy": {
       "head": {"severing": 75, "crushing": 75, "piercing": 75, "fire": 30, "water": 5, "thunder": 15, "ice": 10, "void": 0},
       "body": {"severing": 50, "crushing": 50, "piercing": 50, "fire": 20, "water": 5, "thunder": 15, "ice": 10, "void": 0},

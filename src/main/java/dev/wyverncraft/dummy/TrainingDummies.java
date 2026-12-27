@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 
 /** Everything the game has to know about both dummies, except their look. */
 public final class TrainingDummies {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Wyverncraft.ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Wyverncraft.ID);
 

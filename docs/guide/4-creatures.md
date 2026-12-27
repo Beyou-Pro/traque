@@ -5,8 +5,7 @@
 [TrainingDummy](../../src/main/java/dev/wyverncraft/dummy/TrainingDummy.java) ne bouge pas, ne meurt pas et affiche les dégâts. Il se soigne à
 chaque coup dans `onDamageTaken`. [HitSeries](../../src/main/java/dev/wyverncraft/dummy/HitSeries.java) fait le résumé après 60 ticks sans coup.
 
-[SparringDummy](../../src/main/java/dev/wyverncraft/dummy/SparringDummy.java) en hérite, a quatre parties et rend les coups. **C'est le modèle à
-suivre pour le premier monstre.**
+[SparringDummy](../../src/main/java/dev/wyverncraft/dummy/SparringDummy.java) en hérite, a quatre parties et rend les coups.
 
 ## Une attaque de créature
 
@@ -49,8 +48,8 @@ Le serveur n'envoie que le début des attaques (`SparringChanged`). Chaque clien
   que le serveur ne connaît pas ;
 - déplacer ses boîtes quand elle bouge (`placeParts`).
 
-[BodyPart](../../src/main/java/dev/wyverncraft/beast/rules/BodyPart.java) ne connaît que `HEAD`, `BODY` et `ARM`. Un monstre aura besoin
-d'ajouter les siennes : queue, ailes, pattes.
+[BodyPart](../../src/main/java/dev/wyverncraft/beast/rules/BodyPart.java) connaît `HEAD`, `BODY`, `ARM`, `TAIL` et `LEG`. Une nouvelle partie
+s'ajoute **à la fin**, avec son texte `body_part.wyverncraft.<nom>` et un `PROTOCOL` de plus dans `TrainingDummies`.
 
 ## Deux tableaux de poses à garder d'accord
 
@@ -62,13 +61,28 @@ d'ajouter les siennes : queue, ailes, pattes.
 Ils sont écrits à la main, séparément. Si tu changes le rythme d'une attaque, change `SparringMove` et ces deux fichiers, puis les
 constantes `SLAM_LANDS` et `CRUSH_LANDS` de [SparringMotion](../../src/main/java/dev/wyverncraft/client/dummy/SparringMotion.java).
 
-## Pour le premier monstre
+## Le Corvalith
 
-| Déjà prêt | À construire |
+Le premier monstre. Le joueur l'obtient avec son œuf (onglet des œufs) ou `/summon wyverncraft:corvalith` ; il n'apparaît pas encore
+dans le monde. Ce que le joueur doit constater est dans [corvalith-contract.md](../corvalith-contract.md).
+
+| Fichier | Rôle |
 |---|---|
-| parties du corps et zones de dégâts | déplacements et choix des attaques |
-| zones d'attaque, coups lourds, mise au sol | vie, mort, butin |
-| réaction de la garde, du tacle et de la roulade | parties qui se cassent, fatigue, colère |
-| particules d'élément | modèle et animations (GeckoLib est prévu) |
+| [CorvalithMove](../../src/main/java/dev/wyverncraft/beast/rules/CorvalithMove.java) | ses attaques, leurs chiffres et le choix de la suivante |
+| [Corvalith](../../src/main/java/dev/wyverncraft/beast/Corvalith.java) | déplacements, bond, fuite, queue brisable, parties du corps |
+| [BeastBlows](../../src/main/java/dev/wyverncraft/beast/BeastBlows.java) | qui est touché par une attaque ; sert aussi au mannequin |
+| [Beasts](../../src/main/java/dev/wyverncraft/beast/Beasts.java) | déclaration de l'entité et de son œuf |
+| [CorvalithPoses](../../src/main/java/dev/wyverncraft/client/beast/CorvalithPoses.java) | les animations d'attaque, en degrés |
+| [CorvalithModel](../../src/main/java/dev/wyverncraft/client/beast/CorvalithModel.java) | la marche, la respiration, et l'application des poses |
+| [make_corvalith.py](../../tools/make_corvalith.py) | sa forme et ses textures |
 
-Les chiffres de dégâts ne s'affichent aujourd'hui que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.
+- La forme n'est écrite qu'une fois, dans le script, qui produit `geometry/corvalith.json`. `BeastGeometry` lit ce fichier. GeckoLib
+  n'est donc pas nécessaire.
+- L'attaque en cours est une donnée synchronisée de l'entité : pas de message réseau. Le client compte ensuite les ticks.
+- Si tu changes le rythme d'une attaque, change `CorvalithMove` **et** `CorvalithPoses`.
+- Le bond règle sa vitesse pour finir devant la cible. `CorvalithMoveTest` vérifie qu'il retombe pendant que l'attaque blesse encore.
+
+## Ce qu'il reste à construire
+
+Apparition dans le monde, meute, matériaux et équipement propres au monstre, fatigue et colère. Les chiffres de dégâts ne
+s'affichent que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.
