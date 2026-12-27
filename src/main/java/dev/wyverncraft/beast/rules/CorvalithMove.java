@@ -1,6 +1,8 @@
 package dev.wyverncraft.beast.rules;
 
 import dev.wyverncraft.beast.rules.BeastMove.Zone;
+import dev.wyverncraft.damage.rules.Element;
+import dev.wyverncraft.harm.rules.HarmProfile;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -9,17 +11,17 @@ import java.util.List;
 /** What the Corvalith does in a fight. The order is the one sent to clients: add at the end. */
 public enum CorvalithMove {
     /** One leg strikes in front. Short, made for the guard. */
-    KICK(new BeastMove(26, 7, 11, 13, 6, false, new Zone(3.6, 3, 28, 0, 0))),
+    KICK(new BeastMove(26, 7, 11, 13, 30, HarmProfile.blow(20), false, new Zone(3.6, 3, 28, 0, 0))),
     /** The whole body turns once and the crystals mow everything around. Made for the roll. */
-    SWEEP(new BeastMove(44, 16, 20, 28, 7, false, new Zone(4.2, 1.9, 18, 180, -180))),
+    SWEEP(new BeastMove(44, 16, 20, 28, 35, HarmProfile.blow(35), false, new Zone(4.2, 1.9, 18, 180, -180))),
     /** Thrown forward by its tail, from far away, and crashes where its target was. Heavy, made for the roll or the tackle. */
-    POUNCE(new BeastMove(62, 20, 24, 37, 11, true, new Zone(2.3, 2.6, 180, 0, 0))),
-    /** The crystals hit the ground and others burst out of it, in front. */
-    SHARDS(new BeastMove(66, 28, 36, 40, 8, false, new Zone(7, 2, 20, 0, 0))),
+    POUNCE(new BeastMove(62, 20, 24, 37, 55, HarmProfile.blow(60), true, new Zone(2.3, 2.6, 180, 0, 0))),
+    /** The crystals hit the ground and others burst out of it, in front. Partly of the void. */
+    SHARDS(new BeastMove(66, 28, 36, 40, 40, HarmProfile.blow(40).with(Element.VOID, 0.375f), false, new Zone(7, 2, 20, 0, 0))),
     /** The sweep, once the crystals are gone: shorter and weaker. */
-    STUMP_SWEEP(new BeastMove(44, 16, 20, 28, 3, false, new Zone(3.2, 1.9, 18, 180, -180))),
+    STUMP_SWEEP(new BeastMove(44, 16, 20, 28, 15, HarmProfile.blow(15), false, new Zone(3.2, 1.9, 18, 180, -180))),
     /** Its tail has just broken. Hurts nobody. */
-    STAGGER(new BeastMove(70, 0, 1, 0, 0, false, new Zone(0, 0, 0, 0, 0)));
+    STAGGER(new BeastMove(70, 0, 1, 0, 0, HarmProfile.blow(0), false, new Zone(0, 0, 0, 0, 0)));
 
     /** Between two attacks. It limps for longer without its tail. */
     public static final int REST_TICKS = 18, REST_TICKS_BROKEN = 34;

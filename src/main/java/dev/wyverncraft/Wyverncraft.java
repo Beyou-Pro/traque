@@ -5,8 +5,10 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swing;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.damage.GreatswordItem;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.WhetstoneItem;
@@ -17,7 +19,11 @@ import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.WeaponStats;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.net.WyverncraftNetwork;
+import dev.wyverncraft.vitals.Health;
+import dev.wyverncraft.vitals.Recovery;
+import dev.wyverncraft.vitals.rules.Vitals;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -75,9 +81,15 @@ public final class Wyverncraft {
     public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
             ATTACHMENTS.register("equipment", () -> AttachmentType.builder(Equipment::new).serialize(Equipment.SAVED).build());
 
-    /** Not saved, so leaving the game always puts the weapon away. */
+    /** Back to full stamina after a death. */
     public static final Supplier<AttachmentType<CombatState>> COMBAT =
-            ATTACHMENTS.register("combat", () -> AttachmentType.builder(() -> CombatState.INITIAL).build());
+            ATTACHMENTS.register("combat", () -> AttachmentType.builder(() -> CombatState.INITIAL)
+                    .serialize(Combat.SAVED, state -> !state.stamina().equals(Stamina.FULL)).build());
+
+    /** Red health, meal and hunt. Lost at death. */
+    public static final Supplier<AttachmentType<Vitals>> VITALS =
+            ATTACHMENTS.register("vitals", () -> AttachmentType.builder(() -> Vitals.RESTED)
+                    .serialize(Recovery.CODEC, vitals -> !vitals.equals(Vitals.RESTED)).build());
 
     /** Flat unit vector of the last roll, zero before the first one. Not saved. */
     public static final Supplier<AttachmentType<Vec3>> ROLL_DIRECTION =
@@ -96,6 +108,8 @@ public final class Wyverncraft {
         Beasts.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
+        modBus.addListener(HarmProfiles::register);
+        modBus.addListener(Health::giveBase);
         modBus.addListener(Wyverncraft::fillCreativeTabs);
     }
 

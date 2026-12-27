@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * down from the tip, the next level shows through. The studs below are all the levels of the weapon, the present one is bigger.
  */
 final class SharpnessBar {
-    private static final int LEFT = StaminaBar.LEFT, TOP = StaminaBar.TOP + 11;
+    private static final int LEFT = HuntingBars.LEFT, TOP = HuntingBars.SHARPNESS_TOP;
     /** Pommel, grip and guard; then the blade. */
     private static final int HILT = 11, BLADE_HEIGHT = 6;
     private static final int STUD_WIDTH = 7, STUD_GAP = 2, STUDS_TOP = BLADE_HEIGHT + 2;
@@ -53,7 +53,7 @@ final class SharpnessBar {
             return;
         }
         follow(weapon);
-        draw(graphics, StaminaBar.width(graphics));
+        draw(graphics, HuntingBars.width(graphics));
     }
 
     private static void follow(ItemStack weapon) {

@@ -272,7 +272,7 @@ public final class CleaveGameTests {
         boolean pvpBefore = server.isPvpAllowed();
         server.setPvpAllowed(true);
         cleave(helper, hunter, 0);
-        assertLost(helper, other.player, 10, "pvp allowed");
+        assertLost(helper, other.player, 50, "pvp allowed");
         for (String protection : new String[] {"creative", "spectator", "pvp", "team"}) {
             other.player.setHealth(other.player.getMaxHealth());
             other.player.setGameMode(switch (protection) {

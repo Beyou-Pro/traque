@@ -37,7 +37,7 @@ public final class WyverncraftClient {
 
     @SubscribeEvent
     static void onRegisterLayers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(Wyverncraft.id("stamina"), StaminaBar::render);
+        event.registerAboveAll(Wyverncraft.id("hunting_bars"), HuntingBars::render);
         event.registerAboveAll(Wyverncraft.id("sharpness"), SharpnessBar::render);
     }
 }

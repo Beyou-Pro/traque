@@ -30,7 +30,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Arrays;
-import java.util.List;
 
 /** What a player wears besides the armour of the game, one item in each {@link Place}. The server owns it, clients keep a copy for every player they see. */
 @EventBusSubscriber(modid = Wyverncraft.ID)
@@ -65,11 +64,6 @@ public final class Equipment extends SimpleContainer {
 
     public static void setWeapon(ServerPlayer player, ItemStack weapon) {
         of(player).setItem(WEAPON, weapon);
-    }
-
-    /** The armour and the talisman of this player, empty slots included. */
-    public static List<ItemStack> armour(Player player) {
-        return of(player).getItems().subList(WEAPON + 1, Place.values().length);
     }
 
     public ItemStack get(Place place) {

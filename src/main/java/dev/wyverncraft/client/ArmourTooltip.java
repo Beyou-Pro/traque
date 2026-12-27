@@ -14,6 +14,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -32,13 +33,14 @@ final class ArmourTooltip {
 
     @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
-        ArmourPiece piece = Armour.piece(event.getItemStack());
+        ItemStack stack = event.getItemStack();
         Player player = event.getEntity();
-        if (piece == null || player == null) {
+        ArmourPiece piece = player == null ? null : Armour.piece(stack, player.getEquipmentSlotForItem(stack));
+        if (piece == null) {
             return;
         }
-        Place place = Place.of(event.getItemStack());
-        boolean equipped = place != null && Equipment.of(player).get(place) == event.getItemStack();
+        Place place = Place.of(stack);
+        boolean equipped = place != null && Equipment.of(player).get(place) == stack;
         List<Component> lines = lines(piece, Armour.worn(player), player.registryAccess());
         if (place != null && !equipped) {
             lines.add(Component.translatable("tooltip.wyverncraft.equip").withStyle(ChatFormatting.DARK_GRAY));

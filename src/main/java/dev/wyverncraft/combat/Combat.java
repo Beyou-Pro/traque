@@ -1,12 +1,16 @@
 package dev.wyverncraft.combat;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.net.StaminaChanged;
 import dev.wyverncraft.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,10 +23,20 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.function.UnaryOperator;
+
 /** The combat state of each player. The server owns it, clients keep a copy. */
 @EventBusSubscriber(modid = Wyverncraft.ID)
 public final class Combat {
     public static final ResourceLocation SPEED_MODIFIER = Wyverncraft.id("weapon_out");
+
+    private static final Codec<Stamina> STAMINA = RecordCodecBuilder.create(fields -> fields.group(
+            Codec.FLOAT.fieldOf("current").forGetter(Stamina::current),
+            Codec.FLOAT.fieldOf("cap").forGetter(Stamina::cap),
+            Codec.FLOAT.fieldOf("nominal").forGetter(Stamina::nominal),
+            Codec.INT.fieldOf("pause").forGetter(Stamina::pause)).apply(fields, Stamina::new));
+    /** Only the stamina is saved, so leaving the game always puts the weapon away. */
+    public static final Codec<CombatState> SAVED = STAMINA.xmap(CombatState.INITIAL::withStamina, CombatState::stamina);
 
     private Combat() {}
 
@@ -40,7 +54,7 @@ public final class Combat {
 
     /** Nothing can change by itself in this state, so there is nothing to tick. */
     public static boolean isResting(CombatState state) {
-        return state.stance() == Stance.SHEATHED && state.stamina() >= CombatRules.MAX_STAMINA;
+        return state.stance() == Stance.SHEATHED && state.stamina().isFull();
     }
 
     /** The state one tick later. Whoever gets up without a weapon no longer has it out. */
@@ -79,6 +93,13 @@ public final class Combat {
         if (!CombatRules.canUseItems(state)) {
             player.stopUsingItem();
         }
+    }
+
+    /** Server side. For whatever is not an action of the player. */
+    public static void changeStamina(ServerPlayer player, UnaryOperator<Stamina> change) {
+        CombatState state = get(player);
+        store(player, state.withStamina(change.apply(state.stamina())));
+        PacketDistributor.sendToPlayer(player, new StaminaChanged(get(player).stamina()));
     }
 
     static StanceChanged message(ServerPlayer player) {

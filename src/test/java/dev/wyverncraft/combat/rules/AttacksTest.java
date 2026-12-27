@@ -165,7 +165,7 @@ class AttacksTest {
     }
 
     private static CombatState state(Stance stance, int ticks, int charge, int combo) {
-        return new CombatState(stance, ticks, 100, true, charge, combo, 0);
+        return new CombatState(stance, ticks, new Stamina(100), true, charge, combo, 0);
     }
 
     /** Degrees above the horizon in front, past 90 when the blade points backwards. */

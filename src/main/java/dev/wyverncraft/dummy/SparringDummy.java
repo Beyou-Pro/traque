@@ -276,7 +276,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     }
 
     private void strike(BeastMove rules) {
-        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, touched, damageSources().source(rules.heavy() ? CRUSHING : BLOW, this));
+        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, touched, damageSources().source(rules.heavy() ? CRUSHING : BLOW).typeHolder());
     }
 
     /** Training never kills. Called once armour and effects have been counted, absorption comes next. */

@@ -13,7 +13,9 @@ import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.net.DrawRequest;
 import dev.wyverncraft.net.EquipmentChanged;
 import dev.wyverncraft.net.GuardHit;
+import dev.wyverncraft.net.StaminaChanged;
 import dev.wyverncraft.net.StanceChanged;
+import dev.wyverncraft.vitals.Recovery;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -102,6 +104,13 @@ public final class ClientCombat {
         }
     }
 
+    public static void onStaminaChanged(StaminaChanged message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            Combat.store(player, Combat.get(player).withStamina(message.stamina()));
+        }
+    }
+
     /** The stance stays the same here: what changed is the stamina, or the opening of a perfect guard. */
     public static void onGuardHit(GuardHit message) {
         var player = findPlayer(message.playerId());
@@ -169,6 +178,7 @@ public final class ClientCombat {
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof LocalPlayer player) {
+            Recovery.followTick(player);
             CombatState state = Combat.get(player);
             if (!Combat.isResting(state)) {
                 CombatState next = Combat.next(player, state);

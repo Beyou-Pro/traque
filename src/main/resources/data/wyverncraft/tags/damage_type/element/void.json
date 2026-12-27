@@ -1,8 +1,5 @@
 {
   "values": [
-    "minecraft:wither",
-    "minecraft:wither_skull",
-    "minecraft:dragon_breath",
-    "minecraft:sonic_boom"
+    "minecraft:dragon_breath"
   ]
 }

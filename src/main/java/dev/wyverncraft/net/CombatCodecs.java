@@ -2,6 +2,7 @@ package dev.wyverncraft.net;
 
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -16,10 +17,17 @@ final class CombatCodecs {
             ByIdMap.continuous(CombatAction::ordinal, CombatAction.values(), ByIdMap.OutOfBoundsStrategy.ZERO),
             CombatAction::ordinal);
 
+    static final StreamCodec<ByteBuf, Stamina> STAMINA = StreamCodec.composite(
+            ByteBufCodecs.FLOAT, Stamina::current,
+            ByteBufCodecs.FLOAT, Stamina::cap,
+            ByteBufCodecs.FLOAT, Stamina::nominal,
+            ByteBufCodecs.VAR_INT, Stamina::pause,
+            Stamina::new);
+
     static final StreamCodec<ByteBuf, CombatState> STATE = StreamCodec.composite(
             STANCE, CombatState::stance,
             ByteBufCodecs.VAR_INT, CombatState::ticks,
-            ByteBufCodecs.FLOAT, CombatState::stamina,
+            STAMINA, CombatState::stamina,
             ByteBufCodecs.BOOL, CombatState::armed,
             // One number for both: composite() takes six fields at most.
             ByteBufCodecs.VAR_INT, state -> state.charge() + 4 * state.combo(),

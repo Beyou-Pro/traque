@@ -1,0 +1,32 @@
+{
+  "values": {
+    "#minecraft:bypasses_armor": {"fixed": 1},
+    "#minecraft:is_projectile": {"blocking": "ordinary", "impact": 20, "recoverable": true},
+    "#minecraft:is_explosion": {"blocking": "ordinary", "impact": 60, "firm": true, "recoverable": true},
+    "#wyverncraft:element/fire": {"elements": {"fire": 1}},
+    "#wyverncraft:element/water": {"elements": {"water": 1}},
+    "#wyverncraft:element/thunder": {"elements": {"thunder": 1}},
+    "#wyverncraft:element/ice": {"elements": {"ice": 1}},
+    "#wyverncraft:element/void": {"elements": {"void": 1}},
+    "#minecraft:bypasses_invulnerability": {"fixed": 1},
+    "minecraft:mob_attack": {"blocking": "ordinary", "impact": 20, "recoverable": true},
+    "minecraft:mob_attack_no_aggro": {"blocking": "ordinary", "impact": 20, "recoverable": true},
+    "minecraft:player_attack": {"blocking": "ordinary", "impact": 20, "recoverable": true},
+    "minecraft:sting": {"blocking": "ordinary", "impact": 20, "recoverable": true},
+    "minecraft:spit": {"blocking": "ordinary", "impact": 20, "recoverable": true},
+    "minecraft:trident": {"blocking": "ordinary", "impact": 35, "recoverable": true},
+    "minecraft:fireball": {"elements": {"fire": 0.5}, "blocking": "ordinary", "impact": 40, "recoverable": true},
+    "minecraft:unattributed_fireball": {"elements": {"fire": 0.5}, "blocking": "ordinary", "impact": 40, "recoverable": true},
+    "minecraft:wither_skull": {"elements": {"void": 0.5}, "blocking": "ordinary", "impact": 40, "recoverable": true},
+    "minecraft:cactus": {},
+    "minecraft:dry_out": {},
+    "minecraft:falling_anvil": {},
+    "minecraft:falling_block": {},
+    "minecraft:falling_stalactite": {},
+    "minecraft:sweet_berry_bush": {},
+    "minecraft:thorns": {},
+    "neoforge:poison": {"fixed": 1},
+    "wyverncraft:sparring": {"scale": 1, "blocking": "ordinary", "impact": 20, "recoverable": true},
+    "wyverncraft:crushing": {"scale": 1, "blocking": "ordinary", "impact": 60, "recoverable": true}
+  }
+}

@@ -8,6 +8,9 @@ import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.vitals.Recovery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,6 +20,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
 
 /** The Corvalith. Each test plays the ticks itself: beast, then player. */
 @GameTestHolder(Wyverncraft.ID)
@@ -31,7 +36,6 @@ public final class CorvalithGameTests {
         Hunt(GameTestHelper helper, double distance) {
             this.helper = helper;
             hunter = TestHunter.drawn(helper, new BlockPos(4, 2, 1));
-            hunter.player.getFoodData().setFoodLevel(10);
             beast = Beasts.CORVALITH.get().create(helper.getLevel());
             var at = helper.absoluteVec(new Vec3(4.5, 2, 1.5 + distance));
             beast.moveTo(at.x, at.y, at.z, 180, 0);
@@ -95,6 +99,41 @@ public final class CorvalithGameTests {
         hunt.ticks(20);
         helper.assertTrue(hunt.beast.onGround(), "must have landed");
         hunt.end();
+    }
+
+    /** Health lost to one attack: bare, with the whole Wayfarer set, behind a guard, and then the stamina that the guard cost. */
+    @GameTest(template = "room")
+    public static void whatEachAttackTakes(GameTestHelper helper) {
+        check(helper, CorvalithMove.KICK, 2.5, 30, 20.5128f, 0, 10);
+        check(helper, CorvalithMove.SWEEP, 2.5, 35, 23.9316f, 3.5f, 25);
+        check(helper, CorvalithMove.POUNCE, 5.5, 55, 37.6068f, 11, 40);
+        // 25 of it physical and 15 of the void, that this set neither stops nor fears.
+        check(helper, CorvalithMove.SHARDS, 4, 40, 32.0940f, 4, 25);
+        check(helper, CorvalithMove.STUMP_SWEEP, 2.5, 15, 10.2564f, 0, 10);
+        helper.succeed();
+    }
+
+    private static void check(GameTestHelper helper, CorvalithMove move, double distance, float bare, float armoured, float guarded, float cost) {
+        for (int i = 0; i < 3; i++) {
+            var hunt = new Hunt(helper, distance);
+            var player = hunt.hunter.player;
+            if (i == 1) {
+                Wyverncraft.ARMOUR.forEach(piece -> Equipment.of(player).set(Place.of(piece.toStack()), piece.toStack()));
+            }
+            hunt.beast.setTarget(player);
+            hunt.beast.begin(move);
+            if (i == 2) hunt.hunter.asks(CombatAction.GUARD);
+            for (int tick = 0; tick < move.move().hitsTo() + 1; tick++) {
+                hunt.ticks(1);
+            }
+            String how = move + List.of(" bare", " armoured", " guarded").get(i);
+            float expected = i == 0 ? bare : i == 1 ? armoured : guarded;
+            helper.assertTrue(Math.abs(hunt.loss() - expected) < 1e-3, how + ": lost " + hunt.loss() + ", not " + expected);
+            helper.assertValueEqual(hunt.hunter.stamina(), i == 2 ? 100 - cost : 100f, "stamina, " + how);
+            helper.assertTrue(Recovery.get(player).engagedTicks() > 0, "in the hunt, " + how);
+            hunt.beast.discard();
+            hunt.hunter.leave();
+        }
     }
 
     @GameTest(template = "room")

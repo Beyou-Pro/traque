@@ -3,9 +3,13 @@ package dev.wyverncraft.beast;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
+import dev.wyverncraft.harm.HarmSource;
+import dev.wyverncraft.harm.rules.HarmProfile;
 import it.unimi.dsi.fastutil.ints.IntSet;
+import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -15,15 +19,32 @@ import net.minecraft.world.phys.Vec3;
 
 /** How the attack of a creature finds the players it hurts. */
 public final class BeastBlows {
+    /** Carries what the attack is made of. */
+    private static final class Blow extends DamageSource implements HarmSource {
+        private final HarmProfile harm;
+
+        Blow(Holder<DamageType> type, LivingEntity creature, HarmProfile harm) {
+            super(type, creature);
+            this.harm = harm;
+        }
+
+        @Override
+        public HarmProfile harm() {
+            return harm;
+        }
+    }
+
     private BeastBlows() {}
 
     /**
      * One tick of an attack. Server side.
      *
      * @param shoulder height the blows come from: a lower wall does not stop them
+     * @param type     what the game knows about the blows: their death message, and whether they are heavy
      * @param touched  ids of the players already hurt by this attack, which gets the new ones
      */
-    public static void strike(LivingEntity creature, BeastMove move, int ticks, double shoulder, IntSet touched, DamageSource source) {
+    public static void strike(LivingEntity creature, BeastMove move, int ticks, double shoulder, IntSet touched, Holder<DamageType> type) {
+        DamageSource blow = new Blow(type, creature, move.harm());
         double sin = Math.sin(creature.getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(creature.getYRot() * Mth.DEG_TO_RAD);
         for (Player player : creature.level().players()) {
             double x = player.getX() - creature.getX(), z = player.getZ() - creature.getZ(), bottom = player.getY() - creature.getY();
@@ -32,7 +53,7 @@ public final class BeastBlows {
                     && move.hurts(ticks, x * cos + z * sin, z * cos - x * sin, player.getBbWidth() / 2,
                     bottom, bottom + player.getBbHeight()) && !isWallBefore(creature, shoulder, player)) {
                 touched.add(player.getId());
-                player.hurt(source, move.damage());
+                player.hurt(blow, move.damage());
             }
         }
     }

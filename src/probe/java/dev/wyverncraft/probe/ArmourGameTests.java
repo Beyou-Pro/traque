@@ -5,11 +5,13 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.damage.rules.Element;
+import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.HunterSlot;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.net.EquipmentChanged;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +22,9 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -30,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -106,10 +112,10 @@ public final class ArmourGameTests {
 
     /** Health lost to this much damage, without the pause that follows a blow. */
     private static float loss(ServerPlayer player, DamageSource source, float damage) {
-        player.setHealth(20);
+        player.setHealth(100);
         player.invulnerableTime = 0;
         player.hurt(source, damage);
-        return 20 - player.getHealth();
+        return 100 - player.getHealth();
     }
 
     private static void assertNear(GameTestHelper helper, double expected, double found, String what) {
@@ -269,7 +275,7 @@ public final class ArmourGameTests {
         wear(hunter.player, all());
         Equipment.SAVED.read(hunter.player, old, registries);
         helper.assertTrue(hunter.weapon().is(Wyverncraft.EMBER_GREATSWORD), "the weapon");
-        helper.assertTrue(Equipment.armour(hunter.player).stream().allMatch(ItemStack::isEmpty), "and nothing else");
+        helper.assertTrue(PLACES.stream().allMatch(place -> Equipment.of(hunter.player).get(place).isEmpty()), "and nothing else");
         hunter.succeed();
     }
 
@@ -337,26 +343,51 @@ public final class ArmourGameTests {
 
     // Protection
 
+    /** One damage of the game takes 5 of the 100 health. */
     @GameTest(template = "room")
     public static void defenceSoftensBlows(GameTestHelper helper) {
         var hunter = bare(helper);
         var player = hunter.player;
         var golem = hunter.golem(4.5, 6.5);
         var blow = player.damageSources().mobAttack(golem);
-        assertNear(helper, 8, loss(player, blow, 8), "bare");
+        assertNear(helper, 55, loss(player, blow, 11), "bare");
         wear(player, all());
         helper.assertValueEqual(Armour.worn(player).defence(), 37, "defence of the whole set");
-        assertNear(helper, 8 * 80f / 117, loss(player, blow, 8), "the whole set");
-        assertNear(helper, 3, loss(player, player.damageSources().fall(), 3), "a fall goes around the plates");
-        assertNear(helper, 3, loss(player, player.damageSources().starve(), 3), "so does hunger");
-        // On top of the armour of the game, one after the other.
-        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        hunter.ticks(1);
-        var both = loss(player, blow, 8);
+        assertNear(helper, 37.6068, loss(player, blow, 11), "the whole set");
+        assertNear(helper, 37.6068, loss(player, player.damageSources().source(SparringDummy.BLOW, golem), 55), "one of ours, already out of 100");
+        assertNear(helper, 20, loss(player, player.damageSources().fall(), 4), "a fall goes around the plates");
+        assertNear(helper, 15, loss(player, player.damageSources().starve(), 3), "so does hunger");
+        hunter.succeed();
+    }
+
+    /** One piece for each part of the body. Ours wins, the one of the game fills the gap. */
+    @GameTest(template = "room")
+    public static void theArmourOfTheGameFillsTheGaps(GameTestHelper helper) {
+        var hunter = bare(helper);
+        var player = hunter.player;
+        var blow = player.damageSources().mobAttack(hunter.golem(4.5, 6.5));
+        wear(player, all());
+        var protection = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.PROTECTION);
+        var iron = new ItemStack(Items.IRON_HELMET);
+        player.setItemSlot(EquipmentSlot.HEAD, iron);
+        helper.assertValueEqual(Armour.worn(player).defence(), 37, "never both");
+        Equipment.of(player).set(Place.HELMET, ItemStack.EMPTY);
+        helper.assertValueEqual(Armour.worn(player).defence(), 34, "2 armour count for 4");
+        assertNear(helper, 38.5965, loss(player, blow, 11), "mixed");
+        iron.enchant(protection, 4);
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1000, 3));
+        assertNear(helper, 38.5965, loss(player, blow, 11), "neither enchantment nor resistance");
+        player.removeAllEffects();
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
+        helper.assertValueEqual(Armour.worn(player).defence(), 34, "our gloves count, not the boots");
         Equipment.of(player).clearContent();
-        var iron = loss(player, blow, 8);
-        helper.assertTrue(iron < 8, "iron helps: " + iron);
-        assertNear(helper, iron * 80f / 117, both, "both");
+        helper.assertValueEqual(Armour.worn(player).defence(), 4 + 9, "helmet and boots of the game");
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+        helper.assertValueEqual(Armour.worn(player).defence(), 13, "an elytra protects from nothing");
+        // Worn as if the blow were still out of 20: one point, or a quarter of the damage.
+        int before = iron.getDamageValue();
+        loss(player, blow, 11);
+        helper.assertValueEqual(iron.getDamageValue() - before, (int) (55 * 80f / 93 / 4 / 5), "wear");
         hunter.succeed();
     }
 
@@ -365,19 +396,24 @@ public final class ArmourGameTests {
         var hunter = bare(helper);
         var player = hunter.player;
         var sources = player.damageSources();
+        wear(player, all());
+        assertNear(helper, 22, loss(player, sources.lava(), 4), "lava with the whole set, FIRE -10");
         wear(player, List.of(piece(0, 0, Map.of(Element.FIRE, 20, Element.ICE, -30), Map.of(), null),
-                piece(1, 0, Map.of(Element.FIRE, 5, Element.THUNDER, 10, Element.VOID, -50), Map.of(), null)));
-        assertNear(helper, 4 * 0.75, loss(player, sources.onFire(), 4), "burning, FIRE 25");
-        assertNear(helper, 4 * 0.75, loss(player, sources.lava(), 4), "lava, FIRE 25");
-        assertNear(helper, 4 * 1.3, loss(player, sources.freeze(), 4), "frost, ICE -30");
-        assertNear(helper, 4 * 0.9, loss(player, sources.lightningBolt(), 4), "lightning, THUNDER 10");
-        assertNear(helper, 4 * 1.5, loss(player, sources.wither(), 4), "withering, VOID -50");
-        assertNear(helper, 4, loss(player, sources.generic(), 4), "without element");
-        // The end of the world and /kill are not blows of the void.
-        assertNear(helper, 4, loss(player, sources.fellOutOfWorld(), 4), "out of the world");
-        wear(player, List.of(piece(0, 80, Map.of(Element.FIRE, 100), Map.of(), null), piece(1, 0, Map.of(), Map.of(), null)));
-        assertNear(helper, 4 * 0.5 * 0.25, loss(player, sources.lava(), 4), "defence and the most resistance");
-        assertNear(helper, 4 * 0.25, loss(player, sources.onFire(), 4), "burning goes around the plates");
+                piece(1, 0, Map.of(Element.FIRE, 8, Element.THUNDER, 11, Element.VOID, -50), Map.of(), null)));
+        // The three others still count: FIRE 22, ICE -21, THUNDER 8, VOID -50.
+        assertNear(helper, 20 * 0.78, loss(player, sources.onFire(), 4), "burning");
+        assertNear(helper, 20 * 0.78, loss(player, sources.lava(), 4), "lava");
+        assertNear(helper, 20 * 1.21, loss(player, sources.freeze(), 4), "frost");
+        assertNear(helper, 20 * 0.92, loss(player, sources.lightningBolt(), 4), "lightning");
+        assertNear(helper, 20 * 1.5, loss(player, sources.source(DamageTypes.DRAGON_BREATH), 4), "the breath of the dragon");
+        for (var direct : List.of(sources.wither(), sources.generic(), sources.fellOutOfWorld(), sources.magic(), sources.source(DamageTypes.SONIC_BOOM))) {
+            assertNear(helper, 20, loss(player, direct, 4), direct.getMsgId());
+        }
+        // Half physical, half fire.
+        int defence = Armour.worn(player).defence();
+        assertNear(helper, 10 * 80f / (80 + defence) + 10 * 0.78, loss(player, sources.source(DamageTypes.FIREBALL), 4), "a mixed blow");
+        wear(player, List.of(piece(0, 80, Map.of(Element.FIRE, 100), Map.of(), null)));
+        assertNear(helper, 20 * 0.25, loss(player, sources.lava(), 4), "never less than a quarter, and no defence");
         hunter.succeed();
     }
 

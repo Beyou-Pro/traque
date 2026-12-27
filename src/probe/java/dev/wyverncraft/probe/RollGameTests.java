@@ -6,6 +6,7 @@ import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.net.RollRequest;
 import net.minecraft.core.BlockPos;
@@ -50,7 +51,7 @@ public final class RollGameTests {
         hunter.packets();
         double from = hunter.player.getX();
         Rolls.answer(hunter.player, EAST);
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 75f, "stamina after a roll");
+        helper.assertValueEqual(hunter.stamina(), 75f, "stamina after a roll");
         rollTicks(hunter, CombatRules.ROLL_TICKS);
         double distance = hunter.player.getX() - from;
         helper.assertTrue(Math.abs(distance - 3) < 0.1, "rolled " + distance + " blocks with the weapon out");
@@ -62,7 +63,7 @@ public final class RollGameTests {
     @GameTest(template = "room")
     public static void rollNeedsStaminaAndWeapon(GameTestHelper helper) {
         var hunter = new TestHunter(helper, START);
-        var tired = new CombatState(Stance.SHEATHED, 0, CombatRules.ROLL_COST - 1, false);
+        var tired = new CombatState(Stance.SHEATHED, 0, new Stamina(CombatRules.ROLL_COST - 1), false);
         Combat.store(hunter.player, tired);
         Rolls.answer(hunter.player, EAST);
         helper.assertValueEqual(Combat.get(hunter.player), tired, "state when too tired");
@@ -114,7 +115,7 @@ public final class RollGameTests {
         helper.assertTrue(CombatRules.isInvulnerable(Combat.get(hunter.player)), "inside the window");
         float before = hunter.player.getHealth();
         hunter.player.hurt(hunter.player.damageSources().fellOutOfWorld(), 4);
-        helper.assertValueEqual(hunter.player.getHealth(), before - 4, "health after the void");
+        helper.assertValueEqual(hunter.player.getHealth(), before - 20, "health after the void");
         hunter.player.kill();
         helper.assertTrue(hunter.player.isDeadOrDying(), "/kill still works");
         hunter.succeed();

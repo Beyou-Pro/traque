@@ -3,6 +3,8 @@ package dev.wyverncraft.mixin;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.vitals.Health;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * While the weapon is out, the main hand holds it, for the game and for every other mod: its enchantments work, and nothing of
- * the hotbar item does.
+ * the hotbar item does. Also moves the health of older saves to its present scale.
  */
 @Mixin(Player.class)
 abstract class PlayerMixin {
@@ -34,5 +36,16 @@ abstract class PlayerMixin {
             Equipment.of(player).set(Place.WEAPON, stack);
             info.cancel();
         }
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void wyverncraft$markHealthScale(CompoundTag tag, CallbackInfo info) {
+        Health.write(tag);
+    }
+
+    /** Once the attributes and the health are read. */
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void wyverncraft$scaleHealth(CompoundTag tag, CallbackInfo info) {
+        Health.read((Player) (Object) this, tag);
     }
 }

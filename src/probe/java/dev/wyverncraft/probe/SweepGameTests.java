@@ -6,6 +6,7 @@ import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -82,7 +83,7 @@ public final class SweepGameTests {
     @GameTest(template = "room", batch = "cost")
     public static void hitTickCost(GameTestHelper helper) {
         var hunter = TestHunter.drawn(helper, CENTER);
-        var state = new CombatState(Stance.SWEEPING, 5, 100, true);
+        var state = new CombatState(Stance.SWEEPING, 5, Stamina.FULL, true);
         double none = microsPerHitTick(hunter, state, List.of(), true);
         List<IronGolem> crowd = new ArrayList<>(List.of(hunter.golem(4.5, 6.7)));
         double one = microsPerHitTick(hunter, state, crowd, true);

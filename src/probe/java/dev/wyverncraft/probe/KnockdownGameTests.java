@@ -42,8 +42,6 @@ public final class KnockdownGameTests {
 
     private static TestHunter hunter(GameTestHelper helper, boolean drawn) {
         var hunter = drawn ? TestHunter.drawn(helper, PLACE) : new TestHunter(helper, PLACE);
-        // Too hungry to heal, so that every loss of health can be read.
-        hunter.player.getFoodData().setFoodLevel(10);
         return hunter;
     }
 
@@ -123,18 +121,18 @@ public final class KnockdownGameTests {
     @GameTest(template = "room")
     public static void guardTakesPartOfAHeavyBlow(GameTestHelper helper) {
         var hunter = guarding(helper, 10);
-        near(helper, heavy(hunter, 10), 3, "health lost");
+        near(helper, heavy(hunter, 10), 2, "health lost");
         helper.assertValueEqual(hunter.stance(), Stance.GUARDING, "stance");
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 70f, "stamina for the whole blow");
+        helper.assertValueEqual(hunter.stamina(), 60f, "stamina for a strong reaction");
         near(helper, speed(hunter), 0.4, "pushed twice as far");
         // The same blow again, on the next tick, is already paid but not harmless.
         hunter.ticks(1);
         hunter.player.invulnerableTime = 0;
-        near(helper, heavy(hunter, 10), 3, "health lost again");
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 70f, "paid once");
+        near(helper, heavy(hunter, 10), 2, "health lost again");
+        helper.assertValueEqual(hunter.stamina(), 60f, "paid once");
         // From behind, there is no guard.
         hunter.player.invulnerableTime = 0;
-        hunter.player.setHealth(20);
+        hunter.player.setHealth(100);
         near(helper, blow(hunter, 180, 10, SparringDummy.CRUSHING), 10, "health lost from behind");
         helper.assertValueEqual(hunter.stance(), Stance.DOWNED, "stance");
         hunter.succeed();
@@ -143,11 +141,10 @@ public final class KnockdownGameTests {
     @GameTest(template = "room")
     public static void aBrokenGuardDoesNotHelp(GameTestHelper helper) {
         var hunter = guarding(helper, 10);
-        blow(hunter, 0, 25, DamageTypes.MOB_ATTACK);
-        hunter.ticks(10);
+        hunter.stamina(39);
         near(helper, heavy(hunter, 10), 10, "health lost");
         helper.assertValueEqual(hunter.stance(), Stance.DOWNED, "stance");
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 0f, "stamina");
+        helper.assertValueEqual(hunter.stamina(), 0f, "stamina");
         near(helper, speed(hunter), CombatRules.thrown(0), "one push only");
         hunter.succeed();
     }
@@ -157,14 +154,14 @@ public final class KnockdownGameTests {
         var hunter = guarding(helper, 2);
         near(helper, heavy(hunter, 10), 0, "health lost");
         helper.assertValueEqual(Combat.get(hunter.player).opening(), CombatRules.OPENING_TICKS, "opening");
-        helper.assertValueEqual(Combat.get(hunter.player).stamina(), 100f, "stamina");
+        helper.assertValueEqual(hunter.stamina(), 90f, "stamina");
         near(helper, speed(hunter), 0, "push");
         hunter.ticks(4);
         near(helper, heavy(hunter, 10), 0, "the same blow a little later");
         hunter.ticks(10);
         // The opening is still there, but this one is an ordinary guard.
         helper.assertTrue(Combat.get(hunter.player).opening() > 0, "still open");
-        near(helper, heavy(hunter, 10), 3, "health lost to another blow");
+        near(helper, heavy(hunter, 10), 2, "health lost to another blow");
         hunter.succeed();
     }
 
@@ -199,7 +196,7 @@ public final class KnockdownGameTests {
     public static void otherBlowsDoNotThrow(GameTestHelper helper) {
         for (var type : List.of(DamageTypes.MOB_ATTACK, DamageTypes.SONIC_BOOM, SparringDummy.BLOW)) {
             var hunter = hunter(helper, true);
-            near(helper, blow(hunter, 0, 5, type), 5, "health lost");
+            near(helper, blow(hunter, 0, 5, type), type == SparringDummy.BLOW ? 5 : 25, "health lost");
             helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance after " + type.location());
             hunter.leave();
         }
@@ -229,7 +226,7 @@ public final class KnockdownGameTests {
     @GameTest(template = "room")
     public static void absorbedAndSavedAreThrown(GameTestHelper helper) {
         var hunter = hunter(helper, true);
-        hunter.player.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(20);
+        hunter.player.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(4);
         hunter.player.setAbsorptionAmount(20);
         near(helper, heavy(hunter, 10), 0, "health lost behind the absorption");
         helper.assertValueEqual(hunter.stance(), Stance.DOWNED, "absorbed");

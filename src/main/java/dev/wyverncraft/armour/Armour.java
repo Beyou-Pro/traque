@@ -5,10 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
+import dev.wyverncraft.armour.rules.Protection;
 import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.equipment.Place;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.Util;
 import net.minecraft.core.RegistryAccess;
@@ -21,6 +23,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -29,16 +34,20 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /** What an item is worth as armour, and the skills and sets that data packs define. */
 public final class Armour {
     /** Far above any use, and low enough for every sum. */
     private static final int MOST_DEFENCE = 1000, MOST_LEVELS = 100;
+
+    private static final Set<Place> ARMOUR = EnumSet.complementOf(EnumSet.of(Place.WEAPON));
 
     /** A skill, in {@code data/<namespace>/wyverncraft/skill/<name>.json}. Its name is the text {@code skill.<namespace>.<name>}. */
     public record Skill(int maxLevel) {}
@@ -91,11 +100,49 @@ public final class Armour {
         return stack.get(PIECE.get());
     }
 
-    /** All that this player wears in our own slots, both on the server and on the clients that see the player. */
+    /** The same for an item of the game or of another mod that is worn there, from its own numbers. Its enchantments do not count. */
+    @Nullable
+    public static ArmourPiece piece(ItemStack stack, EquipmentSlot slot) {
+        ArmourPiece ours = piece(stack);
+        if (ours != null) {
+            return ours;
+        }
+        double[] sums = new double[2];
+        stack.getAttributeModifiers().forEach(slot, (attribute, modifier) -> {
+            if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                sums[0] += attribute.is(Attributes.ARMOR) ? modifier.amount() : 0;
+                sums[1] += attribute.is(Attributes.ARMOR_TOUGHNESS) ? modifier.amount() : 0;
+            }
+        });
+        int defence = Protection.vanillaDefence(sums[0], sums[1]);
+        return defence > 0 ? new ArmourPiece(defence, Map.of(), Map.of(), Optional.empty()) : null;
+    }
+
+    /** The slot of the game that covers the same part of the body, null for the belt and the talisman. Our gloves go with the boots. */
+    @Nullable
+    private static EquipmentSlot twin(Place place) {
+        return switch (place) {
+            case HELMET -> EquipmentSlot.HEAD;
+            case CHEST -> EquipmentSlot.CHEST;
+            case GLOVES -> EquipmentSlot.FEET;
+            case LEGGINGS -> EquipmentSlot.LEGS;
+            case WEAPON, BELT, TALISMAN -> null;
+        };
+    }
+
+    /** One piece for each part of the body: ours, or else the one of the game. */
+    @Nullable
+    private static ArmourPiece piece(Player player, Place place) {
+        ItemStack ours = Equipment.of(player).get(place);
+        EquipmentSlot twin = twin(place);
+        return !ours.isEmpty() || twin == null ? piece(ours) : piece(player.getItemBySlot(twin), twin);
+    }
+
+    /** All that this player wears, both on the server and on the clients that see the player. */
     public static Worn worn(Player player) {
         List<ArmourPiece> pieces = new ArrayList<>();
-        for (ItemStack stack : Equipment.armour(player)) {
-            ArmourPiece piece = piece(stack);
+        for (Place place : ARMOUR) {
+            ArmourPiece piece = piece(player, place);
             if (piece != null) {
                 pieces.add(piece);
             }

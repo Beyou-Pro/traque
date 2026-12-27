@@ -13,6 +13,8 @@ import dev.wyverncraft.damage.rules.HitZones;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.Sharpness;
 import dev.wyverncraft.damage.rules.WeaponStats;
+import dev.wyverncraft.harm.HarmSource;
+import dev.wyverncraft.harm.rules.HarmProfile;
 import dev.wyverncraft.net.ElementImpact;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +30,10 @@ import org.jetbrains.annotations.Nullable;
 
 /** One of our attacks landing on one creature. For the rest of the game, an ordinary attack of that player. */
 @EventBusSubscriber(modid = Wyverncraft.ID)
-public final class Strike extends DamageSource {
+public final class Strike extends DamageSource implements HarmSource {
+    /** How hard it pushes the guard of another hunter. */
+    private static final float IMPACT = 35;
+
     private static final double SEEN_FROM = 32;
     /** Elemental zone from which a creature is sensitive: an ordinary one has 15. */
     private static final float SENSITIVE_FROM = 20;
@@ -69,6 +74,13 @@ public final class Strike extends DamageSource {
     /** @param target a creature, or a part of it */
     public static HitZones zones(Entity target) {
         return target instanceof CreaturePart<?> part ? Zones.of(part.getParent(), part.kind()) : Zones.of(target, BodyPart.BODY);
+    }
+
+    /** Against another hunter: one conversion to the health of the players, from the blow as it left the weapon. */
+    @Override
+    public HarmProfile harm() {
+        HarmProfile blow = HarmProfile.blow(IMPACT).scaled(HarmProfile.VANILLA_SCALE);
+        return element == null ? blow : blow.with(element, damage.elemental() / damage.total());
     }
 
     @SubscribeEvent

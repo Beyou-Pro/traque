@@ -9,6 +9,7 @@ import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
@@ -109,6 +110,14 @@ final class TestHunter {
         return Combat.get(player).stance();
     }
 
+    void stamina(float value) {
+        Combat.store(player, Combat.get(player).withStamina(new Stamina(value)));
+    }
+
+    float stamina() {
+        return Combat.get(player).stamina().current();
+    }
+
     /** Sends the request of a client, and tells whether the server accepted it. */
     boolean asks(CombatAction action) {
         var before = Combat.get(player);
@@ -140,7 +149,7 @@ final class TestHunter {
 
     /** Timings of an attack, whatever they become. */
     static Attacks.Move move(Stance stance, int combo) {
-        return Attacks.move(new CombatState(stance, 0, 100, true, 0, combo, 0));
+        return Attacks.move(new CombatState(stance, 0, Stamina.FULL, true, 0, combo, 0));
     }
 
     /** How many Wyverncraft packets were sent to this player since the last call. */
