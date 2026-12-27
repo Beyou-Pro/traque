@@ -10,7 +10,8 @@ import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.dummy.DamageShown;
 import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.WeaponSlot;
+import dev.wyverncraft.equipment.HunterSlot;
+import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.net.ElementImpact;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -261,7 +262,7 @@ final class ProbeClient {
             mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
         }
         if (!(mc.screen instanceof CreativeModeInventoryScreen screen)) return;
-        int weapon = WeaponSlot.in(mc.player.inventoryMenu).index;
+        int weapon = HunterSlot.in(mc.player.inventoryMenu, Place.WEAPON).index;
         switch (together) {
             case 22 -> call(CreativeModeInventoryScreen.class, screen, "selectTab", new Class<?>[] {CreativeModeTab.class},
                     BuiltInRegistries.CREATIVE_MODE_TAB.get(CreativeModeTabs.INVENTORY));

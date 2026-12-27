@@ -2,6 +2,7 @@ package dev.wyverncraft.mixin;
 
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.equipment.Place;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,7 @@ abstract class PlayerMixin {
     private void wyverncraft$replaceWeapon(EquipmentSlot slot, ItemStack stack, CallbackInfo info) {
         Player player = (Player) (Object) this;
         if (slot == EquipmentSlot.MAINHAND && Equipment.isHotbarLocked(player) && (stack.isEmpty() || Weapons.isGreatsword(stack))) {
-            Equipment.of(player).setItem(0, stack);
+            Equipment.of(player).set(Place.WEAPON, stack);
             info.cancel();
         }
     }

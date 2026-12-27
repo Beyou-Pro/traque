@@ -8,8 +8,9 @@ import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.WeaponSlot;
-import dev.wyverncraft.net.WeaponChanged;
+import dev.wyverncraft.equipment.HunterSlot;
+import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.net.EquipmentChanged;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -71,7 +73,7 @@ public final class EquipmentGameTests {
     }
 
     private static int slot(TestHunter hunter) {
-        return WeaponSlot.in(hunter.player.inventoryMenu).index;
+        return HunterSlot.in(hunter.player.inventoryMenu, Place.WEAPON).index;
     }
 
     private static void click(TestHunter hunter, int slot, int button, ClickType type) {
@@ -138,7 +140,7 @@ public final class EquipmentGameTests {
         var hunter = unarmed(helper);
         var player = hunter.player;
         int slot = slot(hunter);
-        helper.assertTrue(slot == player.inventoryMenu.slots.size() - 1 && slot > 45, "after the slots of the game: " + slot);
+        helper.assertTrue(slot == InventoryMenu.SHIELD_SLOT + 1, "after the slots of the game: " + slot);
         player.getInventory().setItem(9, Wyverncraft.EMBER_GREATSWORD.toStack());
         player.getInventory().setItem(10, Wyverncraft.KEEN_GREATSWORD.toStack());
         player.getInventory().setItem(11, new ItemStack(Items.DIRT, 5));
@@ -254,7 +256,7 @@ public final class EquipmentGameTests {
         helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance after the same weapon again");
         send.accept(Wyverncraft.KEEN_GREATSWORD.toStack());
         helper.assertValueEqual(hunter.stance(), Stance.SHEATHED, "stance after another weapon");
-        hunter.player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(slot + 1, Wyverncraft.EMBER_GREATSWORD.toStack()));
+        hunter.player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(hunter.player.inventoryMenu.slots.size(), Wyverncraft.EMBER_GREATSWORD.toStack()));
         helper.assertValueEqual(swords(helper, hunter.player), 1, "greatswords after a slot that does not exist");
         hunter.succeed();
     }
@@ -553,9 +555,9 @@ public final class EquipmentGameTests {
             hunter.packets();
             hunter.asks(CombatAction.SECONDARY);
             hunter.ticks(30);
-            var told = hunter.payloads(WeaponChanged.class);
+            var told = hunter.payloads(EquipmentChanged.class);
             helper.assertValueEqual(told.size(), chest ? 1 : 0, "packets, chest open: " + chest);
-            helper.assertTrue(told.stream().allMatch(message -> message.weapon() != hunter.weapon() && ItemStack.matches(message.weapon(), hunter.weapon())), "a copy");
+            helper.assertTrue(told.stream().allMatch(message -> message.stack() != hunter.weapon() && ItemStack.matches(message.stack(), hunter.weapon())), "a copy");
             golem.discard();
         }
         hunter.succeed();

@@ -11,9 +11,9 @@ import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.net.DrawRequest;
+import dev.wyverncraft.net.EquipmentChanged;
 import dev.wyverncraft.net.GuardHit;
 import dev.wyverncraft.net.StanceChanged;
-import dev.wyverncraft.net.WeaponChanged;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -70,10 +70,10 @@ public final class ClientCombat {
         return level != null && level.getEntity(id) instanceof AbstractClientPlayer player ? player : null;
     }
 
-    public static void onWeaponChanged(WeaponChanged message) {
+    public static void onEquipmentChanged(EquipmentChanged message) {
         var player = findPlayer(message.playerId());
         if (player != null) {
-            Equipment.of(player).setItem(0, message.weapon());
+            Equipment.of(player).set(message.place(), message.stack());
         }
     }
 

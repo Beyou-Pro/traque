@@ -1,7 +1,7 @@
 package dev.wyverncraft.mixin;
 
-import dev.wyverncraft.client.WeaponSlotFrame;
-import dev.wyverncraft.equipment.WeaponSlot;
+import dev.wyverncraft.client.HunterSlotFrames;
+import dev.wyverncraft.equipment.HunterSlot;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,12 +16,12 @@ abstract class CreativeModeInventoryScreenMixin {
                     + "<init>(Lnet/minecraft/world/inventory/Slot;III)V";
 
     @ModifyArg(method = "selectTab", at = @At(value = "INVOKE", target = WRAPPER), index = 2)
-    private int wyverncraft$weaponSlotX(Slot slot, int index, int x, int y) {
-        return slot instanceof WeaponSlot ? WeaponSlotFrame.CREATIVE_X : x;
+    private int wyverncraft$slotX(Slot slot, int index, int x, int y) {
+        return slot instanceof HunterSlot ours ? HunterSlotFrames.creativeX(ours.place) : x;
     }
 
     @ModifyArg(method = "selectTab", at = @At(value = "INVOKE", target = WRAPPER), index = 3)
-    private int wyverncraft$weaponSlotY(Slot slot, int index, int x, int y) {
-        return slot instanceof WeaponSlot ? WeaponSlotFrame.CREATIVE_Y : y;
+    private int wyverncraft$slotY(Slot slot, int index, int x, int y) {
+        return slot instanceof HunterSlot ours ? HunterSlotFrames.creativeY(ours.place) : y;
     }
 }
