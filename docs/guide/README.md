@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.7.1**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.8.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -12,6 +12,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [5. Affichage](5-affichage.md) | Animations, arme dans le dos, jauges, particules, scripts Python |
 | [6. Recettes](6-recettes.md) | Ajouter une épée, un élément, une attaque, un message réseau, etc. |
 | [7. Tests et pièges](7-tests-et-pieges.md) | Vérifier son travail, et les erreurs déjà rencontrées |
+| [8. Armures](8-armures.md) | Les pièces, le talisman, la défense, les talents, les bonus de set |
 
 ## Démarrer
 
@@ -37,7 +38,9 @@ src/main/java/dev/wyverncraft/
     rules/           ses règles et ses chiffres, sans aucune classe Minecraft
   damage/            armes, zones, coups, aiguisoir
     rules/           la formule de dégâts, sans aucune classe Minecraft
-  equipment/         l'emplacement d'arme de l'inventaire
+  armour/            pièces d'armure, talents, ensembles, protection
+    rules/           addition et formule de défense, sans aucune classe Minecraft
+  equipment/         les emplacements de l'inventaire : arme, armure, talisman
   beast/             les monstres, et les parties du corps des créatures
     rules/           attaques des créatures, sans aucune classe Minecraft
   dummy/             les deux mannequins
@@ -60,7 +63,10 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 | `Stance` | posture : ce que le joueur est en train de faire avec l'arme |
 | `CombatState` | posture, plus endurance, niveau de charge et étape du combo |
 | motion | part de la puissance de l'arme utilisée par une attaque (valeur de mouvement) |
-| `Equipment` | ce que le joueur porte en plus de l'armure : aujourd'hui, son arme |
+| `Equipment` | ce que le joueur porte en plus de l'armure de Minecraft : arme, cinq pièces, talisman |
+| `Place` | un emplacement de `Equipment` |
+| `Worn` | total de l'armure portée : défense, résistances, talents |
+| skill, set | talent, ensemble d'armure |
 | `Edge` | réserve de tranchant d'une arme ; `Sharpness` est son niveau actuel |
 | cleave | attaque chargée du combo principal ; la 3e s'appelle « mountainfall » dans le code |
 | bound (`LEAPING`) | large balayage en avançant, après un tacle |

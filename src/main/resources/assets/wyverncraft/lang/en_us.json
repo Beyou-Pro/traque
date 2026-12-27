@@ -1,4 +1,5 @@
 {
+  "armour_set.wyverncraft.wayfarer": "Wayfarer set",
   "body_part.wyverncraft.arm": "Arm",
   "body_part.wyverncraft.body": "Body",
   "body_part.wyverncraft.head": "Head",
@@ -24,6 +25,11 @@
   "item.wyverncraft.tide_greatsword": "Tide Greatsword",
   "item.wyverncraft.training_dummy": "Training Dummy",
   "item.wyverncraft.void_greatsword": "Void Greatsword",
+  "item.wyverncraft.wayfarer_belt": "Wayfarer Belt",
+  "item.wyverncraft.wayfarer_chestplate": "Wayfarer Chestplate",
+  "item.wyverncraft.wayfarer_gloves": "Wayfarer Gloves",
+  "item.wyverncraft.wayfarer_helmet": "Wayfarer Helmet",
+  "item.wyverncraft.wayfarer_leggings": "Wayfarer Leggings",
   "item.wyverncraft.whetstone": "Whetstone",
   "key.categories.wyverncraft": "Wyverncraft",
   "key.wyverncraft.guard": "Guard",
@@ -46,9 +52,16 @@
   "sharpness.wyverncraft.red": "Red",
   "sharpness.wyverncraft.white": "White",
   "sharpness.wyverncraft.yellow": "Yellow",
+  "skill.wyverncraft.attack": "Attack",
   "tooltip.wyverncraft.affinity": "Affinity: %s%%",
+  "tooltip.wyverncraft.defence": "Defence: %s",
   "tooltip.wyverncraft.element": "%s: %s",
   "tooltip.wyverncraft.equip": "Right click to equip",
   "tooltip.wyverncraft.raw": "Raw: %s, %s",
-  "tooltip.wyverncraft.sharpness": "Sharpness: %s (x%s)"
+  "tooltip.wyverncraft.resistance": "%s resistance: %s %%",
+  "tooltip.wyverncraft.set": "%s (worn: %s)",
+  "tooltip.wyverncraft.set_bonus": "%s pieces: %s",
+  "tooltip.wyverncraft.sharpness": "Sharpness: %s (x%s)",
+  "tooltip.wyverncraft.skill": "%s +%s (worn: %s/%s)",
+  "tooltip.wyverncraft.worn": "Total defence worn: %s (-%s %% damage)"
 }

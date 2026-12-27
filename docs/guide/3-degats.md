@@ -21,6 +21,8 @@ mannequin de combat (75 en coupant, 30 en feu).
 
 Le tacle et le coup de pied sont contondants, n'ont pas d'élément, et ne dépendent pas du tranchant.
 
+Le talent Attaque multiplie la puissance de l'arme avant ce calcul (voir [Armures](8-armures.md)).
+
 Les potions de force et les attributs de dégâts de Minecraft n'entrent pas dans cette formule. En revanche, l'armure et les
 résistances de la cible s'appliquent ensuite au total.
 
@@ -29,6 +31,7 @@ résistances de la cible s'appliquent ensuite au total.
 | Facteur | Où |
 |---|---|
 | motion | tableaux `CLEAVE_MOTION`, `RISE_MOTION` et `blow()` dans [Attacks](../../src/main/java/dev/wyverncraft/combat/rules/Attacks.java) |
+| talent Attaque | [SkillEffects](../../src/main/java/dev/wyverncraft/armour/rules/SkillEffects.java) : +3 % de puissance par niveau |
 | puissance, élément, affinité | [WeaponStats](../../src/main/java/dev/wyverncraft/damage/rules/WeaponStats.java), porté par l'objet |
 | zones | [hit_zones.json](../../src/main/resources/data/wyverncraft/data_maps/entity_type/hit_zones.json), par créature et par partie |
 | tranchant | [Sharpness](../../src/main/java/dev/wyverncraft/damage/rules/Sharpness.java) |

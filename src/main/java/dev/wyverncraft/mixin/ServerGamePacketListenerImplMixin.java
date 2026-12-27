@@ -1,7 +1,7 @@
 package dev.wyverncraft.mixin;
 
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.WeaponSlot;
+import dev.wyverncraft.equipment.HunterSlot;
 import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Refuses what would touch the hotbar while the weapon is out, and lets the creative screen reach the weapon slot. */
+/** Refuses what would touch the hotbar while the weapon is out, and lets the creative screen reach our slots. */
 @Mixin(ServerGamePacketListenerImpl.class)
 abstract class ServerGamePacketListenerImplMixin {
     private static final String ON_SERVER_THREAD = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread("
@@ -55,9 +55,9 @@ abstract class ServerGamePacketListenerImplMixin {
     }
 
     @Inject(method = "handleSetCreativeModeSlot", cancellable = true, at = @At(value = "INVOKE", target = ON_SERVER_THREAD, shift = At.Shift.AFTER))
-    private void wyverncraft$creativeWeaponSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo info) {
-        WeaponSlot slot = WeaponSlot.in(player.inventoryMenu);
-        if (slot == null || packet.slotNum() != slot.index) {
+    private void wyverncraft$creativeSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo info) {
+        int number = packet.slotNum();
+        if (number < 0 || number >= player.inventoryMenu.slots.size() || !(player.inventoryMenu.getSlot(number) instanceof HunterSlot slot)) {
             return;
         }
         ItemStack stack = packet.itemStack();

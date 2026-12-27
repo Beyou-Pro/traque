@@ -11,4 +11,9 @@ import java.util.Optional;
 public record WeaponStats(float raw, PhysicalType type, Optional<Charge> element, float affinity) {
     /** @param value as shown to players, ten times what an attack of coefficient 1 does on a zone of 100 */
     public record Charge(Element type, float value) {}
+
+    /** The same weapon, with this many times its raw strength. */
+    public WeaponStats times(float factor) {
+        return new WeaponStats(raw * factor, type, element, affinity);
+    }
 }

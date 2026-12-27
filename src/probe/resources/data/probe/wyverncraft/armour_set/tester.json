@@ -1,0 +1,6 @@
+{
+  "bonuses": [
+    {"pieces": 2, "skills": {"probe:calm": 1}},
+    {"pieces": 4, "skills": {"probe:calm": 1, "wyverncraft:attack": 1}}
+  ]
+}

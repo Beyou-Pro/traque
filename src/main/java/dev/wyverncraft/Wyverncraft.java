@@ -1,6 +1,9 @@
 package dev.wyverncraft;
 
 import com.mojang.logging.LogUtils;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.ArmourItem;
+import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.combat.Swing;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -29,6 +32,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -57,6 +61,16 @@ public final class Wyverncraft {
     public static final DeferredItem<Item> WHETSTONE =
             ITEMS.registerItem("whetstone", properties -> new WhetstoneItem(properties.stacksTo(1)));
 
+    /** First armour: a coat of leather and cloth under a few plates. Warm, but it burns, and the iron draws the lightning. */
+    private static final Map<Element, Integer> WAYFARER = Map.of(Element.FIRE, -2, Element.WATER, 2, Element.THUNDER, -1, Element.ICE, 3);
+    public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", "wayfarer", 7, WAYFARER);
+    public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", "wayfarer", 10, WAYFARER);
+    public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", "wayfarer", 6, WAYFARER);
+    public static final DeferredItem<Item> WAYFARER_BELT = armour("wayfarer_belt", "wayfarer", 6, WAYFARER);
+    public static final DeferredItem<Item> WAYFARER_LEGGINGS = armour("wayfarer_leggings", "wayfarer", 8, WAYFARER);
+    public static final List<DeferredItem<Item>> ARMOUR =
+            List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_GLOVES, WAYFARER_BELT, WAYFARER_LEGGINGS);
+
     /** What the player wears besides armour. Copied after a death only when the game keeps the inventory. */
     public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
             ATTACHMENTS.register("equipment", () -> AttachmentType.builder(Equipment::new).serialize(Equipment.SAVED).build());
@@ -75,6 +89,7 @@ public final class Wyverncraft {
 
     public Wyverncraft(IEventBus modBus) {
         Weapons.register(modBus);
+        Armour.register(modBus);
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
         TrainingDummies.register(modBus);
@@ -93,10 +108,18 @@ public final class Wyverncraft {
                 .component(Weapons.STATS, stats).component(Weapons.EDGE, edge)));
     }
 
+    /** Without skills for now. @param set also the name of its texture */
+    private static DeferredItem<Item> armour(String name, String set, int defence, Map<Element, Integer> resistances) {
+        var piece = new ArmourPiece(defence, resistances, Map.of(), Optional.of(id(set).toString()));
+        return ITEMS.registerItem(name, properties -> new ArmourItem(properties.stacksTo(1).component(Armour.PIECE, piece),
+                id("textures/entity/armour/" + set + ".png")));
+    }
+
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             GREATSWORDS.forEach(event::accept);
             event.accept(WHETSTONE);
+            ARMOUR.forEach(event::accept);
         }
     }
 

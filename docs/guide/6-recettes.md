@@ -10,6 +10,9 @@
 | multiplicateurs du tranchant | `damage/rules/Sharpness` |
 | usure par coup | `damage/rules/Edge.cost` |
 | résistances d'une créature | `data/wyverncraft/data_maps/entity_type/hit_zones.json` |
+| courbe de défense, limites des résistances | `armour/rules/Protection` |
+| défense et résistances d'une pièce | `Wyverncraft.java` |
+| effet d'un talent | `armour/rules/SkillEffects` |
 | attaques du mannequin | `beast/rules/SparringMove` |
 
 Relance `./gradlew test` : plusieurs tests vérifient ces chiffres. Un test qui échoue après un changement voulu se met à jour ; les
@@ -25,16 +28,20 @@ autres signalent un vrai problème.
 
 L'emplacement d'arme, l'infobulle, les jauges, l'usure et l'aiguisoir fonctionnent alors sans rien ajouter.
 
+## Ajouter une pièce d'armure, un ensemble ou un talent
+
+Voir [8. Armures](8-armures.md).
+
 ## Ajouter un emplacement d'équipement
 
-Le code est prévu pour en recevoir d'autres (armure, talismans).
+1. `Place` : une valeur **à la fin**, avec le nom de son tag d'objets. Son nom sert dans la sauvegarde : ne le renomme plus ensuite.
+2. `HunterSlot` et `HunterSlotFrames` : la colonne de survie s'allonge seule ; vérifier qu'il reste de la place dans l'écran créatif.
+3. `tools/make_empty_slot.py` : son contour, `empty_slot_<nom>`.
+4. S'il se voit sur le corps : `ArmourLayer.COVERED` et `tools/make_armour.py`.
+5. Augmenter `PROTOCOL` dans `WyverncraftNetwork`.
 
-1. `Equipment.NAMES` : ajouter un nom **à la fin**. C'est la clé utilisée dans la sauvegarde : ne la renomme plus ensuite.
-2. Une classe comme `WeaponSlot`, avec sa position et ce qu'elle accepte, ajoutée dans `InventoryMenuMixin`.
-3. `WeaponSlotFrame` pour son cadre, et `CreativeModeInventoryScreenMixin` pour sa place en créatif.
-4. `Equipment.onDrops` et `onClone` ne traitent que l'arme : ajouter le nouvel emplacement, sinon il serait perdu à la mort.
-5. Les autres joueurs doivent-ils le voir ? `WeaponChanged` ne transporte que l'arme.
-6. Des tests en jeu sur le modèle de `EquipmentGameTests` : aucun objet ne doit apparaître ni disparaître.
+La sauvegarde, la mort, `/clear`, le Maj + clic, le mode créatif et l'envoi aux autres joueurs suivent sans rien ajouter. `ArmourGameTests`
+vérifie qu'aucun objet n'apparaît ni ne disparaît.
 
 ## Ajouter un élément
 
@@ -44,7 +51,8 @@ Le code est prévu pour en recevoir d'autres (armure, talismans).
 4. `HitZones.DEFAULT` : sa valeur sur les créatures non décrites.
 5. `hit_zones.json` : sa valeur sur chaque partie, sinon 0.
 6. Les deux fichiers de langue : `element.wyverncraft.<nom>`.
-7. Augmenter `PROTOCOL` dans `WyverncraftNetwork` et `TrainingDummies`.
+7. Pour que l'armure y résiste : `tags/damage_type/element/<nom>.json`.
+8. Augmenter `PROTOCOL` dans `WyverncraftNetwork` et `TrainingDummies`.
 
 ## Ajouter une attaque du joueur
 
@@ -73,6 +81,10 @@ Aucun code. Dans un datapack, `data/wyverncraft/data_maps/entity_type/hit_zones.
 ```json
 {"values": {"minecraft:cow": {"body": {"severing": 60, "fire": 25}}}}
 ```
+
+## Donner un élément à un coup de créature
+
+Ajoute son type de dégât au tag `data/wyverncraft/tags/damage_type/element/<élément>.json`. Les résistances des joueurs suivent.
 
 ## Ajouter un coup lourd
 

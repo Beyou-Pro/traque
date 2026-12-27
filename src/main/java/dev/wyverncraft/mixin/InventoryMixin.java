@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Predicate;
 
-/** The clear command counts and takes the equipped weapon too. */
+/** The clear command counts and takes what is in our slots too. */
 @Mixin(Inventory.class)
 abstract class InventoryMixin {
     @Shadow

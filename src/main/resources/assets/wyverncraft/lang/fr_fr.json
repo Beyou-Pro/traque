@@ -1,4 +1,5 @@
 {
+  "armour_set.wyverncraft.wayfarer": "Ensemble d'arpenteur",
   "body_part.wyverncraft.arm": "Bras",
   "body_part.wyverncraft.body": "Corps",
   "body_part.wyverncraft.head": "Tête",
@@ -24,6 +25,11 @@
   "item.wyverncraft.tide_greatsword": "Grande épée des marées",
   "item.wyverncraft.training_dummy": "Mannequin d'entraînement",
   "item.wyverncraft.void_greatsword": "Grande épée du néant",
+  "item.wyverncraft.wayfarer_belt": "Ceinture d'arpenteur",
+  "item.wyverncraft.wayfarer_chestplate": "Plastron d'arpenteur",
+  "item.wyverncraft.wayfarer_gloves": "Gants d'arpenteur",
+  "item.wyverncraft.wayfarer_helmet": "Casque d'arpenteur",
+  "item.wyverncraft.wayfarer_leggings": "Jambières d'arpenteur",
   "item.wyverncraft.whetstone": "Aiguisoir",
   "key.categories.wyverncraft": "Wyverncraft",
   "key.wyverncraft.guard": "Garde",
@@ -46,9 +52,16 @@
   "sharpness.wyverncraft.red": "Rouge",
   "sharpness.wyverncraft.white": "Blanc",
   "sharpness.wyverncraft.yellow": "Jaune",
+  "skill.wyverncraft.attack": "Attaque",
   "tooltip.wyverncraft.affinity": "Affinité : %s %%",
+  "tooltip.wyverncraft.defence": "Défense : %s",
   "tooltip.wyverncraft.element": "%s : %s",
   "tooltip.wyverncraft.equip": "Clic droit pour équiper",
   "tooltip.wyverncraft.raw": "Puissance : %s, %s",
-  "tooltip.wyverncraft.sharpness": "Tranchant : %s (x%s)"
+  "tooltip.wyverncraft.resistance": "Résistance %s : %s %%",
+  "tooltip.wyverncraft.set": "%s (porté : %s)",
+  "tooltip.wyverncraft.set_bonus": "%s pièces : %s",
+  "tooltip.wyverncraft.sharpness": "Tranchant : %s (x%s)",
+  "tooltip.wyverncraft.skill": "%s +%s (porté : %s/%s)",
+  "tooltip.wyverncraft.worn": "Défense totale portée : %s (-%s %% de dégâts)"
 }

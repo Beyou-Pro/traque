@@ -76,7 +76,7 @@ dans le monde. Ce que le joueur doit constater est dans [corvalith-contract.md](
 | [CorvalithModel](../../src/main/java/dev/wyverncraft/client/beast/CorvalithModel.java) | la marche, la respiration, et l'application des poses |
 | [make_corvalith.py](../../tools/make_corvalith.py) | sa forme et ses textures |
 
-- La forme n'est écrite qu'une fois, dans le script, qui produit `geometry/corvalith.json`. `BeastGeometry` lit ce fichier. GeckoLib
+- La forme n'est écrite qu'une fois, dans le script, qui produit `geometry/corvalith.json`. `Geometry` lit ce fichier. GeckoLib
   n'est donc pas nécessaire.
 - L'attaque en cours est une donnée synchronisée de l'entité : pas de message réseau. Le client compte ensuite les ticks.
 - Si tu changes le rythme d'une attaque, change `CorvalithMove` **et** `CorvalithPoses`.

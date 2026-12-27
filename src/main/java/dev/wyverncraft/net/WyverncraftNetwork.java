@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
 
     private WyverncraftNetwork() {}
 
@@ -28,8 +28,8 @@ public final class WyverncraftNetwork {
                 (message, context) -> ClientCombat.onStanceChanged(message));
 
         // Equipment
-        registrar.playToClient(WeaponChanged.TYPE, WeaponChanged.CODEC,
-                (message, context) -> ClientCombat.onWeaponChanged(message));
+        registrar.playToClient(EquipmentChanged.TYPE, EquipmentChanged.CODEC,
+                (message, context) -> ClientCombat.onEquipmentChanged(message));
 
         // Roll
         registrar.playToServer(RollRequest.TYPE, RollRequest.CODEC, (message, context) ->

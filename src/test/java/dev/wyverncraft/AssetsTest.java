@@ -2,8 +2,10 @@ package dev.wyverncraft;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
@@ -20,7 +22,8 @@ class AssetsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
-            "void_greatsword", "whetstone", "training_dummy", "sparring_dummy", "corvalith_spawn_egg"
+            "void_greatsword", "whetstone", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
+            "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
@@ -30,9 +33,15 @@ class AssetsTest {
     }
 
     /** Named by the slot, which would show the purple squares of a missing texture without it. */
+    @ParameterizedTest
+    @EnumSource(Place.class)
+    void emptySlotsHaveTheirOutline(Place place) {
+        requireOurs(place.outline.toString(), "textures/", ".png");
+    }
+
     @Test
-    void theEmptyWeaponSlotHasItsOutline() {
-        requireOurs("wyverncraft:item/empty_slot_greatsword", "textures/", ".png");
+    void theArmourHasItsTexture() {
+        requireOurs("wyverncraft:entity/armour/wayfarer", "textures/", ".png");
     }
 
     @Test

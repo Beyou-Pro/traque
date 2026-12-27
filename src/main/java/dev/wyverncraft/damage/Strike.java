@@ -1,6 +1,8 @@
 package dev.wyverncraft.damage;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Armour;
+import dev.wyverncraft.armour.rules.SkillEffects;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.damage.rules.Blow;
@@ -58,7 +60,8 @@ public final class Strike extends DamageSource {
     public static Strike of(ServerPlayer player, WeaponStats weapon, Sharpness sharpness, Blow blow, Entity target, Vec3 at) {
         BodyPart part = target instanceof CreaturePart<?> ours ? ours.kind() : BodyPart.BODY;
         HitZones zones = zones(target);
-        Damage damage = Damage.of(weapon, sharpness, blow, zones, Critical.roll(weapon.affinity(), player.getRandom().nextFloat()));
+        WeaponStats strengthened = weapon.times(SkillEffects.attack(Armour.worn(player).level(SkillEffects.ATTACK)));
+        Damage damage = Damage.of(strengthened, sharpness, blow, zones, Critical.roll(weapon.affinity(), player.getRandom().nextFloat()));
         Element element = damage.elemental() > 0 ? weapon.element().map(WeaponStats.Charge::type).orElse(null) : null;
         return new Strike(player, part, blow, zones, damage, element, at);
     }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "L": {"item": "minecraft:leather"},
+    "S": {"item": "minecraft:string"}
+  },
+  "pattern": ["SIS", "LLL"],
+  "result": {"id": "wyverncraft:wayfarer_belt", "count": 1}
+}

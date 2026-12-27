@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class WyverncraftClient {
     public WyverncraftClient(IEventBus modBus) {
+        ArmourLayer.install(modBus);
         SheathedWeaponLayer.install(modBus);
         ChargeAura.install(modBus);
         DummyClient.install(modBus);

@@ -1,7 +1,8 @@
 package dev.wyverncraft.mixin;
 
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.equipment.WeaponSlot;
+import dev.wyverncraft.equipment.HunterSlot;
+import dev.wyverncraft.equipment.Place;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Adds the weapon slot after those of the game, and sends weapons there on a shift-click, as armour goes to its own. */
+/** Adds our slots after those of the game, and sends there on a shift-click what they take, as armour goes to its own. */
 @Mixin(InventoryMenu.class)
 abstract class InventoryMenuMixin extends AbstractContainerMenu {
     private InventoryMenuMixin(MenuType<?> type, int id) {
@@ -23,14 +24,18 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void wyverncraft$addWeaponSlot(Inventory inventory, boolean active, Player owner, CallbackInfo info) {
-        addSlot(new WeaponSlot(Equipment.of(owner)));
+    private void wyverncraft$addSlots(Inventory inventory, boolean active, Player owner, CallbackInfo info) {
+        for (Place place : Place.values()) {
+            addSlot(new HunterSlot(Equipment.of(owner), place));
+        }
     }
 
     @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
-    private void wyverncraft$equipWeapon(Player player, int index, CallbackInfoReturnable<ItemStack> result) {
-        Slot from = slots.get(index), to = WeaponSlot.in(this);
-        if (index < InventoryMenu.INV_SLOT_START || index > InventoryMenu.SHIELD_SLOT || to == null || to.hasItem() || !to.mayPlace(from.getItem())) {
+    private void wyverncraft$equip(Player player, int index, CallbackInfoReturnable<ItemStack> result) {
+        Slot from = slots.get(index);
+        Place place = Place.of(from.getItem());
+        Slot to = place == null ? null : HunterSlot.in(this, place);
+        if (index < InventoryMenu.INV_SLOT_START || index > InventoryMenu.SHIELD_SLOT || to == null || to.hasItem()) {
             return;
         }
         ItemStack stack = from.getItem(), before = stack.copy();

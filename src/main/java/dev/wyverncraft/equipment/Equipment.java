@@ -4,7 +4,7 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.damage.Weapons;
-import dev.wyverncraft.net.WeaponChanged;
+import dev.wyverncraft.net.EquipmentChanged;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
@@ -29,18 +29,19 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.Arrays;
 import java.util.List;
 
-/** What a player wears besides the armour of the game. The server owns it, clients keep a copy for every player they see. */
+/** What a player wears besides the armour of the game, one item in each {@link Place}. The server owns it, clients keep a copy for every player they see. */
 @EventBusSubscriber(modid = Wyverncraft.ID)
 public final class Equipment extends SimpleContainer {
-    private static final int WEAPON = 0;
-    /** Of the slots, in the saved player. */
-    private static final List<String> NAMES = List.of("weapon");
+    private static final int WEAPON = Place.WEAPON.ordinal();
 
     private final Player owner;
-    /** Whether the other players still have to be told. */
+    /** Whether the other players may have to be told. */
     private boolean changed;
+    /** Copies of what they were last told, by slot. */
+    private final ItemStack[] told = new ItemStack[Place.values().length];
     /** The weapon after the last change that was noticed. */
     private ItemStack known = ItemStack.EMPTY;
     private boolean filled;
@@ -48,8 +49,9 @@ public final class Equipment extends SimpleContainer {
     private int heldSlot;
 
     public Equipment(IAttachmentHolder owner) {
-        super(NAMES.size());
+        super(Place.values().length);
         this.owner = (Player) owner;
+        Arrays.fill(told, ItemStack.EMPTY);
     }
 
     public static Equipment of(Player player) {
@@ -65,12 +67,25 @@ public final class Equipment extends SimpleContainer {
         of(player).setItem(WEAPON, weapon);
     }
 
+    /** The armour and the talisman of this player, empty slots included. */
+    public static List<ItemStack> armour(Player player) {
+        return of(player).getItems().subList(WEAPON + 1, Place.values().length);
+    }
+
+    public ItemStack get(Place place) {
+        return getItem(place.ordinal());
+    }
+
+    public void set(Place place, ItemStack stack) {
+        setItem(place.ordinal(), stack);
+    }
+
     /** Whether the weapon is out: it is what the main hand holds then, and the hotbar item is put aside. */
     public static boolean isHotbarLocked(Player player) {
         return CombatRules.isWeaponOut(Combat.get(player)) && Weapons.isGreatsword(weapon(player));
     }
 
-    /** To call after any change made to the weapon itself, like its wear. */
+    /** To call after any change made to the items themselves, like the wear of the weapon. */
     @Override
     public void setChanged() {
         super.setChanged();
@@ -93,21 +108,32 @@ public final class Equipment extends SimpleContainer {
         }
         if (mine.changed) {
             mine.changed = false;
-            PacketDistributor.sendToPlayersTrackingEntity(player, message(player));
-            // Otherwise the slot of the inventory tells the player.
-            if (player.containerMenu != player.inventoryMenu) {
-                PacketDistributor.sendToPlayer(player, message(player));
+            for (Place place : Place.values()) {
+                if (!ItemStack.matches(mine.get(place), mine.told[place.ordinal()])) {
+                    mine.told[place.ordinal()] = mine.get(place).copy();
+                    mine.tell(player, place);
+                }
             }
         }
     }
 
-    private static WeaponChanged message(ServerPlayer player) {
-        return new WeaponChanged(player.getId(), weapon(player).copy());
+    private void tell(ServerPlayer player, Place place) {
+        PacketDistributor.sendToPlayersTrackingEntity(player, message(player, place));
+        // Otherwise the slot of the inventory tells the player.
+        if (player.containerMenu != player.inventoryMenu) {
+            PacketDistributor.sendToPlayer(player, message(player, place));
+        }
+    }
+
+    private static EquipmentChanged message(ServerPlayer player, Place place) {
+        return new EquipmentChanged(player.getId(), place, of(player).get(place).copy());
     }
 
     public static void showTo(ServerPlayer watcher, ServerPlayer target) {
-        if (!weapon(target).isEmpty()) {
-            PacketDistributor.sendToPlayer(watcher, message(target));
+        for (Place place : Place.values()) {
+            if (!of(target).get(place).isEmpty()) {
+                PacketDistributor.sendToPlayer(watcher, message(target, place));
+            }
         }
     }
 
@@ -138,48 +164,46 @@ public final class Equipment extends SimpleContainer {
     static void onUseItem(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
         ItemStack held = event.getItemStack();
-        if (event.getHand() != InteractionHand.MAIN_HAND || !Weapons.isGreatsword(held) || !CombatRules.canUseItems(Combat.get(player))) {
+        Place place = Place.of(held);
+        if (event.getHand() != InteractionHand.MAIN_HAND || place == null || !CombatRules.canUseItems(Combat.get(player))) {
             return;
         }
         if (player instanceof ServerPlayer hunter) {
-            ItemStack before = weapon(hunter);
-            setWeapon(hunter, held.split(1));
+            ItemStack before = of(hunter).get(place);
+            of(hunter).set(place, held.split(1));
             if (held.isEmpty()) {
                 hunter.setItemInHand(InteractionHand.MAIN_HAND, before);
             } else if (!hunter.addItem(before)) {
                 hunter.drop(before, false);
             }
-            playSound(hunter);
+            of(hunter).playSound(place);
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         event.setCanceled(true);
     }
 
-    static void playSound(Player player) {
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1, 1);
-    }
-
-    void playSound() {
+    void playSound(Place place) {
         if (!owner.level().isClientSide) {
-            playSound(owner);
+            var sound = place == Place.WEAPON ? SoundEvents.ARMOR_EQUIP_IRON : SoundEvents.ARMOR_EQUIP_LEATHER;
+            owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), sound.value(), SoundSource.PLAYERS, 1, 1);
         }
     }
 
     // Death. Leaving the End copies everything by itself.
 
-    /** First, so that the mods that collect the drops of a player find the weapon among them. */
+    /** First, so that the mods that collect the drops of a player find our equipment among them. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
             return;
         }
-        ItemStack weapon = of(player).removeItemNoUpdate(WEAPON);
-        of(player).setChanged();
-        if (!EnchantmentHelper.has(weapon, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-            var others = player.captureDrops(event.getDrops());
-            player.drop(weapon, true, false);
-            player.captureDrops(others);
+        var others = player.captureDrops(event.getDrops());
+        for (ItemStack stack : of(player).removeAllItems()) {
+            if (!EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+                player.drop(stack, true, false);
+            }
         }
+        player.captureDrops(others);
     }
 
     /** The same rule as for the inventory. */
@@ -187,7 +211,9 @@ public final class Equipment extends SimpleContainer {
     static void onClone(PlayerEvent.Clone event) {
         if (event.isWasDeath() && event.getEntity() instanceof ServerPlayer player && (event.getOriginal().isSpectator()
                 || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY))) {
-            setWeapon(player, weapon(event.getOriginal()));
+            for (Place place : Place.values()) {
+                of(player).set(place, of(event.getOriginal()).get(place));
+            }
         }
     }
 
@@ -198,8 +224,8 @@ public final class Equipment extends SimpleContainer {
         @Override
         public Equipment read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider registries) {
             Equipment equipment = holder.getData(Wyverncraft.EQUIPMENT);
-            for (int slot = 0; slot < NAMES.size(); slot++) {
-                equipment.setItem(slot, ItemStack.parseOptional(registries, tag.getCompound(NAMES.get(slot))));
+            for (Place place : Place.values()) {
+                equipment.set(place, ItemStack.parseOptional(registries, tag.getCompound(place.key)));
             }
             return equipment;
         }
@@ -207,9 +233,9 @@ public final class Equipment extends SimpleContainer {
         @Override
         public CompoundTag write(Equipment equipment, HolderLookup.Provider registries) {
             CompoundTag tag = new CompoundTag();
-            for (int slot = 0; slot < NAMES.size(); slot++) {
-                if (!equipment.getItem(slot).isEmpty()) {
-                    tag.put(NAMES.get(slot), equipment.getItem(slot).save(registries));
+            for (Place place : Place.values()) {
+                if (!equipment.get(place).isEmpty()) {
+                    tag.put(place.key, equipment.get(place).save(registries));
                 }
             }
             return tag.isEmpty() ? null : tag;
