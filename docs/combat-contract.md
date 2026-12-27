@@ -28,7 +28,7 @@ All names, motions, sounds and shapes are original to Wyverncraft.
 | Input | Weapon on the back | Weapon out |
 |---|---|---|
 | Left mouse | Vanilla. With an empty main hand and no block aimed at: draws; the click counts, and a held button charges as soon as the weapon is out | Hold to charge, release to cleave. A tap is a level 0 cleave |
-| Right mouse | Vanilla | Sweep. During a charge: tackle. On a door, chest, button...: used as before |
+| Right mouse | Vanilla. Held on a carcass within reach: carves it, see `corvalith-contract.md` | Sweep. During a charge: tackle. On a door, chest, button...: used as before |
 | Both, within 3 ticks | - | Hold both to charge the upswing, let go of either to strike. A tap is a level 0 upswing |
 | R held | Draws, whatever is in the hand, then guards | Guard |
 | R held + left mouse | - | Kick |

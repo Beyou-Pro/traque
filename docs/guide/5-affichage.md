@@ -98,7 +98,8 @@ python3 tools/make_tide_greatsword.py
 | `make_jewels.py`, avec les dessins de `skill_glyphs.py` | les icônes des talents, des joyaux et des talismans |
 | `make_supplies.py` | les icônes de la ration, des repas et de la potion |
 | `make_dummy.py`, `make_sparring_dummy.py` | les mannequins |
-| `make_corvalith.py` | la forme et les textures du Corvalith |
+| `make_corvalith.py` | la forme et les textures du Corvalith, de ses blessures et de sa queue coupée |
+| `make_beast_materials.py` | les icônes des matériaux de monstre |
 | `make_aura.py`, `make_damage_marks.py` | la lueur de charge, les marques des critiques |
 
 Dans `make_animations.py`, une pose dit où sont les mains et la lame ; le script en déduit les angles du corps. Unités : pixels du

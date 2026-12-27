@@ -89,6 +89,17 @@ demandent de le remettre à 0.
 **Une grande vie n'est pas une invulnérabilité.** Juste après un coup, Minecraft ignore le suivant s'il n'est pas plus fort.
 `HarmTaken` le vérifie avant la garde, pour qu'un coup ignoré ne coûte pas d'endurance.
 
+**`EntityDimensions.fixed` ignore l'attribut de taille.** Les boîtes d'une créature qui change de taille se font avec `scalable`.
+
+**Une salle de test a des murs et un plafond invisibles.** Un grand monstre s'y cogne, et ils cachent sa cible. `skyAccess = true` dans
+`@GameTest` enlève le plafond ; pour un long combat, remets le monstre à sa place à chaque tick, ou place-le bien au-dessus de la salle.
+
+**Un corps est une entité morte, mais présente.** `isAlive()` est faux et le jeu l'enlève après 20 ticks : `Corvalith.tickDeath` remplace ce compte.
+Tout ce qui cherche des ennemis doit demander `isAlive()`.
+
+**Compter avant de donner.** `Carving` enlève un dépeçage au joueur avant de lui remettre le butin : une sauvegarde entre les deux peut faire
+perdre un objet, jamais en créer deux.
+
 ## Avant de livrer
 
 1. `./gradlew build` et `./gradlew runGameTestServer`.

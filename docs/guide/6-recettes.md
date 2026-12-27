@@ -24,6 +24,13 @@
 | coût d'une fabrication, d'une amélioration | `data/wyverncraft/recipe/forge/` |
 | points d'un matériau de renforcement | `data/wyverncraft/data_maps/item/forge_points.json` |
 | attaques du mannequin | `beast/rules/SparringMove` |
+| attaques du Corvalith, distances où il les choisit | `beast/rules/CorvalithMove` |
+| ses pauses : durées, fréquence | `beast/rules/CorvalithThought` |
+| ses tailles : `SMALLEST` et `LARGEST` | `beast/rules/CorvalithSize` |
+| dégâts qui cassent ses parties | `beast/rules/CorvalithBreaks` |
+| temps du corps (`CORPSE_TICKS`), nombre de dépeçages (`CARVINGS`), vitesse à laquelle il tourne (`TURN`) | `beast/Corvalith` |
+| durée d'un dépeçage | `beast/carving/Carving` |
+| butin d'un corps ou d'une partie | `data/wyverncraft/loot_table/beast/` |
 
 Relance `./gradlew test` : plusieurs tests vérifient ces chiffres. Un test qui échoue après un changement voulu se met à jour ; les
 autres signalent un vrai problème.

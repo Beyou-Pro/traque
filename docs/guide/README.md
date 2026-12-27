@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.11.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.12.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -8,7 +8,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [1. Architecture](1-architecture.md) | Comprendre le découpage et suivre un clic jusqu'aux dégâts. **Commence ici.** |
 | [2. Combat](2-combat.md) | L'arme équipée, les postures, les attaques, la garde, la roulade, la mise au sol |
 | [3. Dégâts et armes](3-degats.md) | La formule, les zones, le tranchant, les données des armes |
-| [4. Créatures](4-creatures.md) | Les mannequins, les parties du corps, et le premier monstre |
+| [4. Créatures](4-creatures.md) | Les mannequins, les parties du corps, le premier monstre, le dépeçage |
 | [5. Affichage](5-affichage.md) | Animations, arme dans le dos, jauges, particules, scripts Python |
 | [6. Recettes](6-recettes.md) | Ajouter une épée, un élément, une attaque, un message réseau, etc. |
 | [7. Tests et pièges](7-tests-et-pieges.md) | Vérifier son travail, et les erreurs déjà rencontrées |
@@ -50,7 +50,8 @@ src/main/java/dev/wyverncraft/
     rules/           leurs règles, sans aucune classe Minecraft
   equipment/         nos emplacements de l'inventaire : arme, ceinture, talisman
   beast/             les monstres, et les parties du corps des créatures
-    rules/           attaques des créatures, sans aucune classe Minecraft
+    rules/           attaques, pauses, tailles et parties des créatures, sans aucune classe Minecraft
+    carving/         dépecer un corps, et donner le butin aux joueurs
   dummy/             les deux mannequins
   net/               les messages entre client et serveur
   client/            touches, animations, jauges, effets : jamais chargé par un serveur
@@ -91,4 +92,7 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 | `Edge` | réserve de tranchant d'une arme ; `Sharpness` est son niveau actuel |
 | cleave | attaque chargée du combo principal ; la 3e s'appelle « mountainfall » dans le code |
 | bound (`LEAPING`) | large balayage en avançant, après un tacle |
+| `BeastPart` | une partie précise d'un monstre (`LEFT_LEG`) ; `BodyPart` est son genre (`LEG`), celui des zones de dégâts |
+| thought | réflexion : ce que fait un monstre entre deux attaques |
+| `Carcass`, carving | ce que l'on peut dépecer, un dépeçage |
 | probe | tests en jeu |

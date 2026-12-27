@@ -1,6 +1,6 @@
 # Talents
 
-**49 talents fonctionnent dans la 0.11.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
+**49 talents fonctionnent dans la 0.12.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
 pas encore : voir [Plus tard](#plus-tard).
 
 Un talent a des niveaux. Ceux de l'arme, des pièces, des joyaux, du talisman et des bonus de set s'additionnent, jusqu'au maximum du talent.
@@ -47,7 +47,7 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 | Enchaînement | 5 | après un coup : puissance +5, élément +50. Après 5 coups : puissance +10 / 12 / 14 / 16 / 18, élément +80 / 100 / 120 / 160 / 200. S'arrête 5 secondes après le dernier coup | joyau II |
 | Rancune | 5 | tant qu'il reste de la vie rouge : puissance +5 / 10 / 15 / 20 / 25 | joyau II |
 | Revanche | 3 | après une mise au sol : puissance +10 / 15 / 25 pendant 30 / 35 / 45 secondes | joyau II |
-| Briseur | 3 | +10 / 20 / 30 % pour casser une partie. La créature ne perd pas plus de vie | joyau I. Seule la queue du Corvalith se casse |
+| Briseur | 3 | +10 / 20 / 30 % pour casser une partie. La créature ne perd pas plus de vie | joyau I. La queue, la crête et chaque patte du Corvalith se cassent |
 | Rengaine vive | 3 | rengainer en 15 / 14 / 12 ticks au lieu de 16 | joyau I |
 
 ### Pour encaisser
