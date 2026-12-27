@@ -28,6 +28,7 @@ import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.harm.HarmProfiles;
+import dev.wyverncraft.hunt.HunterPoints;
 import dev.wyverncraft.net.WyverncraftNetwork;
 import dev.wyverncraft.vitals.Health;
 import dev.wyverncraft.vitals.Recovery;
@@ -170,6 +171,7 @@ public final class Wyverncraft {
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(HarmProfiles::register);
+        modBus.addListener(HunterPoints::register);
         modBus.addListener(Health::giveBase);
         modBus.addListener(Wyverncraft::fillCreativeTabs);
     }

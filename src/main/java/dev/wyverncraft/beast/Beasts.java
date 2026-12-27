@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Everything the game has to know about the beasts, except their look. They only appear with their egg or a command. */
+/** Everything the game has to know about the beasts, except their look. They appear by themselves too, see {@link BeastSpawning}. */
 public final class Beasts {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Wyverncraft.ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Wyverncraft.ID);
@@ -43,6 +43,7 @@ public final class Beasts {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(CORVALITH.get(), Corvalith.createAttributes().build()));
+        modBus.addListener(BeastSpawning::register);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
                 event.accept(CORVALITH_EGG);

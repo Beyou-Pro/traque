@@ -21,7 +21,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 /** The end of a Corvalith's tail, cut off and lying on the ground until it is carved or fades away. */
 public final class CorvalithTail extends Entity implements Carcass {
@@ -56,6 +58,12 @@ public final class CorvalithTail extends Entity implements Carcass {
     /** Its owner has just died: from now on both last as long. */
     void ownerDied(int ticks) {
         ticksLeft = ticks;
+    }
+
+    /** Only for those who hunted its owner. */
+    void keepFor(Collection<UUID> hunters) {
+        carvings.keepFor(hunters);
+        Carving.showToAll(this, this);
     }
 
     public float getScale() {

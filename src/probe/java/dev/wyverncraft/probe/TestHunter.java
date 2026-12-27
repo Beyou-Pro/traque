@@ -55,8 +55,12 @@ final class TestHunter {
     private final EmbeddedChannel channel;
 
     TestHunter(GameTestHelper helper, BlockPos where) {
+        this(helper, where, "test-hunter");
+    }
+
+    TestHunter(GameTestHelper helper, BlockPos where, String name) {
         this.helper = helper;
-        var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-hunter"), false);
+        var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         var server = helper.getLevel().getServer();
         player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
         var connection = new Connection(PacketFlow.SERVERBOUND);

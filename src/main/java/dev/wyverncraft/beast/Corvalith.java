@@ -6,16 +6,22 @@ import dev.wyverncraft.beast.carving.Carcass;
 import dev.wyverncraft.beast.carving.Carving;
 import dev.wyverncraft.beast.carving.Carvings;
 import dev.wyverncraft.beast.carving.Rewards;
+import dev.wyverncraft.beast.rules.Appearing;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.beast.rules.CorvalithSize;
 import dev.wyverncraft.beast.rules.CorvalithThought;
+import dev.wyverncraft.beast.rules.Territory;
 import dev.wyverncraft.beast.rules.WheelPart;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.dummy.SparringDummy;
+import dev.wyverncraft.hunt.Hunts;
+import dev.wyverncraft.hunt.Quarry;
+import dev.wyverncraft.hunt.rules.Engagement;
+import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.vitals.Recovery;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -82,7 +88,7 @@ import java.util.UUID;
  * <p>Every one has its own size, in the scale attribute of the game: 1 is {@link CorvalithSize#ORDINARY} blocks high. All the
  * distances written here and in the rules are those of that one.
  */
-public final class Corvalith extends Monster implements CreaturePart.Owner, Carcass {
+public final class Corvalith extends Monster implements CreaturePart.Owner, Carcass, Quarry {
     /** How long a body stays once it has fallen, in ticks, then how long it takes to fade away. */
     public static final int CORPSE_TICKS = 60 * 20, FADE_TICKS = 40;
     /** Of each player, on the body. */
@@ -95,6 +101,8 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     /** Hunters further than this when a part breaks get nothing from it. */
     private static final double SHARES_WITHIN = 64;
     private static final int CORPSE_SYNC_TICKS = 20;
+    /** How often it tells where it is. */
+    private static final int DWELLS_TICKS = 40;
 
     private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(Corvalith.class, EntityDataSerializers.INT);
     /** The thought and its length, see {@link #think}. */
@@ -104,7 +112,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     private static final int THOUGHT_LENGTH_SHIFT = 8;
 
     private static final String HEIGHT_TAG = "Height", PARTS_TAG = "PartDamage", FLED_TAG = "Fled", CORPSE_TAG = "CorpseTicks", HUNTERS_TAG = "Hunters",
-            TAIL_TAG = "SeveredTail", OLD_TAIL_BROKEN_TAG = "TailBroken", OLD_TAIL_DAMAGE_TAG = "TailDamage";
+            NATURAL_TAG = "Natural", SEEN_TAG = "Seen", HOME_TAG = "Home", RESERVED_TAG = "Reserved", RESTS_TAG = "RestsUntil", TAIL_TAG = "SeveredTail", OLD_TAIL_BROKEN_TAG = "TailBroken", OLD_TAIL_DAMAGE_TAG = "TailDamage";
     private static final CorvalithMove[] MOVES = CorvalithMove.values();
     private static final CorvalithThought[] THOUGHTS = CorvalithThought.values();
     /** Its left leg is on the left of the wheel, as from behind it. */
@@ -120,8 +128,9 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     private final CorvalithSkeleton skeleton = new CorvalithSkeleton();
     private final float[] pose = new float[CorvalithPoses.SIZE];
     private float partsScale = 1;
-    /** The part being hurt right now. */
+    /** The part being hurt right now, and the health it had just before. */
     private BeastPart struck = BeastPart.BODY;
+    private float healthBefore;
 
     /** Since the move or the thought began, or since the last one ended. */
     private int stateTicks;
@@ -145,6 +154,18 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     private final Set<UUID> hunters = new HashSet<>();
     @Nullable
     private UUID severedTail;
+    /** It appeared by itself. Then the last time when somebody was close to it. */
+    private boolean natural;
+    private long seen;
+    private final Engagement engagement = new Engagement();
+    /** The middle of its territory: where it was on its first tick. */
+    @Nullable
+    private BlockPos home;
+    /** Whether it knows that somebody hunts it, and until when nobody can after that. */
+    private boolean reserved;
+    private long restsUntil;
+    /** On its way home for this many ticks, or 0. */
+    private int returnTicks;
 
     public Corvalith(EntityType<? extends Corvalith> type, Level level) {
         super(type, level);
@@ -160,6 +181,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         // Both sides must give the parts the same ids, so they follow the one of the beast.
         setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
         goalSelector.addGoal(1, hunt);
+        goalSelector.addGoal(2, new CorvalithReturn(this));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -196,6 +218,8 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData group) {
         setHeight(CorvalithSize.random(random::nextDouble));
+        natural = reason == MobSpawnType.NATURAL;
+        seen = level.getLevel().getGameTime();
         return super.finalizeSpawn(level, difficulty, reason, group);
     }
 
@@ -294,6 +318,15 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         tag.put(HUNTERS_TAG, players);
         tag.putInt(CORPSE_TAG, corpseTicks);
         carvings.save(tag);
+        if (natural) {
+            tag.putBoolean(NATURAL_TAG, true);
+            tag.putLong(SEEN_TAG, seen);
+        }
+        if (home != null) {
+            tag.put(HOME_TAG, NbtUtils.writeBlockPos(home));
+        }
+        tag.putBoolean(RESERVED_TAG, reserved);
+        tag.putLong(RESTS_TAG, restsUntil);
         if (severedTail != null) {
             tag.putUUID(TAIL_TAG, severedTail);
         }
@@ -319,6 +352,11 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         corpseTicks = tag.getInt(CORPSE_TAG);
         entityData.set(CORPSE, corpseTicks);
         carvings.load(tag);
+        natural = tag.getBoolean(NATURAL_TAG);
+        seen = tag.getLong(SEEN_TAG);
+        settle(NbtUtils.readBlockPos(tag, HOME_TAG).orElse(null));
+        reserved = tag.getBoolean(RESERVED_TAG);
+        restsUntil = tag.getLong(RESTS_TAG);
         severedTail = tag.hasUUID(TAIL_TAG) ? tag.getUUID(TAIL_TAG) : null;
     }
 
@@ -395,6 +433,8 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     protected void customServerAiStep() {
         super.customServerAiStep();
         stateTicks++;
+        live();
+        call();
         LivingEntity target = getTarget();
         if (target instanceof ServerPlayer hunter) {
             Recovery.engage(hunter);
@@ -527,6 +567,12 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         }
     }
 
+    @Override
+    protected void actuallyHurt(DamageSource source, float amount) {
+        healthBefore = getHealth();
+        super.actuallyHurt(source, amount);
+    }
+
     /** Called once per hit with what it really took off. */
     @Override
     public void onDamageTaken(DamageContainer hit) {
@@ -537,6 +583,9 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         if (hit.getSource().getEntity() instanceof ServerPlayer hunter) {
             hunters.add(hunter.getUUID());
         }
+        // Somebody on its territory hurts it: it does not turn its back.
+        returnTicks = 0;
+        Hunts.onStruck(this, hit.getSource(), Math.min(hit.getNewDamage(), healthBefore));
         if (!isDeadOrDying() && breaks.hurt(struck, hit.getNewDamage() * breaking(hit.getSource()))) {
             breakPart(struck);
         }
@@ -562,7 +611,12 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
             playSound(SoundEvents.GLASS_BREAK, 1.5f, 0.7f);
         }
         if (part == BeastPart.TAIL) {
-            severedTail = CorvalithTail.fall(this, at).getUUID();
+            CorvalithTail tail = CorvalithTail.fall(this, at);
+            severedTail = tail.getUUID();
+            Hunt reservedTo = Hunts.of(this);
+            if (reservedTo != null) {
+                tail.keepFor(reservedTo.hunters().keySet());
+            }
         }
         share(part);
         hunt.stopFleeing();
@@ -572,12 +626,13 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         }
     }
 
-    /** Every hunter who hurt it and is still there has their own part of it. What the tail gives is on the tail. */
+    /** Every hunter who hurt it, takes part in its hunt and is still there has their own part of it. What the tail gives is on the tail. */
     private void share(BeastPart part) {
         String name = part.isLeg() ? "leg" : Names.of(part);
         Component news = Component.translatable("message.wyverncraft.broken_" + name);
+        Hunt reservedTo = Hunts.of(this);
         for (ServerPlayer hunter : ((ServerLevel) level()).players()) {
-            if (hunters.contains(hunter.getUUID()) && hunter.isAlive() && hunter.distanceToSqr(this) < SHARES_WITHIN * SHARES_WITHIN) {
+            if (hunters.contains(hunter.getUUID()) && (reservedTo == null || reservedTo.has(hunter.getUUID())) && hunter.isAlive() && hunter.distanceToSqr(this) < SHARES_WITHIN * SHARES_WITHIN) {
                 if (part == BeastPart.TAIL) {
                     hunter.displayClientMessage(news, true);
                 } else {
@@ -593,9 +648,138 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         return false;
     }
 
+    /** The game would only look at the distance. See {@link #checkDespawn}. */
     @Override
     public boolean removeWhenFarAway(double distance) {
         return false;
+    }
+
+    // Territory and hunt
+
+    @Override
+    public BlockPos home() {
+        return home == null ? blockPosition() : home;
+    }
+
+    private void settle(@Nullable BlockPos at) {
+        home = at;
+        if (at != null) {
+            restrictTo(at, Territory.PATROL);
+        }
+    }
+
+    /** It has given up a chase and goes home. */
+    public boolean isReturning() {
+        return returnTicks > 0;
+    }
+
+    public boolean isNatural() {
+        return natural;
+    }
+
+    private boolean isWounded() {
+        return getHealth() < getMaxHealth() || !hunters.isEmpty();
+    }
+
+    @Override
+    public Engagement engagement() {
+        return engagement;
+    }
+
+    @Override
+    public boolean wasStruckBy(UUID player) {
+        return hunters.contains(player);
+    }
+
+    @Override
+    public boolean canBeReserved() {
+        return level().getGameTime() >= restsUntil;
+    }
+
+    @Override
+    public void wonBy(List<UUID> hunters) {
+        carvings.keepFor(hunters);
+        Carving.showToAll(this, this);
+        if (severedTail != null && ((ServerLevel) level()).getEntity(severedTail) instanceof CorvalithTail tail) {
+            tail.keepFor(hunters);
+        }
+    }
+
+    /** Neither somebody who does not take part in its hunt nor somebody out of its territory. */
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return super.canAttack(target) && !isReturning() && (level().isClientSide || Hunts.mayFight(this, target));
+    }
+
+    /** Its place in the world, and who it fights. Server side. */
+    private void live() {
+        if (home == null) {
+            settle(blockPosition());
+        }
+        if (tickCount % DWELLS_TICKS == 1) {
+            Dwellers.of((ServerLevel) level()).see(this);
+        }
+        boolean hunted = Hunts.of(this) != null;
+        if (reserved && !hunted) {
+            recover();
+        }
+        reserved = hunted;
+        LivingEntity target = getTarget();
+        double x = getX() - home.getX() - 0.5, z = getZ() - home.getZ() - 0.5;
+        if (isReturning()) {
+            returnTicks++;
+            setTarget(null);
+            if (Territory.isWithin(x, z, Territory.HOME)) {
+                returnTicks = 0;
+            } else if (returnTicks > Territory.STUCK_TICKS && !level().hasNearbyAlivePlayer(getX(), getY(), getZ(), Territory.UNSEEN_FROM)
+                    && !level().hasNearbyAlivePlayer(home.getX(), home.getY(), home.getZ(), Territory.UNSEEN_FROM)) {
+                moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+                returnTicks = 0;
+            }
+        } else if (!Territory.isWithin(x, z, Territory.LIMIT) || target instanceof Player player && !Hunts.isOnTerritory(this, player)) {
+            goHome();
+        } else if (target != null && !Hunts.mayFight(this, target)) {
+            setTarget(null);
+        } else if (target == null) {
+            engagement.forget(level().getGameTime());
+        }
+    }
+
+    private void goHome() {
+        returnTicks = 1;
+        setTarget(null);
+        think(null, 0);
+        getNavigation().stop();
+    }
+
+    /** Its hunters gave up. What is broken stays broken: they already have what it gave. */
+    private void recover() {
+        setHealth(getMaxHealth());
+        fled = false;
+        hunters.clear();
+        engagement.clear();
+        restsUntil = level().getGameTime() + Territory.REST_TICKS;
+        goHome();
+    }
+
+    /** One that nobody hunts calls from time to time, and first when it appears, so that it can be found. */
+    private void call() {
+        if (natural && Appearing.calls(tickCount) && getTarget() == null && !isWounded()
+                && !level().hasNearbyAlivePlayer(getX(), getY(), getZ(), Appearing.CALLS_FROM)) {
+            // Heard from about 130 blocks, quieter with the distance.
+            playSound(SoundEvents.PARROT_AMBIENT, 8, 0.45f);
+            playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 6, 0.5f);
+        }
+    }
+
+    /** Killed or taken away, not only unloaded. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && level() instanceof ServerLevel level && !isRemoved()) {
+            Dwellers.of(level).gone(this);
+            Hunts.onLost(this);
+        }
+        super.remove(reason);
     }
 
     // Death
@@ -606,6 +790,8 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         if (dead && level() instanceof ServerLevel level) {
             entityData.set(MOVE, 0);
             entityData.set(THOUGHT, 0);
+            Dwellers.of(level).gone(this);
+            Hunts.onKilled(this);
             if (severedTail != null && level.getEntity(severedTail) instanceof CorvalithTail tail) {
                 tail.ownerDied(CorvalithPoses.DEATH_TICKS + CORPSE_TICKS + FADE_TICKS);
             }
@@ -659,8 +845,18 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     /** Peace removes the beast, not what is already dead. */
     @Override
     public void checkDespawn() {
-        if (isAlive()) {
-            super.checkDespawn();
+        if (!isAlive()) {
+            return;
+        }
+        super.checkDespawn();
+        if (!natural || isRemoved()) {
+            return;
+        }
+        long now = level().getGameTime();
+        if (reserved || isWounded() || isPersistenceRequired() || level().hasNearbyAlivePlayer(getX(), getY(), getZ(), Appearing.NEAR)) {
+            seen = now;
+        } else if (Appearing.isForgotten(now, seen)) {
+            discard();
         }
     }
 

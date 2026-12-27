@@ -7,7 +7,7 @@ Damage counts out of the 100 health of a hunter, before armour. Distances are th
 
 ## Life
 
-- 500 health. Only its spawn egg or a command makes it appear. It never despawns, except alive in peaceful.
+- 500 health. It appears by itself, or with its spawn egg or a command. When it leaves, where it lives and who may hunt it: `hunt-contract.md`.
 - It attacks players on sight, and runs faster than they walk. No knockback, no fall damage.
 - Below 30 % of its health it runs away for 6 seconds, once in its life, then comes back.
 
@@ -60,7 +60,7 @@ Damage counts out of the 100 health of a hunter, before armour. Distances are th
 | each leg | 80 | it falls on its side for 100 ticks. It limps | plumes gone, scars |
 
 - What breaks a part counts more with `breaking()`, as for any creature. Damage and broken parts are saved (`PartDamage`).
-- The loot of a part goes straight into the inventory of every hunter who had hurt the beast and is within 64 blocks, one roll each, with a
+- The loot of a part goes straight into the inventory of every hunter of its hunt who had hurt the beast and is within 64 blocks, one roll each, with a
   line on their screen. Only what does not fit falls at their feet. The severed tail gives nothing until it is carved.
 
 ## Severed tail (entity `wyverncraft:corvalith_tail`)
@@ -80,7 +80,7 @@ It has the size of its beast, falls, and lies on the ground. It stays for 5 minu
   left, and says to sheathe when the weapon is out. Holding on goes on to the next one.
 - In the back third person the hunter does not have to look right at it: the closest one within 2 blocks and 65 degrees of the view is enough, unless
   the eyes are on a door, a chest or a button.
-- Each player has their own share: 3 carvings of the body, 1 of the tail. Being hurt, letting go or going further than 1 block stops the
+- Each hunter who was rewarded for the hunt has their own share, and everybody for a beast that died free: 3 carvings of the body, 1 of the tail. Being hurt, letting go or going further than 1 block stops the
   current one; it is not lost.
 
 | Loot table `wyverncraft:beast/…` | Gives |

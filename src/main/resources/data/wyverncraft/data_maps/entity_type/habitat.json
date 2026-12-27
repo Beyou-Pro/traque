@@ -1,0 +1,5 @@
+{
+  "values": {
+    "wyverncraft:corvalith": {"biomes": "#wyverncraft:spawns_corvalith", "clear_day": 10, "clear_night": 4, "rain": 3, "thunder": 1}
+  }
+}

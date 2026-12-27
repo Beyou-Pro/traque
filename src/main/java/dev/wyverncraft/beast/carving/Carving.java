@@ -5,6 +5,7 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Knockdowns;
 import dev.wyverncraft.combat.rules.CombatRules;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -152,6 +153,13 @@ public final class Carving {
     /** For a player who comes back to a carcass they had begun. */
     public static void showTo(ServerPlayer player, Entity target, Carcass carcass) {
         tell(player, target, carcass, false);
+    }
+
+    /** Whoever sees it learns again what is left for them. */
+    public static void showToAll(Entity target, Carcass carcass) {
+        if (target.level() instanceof ServerLevel level) {
+            level.getChunkSource().chunkMap.getPlayers(target.chunkPosition(), false).forEach(player -> showTo(player, target, carcass));
+        }
     }
 
     @SubscribeEvent

@@ -68,7 +68,9 @@ public final class CarvingGameTests {
     public static void aBrokenPartPaysEveryHunterWhoHurtIt(GameTestHelper helper) {
         for (BeastPart part : new BeastPart[] {BeastPart.HEAD, BeastPart.LEFT_LEG, BeastPart.RIGHT_LEG}) {
             var hunt = new Hunt(helper, 4);
-            TestHunter friend = another(helper, 2, 2), idle = another(helper, 6, 2);
+            TestHunter friend = another(helper, 2, 2), idle = another(helper, 6, 2), stranger = another(helper, 5, 2);
+            HuntGameTests.together(helper, hunt.hunter, friend, idle);
+            hunt.wound(stranger, BeastPart.BODY, 5);
             hunt.wound(friend, BeastPart.BODY, 5);
             hunt.wound(hunt.hunter, part, CorvalithBreaks.strength(part) - 1);
             helper.assertValueEqual(count(hunt.hunter), 0, "nothing yet");
@@ -79,6 +81,7 @@ public final class CarvingGameTests {
             helper.assertTrue(count(hunt.hunter) > 0, "the one who broke it");
             helper.assertTrue(count(friend) > 0, "whoever hurt it, even elsewhere");
             helper.assertValueEqual(count(idle), 0, "whoever only looked");
+            helper.assertValueEqual(count(stranger), 0, "whoever does not take part in the hunt");
             helper.assertTrue(around(hunt, ItemEntity.class).isEmpty(), "nothing on the ground");
             for (BeastPart other : BeastPart.values()) {
                 helper.assertTrue(other == part || !hunt.beast.isBroken(other), "only " + part + ", not " + other);
@@ -91,6 +94,7 @@ public final class CarvingGameTests {
             hunt.beast.discard();
             friend.leave();
             idle.leave();
+            stranger.leave();
             hunt.hunter.leave();
         }
         helper.succeed();
@@ -131,6 +135,8 @@ public final class CarvingGameTests {
     public static void theSeveredTailIsCarvedByEach(GameTestHelper helper) {
         var hunt = new Hunt(helper, 4);
         hunt.beast.setHeight(6.5f);
+        TestHunter friend = another(helper, 3, 2), stranger = another(helper, 5, 2);
+        HuntGameTests.together(helper, hunt.hunter, friend);
         hunt.wound(hunt.hunter, BeastPart.TAIL, CorvalithBreaks.strength(BeastPart.TAIL));
         helper.assertTrue(hunt.beast.isTailBroken(), "severed");
         helper.assertValueEqual(count(hunt.hunter), 0, "what it gives is on the tail");
@@ -151,10 +157,12 @@ public final class CarvingGameTests {
         helper.assertTrue(Math.abs(tail.getScale() - 6.5f / 5.8f) < 1e-3, "same size once loaded");
         carve(helper, hunt.hunter, tail);
         helper.assertValueEqual(hunt.hunter.player.getInventory().countItem(Beasts.TAIL_CRYSTAL.get()), got, "one carving each, even once loaded");
-        var friend = another(helper, 3, 2);
         carve(helper, friend, tail);
         helper.assertTrue(friend.player.getInventory().countItem(Beasts.TAIL_CRYSTAL.get()) > 0, "the other one has their own");
+        carve(helper, stranger, tail);
+        helper.assertValueEqual(stranger.player.getInventory().countItem(Beasts.TAIL_CRYSTAL.get()), 0, "nothing for who does not hunt it");
         friend.leave();
+        stranger.leave();
         tail.discard();
         hunt.hunter.succeed();
     }

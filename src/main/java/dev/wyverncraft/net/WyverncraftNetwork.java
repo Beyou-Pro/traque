@@ -10,6 +10,7 @@ import dev.wyverncraft.client.ClientCombat;
 import dev.wyverncraft.client.ClientRolls;
 import dev.wyverncraft.client.ClientSwings;
 import dev.wyverncraft.client.ElementEffects;
+import dev.wyverncraft.client.hunt.ClientHunts;
 import dev.wyverncraft.combat.Aims;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
@@ -20,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "13";
+    private static final String PROTOCOL = "14";
 
     private WyverncraftNetwork() {}
 
@@ -75,5 +76,9 @@ public final class WyverncraftNetwork {
                 Carving.answer((ServerPlayer) context.player(), message));
         registrar.playToClient(CarvingChanged.TYPE, CarvingChanged.CODEC,
                 (message, context) -> ClientCarving.onChanged(message));
+
+        // Hunts and parties. What a player asks for goes through the command /hunt.
+        registrar.playToClient(HuntBookChanged.TYPE, HuntBookChanged.CODEC,
+                (message, context) -> ClientHunts.onChanged(message));
     }
 }

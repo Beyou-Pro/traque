@@ -9,6 +9,8 @@ import dev.wyverncraft.client.camera.CameraScreen;
 import dev.wyverncraft.client.camera.HuntingCamera;
 import dev.wyverncraft.client.dummy.DummyClient;
 import dev.wyverncraft.client.forge.ForgeScreen;
+import dev.wyverncraft.client.hunt.ClientHunts;
+import dev.wyverncraft.client.hunt.HuntScreen;
 import dev.wyverncraft.forge.Forge;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -53,6 +55,7 @@ public final class WyverncraftClient {
         event.register(PartWheel.KEY);
         event.register(HuntingCamera.SHOULDER_KEY);
         event.register(CameraScreen.KEY);
+        event.register(HuntScreen.KEY);
     }
 
     @SubscribeEvent
@@ -64,5 +67,6 @@ public final class WyverncraftClient {
         event.registerBelow(VanillaGuiLayers.HOTBAR, Wyverncraft.id("aim"), AimMark::render);
         event.registerAboveAll(Wyverncraft.id("part_wheel"), PartWheel::render);
         event.registerAboveAll(Wyverncraft.id("carving"), ClientCarving::render);
+        event.registerAboveAll(Wyverncraft.id("hunt"), ClientHunts::render);
     }
 }
