@@ -97,6 +97,14 @@ demandent de le remettre à 0.
 **Un corps est une entité morte, mais présente.** `isAlive()` est faux et le jeu l'enlève après 20 ticks : `Corvalith.tickDeath` remplace ce compte.
 Tout ce qui cherche des ennemis doit demander `isAlive()`.
 
+**Une créature et un joueur se poussent.** Dans un test, un chasseur placé contre un monstre est déplacé avant la fin de son coup :
+`AimGameTests` le remet à sa place à chaque tick.
+
+**La gauche d'un monstre n'est pas celle de l'écran.** Un monstre tourné vers -z a sa patte gauche du côté de -x. La roue donne la gauche du
+**monstre** : face à lui, elle est à droite.
+
+**Le jeu relit le fichier de réglages après l'avoir écrit.** `CameraConfig` ignore cette lecture tant qu'un changement n'est pas enregistré.
+
 **Compter avant de donner.** `Carving` enlève un dépeçage au joueur avant de lui remettre le butin : une sauvegarde entre les deux peut faire
 perdre un objet, jamais en créer deux.
 

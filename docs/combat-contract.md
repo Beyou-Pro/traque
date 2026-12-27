@@ -34,6 +34,7 @@ All names, motions, sounds and shapes are original to Wyverncraft.
 | R held + left mouse | - | Kick |
 | E | Inventory | Sheathes, the inventory does not open |
 | Left Alt | Roll | Roll |
+| V, B, F6 | Aim at a part, other shoulder, camera settings, see `aim-and-camera-contract.md` | Same |
 | Wheel, 1-9, swap, drop, pick block | Vanilla | Nothing |
 
 - The first button starts its own move at once (no input delay). The second one within 3 ticks turns it into the upswing.
@@ -55,6 +56,7 @@ All names, motions, sounds and shapes are original to Wyverncraft.
 - Perfect guard: a blow within the first 5 ticks costs 10 stamina or what is left, lets nothing through, and opens 40 ticks (`opening`) during which the left
   mouse, R held or not, starts a charge of the mountainfall straight away.
 - Any attack can be followed by a roll, the guard or another attack from its `cancelFrom` tick.
+- An attack goes where the player looks, or towards the part they aim at, see `aim-and-camera-contract.md`.
 - One swing hurts a given target once. Walls between the player and the target stop the hit.
 
 ## Aura

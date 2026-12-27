@@ -86,7 +86,8 @@ jamais plus haut. On perd d'abord le meilleur niveau.
 ## Les zones
 
 Une zone va de 0 (rien ne passe) à 100. 50 est un corps ordinaire. Une valeur physique absente vaut 50, une valeur d'élément
-absente vaut 0. Les zones se rechargent avec `/reload`.
+absente vaut 0. Les zones se rechargent avec `/reload`, et le client les
+reçoit : la roue s'en sert pour écrire tendre, moyen ou dur.
 
 [Zones.of](../../src/main/java/dev/wyverncraft/damage/Zones.java) cherche la partie, puis `body`, puis `HitZones.DEFAULT` (50 partout, 15 par
 élément) pour les créatures que personne n'a décrites. Une créature insensible au feu dans Minecraft ne prend alors aucun

@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.12.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.13.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -15,6 +15,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [8. Armures](8-armures.md) | Les pièces, le talisman, la défense, les talents et leurs conditions, les joyaux |
 | [9. Vie et dégâts reçus](9-vie.md) | Les 100 points de vie, ce qui blesse le joueur, la vie rouge, les repas |
 | [10. Forge](10-forge.md) | Fabriquer, améliorer, renforcer, sertir ; écrire une recette |
+| [11. Viser et caméra](11-viser-et-camera.md) | La roue, la partie visée, la caméra de chasse et ses réglages |
 
 ## Démarrer
 
@@ -55,6 +56,9 @@ src/main/java/dev/wyverncraft/
   dummy/             les deux mannequins
   net/               les messages entre client et serveur
   client/            touches, animations, jauges, effets : jamais chargé par un serveur
+    rules/           roue, caméra et suivi, sans aucune classe Minecraft
+    camera/          la caméra de chasse, son écran et ses réglages enregistrés
+    aim/             la roue, le cadre jaune, la partie visée
     beast/           apparence des monstres
     dummy/           apparence des mannequins, chiffres de dégâts
     forge/           l'écran de la Forge
@@ -93,6 +97,8 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 | cleave | attaque chargée du combo principal ; la 3e s'appelle « mountainfall » dans le code |
 | bound (`LEAPING`) | large balayage en avançant, après un tacle |
 | `BeastPart` | une partie précise d'un monstre (`LEFT_LEG`) ; `BodyPart` est son genre (`LEG`), celui des zones de dégâts |
+| `Aim`, `WheelPart` | ce que le joueur vise : une créature et un numéro de partie ; une partie de la roue |
+| `CameraView` | une place de la caméra : distance, hauteur, côté |
 | thought | réflexion : ce que fait un monstre entre deux attaques |
 | `Carcass`, carving | ce que l'on peut dépecer, un dépeçage |
 | probe | tests en jeu |

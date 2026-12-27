@@ -48,6 +48,7 @@ Damage counts out of the 100 health of a hunter, before armour. Distances are th
 
 - Five parts can be hit: `BeastPart` HEAD, BODY, LEFT_LEG, RIGHT_LEG, TAIL. Their order is sent to clients, and `Corvalith.position(part)`
   tells where the middle of each one is.
+- Each can be aimed at with the wheel, see `aim-and-camera-contract.md`.
 - They follow the pose: a blow that touches a part on screen touches it on the server. From the ground, the first vertical cleave and the
   level 1 charged one reach all five on every size.
 - HEAD is the weak one, then TAIL for a blade. Legs and BODY resist. THUNDER is its weak element. See `hit_zones.json`.
@@ -77,6 +78,8 @@ It has the size of its beast, falls, and lies on the ground. It stays for 5 minu
 
 - Weapon on the back, look at the body or at the severed tail from up close and hold the use key for 1.5 seconds. The screen names the key, counts what is
   left, and says to sheathe when the weapon is out. Holding on goes on to the next one.
+- In the back third person the hunter does not have to look right at it: the closest one within 2 blocks and 65 degrees of the view is enough, unless
+  the eyes are on a door, a chest or a button.
 - Each player has their own share: 3 carvings of the body, 1 of the tail. Being hurt, letting go or going further than 1 block stops the
   current one; it is not lost.
 

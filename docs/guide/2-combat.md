@@ -122,7 +122,7 @@ raccourcit chaque niveau (`Handling.chargedAt`) ; il reste toujours 12 ticks pou
 3. `Swings.strike` prend les créatures proches, vérifie qu'une position de la lame traverse leur boîte et qu'aucun mur ne sépare
    le torse du joueur du point de contact.
 4. Une créature n'est touchée qu'une fois par attaque (`Swing.touched`). Si elle a plusieurs parties, `firstPart` choisit la
-   première rencontrée et, à égalité, la plus fragile.
+   première rencontrée et, à égalité, la plus fragile. Une partie visée passe avant : voir [Viser et caméra](11-viser-et-camera.md).
 
 `Swings.canHurt` exclut les animaux apprivoisés du joueur, ses alliés, et les autres joueurs quand le PvP est coupé.
 

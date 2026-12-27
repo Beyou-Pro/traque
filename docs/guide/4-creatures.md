@@ -45,7 +45,8 @@ Le serveur n'envoie que le début des attaques (`SparringChanged`). Chaque clien
 
 [CreaturePart](../../src/main/java/dev/wyverncraft/beast/CreaturePart.java) est une boîte que l'on peut viser et toucher. La créature doit :
 
-- implémenter `CreaturePart.Owner` : `hurt(partie, source, dégâts)` ;
+- implémenter `CreaturePart.Owner` : `hurt(partie, source, dégâts)`, `wheel()` (la liste de ce que l'on peut viser, vide si rien) et, si ses
+  parties se cassent, `isBroken(partie)` ;
 - renvoyer `true` dans `isMultipartEntity`, `false` dans `isPickable`, et ses boîtes dans `getParts` ;
 - donner aux boîtes des identifiants qui suivent le sien, dans le constructeur **et** dans `setId`, sinon le client vise une partie
   que le serveur ne connaît pas ;
@@ -112,7 +113,7 @@ Pour essayer : `/summon wyverncraft:corvalith ~ ~ ~ {Height:6.5f}`.
 
 ### Casser une partie
 
-`BeastPart` nomme les cinq parties et `Corvalith.position(partie)` donne leur place : c'est aussi ce qu'il faudra à une visée. `Corvalith.hurt`
+`BeastPart` nomme les cinq parties, `Corvalith.position(partie)` donne leur place et `WHEEL` leur place sur la roue. `Corvalith.hurt`
 ajoute les dégâts à la partie touchée, `CorvalithBreaks` dit quand elle cède. Le masque des parties cassées est synchronisé, et le modèle
 montre ou cache des os (`crest` / `crest_broken`, `right_thigh` / `right_bare`...). Leur butin passe par
 [Rewards](../../src/main/java/dev/wyverncraft/beast/carving/Rewards.java), droit dans l'inventaire des chasseurs qui ont blessé le monstre.

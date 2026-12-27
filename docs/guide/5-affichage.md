@@ -16,7 +16,7 @@ joueurs. L'aiguisoir n'en a pas besoin : ses coups durent 10 ticks et se répèt
 Celle de la bibliothèque pouvait faire tourner un bras dans le mauvais sens.
 
 [RollFacing](../../src/main/java/dev/wyverncraft/client/RollFacing.java) tourne le corps dans la direction de l'attaque, seulement pendant le dessin.
-La caméra et la vraie rotation ne changent pas.
+La caméra et la vraie rotation ne changent pas : avec une partie visée, le corps frappe d'un côté et la vue regarde de l'autre.
 
 ## Les autres éléments
 
@@ -41,6 +41,8 @@ La caméra et la vraie rotation ne changent pas.
 | [SharpnessTooltip](../../src/main/java/dev/wyverncraft/client/SharpnessTooltip.java) | la barre de couleur sous la ligne « Tranchant » |
 | [Sharpening](../../src/main/java/dev/wyverncraft/client/Sharpening.java) | le geste de l'aiguisoir |
 | [CameraKick](../../src/main/java/dev/wyverncraft/client/CameraKick.java) | la secousse d'un coup, l'inclinaison d'une chute |
+| [HuntingCamera](../../src/main/java/dev/wyverncraft/client/camera/HuntingCamera.java), [CameraScreen](../../src/main/java/dev/wyverncraft/client/camera/CameraScreen.java) | la [caméra de chasse](11-viser-et-camera.md) et ses réglages |
+| [PartWheel](../../src/main/java/dev/wyverncraft/client/aim/PartWheel.java), [AimMark](../../src/main/java/dev/wyverncraft/client/aim/AimMark.java) | la roue, le cadre jaune et le nom de la partie visée |
 | [ElementEffects](../../src/main/java/dev/wyverncraft/client/ElementEffects.java) | les particules d'élément |
 | [GroundDust](../../src/main/java/dev/wyverncraft/client/GroundDust.java) | la poussière au sol |
 | [DamageNumbers](../../src/main/java/dev/wyverncraft/client/dummy/DamageNumbers.java) | les chiffres de dégâts |
@@ -69,6 +71,7 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 
 | Mixin | Effet |
 |---|---|
+| `CameraMixin` | place la caméra de chasse là où le jeu reculerait de 4 blocs |
 | `LocalPlayerMixin` | empêche de commencer un sprint, arme sortie |
 | `KeyMappingMixin` | évite un faux conflit entre « Rengainer » et l'inventaire, tous deux sur E |
 | `CreativeModeInventoryScreenMixin` | place nos emplacements dans l'écran créatif |

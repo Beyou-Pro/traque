@@ -57,7 +57,7 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 
 ## Creatures
 
-- NeoForge data map `wyverncraft:hit_zones` on entity types: for each creature, the zones of its parts by name (`head`, `body`,
+- NeoForge data map `wyverncraft:hit_zones` on entity types, sent to clients for the wheel: for each creature, the zones of its parts by name (`head`, `body`,
   `arm`), `body` being used for a part that is not described and for creatures without parts. Reloads with `/reload`.
   Unknown names or values out of 0..100 are refused with a clear message.
   In any data pack, the file is `data/wyverncraft/data_maps/entity_type/hit_zones.json`:
