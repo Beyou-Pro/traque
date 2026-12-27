@@ -21,14 +21,15 @@ La caméra et la vraie rotation ne changent pas.
 |---|---|
 | [SheathedWeaponLayer](../../src/main/java/dev/wyverncraft/client/SheathedWeaponLayer.java) | l'arme dans le dos |
 | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) | ce que les mains **semblent** tenir |
-| [ArmourLayer](../../src/main/java/dev/wyverncraft/client/ArmourLayer.java) | l'armure sur le corps |
-| [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | les cadres de nos emplacements, et le panneau à droite de l'inventaire |
-| [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) | l'infobulle d'une pièce d'armure |
+| [ArmourModel](../../src/main/java/dev/wyverncraft/client/ArmourModel.java) | la forme de nos pièces, sur tout ce qui porte une armure |
+| [BeltLayer](../../src/main/java/dev/wyverncraft/client/BeltLayer.java) | la ceinture, que Minecraft ne connaît pas |
+| [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | les cadres de nos emplacements, et le panneau des pièces en attente |
+| [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) | ce qu'une arme, une pièce, un talisman ou un joyau apporte ; la Forge s'en sert aussi |
+| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | l'écran de la [Forge](10-forge.md) |
 | [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
 | [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
 | [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) | la vie à la place des cœurs, l'endurance, le temps du repas |
 | [SharpnessBar](../../src/main/java/dev/wyverncraft/client/SharpnessBar.java) | la jauge de tranchant |
-| [WeaponTooltip](../../src/main/java/dev/wyverncraft/client/WeaponTooltip.java) | les lignes de texte de l'infobulle |
 | [SharpnessTooltip](../../src/main/java/dev/wyverncraft/client/SharpnessTooltip.java) | la barre de couleur sous la ligne « Tranchant » |
 | [Sharpening](../../src/main/java/dev/wyverncraft/client/Sharpening.java) | le geste de l'aiguisoir |
 | [CameraKick](../../src/main/java/dev/wyverncraft/client/CameraKick.java) | la secousse d'un coup, l'inclinaison d'une chute |
@@ -51,7 +52,7 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 |---|---|
 | `PlayerMixin` | la main principale tient l'arme sortie |
 | `InventoryMenuMixin` | ajoute nos emplacements à l'inventaire, et le Maj + clic qui y mène |
-| `InventoryMixin` | la commande `/clear` compte aussi l'arme et l'armure équipées |
+| `InventoryMixin` | la commande `/clear` compte aussi l'arme, la ceinture, le talisman et les pièces en attente |
 | `ServerGamePacketListenerImplMixin` | refuse les changements de la barre bloquée ; accepte nos emplacements en mode créatif |
 
 **Chez le joueur seulement**
@@ -61,7 +62,7 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 | `LocalPlayerMixin` | empêche de commencer un sprint, arme sortie |
 | `KeyMappingMixin` | évite un faux conflit entre « Rengainer » et l'inventaire, tous deux sur E |
 | `CreativeModeInventoryScreenMixin` | place nos emplacements dans l'écran créatif |
-| `InventoryScreenMixin` | un clic sur le bord du panneau ne jette pas l'objet tenu |
+| `InventoryScreenMixin` | un clic sur le bord du panneau des pièces en attente ne jette pas l'objet tenu |
 | `ItemInHandLayerMixin`, `PlayerRendererMixin` | dessinent `ShownHands` à la troisième personne |
 | `ItemInHandRendererMixin` | dessine `ShownHands` à la première personne |
 
@@ -83,6 +84,8 @@ python3 tools/make_tide_greatsword.py
 | `make_empty_slot.py` | les contours affichés dans nos emplacements vides |
 | `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |
 | `make_whetstone.py` | l'aiguisoir |
+| `make_forge.py` | le modèle et la texture de la Forge |
+| `make_jewels.py` | les icônes des talismans et des joyaux |
 | `make_supplies.py` | les icônes de la ration, des repas et de la potion |
 | `make_dummy.py`, `make_sparring_dummy.py` | les mannequins |
 | `make_corvalith.py` | la forme et les textures du Corvalith |

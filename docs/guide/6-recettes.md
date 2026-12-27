@@ -17,7 +17,9 @@
 | résistances d'une créature | `data/wyverncraft/data_maps/entity_type/hit_zones.json` |
 | courbe de défense, limites des résistances | `armour/rules/Protection` |
 | défense et résistances d'une pièce | `Wyverncraft.java` |
-| effet d'un talent | `armour/rules/SkillEffects` |
+| chiffres d'un talent, niveau par niveau | `data/wyverncraft/wyverncraft/skill/<talent>.json` |
+| coût d'une fabrication, d'une amélioration | `data/wyverncraft/recipe/forge/` |
+| points d'un matériau de renforcement | `data/wyverncraft/data_maps/item/forge_points.json` |
 | attaques du mannequin | `beast/rules/SparringMove` |
 
 Relance `./gradlew test` : plusieurs tests vérifient ces chiffres. Un test qui échoue après un changement voulu se met à jour ; les
@@ -30,19 +32,20 @@ autres signalent un vrai problème.
 3. `lang/en_us.json` et `lang/fr_fr.json` : `item.wyverncraft.mon_epee`.
 4. L'apparence : copier un `tools/make_..._greatsword.py`, changer le nom et le dessin, le lancer.
 5. `AssetsTest` : ajouter `mon_epee` à la liste.
+6. Sa recette à la [Forge](10-forge.md).
 
 L'emplacement d'arme, l'infobulle, les jauges, l'usure et l'aiguisoir fonctionnent alors sans rien ajouter.
 
-## Ajouter une pièce d'armure, un ensemble ou un talent
+## Ajouter une pièce d'armure, un ensemble, un talent ou un joyau
 
-Voir [8. Armures](8-armures.md).
+Voir [8. Armures](8-armures.md). Pour une recette, [10. Forge](10-forge.md).
 
 ## Ajouter un emplacement d'équipement
 
 1. `Place` : une valeur **à la fin**, avec le nom de son tag d'objets. Son nom sert dans la sauvegarde : ne le renomme plus ensuite.
-2. `HunterSlot` et `HunterSlotFrames` : la colonne de survie s'allonge seule ; vérifier qu'il reste de la place dans l'écran créatif.
+2. `HunterSlot` et `CreativeModeInventoryScreenMixin` : sa position en survie, puis en créatif.
 3. `tools/make_empty_slot.py` : son contour, `empty_slot_<nom>`.
-4. S'il se voit sur le corps : `ArmourLayer.COVERED` et `tools/make_armour.py`.
+4. S'il se voit sur le corps : une couche comme `BeltLayer`, et `tools/make_armour.py`.
 5. Augmenter `PROTOCOL` dans `WyverncraftNetwork`.
 
 La sauvegarde, la mort, `/clear`, le Maj + clic, le mode créatif et l'envoi aux autres joueurs suivent sans rien ajouter. `ArmourGameTests`

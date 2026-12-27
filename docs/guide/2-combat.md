@@ -74,7 +74,7 @@ son tick `cancelFrom`.
 |---|---|---|
 | `DRAW` | `SHEATHED` | `DRAWING` |
 | `SHEATHE` | `DRAWN` | `SHEATHING` |
-| `ROLL` | 25 d'endurance, et libre, en charge, en garde, arme rangée ou en train de l'être | `ROLLING` |
+| `ROLL` | 25 d'endurance (moins avec le talent Souffle), et libre, en charge, en garde, arme rangée ou en train de l'être | `ROLLING` |
 | `PRIMARY` | libre | `CHARGING`, à l'étape suivante du combo |
 | `PRIMARY` | en garde | `KICKING` |
 | `PRIMARY` | après une garde parfaite | `CHARGING`, directement à la dernière étape |

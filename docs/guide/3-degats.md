@@ -21,7 +21,9 @@ mannequin de combat (75 en coupant, 30 en feu).
 
 Le tacle et le coup de pied sont contondants, n'ont pas d'élément, et ne dépendent pas du tranchant.
 
-Le talent Attaque multiplie la puissance de l'arme avant ce calcul (voir [Armures](8-armures.md)).
+Les talents d'arme changent d'abord la puissance : `(puissance x facteur + bonus) x échelle`, dans `WeaponStats.with`. L'échelle vaut 1 pour les
+grandes épées (`greatsword_v1`) : sans talent, rien ne change. L'affinité s'additionne avant l'unique tirage du critique. Dans l'exemple,
+l'épée de braise livrée a Attaque 1 : sa puissance est 93, et non 90.
 
 Les potions de force et les attributs de dégâts de Minecraft n'entrent pas dans cette formule. En revanche, l'armure et les
 résistances de la cible s'appliquent ensuite au total.
@@ -31,7 +33,7 @@ résistances de la cible s'appliquent ensuite au total.
 | Facteur | Où |
 |---|---|
 | motion | tableaux `CLEAVE_MOTION`, `RISE_MOTION` et `blow()` dans [Attacks](../../src/main/java/dev/wyverncraft/combat/rules/Attacks.java) |
-| talent Attaque | [SkillEffects](../../src/main/java/dev/wyverncraft/armour/rules/SkillEffects.java) : +3 % de puissance par niveau |
+| talents d'arme | leurs fichiers, dans [skill/](../../src/main/resources/data/wyverncraft/wyverncraft/skill), appliqués par `Strike.of` (voir [Armures](8-armures.md)) |
 | puissance, élément, affinité | [WeaponStats](../../src/main/java/dev/wyverncraft/damage/rules/WeaponStats.java), porté par l'objet |
 | zones | [hit_zones.json](../../src/main/resources/data/wyverncraft/data_maps/entity_type/hit_zones.json), par créature et par partie |
 | tranchant | [Sharpness](../../src/main/java/dev/wyverncraft/damage/rules/Sharpness.java) |
@@ -47,6 +49,7 @@ teste une épée précise. Ses données sont des composants, déclarés dans [We
 | `wyverncraft:weapon_stats` | puissance, type, élément, affinité | 100, coupant, sans élément, 0 |
 | `wyverncraft:edge` | points de tranchant par niveau, du rouge au blanc | 30 30 40 50 |
 | `wyverncraft:edge_lost` | points perdus depuis le dernier aiguisage | 0 |
+| `wyverncraft:armour` | ses talents et ses emplacements de joyaux (voir [Armures](8-armures.md)) | aucun |
 
 Passe toujours par `Weapons.stats`, `edge`, `edgeLost` et `sharpness` : ils gèrent les composants absents ou aberrants. Pratique
 pour essayer sans recompiler :
@@ -71,6 +74,7 @@ jamais plus haut. On perd d'abord le meilleur niveau.
 | Blanc | 1.32 | 1.15 |
 
 - Une attaque de lame qui touche coûte 1 point, ou 2 si une des parties touchées est dure (zone sous 40).
+- Le talent Fil préservé peut épargner toute l'attaque : un seul tirage, au premier impact (`Swing.spared`).
 - Le prix est le même quel que soit le nombre de créatures touchées.
 - Toute l'attaque utilise le niveau qu'elle avait à son premier impact.
 - [WhetstoneItem](../../src/main/java/dev/wyverncraft/damage/WhetstoneItem.java) rend tout son tranchant à l'arme équipée,

@@ -37,7 +37,7 @@ Son épée est équipée, ses mains sont vides : `hunter.weapon()` la lit, `hunt
 simples. [EdgeGameTests](../../src/probe/java/dev/wyverncraft/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
 `@GameTestHolder(Wyverncraft.ID)` et `@PrefixGameTestTemplate(false)`.
 
-`src/probe/resources` contient aussi des talents, un ensemble et un talisman inventés pour les tests. Ils existent dans `runClient`, pas dans le jar.
+`src/probe/resources` contient aussi des talents, des ensembles, un groupe, un talisman et des recettes de Forge inventés pour les tests. Ils existent dans `runClient`, pas dans le jar.
 
 ## Les pièges déjà rencontrés
 
@@ -71,6 +71,12 @@ ailleurs.
 l'ancienne valeur.
 
 **Les composants d'objet sont partagés.** Ne modifie jamais une valeur lue sur un `ItemStack` : remplace-la avec `set`.
+
+**Un paquet n'est pas une promesse.** La Forge refait tout le calcul sur le serveur, sur des copies, et n'écrit qu'à la fin : c'est ce qui empêche une
+copie ou une perte. `ForgeGameTests` lui envoie des demandes fausses, rejouées et tirées au hasard ; tout nouvel ordre doit y passer.
+
+**Les composants des objets se lisent tard.** Dans `Wyverncraft.java`, un composant n'existe pas encore quand la ligne est lue : le donner dans la
+fonction passée à `registerItem`, pas avant.
 
 **`invulnerableTime` ne baisse pas dans les tests.** `TestHunter` ne fait avancer que `doTick()`. Deux coups de suite sur le même joueur
 demandent de le remettre à 0.

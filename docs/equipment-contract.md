@@ -1,7 +1,8 @@
-# Equipment (0.6.0, armour in 0.8.0)
+# Equipment (0.6.0, armour in 0.8.0, single grid in 0.10.0)
 
-A hunter wears a weapon in a slot of its own, apart from the hotbar. Since 0.8.0 five pieces of armour
-and a talisman have their own slots too, with the same rules: see `armour-contract.md`. This page is about the weapon.
+A hunter wears a weapon in a slot of its own, apart from the hotbar. The belt and
+the talisman have such a slot too, with the same rules; the other pieces of armour go in those of the game: see `armour-contract.md`.
+This page is about the weapon.
 
 ## The weapon slot
 

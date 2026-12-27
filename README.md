@@ -4,6 +4,7 @@ An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, delibera
 
 - Build: `./gradlew build`
 - Play: `./gradlew runClient`, take the Hunter's Greatsword (combat tab), right click to equip it, then left click to draw, E to sheathe, Left Alt to roll.
+  Armour, weapons, talismans and jewels are made at the Forge: `docs/forge-contract.md`.
   Weapon out: left mouse to charge and cleave, right to sweep, both for the upswing, R to guard.
   Every control and combo: `docs/combat-contract.md`
 - Unit tests: `./gradlew test`

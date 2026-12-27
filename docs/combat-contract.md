@@ -4,7 +4,7 @@
 - The server owns the state. Clients send a request, the server answers with the new stance.
 - DRAW: from SHEATHED only. DRAWING lasts 8 ticks, then DRAWN.
 - SHEATHE: from DRAWN only. SHEATHING lasts 16 ticks, then SHEATHED.
-- ROLL: from SHEATHED, DRAWN or SHEATHING, costs 25 stamina, refused if there is less.
+- ROLL: from SHEATHED, DRAWN or SHEATHING, costs 25 stamina, less with the Constitution skill, refused if there is less.
   ROLLING lasts 12 ticks, then DRAWN if `armed`, else SHEATHED. A roll out of SHEATHING keeps the weapon out.
 - Invulnerable while ROLLING with 2 <= ticks <= 6.
 - Stamina: +1.25 per tick, from 20 ticks after the last cost, not while GUARDING nor during a charge. Never above its cap, which a long

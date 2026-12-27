@@ -3,6 +3,7 @@ package dev.wyverncraft.probe;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.ArmourPiece;
+import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.equipment.Equipment;
@@ -33,6 +34,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -311,11 +313,16 @@ public final class ArmourGameTests {
     @GameTest(template = "room")
     public static void savedWithThePlayer(GameTestHelper helper) {
         var hunter = bare(helper);
-        wear(hunter.player, all());
+        var worn = all();
+        for (var stack : worn) {
+            stack.set(Armour.REINFORCED, new Reinforcement.State(1, 3));
+            stack.set(Armour.JEWELS, ItemContainerContents.fromItems(List.of(Wyverncraft.STAMINA_JEWEL.toStack())));
+        }
+        wear(hunter.player, worn);
         var saved = hunter.player.saveWithoutId(new CompoundTag());
         var back = bare(helper);
         back.player.load(saved);
-        for (var stack : all()) {
+        for (var stack : worn) {
             helper.assertTrue(ItemStack.matches(worn(back.player, stack), stack), "after a relog: " + stack);
         }
         helper.assertTrue(!back.weapon().isEmpty(), "the weapon too");
