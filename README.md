@@ -1,4 +1,4 @@
-# Traque
+# Wyverncraft
 
 An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, deliberate attacks, readable beasts.
 

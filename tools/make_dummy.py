@@ -1,6 +1,6 @@
 """Paints the training dummy: entity texture, inventory icon and item model. Needs Pillow.
 
-Usage: python tools/make_dummy.py [assets/traque folder]
+Usage: python tools/make_dummy.py [assets/wyverncraft folder]
 """
 import json
 import math
@@ -143,12 +143,12 @@ def icon():
 
 
 def main():
-    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque")
+    assets = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/wyverncraft")
     for folder in ("textures/entity", "textures/item", "models/item"):
         (assets / folder).mkdir(parents=True, exist_ok=True)
     paint().save(assets / "textures/entity/training_dummy.png")
     icon().save(assets / "textures/item/training_dummy.png")
-    model = {"parent": "minecraft:item/generated", "textures": {"layer0": "traque:item/training_dummy"}}
+    model = {"parent": "minecraft:item/generated", "textures": {"layer0": "wyverncraft:item/training_dummy"}}
     (assets / "models/item/training_dummy.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
 
 

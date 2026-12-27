@@ -30,8 +30,8 @@ on a resistant one.
 
 ## Weapons
 
-Data component `traque:weapon_stats` on the item (persistent, synchronised), so `/give` and data packs can change it.
-A great sword is what is in the item tag `traque:greatswords`; no code compares with one given item any more.
+Data component `wyverncraft:weapon_stats` on the item (persistent, synchronised), so `/give` and data packs can change it.
+A great sword is what is in the item tag `wyverncraft:greatswords`; no code compares with one given item any more.
 A tagged item without stats counts as raw 100, SEVERING.
 Putting another greatsword in the weapon slot while one is out puts it on the back: it has to be drawn. Stats are read when a blow lands.
 
@@ -45,10 +45,10 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 
 ## Creatures
 
-- NeoForge data map `traque:hit_zones` on entity types: for each creature, the zones of its parts by name (`head`, `body`,
+- NeoForge data map `wyverncraft:hit_zones` on entity types: for each creature, the zones of its parts by name (`head`, `body`,
   `arm`), `body` being used for a part that is not described and for creatures without parts. Reloads with `/reload`.
   Unknown names or values out of 0..100 are refused with a clear message.
-  In any data pack, the file is `data/traque/data_maps/entity_type/hit_zones.json`:
+  In any data pack, the file is `data/wyverncraft/data_maps/entity_type/hit_zones.json`:
 
       {"values": {"minecraft:cow": {"head": {"severing": 60, "fire": 20}, "body": {"severing": 50}}}}
 
@@ -89,14 +89,14 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - Not to be confused with the physical type SEVERING, called "coupant" / "cutting" for players from now on.
   "Tranchant" / "Sharpness" is only this.
 - Only blows of the blade use it and wear it. The shoulder and the foot neither profit nor suffer.
-- `Edge` on each weapon (component `traque:edge`, a list of points per level), points lost in `traque:edge_lost` (0 when absent).
+- `Edge` on each weapon (component `wyverncraft:edge`, a list of points per level), points lost in `wyverncraft:edge_lost` (0 when absent).
   Hunter's: 30 30 40 50 (green at best). Ember: 30 30 40 40 20 (blue). Keen: 20 20 30 30 30 30 (white).
 - A blow costs one point however many creatures it hits, two if one of the parts hit is hard. Nothing on a miss, nothing when
   nothing was hurt. Creative players wear it too, or nobody could try it there.
 - It never breaks: at worst, red.
 - The level is read when the blow lands, before the wear.
 
-### Whetstone (`traque:whetstone`)
+### Whetstone (`wyverncraft:whetstone`)
 
 - Hold right click for 3 seconds with the stone, in either hand, weapon on the back: the equipped weapon is sharpened, and only it. Walking slowly is allowed; being hurt or letting go stops it, without gain.
 - Whole edge at once, the stone is not used up. Nothing happens on a sharp weapon. Stone sound while grinding, clear ring at the end.

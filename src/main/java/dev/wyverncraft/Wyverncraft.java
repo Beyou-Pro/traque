@@ -1,0 +1,104 @@
+package dev.wyverncraft;
+
+import com.mojang.logging.LogUtils;
+import dev.wyverncraft.combat.Swing;
+import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.damage.GreatswordItem;
+import dev.wyverncraft.damage.Weapons;
+import dev.wyverncraft.damage.WhetstoneItem;
+import dev.wyverncraft.damage.Zones;
+import dev.wyverncraft.damage.rules.Edge;
+import dev.wyverncraft.damage.rules.Element;
+import dev.wyverncraft.damage.rules.PhysicalType;
+import dev.wyverncraft.damage.rules.WeaponStats;
+import dev.wyverncraft.dummy.TrainingDummies;
+import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.net.WyverncraftNetwork;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+@Mod(Wyverncraft.ID)
+public final class Wyverncraft {
+    public static final String ID = "wyverncraft";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
+
+    /** Edge of the weapons that give up some strength for an element. */
+    private static final Edge ELEMENTAL_EDGE = new Edge(List.of(30, 30, 40, 40, 20));
+
+    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY, Edge.ORDINARY);
+    public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword", Element.FIRE);
+    public static final DeferredItem<Item> TIDE_GREATSWORD = greatsword("tide_greatsword", Element.WATER);
+    public static final DeferredItem<Item> STORM_GREATSWORD = greatsword("storm_greatsword", Element.THUNDER);
+    public static final DeferredItem<Item> FROST_GREATSWORD = greatsword("frost_greatsword", Element.ICE);
+    public static final DeferredItem<Item> VOID_GREATSWORD = greatsword("void_greatsword", Element.VOID);
+    public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
+            new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)));
+    public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, TIDE_GREATSWORD,
+            STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD);
+    public static final DeferredItem<Item> WHETSTONE =
+            ITEMS.registerItem("whetstone", properties -> new WhetstoneItem(properties.stacksTo(1)));
+
+    /** What the player wears besides armour. Copied after a death only when the game keeps the inventory. */
+    public static final Supplier<AttachmentType<Equipment>> EQUIPMENT =
+            ATTACHMENTS.register("equipment", () -> AttachmentType.builder(Equipment::new).serialize(Equipment.SAVED).build());
+
+    /** Not saved, so leaving the game always puts the weapon away. */
+    public static final Supplier<AttachmentType<CombatState>> COMBAT =
+            ATTACHMENTS.register("combat", () -> AttachmentType.builder(() -> CombatState.INITIAL).build());
+
+    /** Flat unit vector of the last roll, zero before the first one. Not saved. */
+    public static final Supplier<AttachmentType<Vec3>> ROLL_DIRECTION =
+            ATTACHMENTS.register("roll_direction", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
+
+    /** The last attack. Not saved. */
+    public static final Supplier<AttachmentType<Swing>> SWING =
+            ATTACHMENTS.register("swing", () -> AttachmentType.builder(() -> new Swing(0)).build());
+
+    public Wyverncraft(IEventBus modBus) {
+        Weapons.register(modBus);
+        ITEMS.register(modBus);
+        ATTACHMENTS.register(modBus);
+        TrainingDummies.register(modBus);
+        modBus.addListener(WyverncraftNetwork::register);
+        modBus.addListener(Zones::register);
+        modBus.addListener(Wyverncraft::fillCreativeTabs);
+    }
+
+    private static DeferredItem<Item> greatsword(String name, Element element) {
+        return greatsword(name, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(element, 300)), 0), ELEMENTAL_EDGE);
+    }
+
+    private static DeferredItem<Item> greatsword(String name, WeaponStats stats, Edge edge) {
+        return ITEMS.registerItem(name, properties -> new GreatswordItem(properties.stacksTo(1)
+                .component(Weapons.STATS, stats).component(Weapons.EDGE, edge)));
+    }
+
+    private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            GREATSWORDS.forEach(event::accept);
+            event.accept(WHETSTONE);
+        }
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ID, path);
+    }
+}

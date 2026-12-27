@@ -1,4 +1,4 @@
-# Guide du code de Traque
+# Guide du code de Wyverncraft
 
 Ce guide décrit le code de la **0.6.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
@@ -21,7 +21,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 
 | Commande | Effet |
 |---|---|
-| `./gradlew build` | Compile, lance les tests unitaires, produit `build/libs/traque-<version>.jar` |
+| `./gradlew build` | Compile, lance les tests unitaires, produit `build/libs/wyverncraft-<version>.jar` |
 | `./gradlew test` | Tests unitaires seuls |
 | `./gradlew runGameTestServer` | Tests dans un vrai serveur Minecraft, sans fenêtre |
 | `./gradlew runClient` | Ouvre le jeu avec le mod |
@@ -31,8 +31,8 @@ La version du mod est `mod_version` dans [gradle.properties](../../gradle.proper
 ## Où se trouve quoi
 
 ```
-src/main/java/dev/traque/
-  Traque.java        point d'entrée : objets, états attachés aux joueurs
+src/main/java/dev/wyverncraft/
+  Wyverncraft.java        point d'entrée : objets, états attachés aux joueurs
   combat/            le combat côté serveur (et ce que les deux côtés partagent)
     rules/           ses règles et ses chiffres, sans aucune classe Minecraft
   damage/            armes, zones, coups, aiguisoir

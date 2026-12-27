@@ -1,7 +1,7 @@
 """Builds the hunter's greatsword: item models and texture. Needs Pillow and numpy.
 The other great swords share its size, its grip and `write_models`.
 
-Usage: python tools/make_greatsword.py [assets/traque folder]
+Usage: python tools/make_greatsword.py [assets/wyverncraft folder]
 """
 import json
 import math
@@ -161,7 +161,7 @@ def write_models(assets, name, texture, elements):
         (assets / folder).mkdir(parents=True, exist_ok=True)
     texture.save(assets / f"textures/item/{name}.png")
 
-    path = f"traque:item/{name}"
+    path = f"wyverncraft:item/{name}"
     model = {
         "gui_light": "front",
         "textures": {"blade": path, "particle": path},
@@ -172,7 +172,7 @@ def write_models(assets, name, texture, elements):
 
 
 def assets_folder():
-    return Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/traque")
+    return Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/wyverncraft")
 
 
 def painter(img, rng):

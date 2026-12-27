@@ -1,0 +1,29 @@
+package dev.wyverncraft.net;
+
+import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Stance;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static dev.wyverncraft.net.Codecs.assertSurvives;
+
+class DrawPacketsTest {
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void drawRequest(boolean draw) {
+        assertSurvives(DrawRequest.CODEC, new DrawRequest(draw));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Stance.class)
+    void stanceChanged(Stance stance) {
+        assertSurvives(StanceChanged.CODEC, new StanceChanged(123_456, -135.5f, new CombatState(stance, 300, 62.5f, true, 3, 2, 40)));
+    }
+
+    @Test
+    void stanceChangedUnarmed() {
+        assertSurvives(StanceChanged.CODEC, new StanceChanged(0, 0, CombatState.INITIAL));
+    }
+}

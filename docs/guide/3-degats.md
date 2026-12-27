@@ -2,7 +2,7 @@
 
 ## La formule
 
-Elle n'est écrite qu'à un endroit : [Damage.of](../../src/main/java/dev/traque/damage/rules/Damage.java).
+Elle n'est écrite qu'à un endroit : [Damage.of](../../src/main/java/dev/wyverncraft/damage/rules/Damage.java).
 
 ```
 physique   = puissance x motion x zone / 100 x tranchant x critique
@@ -28,29 +28,29 @@ résistances de la cible s'appliquent ensuite au total.
 
 | Facteur | Où |
 |---|---|
-| motion | tableaux `CLEAVE_MOTION`, `RISE_MOTION` et `blow()` dans [Attacks](../../src/main/java/dev/traque/combat/rules/Attacks.java) |
-| puissance, élément, affinité | [WeaponStats](../../src/main/java/dev/traque/damage/rules/WeaponStats.java), porté par l'objet |
-| zones | [hit_zones.json](../../src/main/resources/data/traque/data_maps/entity_type/hit_zones.json), par créature et par partie |
-| tranchant | [Sharpness](../../src/main/java/dev/traque/damage/rules/Sharpness.java) |
-| critique | [Critical](../../src/main/java/dev/traque/damage/rules/Critical.java) : x1.25, ou x0.75 avec une affinité négative ; physique seul |
+| motion | tableaux `CLEAVE_MOTION`, `RISE_MOTION` et `blow()` dans [Attacks](../../src/main/java/dev/wyverncraft/combat/rules/Attacks.java) |
+| puissance, élément, affinité | [WeaponStats](../../src/main/java/dev/wyverncraft/damage/rules/WeaponStats.java), porté par l'objet |
+| zones | [hit_zones.json](../../src/main/resources/data/wyverncraft/data_maps/entity_type/hit_zones.json), par créature et par partie |
+| tranchant | [Sharpness](../../src/main/java/dev/wyverncraft/damage/rules/Sharpness.java) |
+| critique | [Critical](../../src/main/java/dev/wyverncraft/damage/rules/Critical.java) : x1.25, ou x0.75 avec une affinité négative ; physique seul |
 
 ## Les données d'une arme
 
-Une épée lourde est un objet du tag [traque:greatswords](../../src/main/resources/data/traque/tags/item/greatswords.json). Aucun code ne
-teste une épée précise. Ses données sont des composants, déclarés dans [Weapons](../../src/main/java/dev/traque/damage/Weapons.java) :
+Une épée lourde est un objet du tag [wyverncraft:greatswords](../../src/main/resources/data/wyverncraft/tags/item/greatswords.json). Aucun code ne
+teste une épée précise. Ses données sont des composants, déclarés dans [Weapons](../../src/main/java/dev/wyverncraft/damage/Weapons.java) :
 
 | Composant | Contenu | S'il manque |
 |---|---|---|
-| `traque:weapon_stats` | puissance, type, élément, affinité | 100, coupant, sans élément, 0 |
-| `traque:edge` | points de tranchant par niveau, du rouge au blanc | 30 30 40 50 |
-| `traque:edge_lost` | points perdus depuis le dernier aiguisage | 0 |
+| `wyverncraft:weapon_stats` | puissance, type, élément, affinité | 100, coupant, sans élément, 0 |
+| `wyverncraft:edge` | points de tranchant par niveau, du rouge au blanc | 30 30 40 50 |
+| `wyverncraft:edge_lost` | points perdus depuis le dernier aiguisage | 0 |
 
 Passe toujours par `Weapons.stats`, `edge`, `edgeLost` et `sharpness` : ils gèrent les composants absents ou aberrants. Pratique
 pour essayer sans recompiler :
 
 ```
-/give @s traque:hunters_greatsword[traque:weapon_stats={raw:200,element:{type:"ice",value:500},affinity:50}]
-/give @s traque:hunters_greatsword[traque:edge_lost=48]
+/give @s wyverncraft:hunters_greatsword[wyverncraft:weapon_stats={raw:200,element:{type:"ice",value:500},affinity:50}]
+/give @s wyverncraft:hunters_greatsword[wyverncraft:edge_lost=48]
 ```
 
 ## Le tranchant
@@ -70,7 +70,7 @@ jamais plus haut. On perd d'abord le meilleur niveau.
 - Une attaque de lame qui touche coûte 1 point, ou 2 si une des parties touchées est dure (zone sous 40).
 - Le prix est le même quel que soit le nombre de créatures touchées.
 - Toute l'attaque utilise le niveau qu'elle avait à son premier impact.
-- [WhetstoneItem](../../src/main/java/dev/traque/damage/WhetstoneItem.java) rend tout son tranchant à l'arme équipée,
+- [WhetstoneItem](../../src/main/java/dev/wyverncraft/damage/WhetstoneItem.java) rend tout son tranchant à l'arme équipée,
   et à elle seule, après 60 ticks.
 
 ## Les zones
@@ -78,7 +78,7 @@ jamais plus haut. On perd d'abord le meilleur niveau.
 Une zone va de 0 (rien ne passe) à 100. 50 est un corps ordinaire. Une valeur physique absente vaut 50, une valeur d'élément
 absente vaut 0. Les zones se rechargent avec `/reload`.
 
-[Zones.of](../../src/main/java/dev/traque/damage/Zones.java) cherche la partie, puis `body`, puis `HitZones.DEFAULT` (50 partout, 15 par
+[Zones.of](../../src/main/java/dev/wyverncraft/damage/Zones.java) cherche la partie, puis `body`, puis `HitZones.DEFAULT` (50 partout, 15 par
 élément) pour les créatures que personne n'a décrites. Une créature insensible au feu dans Minecraft ne prend alors aucun
 dégât de feu.
 
@@ -86,6 +86,6 @@ Une arme ordinaire de Minecraft qui touche une partie du corps voit ses dégâts
 
 ## Strike
 
-[Strike](../../src/main/java/dev/traque/damage/Strike.java) est notre source de dégâts. Pour le jeu, c'est une attaque normale de joueur : le
+[Strike](../../src/main/java/dev/wyverncraft/damage/Strike.java) est notre source de dégâts. Pour le jeu, c'est une attaque normale de joueur : le
 butin, les statistiques et les épines fonctionnent. Pour nous, elle garde le détail du coup (partie, zone, élément, critique), relu
 par les mannequins pour afficher les chiffres.

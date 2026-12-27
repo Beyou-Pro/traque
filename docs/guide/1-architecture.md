@@ -21,19 +21,19 @@ if (next == state) return; // refusé
 
 | Rôle | Serveur ou commun | Client |
 |---|---|---|
-| État et tick | [Combat](../../src/main/java/dev/traque/combat/Combat.java) | [ClientCombat](../../src/main/java/dev/traque/client/ClientCombat.java) |
-| Attaques | [Swings](../../src/main/java/dev/traque/combat/Swings.java) | [ClientSwings](../../src/main/java/dev/traque/client/ClientSwings.java) |
-| Roulade | [Rolls](../../src/main/java/dev/traque/combat/Rolls.java) | [ClientRolls](../../src/main/java/dev/traque/client/ClientRolls.java) |
-| Garde | [Guards](../../src/main/java/dev/traque/combat/Guards.java) | dans `ClientSwings` |
-| Mise au sol | [Knockdowns](../../src/main/java/dev/traque/combat/Knockdowns.java) | dans `ClientCombat` |
-| Mémoire des touches | | [ClientActions](../../src/main/java/dev/traque/client/ClientActions.java) |
-| Sons et particules des coups | [SwingEffects](../../src/main/java/dev/traque/combat/SwingEffects.java) | [ElementEffects](../../src/main/java/dev/traque/client/ElementEffects.java) |
-| Arme équipée | [Equipment](../../src/main/java/dev/traque/equipment/Equipment.java) | [ShownHands](../../src/main/java/dev/traque/client/ShownHands.java) |
-| Interdictions, arme sortie | [WeaponRestrictions](../../src/main/java/dev/traque/combat/WeaponRestrictions.java) | [HotbarLock](../../src/main/java/dev/traque/client/HotbarLock.java) |
+| État et tick | [Combat](../../src/main/java/dev/wyverncraft/combat/Combat.java) | [ClientCombat](../../src/main/java/dev/wyverncraft/client/ClientCombat.java) |
+| Attaques | [Swings](../../src/main/java/dev/wyverncraft/combat/Swings.java) | [ClientSwings](../../src/main/java/dev/wyverncraft/client/ClientSwings.java) |
+| Roulade | [Rolls](../../src/main/java/dev/wyverncraft/combat/Rolls.java) | [ClientRolls](../../src/main/java/dev/wyverncraft/client/ClientRolls.java) |
+| Garde | [Guards](../../src/main/java/dev/wyverncraft/combat/Guards.java) | dans `ClientSwings` |
+| Mise au sol | [Knockdowns](../../src/main/java/dev/wyverncraft/combat/Knockdowns.java) | dans `ClientCombat` |
+| Mémoire des touches | | [ClientActions](../../src/main/java/dev/wyverncraft/client/ClientActions.java) |
+| Sons et particules des coups | [SwingEffects](../../src/main/java/dev/wyverncraft/combat/SwingEffects.java) | [ElementEffects](../../src/main/java/dev/wyverncraft/client/ElementEffects.java) |
+| Arme équipée | [Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) |
+| Interdictions, arme sortie | [WeaponRestrictions](../../src/main/java/dev/wyverncraft/combat/WeaponRestrictions.java) | [HotbarLock](../../src/main/java/dev/wyverncraft/client/HotbarLock.java) |
 
 ## Où vit l'état
 
-Quatre « attachments » NeoForge, déclarés dans [Traque](../../src/main/java/dev/traque/Traque.java), accrochent des données à
+Quatre « attachments » NeoForge, déclarés dans [Wyverncraft](../../src/main/java/dev/wyverncraft/Wyverncraft.java), accrochent des données à
 chaque joueur. Seul `EQUIPMENT` est sauvegardé : quitter le jeu range l'arme, mais elle reste équipée.
 
 | Attachment | Contenu |
@@ -66,8 +66,8 @@ Exemple : arme sortie, clic gauche maintenu puis relâché, une créature devant
 
 ## Les messages réseau
 
-Enregistrés dans [TraqueNetwork](../../src/main/java/dev/traque/net/TraqueNetwork.java), sauf les deux derniers, dans
-[TrainingDummies](../../src/main/java/dev/traque/dummy/TrainingDummies.java).
+Enregistrés dans [WyverncraftNetwork](../../src/main/java/dev/wyverncraft/net/WyverncraftNetwork.java), sauf les deux derniers, dans
+[TrainingDummies](../../src/main/java/dev/wyverncraft/dummy/TrainingDummies.java).
 
 | Message | Sens | Rôle |
 |---|---|---|

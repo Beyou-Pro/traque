@@ -1,6 +1,6 @@
 """Builds the keen greatsword: a long polished leaf of steel, narrow, with a curved point. Needs Pillow and numpy.
 
-Usage: python tools/make_keen_greatsword.py [assets/traque folder]
+Usage: python tools/make_keen_greatsword.py [assets/wyverncraft folder]
 """
 import math
 import random

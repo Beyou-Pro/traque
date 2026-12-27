@@ -19,7 +19,7 @@ L'essai à deux joueurs reste à faire à la main.
 
 ## Écrire un test en jeu
 
-[TestHunter](../../src/probe/java/dev/traque/probe/TestHunter.java) crée un vrai joueur de serveur avec une fausse connexion.
+[TestHunter](../../src/probe/java/dev/wyverncraft/probe/TestHunter.java) crée un vrai joueur de serveur avec une fausse connexion.
 
 ```java
 @GameTest(template = "room")
@@ -34,8 +34,8 @@ public static void sweepHurtsAGolem(GameTestHelper helper) {
 ```
 
 Son épée est équipée, ses mains sont vides : `hunter.weapon()` la lit, `hunter.equip(arme)` la change. Elle a un tranchant spécial qui ne change pas les dégâts physiques et ne s'use pas, pour que les tests de combat restent
-simples. [EdgeGameTests](../../src/probe/java/dev/traque/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
-`@GameTestHolder(Traque.ID)` et `@PrefixGameTestTemplate(false)`.
+simples. [EdgeGameTests](../../src/probe/java/dev/wyverncraft/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
+`@GameTestHolder(Wyverncraft.ID)` et `@PrefixGameTestTemplate(false)`.
 
 ## Les pièges déjà rencontrés
 
@@ -74,5 +74,5 @@ l'ancienne valeur.
 
 1. `./gradlew build` et `./gradlew runGameTestServer`.
 2. Augmenter `mod_version` dans `gradle.properties`.
-3. Essayer dans Prism, avec le jar de Traque et celui de Player Animation Library.
+3. Essayer dans Prism, avec le jar de Wyverncraft et celui de Player Animation Library.
 4. Un commit par fonctionnalité, après l'essai en jeu.

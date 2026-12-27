@@ -1,6 +1,6 @@
 """Builds the tide greatsword: a wave of worn sea stone about to break, with a current running through it. Needs Pillow and numpy.
 
-Usage: python tools/make_tide_greatsword.py [assets/traque folder]
+Usage: python tools/make_tide_greatsword.py [assets/wyverncraft folder]
 """
 import math
 import random
