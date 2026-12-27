@@ -5,6 +5,7 @@ import dev.wyverncraft.beast.carving.CarveRequest;
 import dev.wyverncraft.beast.carving.Carcass;
 import dev.wyverncraft.beast.carving.Carving;
 import dev.wyverncraft.beast.carving.CarvingChanged;
+import dev.wyverncraft.client.camera.HuntingCamera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -20,11 +21,14 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /** The use key on a carcass, and what the screen says about it. With the weapon out the same button strikes: the text says to sheathe first. */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class ClientCarving {
     private static final int WIDTH = 92, HEIGHT = 5, UNDER_CENTRE = 28;
+    /** In third person the hunter stands in the middle: from the bottom, over the messages of the game. */
+    private static final int OVER_MESSAGES = 100;
     private static final int FRAME = 0xD0101010, EMPTY = 0xB02A2A2E, FILLED = 0xFFB07AE0, FILLED_LIGHT = 0xFFD9B8F6, TEXT = 0xFFF0E8DC, QUIET = 0xFFA8A098;
 
     /** What the player looks at, or null. */
@@ -41,6 +45,14 @@ public final class ClientCarving {
         return carcass.carvings().left(player.getUUID());
     }
 
+    /** In third person the carcass in front is enough, unless the use key opens what the player looks at. */
+    @Nullable
+    private static Carcass aimedAt(Minecraft mc, LocalPlayer player) {
+        Carcass looked = Carving.aimedAt(player);
+        return looked != null || !HuntingCamera.isBehind() || ClientSwings.isAimingAtUsableBlock(mc) ? looked
+                : Carving.inFrontOf(player, heldOn < 0 ? null : aimed);
+    }
+
     /** Whether the use key means carving now, and nothing else. */
     private static boolean takesKey(LocalPlayer player) {
         return player != null && aimed != null && Carving.canCarve(player) && !player.isUsingItem() && left(player, aimed) > 0;
@@ -51,7 +63,7 @@ public final class ClientCarving {
     static void onBeforeTick(ClientTickEvent.Pre event) {
         var mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        aimed = player == null || mc.level == null ? null : Carving.aimedAt(player);
+        aimed = player == null || mc.level == null ? null : aimedAt(mc, player);
         KeyMapping key = mc.options.keyUse;
         boolean ready = takesKey(player) && mc.screen == null, pressed = ready && ClientCombat.consumeAll(key);
         if (heldOn >= 0 && (!ready || !key.isDown() || ((Entity) aimed).getId() != heldOn)) {
@@ -120,7 +132,7 @@ public final class ClientCarving {
         if (player == null || aimed == null || mc.options.hideGui || mc.screen != null || !player.isAlive() || player.isSpectator()) {
             return;
         }
-        int left = left(player, aimed), middle = graphics.guiWidth() / 2, top = graphics.guiHeight() / 2 + UNDER_CENTRE;
+        int left = left(player, aimed), middle = graphics.guiWidth() / 2, top = HuntingCamera.isBehind() ? graphics.guiHeight() - OVER_MESSAGES : graphics.guiHeight() / 2 + UNDER_CENTRE;
         Component text = left == 0 ? Component.translatable("hud.wyverncraft.carved")
                 : ClientSwings.isWeaponOut(player) ? Component.translatable("hud.wyverncraft.sheathe_to_carve", ClientCombat.SHEATHE_KEY.getTranslatedKeyMessage())
                 : Component.translatable("hud.wyverncraft.carve", mc.options.keyUse.getTranslatedKeyMessage(), left);

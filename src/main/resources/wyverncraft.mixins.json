@@ -3,6 +3,7 @@
   "package": "dev.wyverncraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "CameraMixin",
     "CreativeModeInventoryScreenMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "InventoryScreenMixin", "KeyMappingMixin", "LocalPlayerMixin",
     "PlayerRendererMixin"
   ],

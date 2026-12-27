@@ -15,6 +15,12 @@ public final class Panel {
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, BACK);
     }
 
+    /** The same, for a panel that lets the world behind it be seen. */
+    public static void light(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.fill(x, y, x + width, y + height, BACK & 0xFFFFFF | 0xC8000000);
+        graphics.renderOutline(x, y, width, height, EDGE);
+    }
+
     /** How far something was scrolled, only when it does not fit. */
     public static void bar(GuiGraphics graphics, int right, int top, int bottom, int scroll, int length) {
         int seen = bottom - top;

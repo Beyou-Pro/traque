@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -35,6 +36,8 @@ public final class Carving {
     /** Going further than this from where it began stops it. */
     private static final double STRAYS = 1;
     private static final double SEARCHED = 9, SEEN_FROM = 7;
+    /** Cosine of the angle on each side of the look that still counts as in front: 65 degrees. */
+    private static final double IN_FRONT = Math.cos(Math.toRadians(65));
     private static final int STROKE_TICKS = 8;
 
     /** What a player is carving, kept in {@link Wyverncraft#CARVING}. */
@@ -65,6 +68,38 @@ public final class Carving {
                 if (far < least && isNear(player, carcass, REACH)) {
                     nearest = carcass;
                     least = far;
+                }
+            }
+        }
+        return nearest;
+    }
+
+    /**
+     * The closest carcass within reach in front of the player, whether they look down at it or not, or null: seen from behind, a hunter who
+     * stands before a body already looks at it. Both sides.
+     *
+     * @param kept the one being carved, which stays the one as long as it is in front
+     */
+    @Nullable
+    public static Carcass inFrontOf(Player player, @Nullable Carcass kept) {
+        Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
+        Carcass nearest = null;
+        double least = Double.MAX_VALUE;
+        for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(SEARCHED),
+                other -> other instanceof Carcass carcass && carcass.isCarvable() && isNear(player, carcass, REACH))) {
+            Carcass carcass = (Carcass) entity;
+            for (AABB box : carcass.carvingBoxes()) {
+                Vec3 way = new Vec3(Mth.clamp(player.getX(), box.minX, box.maxX) - player.getX(), 0,
+                        Mth.clamp(player.getZ(), box.minZ, box.maxZ) - player.getZ());
+                double far = way.length();
+                if (far < 1e-3 || way.dot(look) >= far * IN_FRONT) {
+                    if (carcass == kept) {
+                        return kept;
+                    }
+                    if (far < least) {
+                        nearest = carcass;
+                        least = far;
+                    }
                 }
             }
         }
