@@ -74,10 +74,71 @@ A new weapon has its whole edge.
 |---|---|
 | `hunters_talisman` | 2 string, 1 gold ingot, 1 leather |
 | `hunters_talisman_ii` | the first one, 4 amethyst shards, 3 gold ingots |
-| `keen_eye_jewel` | 2 amethyst shards, 2 lapis lazuli |
-| `lasting_edge_jewel` | 2 amethyst shards, 3 flint |
-| `constitution_jewel` | 2 amethyst shards, 3 feathers |
-| `stamina_jewel` | 2 amethyst shards, 3 sugar |
+| `lookouts_talisman` | 2 string, 1 gold ingot, 2 glass |
+| `bulwark_talisman` | 2 string, 1 gold ingot, 3 iron ingots |
+| `serene_talisman` | 2 string, 1 gold ingot, 4 quartz |
+| `_ii` of these three | the first one, 6 amethyst shards, 4 gold ingots |
+
+A jewel of tier I costs 2 amethyst shards and what is in the table; one of tier II, 4 amethyst shards, 2 gold ingots and what is in the table.
+
+| Jewel, tier I | Price |
+|---|---|
+| `constitution_jewel` | 3 feathers |
+| `defence_jewel` | 3 iron ingots |
+| `elemental_critical_jewel` | 6 glowstone dust |
+| `fire_attack_jewel` | 3 blaze powder |
+| `fire_resistance_jewel` | 2 magma cream |
+| `firm_footing_jewel` | 16 cobbled deepslate |
+| `guard_jewel` | 4 iron ingots |
+| `hearty_appetite_jewel` | 4 apples |
+| `heavy_guard_jewel` | 1 iron block |
+| `hunger_resistance_jewel` | 4 loaves of bread |
+| `ice_attack_jewel` | 3 packed ice |
+| `ice_resistance_jewel` | 4 wool of any colour |
+| `keen_eye_jewel` | 2 lapis lazuli |
+| `lasting_edge_jewel` | 3 flint |
+| `lasting_polish_jewel` | 3 honeycombs |
+| `leftovers_jewel` | 4 bowls |
+| `long_potion_jewel` | 6 redstone |
+| `longer_roll_jewel` | 3 slime balls |
+| `part_breaker_jewel` | 3 gunpowder |
+| `poison_resistance_jewel` | 3 spider eyes |
+| `quick_rise_jewel` | 6 string |
+| `quick_sharpening_jewel` | 1 grindstone |
+| `quick_sheathe_jewel` | 3 leather |
+| `recovery_jewel` | 2 glistering melon slices |
+| `red_recovery_jewel` | 8 sweet berries |
+| `riposte_jewel` | 2 gold ingots |
+| `stamina_jewel` | 3 sugar |
+| `steel_shoulder_jewel` | 4 iron ingots |
+| `stubborn_blade_jewel` | 3 obsidian |
+| `thunder_attack_jewel` | 6 copper ingots |
+| `thunder_resistance_jewel` | 1 lightning rod |
+| `void_attack_jewel` | 1 ender pearl |
+| `void_resistance_jewel` | 2 obsidian |
+| `water_attack_jewel` | 3 prismarine shards |
+| `water_resistance_jewel` | 8 kelp |
+
+| Jewel, tier II | Price |
+|---|---|
+| `attack_jewel` | 8 quartz |
+| `chain_jewel` | 4 chains |
+| `concentration_jewel` | 8 lapis lazuli |
+| `constitution_jewel_ii` | 6 feathers |
+| `defence_jewel_ii` | 1 iron block |
+| `evasion_jewel` | 12 feathers |
+| `full_health_jewel` | 2 golden carrots |
+| `grudge_jewel` | 4 nether wart |
+| `guard_jewel_ii` | 2 iron blocks |
+| `keen_eye_jewel_ii` | 4 spider eyes |
+| `last_breath_jewel` | 8 bones |
+| `longer_edge_jewel` | 8 flint |
+| `lucky_star_jewel` | 3 emeralds |
+| `masters_blow_jewel` | 1 diamond |
+| `payback_jewel` | 4 gunpowder |
+| `quiet_strength_jewel` | 6 quartz |
+| `swift_draw_jewel` | 4 leather |
+| `weak_point_jewel` | 1 spyglass |
 
 Reinforcing a Wayfarer piece: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
 `data/wyverncraft/data_maps/item/forge_points.json`:

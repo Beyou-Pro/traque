@@ -31,6 +31,8 @@ if (next == state) return; // refusé
 | Arme et armure équipées | [Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) |
 | Dégâts reçus par un joueur | [HarmTaken](../../src/main/java/dev/wyverncraft/harm/HarmTaken.java) | [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) |
 | Vie rouge, repas, usure de l'endurance | [Recovery](../../src/main/java/dev/wyverncraft/vitals/Recovery.java) | [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) |
+| Talents à condition | [Skills](../../src/main/java/dev/wyverncraft/armour/Skills.java) | [SkillMarks](../../src/main/java/dev/wyverncraft/client/SkillMarks.java), [SkillsScreen](../../src/main/java/dev/wyverncraft/client/SkillsScreen.java) |
+| Soins, nourriture et effets, selon les talents | [Remedies](../../src/main/java/dev/wyverncraft/vitals/Remedies.java) | |
 | Forge | [ForgeMenu](../../src/main/java/dev/wyverncraft/forge/ForgeMenu.java) | [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) |
 | Interdictions, arme sortie | [WeaponRestrictions](../../src/main/java/dev/wyverncraft/combat/WeaponRestrictions.java) | [HotbarLock](../../src/main/java/dev/wyverncraft/client/HotbarLock.java) |
 
@@ -44,6 +46,7 @@ chaque joueur. `EQUIPMENT`, `VITALS` et l'endurance de `COMBAT` sont sauvegardé
 |---|---|
 | `EQUIPMENT` | l'arme, la ceinture et le talisman, plus les anciennes pièces qui attendent une place ; à lire avec `Equipment.weapon(player)`, jamais nulle, vide sans arme. Le reste de l'armure est dans les cases de Minecraft |
 | `WORN` | le dernier total de l'armure et des talents ; à lire avec `Armour.worn(player)`, qui ne recalcule que si quelque chose a changé |
+| `SKILL_TIMERS` | les `SkillTimers` : ce que le joueur a gagné pour ses talents, et le temps qui reste ; à lire avec `Skills.now(player)`. Perdu à la mort |
 | `COMBAT` | le `CombatState` ; à lire avec `Combat.get(player)` |
 | `VITALS` | les `Vitals` : vie rouge, repas, chasse ; à lire avec `Recovery.get(player)`. La vie elle-même reste celle de Minecraft |
 | `SWING` | l'attaque ou la garde en cours : direction verrouillée, cibles déjà touchées, dernier blocage, usure déjà comptée |
@@ -88,6 +91,7 @@ Enregistrés dans [WyverncraftNetwork](../../src/main/java/dev/wyverncraft/net/W
 | `GuardHit` | serveur vers clients | la garde a encaissé un coup |
 | `StaminaChanged` | serveur vers le joueur | son endurance a changé sans action : ration, repas, longue chasse |
 | `VitalsChanged` | serveur vers le joueur | sa vie rouge et le temps de son repas |
+| `SkillTimersChanged` | serveur vers le joueur | une condition de ses talents commence, recommence ou finit |
 | `Impact` | serveur vers l'attaquant | son coup a touché |
 | `ElementImpact` | serveur vers les joueurs proches | particules d'élément |
 | `DamageShown` | serveur vers clients | chiffres au-dessus d'un mannequin |
@@ -100,7 +104,8 @@ sol, qui passe toujours. `DrawRequest` n'est pas compté : dégainer n'est pas a
 
 ## Les horloges
 
-- Les deux côtés font avancer l'état avec la même fonction, `CombatRules.tick`. L'endurance remonte donc sans message.
+- Les deux côtés font avancer l'état avec la même fonction, `CombatRules.tick`. L'endurance remonte donc sans message, et le temps
+  restant des talents descend de même.
 - Elles peuvent se décaler d'un tick ou deux. Le client attend donc `REST_TICKS` (2) avant d'enchaîner.
 - Pour les **autres** joueurs, le client ne fait avancer que les charges et la chute. Le serveur annonce tout le reste.
 

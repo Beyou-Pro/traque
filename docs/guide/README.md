@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.10.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.11.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -12,7 +12,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [5. Affichage](5-affichage.md) | Animations, arme dans le dos, jauges, particules, scripts Python |
 | [6. Recettes](6-recettes.md) | Ajouter une épée, un élément, une attaque, un message réseau, etc. |
 | [7. Tests et pièges](7-tests-et-pieges.md) | Vérifier son travail, et les erreurs déjà rencontrées |
-| [8. Armures](8-armures.md) | Les pièces, le talisman, la défense, les talents, les bonus de set |
+| [8. Armures](8-armures.md) | Les pièces, le talisman, la défense, les talents et leurs conditions, les joyaux |
 | [9. Vie et dégâts reçus](9-vie.md) | Les 100 points de vie, ce qui blesse le joueur, la vie rouge, les repas |
 | [10. Forge](10-forge.md) | Fabriquer, améliorer, renforcer, sertir ; écrire une recette |
 
@@ -76,6 +76,9 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 | `Place` | un emplacement de `Equipment` |
 | `Worn` | total de l'armure portée : défense, résistances, talents |
 | skill, set, group | talent, ensemble d'armure, groupe à cheval sur plusieurs ensembles |
+| `Condition` | ce qui doit être vrai pour qu'une partie d'un talent compte |
+| `SkillTimers` | les conditions gagnées en combattant, et le temps qu'il leur reste |
+| `Handling` | ce que les talents changent à une posture, lu quand elle commence |
 | family, `Carrier` | famille d'un talent (arme ou armure), et ce que porte l'objet qui le donne |
 | socket, jewel | emplacement de joyau, joyau |
 | reinforcement | renforcement : la défense gagnée à la Forge |

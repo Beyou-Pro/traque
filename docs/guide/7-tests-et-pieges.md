@@ -37,7 +37,7 @@ Son épée est équipée, ses mains sont vides : `hunter.weapon()` la lit, `hunt
 simples. [EdgeGameTests](../../src/probe/java/dev/wyverncraft/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
 `@GameTestHolder(Wyverncraft.ID)` et `@PrefixGameTestTemplate(false)`.
 
-`src/probe/resources` contient aussi des talents, des ensembles, un groupe, un talisman et des recettes de Forge inventés pour les tests. Ils existent dans `runClient`, pas dans le jar.
+`src/probe/resources` contient aussi des talents, des ensembles, un groupe, un talisman et des recettes de Forge inventés pour les tests. Ils existent dans `runClient`, pas dans le jar. `TestHunter.jewel("keen_eye")` donne un joyau.
 
 ## Les pièges déjà rencontrés
 
@@ -64,6 +64,11 @@ ailleurs.
 `%s`, sans erreur.
 
 **Les animations et les durées sont séparées.** Changer une durée dans `Attacks` ne change pas l'animation.
+
+**Un fichier de `src/probe/resources` cache celui du jeu qui a le même chemin.** Le tag des talismans des tests doit donc aussi citer les vrais,
+sinon ils ne vont plus dans leur case dans `runClient`. Le jar n'est pas touché.
+
+**Une condition et un paramètre ne peuvent pas porter le même nom.** Dans un niveau de talent, les deux s'écrivent à la même place.
 
 **L'arme n'est pas l'objet tenu.** Utilise `Equipment.weapon(player)`. `getMainHandItem()` ne la renvoie que lorsqu'elle est sortie.
 

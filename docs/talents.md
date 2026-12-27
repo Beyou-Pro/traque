@@ -1,109 +1,111 @@
 # Talents
 
-**Cinq talents existent dans le jeu depuis la 0.10.0 : Attaque, Œil vif, Fil préservé, Souffle et Régénération d'endurance.** Tout le reste est une
-proposition pour les versions suivantes ; les valeurs du cahier des charges y remplaceront celles d'ici quand elles diffèrent.
+**49 talents fonctionnent dans la 0.11.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
+pas encore : voir [Plus tard](#plus-tard).
 
 Un talent a des niveaux. Ceux de l'arme, des pièces, des joyaux, du talisman et des bonus de set s'additionnent, jusqu'au maximum du talent.
 
 **Deux familles.** Un talent d'arme ne vient que de l'arme équipée, de ses joyaux ou du talisman ; un talent d'armure, que des cinq pièces, de leurs joyaux,
 des bonus de set ou du talisman. Une vieille armure avec Attaque garde ce niveau écrit, mais il ne fait plus rien.
 
-## Où les trouver
+**Les voir en jeu.** La touche K, ou le bouton à l'étoile de l'inventaire, ouvre la liste des talents actifs : niveau, effet, provenance. Sous les
+jauges, une petite marque apparaît tant qu'un talent à condition compte.
 
-| Talent | Famille | Objets livrés |
-|---|---|---|
-| Attaque | arme | toutes les grandes épées : 1 |
-| Œil vif | arme | joyau d'œil vif I : 1 |
-| Fil préservé | arme | grande épée effilée : 1 ; joyau du fil I : 1 |
-| Souffle | armure | plastron d'arpenteur : 1 ; talisman de chasseur I : 1, II : 2 ; joyau de souffle I : 1 |
-| Régénération d'endurance | armure | bottes d'arpenteur : 1 ; joyau d'endurance I : 1 |
+Les valeurs séparées par « / » vont du niveau 1 au maximum. Rang I ou II : la taille de l'emplacement qu'il faut au joyau.
+Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 
-## La liste
+## Talents d'arme
 
-**Colonne « État »**
-- **Fait** : fonctionne.
-- **Prêt** : tout ce qu'il faut existe, il reste à écrire l'effet.
-- **Petit ajout** : il manque un compteur ou une donnée simple.
-- **Plus tard** : dépend d'un système qui n'existe pas encore, nommé dans la case.
+| Talent | Max | Effet par niveau | Où le trouver |
+|---|---|---|---|
+| Attaque | 5 | puissance +3 / +5 / +7 / x1.02 puis +8 / x1.04 puis +9 | toutes les grandes épées : 1 ; joyau II |
+| Œil vif | 5 | affinité +4 / 8 / 12 / 16 / 20 % | joyau I ; joyau II : 2 niveaux |
+| Coup de maître | 5 | un critique fait x1.28 / 1.31 / 1.34 / 1.37 / 1.40 au lieu de x1.25 | joyau II |
+| Dégaine vive | 3 | affinité +50 / 75 / 100 % sur la première attaque après avoir dégainé, lancée dans la demi-seconde | joyau II |
+| Riposte | 3 | après une garde parfaite, puissance +5 / 10 / 15 % pendant 12 secondes | joyau I |
+| Attaque de feu, d'eau, de foudre, de glace, du néant (cinq talents) | 3 | élément de l'arme +40 / x1.1 puis +50 / x1.2 puis +60. Rien sur une arme sans cet élément | un joyau I chacun |
+| Critique élémentaire | 3 | un critique multiplie aussi l'élément, par 1.07 / 1.14 / 1.21 | joyau I |
+| Concentration | 3 | temps de charge -5 / 10 / 15 % : le niveau 3 en 35 / 33 / 31 ticks au lieu de 36 | joyau II |
+| Fil préservé | 3 | 10 / 25 / 50 % de chances qu'une attaque n'use pas le tranchant | grande épée effilée : 1 ; joyau I |
+| Fil allongé | 5 | +10 points de tranchant par niveau, au-dessus de ceux de l'arme | joyau II |
+| Affûtage rapide | 2 | aiguisoir en 2 / 1 secondes au lieu de 3 | joyau I |
+| Affûtage durable | 3 | aucune usure pendant 30 / 60 / 90 secondes après l'aiguisoir | joyau I |
+| Lame obstinée | 3 | dégâts physiques +10 / 15 / 30 % sur une partie dure (moins de 40) | joyau I |
+| Garde | 3 | seuils de réaction +10 / 20 / 30, endurance dépensée -15 / 30 / 50 % | joyau I ; joyau II : 2 niveaux ; talisman de rempart I : 1, II : 2 |
+| Garde lourde | 3 | ce qui passe la garde x0.9 / 0.8 / 0.7. Les coups impossibles à garder peuvent l'être, et il en passe 70 / 50 / 20 % | joyau I |
 
-Les valeurs séparées par « / » vont du niveau 1 au maximum.
+## Talents d'armure
 
-## Attaque
+### Pour frapper
 
-| Talent | Max | Effet par niveau | Où dans le code | État |
-|---|---|---|---|---|
-| Attaque | 5 | puissance +3 / +5 / +7 / x1.02 puis +8 / x1.04 puis +9 | `Strike.of` | **Fait** |
-| Œil vif | 5 | affinité +4 / 8 / 12 / 16 / 20 % | `Strike.of`, affinité | **Fait** |
-| Point sensible | 5 | affinité +6 / 12 / 18 / 24 / 30 % sur une zone fragile (60 ou plus) | `Strike.of`, zone | Prêt |
-| Coup de maître | 5 | un critique fait x1.28 / 1.31 / 1.34 / 1.37 / 1.40 au lieu de x1.25 | `Critical` | Prêt |
-| Pleine forme | 5 | puissance +2 / 4 / 6 / 8 / 10 % quand la vie est au maximum | `Strike.of` | Prêt |
-| Dernier souffle | 5 | puissance +5 / 10 / 15 / 20 / 25 % sous 35 % de vie | `Strike.of` | Prêt |
-| Force tranquille | 3 | affinité +10 / 20 / 30 % après 3 secondes d'endurance pleine | `Combat.tick`, `Strike.of` | Petit ajout : un compteur |
-| Enchaînement | 5 | après 5 coups en 5 secondes, puissance +2 / 4 / 6 / 8 / 10 % | `Swings.strike` | Petit ajout : un compteur |
-| Dégaine vive | 3 | affinité +30 / 60 / 100 % sur l'attaque lancée en dégainant | `Combat`, `Strike.of` | Petit ajout : retenir le dégainage |
-| Riposte | 3 | après une garde parfaite, puissance +5 / 10 / 15 % pendant 10 secondes | `Guards`, `Strike.of` | Petit ajout : une durée |
-| Revanche | 3 | après une mise au sol, puissance +10 / 15 / 25 % pendant 20 secondes | `Knockdowns`, `Strike.of` | Petit ajout : une durée |
-| Briseur | 3 | dégâts +10 / 20 / 30 % pour casser une partie | `Corvalith`, queue | Prêt, mais seule la queue du Corvalith se casse |
-| Fureur partagée | 5 | puissance +2 à +10 %, affinité +3 à +15 % contre un monstre enragé | `Strike.of` | Plus tard : colère des monstres |
-| Rancune | 5 | puissance +2 à +10 % tant qu'il reste de la vie rouge | `Strike.of`, `Recovery` | Prêt |
+| Talent | Max | Effet par niveau | Où le trouver |
+|---|---|---|---|
+| Point sensible | 5 | affinité +5 / 10 / 15 / 20 / 30 % sur une partie dont la zone est de 45 ou plus | joyau II ; talisman de guetteur I : 1, II : 2 |
+| Pleine forme | 5 | vie pleine : puissance +3 / 6 / 10 / 15 / 20 | joyau II |
+| Dernier souffle | 5 | à 35 % de vie ou moins : défense +20 / +20 / +40 / +40 / aucune, et puissance x1 / 1.05 / 1.05 / 1.1 / 1.3. Au niveau 5, les autres talents n'ajoutent plus de défense | joyau II |
+| Force tranquille | 3 | affinité +10 / 20 / 30 % après 3 secondes d'endurance pleine. Reste 2 secondes après une dépense | joyau II ; talisman de sérénité I : 1, II : 2 |
+| Enchaînement | 5 | après un coup : puissance +5, élément +50. Après 5 coups : puissance +10 / 12 / 14 / 16 / 18, élément +80 / 100 / 120 / 160 / 200. S'arrête 5 secondes après le dernier coup | joyau II |
+| Rancune | 5 | tant qu'il reste de la vie rouge : puissance +5 / 10 / 15 / 20 / 25 | joyau II |
+| Revanche | 3 | après une mise au sol : puissance +10 / 15 / 25 pendant 30 / 35 / 45 secondes | joyau II |
+| Briseur | 3 | +10 / 20 / 30 % pour casser une partie. La créature ne perd pas plus de vie | joyau I. Seule la queue du Corvalith se casse |
+| Rengaine vive | 3 | rengainer en 15 / 14 / 12 ticks au lieu de 16 | joyau I |
 
-## Éléments
+### Pour encaisser
 
-| Talent | Max | Effet par niveau | Où dans le code | État |
-|---|---|---|---|---|
-| Attaque de feu, d'eau, de foudre, de glace, du néant (cinq talents) | 3 | élément de l'arme +40 / +50 et 10 % / +60 et 20 %. Rien sur une arme sans cet élément | `Strike.of`, élément | Prêt |
-| Critique élémentaire | 3 | sur un critique, dégâts d'élément x1.05 / 1.10 / 1.15 | `Damage.of` | Prêt |
-| Altérations (poison, paralysie, sommeil, explosion) | 3 | accumulation +5 / 10 / 20 % | | Plus tard : altérations des armes |
+| Talent | Max | Effet par niveau | Où le trouver |
+|---|---|---|---|
+| Défense | 7 | défense +2 / +4 / x1.05 puis +4 / x1.05 puis +8 / x1.08 puis +8 / x1.08 puis +14 / x1.1 puis +14. Toutes les résistances : +3 aux niveaux 4 et 5, +5 ensuite | joyau I ; joyau II : 2 niveaux |
+| Résistance au feu, à l'eau, à la foudre, à la glace, au néant (cinq talents) | 3 | résistance +6 / 12 / 20 ; au niveau 3, défense +4 | un joyau I chacun |
+| Bonne étoile | 3 | un coup sur quatre fait 15 / 30 / 50 % de dégâts en moins | joyau II |
+| Récupération | 3 | soins reçus +10 / 20 / 30 %, sauf la vie rouge | joyau I |
+| Guérison rouge | 3 | la vie rouge revient 2 / 3 / 4 fois plus vite | joyau I |
+| Résistance au poison | 3 | poison 30 / 60 % plus court / jamais empoisonné | joyau I |
+| Pied ferme | 3 | recul des coups ordinaires -50 / 75 / 100 %. Un coup lourd met toujours au sol | joyau I |
+| Épaule d'acier | 3 | pendant le tacle, il passe 40 / 30 / 20 % du coup au lieu de 50 % | joyau I |
+| Relevé rapide | 3 | au sol 38 / 32 / 26 ticks au lieu de 44 | joyau I |
 
-## Maniement de l'arme
+### Endurance et roulade
 
-| Talent | Max | Effet par niveau | Où dans le code | État |
-|---|---|---|---|---|
-| Concentration | 3 | charge plus rapide : le niveau 3 en 34 / 32 / 30 ticks au lieu de 36 | `Attacks`, niveaux de charge, client et serveur | Petit ajout : la règle doit recevoir le niveau, l'animation suivre |
-| Fil préservé | 3 | 10 / 25 / 50 % de chances qu'une attaque n'use pas le tranchant | `Swings.wear` | **Fait** |
-| Fil allongé | 5 | +10 points de tranchant au meilleur niveau de l'arme, par niveau | `Weapons.edge` | Petit ajout : le tranchant doit connaître le porteur |
-| Affûtage rapide | 3 | aiguisoir en 45 / 30 / 15 ticks au lieu de 60 | `WhetstoneItem` | Prêt |
-| Affûtage durable | 3 | aucune usure pendant 30 / 60 / 90 secondes après l'aiguisoir | `WhetstoneItem`, `Swings.wear` | Petit ajout : une durée |
-| Lame obstinée | 3 | dégâts physiques +10 / 20 / 30 % sur une partie dure (moins de 40) | `Strike.of`, zone | Prêt |
-| Rengaine vive | 3 | rengainer en 14 / 12 / 9 ticks au lieu de 16 | `CombatRules`, client et serveur | Petit ajout : l'animation doit suivre |
+| Talent | Max | Effet par niveau | Où le trouver |
+|---|---|---|---|
+| Souffle | 5 | la roulade coûte -10 / 20 / 30 / 40 / 50 % : 12.5 au lieu de 25 au maximum. Sans effet sur la garde | plastron d'arpenteur : 1 ; joyau I ; joyau II : 2 niveaux ; talisman de chasseur I : 1, II : 2 |
+| Régénération d'endurance | 3 | l'endurance remonte 10 / 30 / 50 % plus vite ; le délai avant ne change pas | bottes d'arpenteur : 1 ; joyau I |
+| Esquive | 5 | invulnérable 6 / 7 / 8 / 9 / 10 ticks pendant la roulade, au lieu de 5 (sur 12) | joyau II |
+| Longue roulade | 3 | distance de la roulade +10 / 25 / 40 % | joyau I |
+| Résistance à la faim | 3 | la chasse use l'endurance toutes les 7 min 30 / 10 min / jamais, au lieu de 5 min | joyau I |
 
-## Défense et garde
+### Confort
 
-| Talent | Max | Effet par niveau | Où dans le code | État |
-|---|---|---|---|---|
-| Défense | 7 | défense +4 / 8 / 12 / 16 / 20 / 26 / 32 ; dès le niveau 4, +3 à toutes les résistances | `Worn` | Prêt |
-| Résistance au feu, à l'eau, à la foudre, à la glace, au néant (cinq talents) | 3 | résistance +6 / 12 / 20 ; au niveau 3, défense +10 | `Worn` | Prêt. L'eau ne servira que contre d'autres joueurs pour l'instant |
-| Bonne étoile | 3 | une fois sur quatre, dégâts reçus -15 / 30 / 50 % | `HarmTaken` | Prêt |
-| Garde | 3 | endurance dépensée en garde -15 / 30 / 50 % | `Guards.through` | Prêt |
-| Garde lourde | 3 | seuils de réaction de la garde +5 / 10 / 15 : plus de coups pris avec une réaction faible ou moyenne | `GuardStrength` | Prêt |
-| Épaule d'acier | 3 | pendant le tacle, dégâts reçus x0.4 / 0.3 / 0.2 au lieu de x0.5 | `Guards.through` | Prêt |
-| Pied ferme | 3 | recul des coups ordinaires -50 / 75 / 100 % | `Guards.onKnockback` | Prêt |
-| Relevé rapide | 3 | au sol 38 / 32 / 26 ticks au lieu de 44 | `CombatRules`, client et serveur | Petit ajout : l'animation doit suivre |
-| Récupération | 3 | soins reçus +10 / 20 / 30 % | `Recovery.heal` et l'événement de soin | Prêt |
-| Résistance au poison | 3 | durée du poison -30 / -60 % / immunité | événement d'effet | Prêt |
-| Résistance à l'étourdissement, à la paralysie, au sommeil | 3 | durée -30 / -60 % / immunité | | Plus tard : ces altérations |
-| Sang-froid | 3 | résiste aux cris faibles / les ignore / ignore aussi les cris forts | | Plus tard : cris des monstres |
-| Ancrage | 3 | même principe contre le vent et les secousses du sol | | Plus tard : vent et secousses |
+| Talent | Max | Effet par niveau | Où le trouver |
+|---|---|---|---|
+| Bon appétit | 3 | manger et boire en 27 / 21 / 19 ticks au lieu de 32 | joyau I |
+| Restes | 3 | 10 / 25 / 45 % de chances de ne pas consommer ce qu'on mange ou boit | joyau I |
+| Longue potion | 3 | effets bénéfiques de ce qu'on mange ou boit +10 / 25 / 50 % de durée | joyau I |
 
-## Endurance et roulade
+## Combien on peut en porter
 
-| Talent | Max | Effet par niveau | Où dans le code | État |
-|---|---|---|---|---|
-| Souffle | 5 | la roulade coûte -10 / 20 / 30 / 40 / 50 % : 12.5 au lieu de 25 au maximum | `Rolls.cost` | **Fait** |
-| Régénération d'endurance | 3 | l'endurance remonte 10 / 30 / 50 % plus vite ; le délai avant ne change pas | `Stamina.tick` | **Fait** |
-| Second souffle | à définir | une réserve d'endurance derrière la barre | | Plus tard : la réserve |
-| Esquive | 5 | invulnérable 6 / 7 / 8 / 9 / 10 ticks pendant la roulade, au lieu de 5 (sur 12) | `CombatRules.isInvulnerable` | Petit ajout : la règle doit recevoir le niveau |
-| Longue roulade | 3 | distance de la roulade +10 / 20 / 30 % | `Rolls.push` | Prêt |
-| Marathonien | 3 | actions qui vident l'endurance en continu -15 / 30 / 50 % | | Plus tard : aucune action de ce type |
+L'équipement livré a **deux emplacements d'arme et cinq d'armure** : une grande épée, I et I pour celle du chasseur, II et I pour les autres ; plastron
+II ; casque, ceinture, jambières et bottes I. Plus un talisman. Un joyau donne un ou deux niveaux : on choisit quelques talents, on ne monte
+pas tout au maximum. Les niveaux hauts attendent les ensembles de monstres.
 
-## Confort
+L'ensemble le plus fort que l'on puisse fabriquer frappe **18 % plus fort** que celui de la 0.10.0 une fois lancé, 5 % sans aucune condition : grande
+épée effilée, joyau d'attaque II et joyau d'œil vif I, joyau d'enchaînement II sur le plastron, talisman de sérénité II.
 
-| Talent | Max | Effet par niveau | Où dans le code | État |
-|---|---|---|---|---|
-| Bon appétit | 3 | manger et boire 20 / 35 / 50 % plus vite | événement d'utilisation d'objet | Prêt |
-| Restes | 3 | 10 / 25 / 45 % de chances de ne pas consommer la nourriture ou la potion | événement d'utilisation d'objet | Prêt |
-| Longue potion | 3 | effets bénéfiques +10 / 25 / 50 % de durée | événement d'effet | Prêt |
-| Dépeceur | 3 | 10 / 20 / 30 % de chances d'un matériau de monstre en plus | table de butin | Plus tard : matériaux propres aux monstres |
+## Plus tard
+
+| Talent | Ce qui manque |
+|---|---|
+| Résistance aux fléaux | les fléaux élémentaires |
+| Résistance à l'étourdissement, à la paralysie, au sommeil | ces altérations |
+| Altérations d'arme (poison, paralysie, sommeil, explosion) | des armes qui empoisonnent, paralysent, etc. |
+| Sang-froid | les cris des monstres |
+| Ancrage | le vent et les secousses du sol |
+| Fureur partagée | la colère des monstres |
+| Marathonien | une action qui vide l'endurance en continu |
+| Dépeceur | des matériaux propres aux monstres |
+| Second souffle | la réserve d'endurance derrière la barre : aucun ensemble ne la donne encore |
+| Part « blessure » de Point sensible et de Briseur | les blessures des monstres |
+| Part « rebond » de Lame obstinée | les rebonds de la lame : la nôtre ne rebondit jamais |
 
 ## Bonus de set : idées
 
@@ -114,15 +116,15 @@ pour un groupe.
 |---|---|---|---|
 | Arpenteur (existe) | rien | rien | voulu : ses talents sont sur ses pièces |
 | Corvalith | éviter un coup en roulant rend 10 d'endurance | en plus, affinité +15 % pendant 8 secondes | Petit ajout |
-| Forge (feu) | dégâts de feu reçus -10 % | en plus, 15 % de chances qu'un coup enflamme la cible 3 secondes | Prêt |
-| Rempart (garde) | une garde parfaite rend 5 points de vie, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout |
+| Forge (feu) | dégâts de feu reçus -10 % | en plus, 15 % de chances qu'un coup enflamme la cible 3 secondes | Petit ajout |
+| Rempart (garde) | une garde parfaite rend 5 points de vie, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout : Riposte montre comment |
 | Marée (endurance) | sous 30 % d'endurance, elle remonte 25 % plus vite | en plus, puissance +5 % quand elle est pleine | Petit ajout |
-| Veilleur (défense) | vie pleine : dégâts reçus -5 % | vie pleine : dégâts reçus -10 % | Prêt |
+| Veilleur (défense) | vie pleine : dégâts reçus -5 % | vie pleine : dégâts reçus -10 % | Petit ajout |
 
-## Ce que je propose de faire ensuite
+## La suite proposée
 
-Point sensible, Défense, les cinq résistances, Garde et Affûtage rapide : tous « Prêt », chacun change clairement la façon de jouer, et avec
-les cinq talents en place ils suffisent à rendre deux ensembles différents.
+Les premiers ensembles de monstres, avec leur bonus à 2 et 4 pièces : c'est ce qui donnera les niveaux hauts et de vraies raisons de choisir une
+armure plutôt qu'une autre.
 
 ## Ce qui vient de Monster Hunter Wilds
 

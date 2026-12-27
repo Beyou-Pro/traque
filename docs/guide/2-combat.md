@@ -33,7 +33,7 @@ qu'aucun bloc n'est visé (`ClientSwings.drawsByClick`).
 
 ## L'état
 
-`CombatState(stance, ticks, stamina, armed, charge, combo, opening)`
+`CombatState(stance, ticks, stamina, armed, charge, combo, opening, fresh, handling)`
 
 | Champ | Sens |
 |---|---|
@@ -44,6 +44,12 @@ qu'aucun bloc n'est visé (`ClientSwings.drawsByClick`).
 | `charge` | niveau de charge du coup en cours, 0 à 3 |
 | `combo` | étape du combo principal, 0 à 2 |
 | `opening` | ticks restants pour profiter d'une garde parfaite |
+| `fresh` | l'arme vient d'être dégainée, ou cette attaque est la première depuis (talent Dégaine vive) |
+| `handling` | un [Handling](../../src/main/java/dev/wyverncraft/combat/rules/Handling.java) : ce que les talents changent à cette posture |
+
+**`Handling` est lu une fois, au début de la posture** (`Skills.handling(player)`), et gardé jusqu'à sa fin : prix et distance de la roulade, ticks
+d'invulnérabilité, temps de charge, rengainage, temps au sol. Changer d'armure au milieu d'un geste n'y change donc rien. Il voyage avec
+l'état, si bien que les autres joueurs voient le geste à la bonne vitesse.
 
 Quand la durée d'une posture est écoulée, `CombatRules.tick` passe à `DRAWN` si `armed` est vrai, sinon à `SHEATHED`. Une charge
 trop longue (70 ticks) lance le coup toute seule.
@@ -53,9 +59,9 @@ trop longue (70 ticks) lance le coup toute seule.
 | Posture | Durée | Sens |
 |---|---|---|
 | `SHEATHED` | sans fin | arme dans le dos |
-| `DRAWING`, `SHEATHING` | 8, 16 | dégainer, rengainer |
+| `DRAWING`, `SHEATHING` | 8, 16 (moins avec Rengaine vive) | dégainer, rengainer |
 | `DRAWN` | sans fin | arme prête |
-| `ROLLING` | 12 | roulade, invulnérable des ticks 2 à 6 |
+| `ROLLING` | 12 | roulade, invulnérable des ticks 2 à 6 (plus longtemps avec Esquive) |
 | `CHARGING` | jusqu'à 70 | charge d'une frappe du combo |
 | `COILING` | jusqu'à 70 | charge de l'attaque montante |
 | `CLEAVING` | 26, 30 ou 48 | la frappe, selon `combo` |
@@ -63,11 +69,11 @@ trop longue (70 ticks) lance le coup toute seule.
 | `RISING` | 24 | attaque montante |
 | `GUARDING` | sans fin | garde levée, au moins 10 ticks |
 | `KICKING` | 14 | coup de pied |
-| `DOWNED` | 44 | au sol, puis se relève |
+| `DOWNED` | 44 (moins avec Relevé rapide) | au sol, puis se relève |
 
 ## De l'action à la posture
 
-`CombatRules.tryStart(state, action)` contient toutes les transitions. « Libre » veut dire `DRAWN`, ou une attaque arrivée à
+`CombatRules.tryStart(state, action, handling)` contient toutes les transitions. « Libre » veut dire `DRAWN`, ou une attaque arrivée à
 son tick `cancelFrom`.
 
 | Action | Condition | Résultat |
@@ -103,7 +109,8 @@ duquel on peut enchaîner.
 | Attaque montante | 24 | 6–10 | 15 |
 | Coup de pied | 14 | 4–6 | 9 |
 
-**Charge :** niveaux 1, 2 et 3 après 12, 24 et 36 ticks. Au-delà de 48, elle retombe au niveau 2.
+**Charge :** niveaux 1, 2 et 3 après 12, 24 et 36 ticks. Au-delà de 48, elle retombe au niveau 2. Concentration
+raccourcit chaque niveau (`Handling.chargedAt`) ; il reste toujours 12 ticks pour profiter du dernier.
 
 **Avancée :** `Attacks.advance` donne les blocs parcourus à chaque tick. Une créature devant le joueur l'arrête
 (`Swings.isBodyAhead`).
@@ -124,7 +131,8 @@ duquel on peut enchaîner.
 `HarmTaken` demande une seule fois à [Guards](../../src/main/java/dev/wyverncraft/combat/Guards.java) la part du coup qui passe (`Guards.through`).
 Voir [Vie et dégâts reçus](9-vie.md).
 
-- Elle couvre 120 degrés devant, et seulement les coups dont le profil dit `blocking: ordinary`.
+- Elle couvre 120 degrés devant, et seulement les coups dont le profil dit `blocking: ordinary`. Avec Garde lourde, aussi ceux qui disent `guard_up`.
+- Le talent Garde relève les seuils, puis réduit le prix de la réaction obtenue (`Worn.guardCost`). Souffle n'y touche pas.
 - **La poussée** (`impact`) du coup décide de la réaction, pas ses dégâts. Les seuils appartiennent à l'arme (`GuardStrength`,
   composant `wyverncraft:guard`), 25 et 50 par défaut, bornes comprises.
 
@@ -137,7 +145,7 @@ Voir [Vie et dégâts reçus](9-vie.md).
 - **Garde parfaite :** coup reçu avant le 5e tick. La réaction devient faible, la garde ne peut pas
   tomber, et `opening` vaut 40 ticks. Contre une explosion (`firm`), elle reste moyenne.
 - **Endurance insuffisante :** la garde tombe et le coup passe en entier.
-- **Tacle :** pendant ses 10 premiers ticks (`isBraced`), dégâts divisés par deux, ni recul ni mise au sol.
+- **Tacle :** pendant ses 10 premiers ticks (`isBraced`), dégâts divisés par deux (davantage avec Épaule d'acier), ni recul ni mise au sol.
 
 Après un coup payé, les suivants dont la réaction n'est pas plus forte sont gratuits pendant 10 ticks ; un plus fort ne coûte que
 la différence. Sans cela, une créature qui blesse

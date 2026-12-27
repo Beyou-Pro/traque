@@ -8,11 +8,12 @@
 
 Sharpness is one more factor, see below. The skills of the weapon change `raw` first, see `armour-contract.md`:
 
-    raw = (raw of the weapon x raw_factor + bonus of the skills) x scale
+    raw      = (raw of the weapon x raw_factor + raw of the skills) x power x scale
+    element  = element of the weapon x element_factor + element of the skills, at most the greater of + 400 and x 2.3
+    affinity = affinity of the weapon + affinity of the skills, between -100 and 100
 
 `scale` is named by the weapon, `greatsword_v1` by default, and is 1: the numbers of the great swords are already true ones, so nothing
-changes without a skill. Another family of weapons can have its own. Affinity adds up before the single draw of a blow. Buffs will be other
-factors, once they exist. What the armour of a player takes away from a blow is in `armour-contract.md` too.
+changes without a skill. Another family of weapons can have its own. Affinity adds up before the single draw of a blow. What the armour of a player takes away from a blow is in `armour-contract.md` too.
 
 ## Three features
 
@@ -47,7 +48,10 @@ Putting another greatsword in the weapon slot while one is out puts it on the ba
 | `ember_greatsword` "Grande épée de braise" | 90 | FIRE 300 | 0 |
 | `keen_greatsword` "Grande épée effilée" | 90 | none | +40 % |
 
-Every great sword carries Attack 1 and a weapon socket I, so a new one hits with 103 or 93 of raw.
+Every great sword carries Attack 1 and two weapon sockets, so a new one hits with 103 or 93 of raw.
+
+A critical hit multiplies the physical part by 1.25, more with Master's blow. It leaves the element as it is without Elemental critical.
+A feeble one, x 0.75, is the same for everybody.
 
 The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 
@@ -104,10 +108,14 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
   nothing was hurt. Creative players wear it too, or nobody could try it there.
 - It never breaks: at worst, red.
 - The level is read when the blow lands, before the wear.
+- Longer edge: 10 to 50 points above those of the weapon, for the equipped one only. The component `wyverncraft:hidden_edge` lists them by level;
+  what is beyond goes to its last level, and a weapon without it makes its best level longer. Hunter's: 20 green, 30 blue. Elemental: 20 blue, 30
+  white. The wear is counted apart, so taking the jewel out and putting it back gives nothing.
 
 ### Whetstone (`wyverncraft:whetstone`)
 
 - Hold right click for 3 seconds with the stone, in either hand, weapon on the back: the equipped weapon is sharpened, and only it. Walking slowly is allowed; being hurt or letting go stops it, without gain.
+- Quick sharpening: 2 seconds, then 1. Lasting polish: no wear for 30, 60 or 90 seconds after, for this weapon.
 - Whole edge at once, the stone is not used up. Nothing happens on a sharp weapon. Stone sound while grinding, clear ring at the end.
 - Recipe: one flint above one smooth stone.
 

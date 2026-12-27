@@ -9,6 +9,9 @@ touches, les jauges et les couches de rendu.
 contient un `switch` avec un cas par posture. Une animation absente est ignorée sans erreur ; une faute de frappe dans son nom se
 voit donc seulement en jeu.
 
+`keepPace` accélère une animation quand un talent raccourcit le geste : charge, rengainage, relevé. Il lit le `Handling` de l'état, pour tous les
+joueurs. L'aiguisoir n'en a pas besoin : ses coups durent 10 ticks et se répètent.
+
 [PoseFade](../../src/main/java/dev/wyverncraft/client/PoseFade.java) fait la transition depuis la pose visible à l'écran, par le plus court chemin.
 Celle de la bibliothèque pouvait faire tourner un bras dans le mauvais sens.
 
@@ -26,6 +29,11 @@ La caméra et la vraie rotation ne changent pas.
 | [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | les cadres de nos emplacements, et le panneau des pièces en attente |
 | [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) | ce qu'une arme, une pièce, un talisman ou un joyau apporte ; la Forge s'en sert aussi |
 | [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | l'écran de la [Forge](10-forge.md) |
+| [SkillsScreen](../../src/main/java/dev/wyverncraft/client/SkillsScreen.java) | la liste des talents actifs : touche K, ou bouton de l'inventaire |
+| [SkillMarks](../../src/main/java/dev/wyverncraft/client/SkillMarks.java) | sous les jauges, les talents à condition qui comptent maintenant |
+| [SkillText](../../src/main/java/dev/wyverncraft/client/SkillText.java) | l'effet d'un talent en toutes lettres, fabriqué à partir de son fichier |
+| [Panel](../../src/main/java/dev/wyverncraft/client/Panel.java) | le cadre et les couleurs communs aux écrans du mod |
+| [ShownEdge](../../src/main/java/dev/wyverncraft/client/ShownEdge.java) | le tranchant d'une arme tel qu'on le montre, et la petite barre sous son icône |
 | [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
 | [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
 | [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) | la vie à la place des cœurs, l'endurance, le temps du repas |
@@ -53,6 +61,8 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 | `PlayerMixin` | la main principale tient l'arme sortie |
 | `InventoryMenuMixin` | ajoute nos emplacements à l'inventaire, et le Maj + clic qui y mène |
 | `InventoryMixin` | la commande `/clear` compte aussi l'arme, la ceinture, le talisman et les pièces en attente |
+| `ItemStackMixin` | manger et boire plus vite (`Remedies.useTicks`) |
+| `LivingEntityMixin` | change la durée d'un effet quand il arrive (`Remedies.felt`) |
 | `ServerGamePacketListenerImplMixin` | refuse les changements de la barre bloquée ; accepte nos emplacements en mode créatif |
 
 **Chez le joueur seulement**
@@ -85,7 +95,7 @@ python3 tools/make_tide_greatsword.py
 | `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |
 | `make_whetstone.py` | l'aiguisoir |
 | `make_forge.py` | le modèle et la texture de la Forge |
-| `make_jewels.py` | les icônes des talismans et des joyaux |
+| `make_jewels.py`, avec les dessins de `skill_glyphs.py` | les icônes des talents, des joyaux et des talismans |
 | `make_supplies.py` | les icônes de la ration, des repas et de la potion |
 | `make_dummy.py`, `make_sparring_dummy.py` | les mannequins |
 | `make_corvalith.py` | la forme et les textures du Corvalith |
@@ -94,4 +104,5 @@ python3 tools/make_tide_greatsword.py
 Dans `make_animations.py`, une pose dit où sont les mains et la lame ; le script en déduit les angles du corps. Unités : pixels du
 modèle, x vers la gauche du joueur, y vers le bas, z vers l'arrière.
 
-Les durées des animations doivent suivre celles de `Attacks` et de `CombatRules`. Rien ne les relie automatiquement.
+Les durées des animations doivent suivre celles de `Attacks` et de `CombatRules`, sans talent. Rien ne les relie automatiquement ; `keepPace` ne fait
+que suivre les talents.

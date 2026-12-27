@@ -18,6 +18,9 @@
 | courbe de défense, limites des résistances | `armour/rules/Protection` |
 | défense et résistances d'une pièce | `Wyverncraft.java` |
 | chiffres d'un talent, niveau par niveau | `data/wyverncraft/wyverncraft/skill/<talent>.json` |
+| conditions d'un talent : vie basse, zone fragile, durées de Force tranquille | `armour/rules/Condition`, `SkillTimers` |
+| ce que donne un joyau, et son rang | `Jewels.java` |
+| emplacements de joyau d'une épée ou d'une pièce | `Wyverncraft.java` |
 | coût d'une fabrication, d'une amélioration | `data/wyverncraft/recipe/forge/` |
 | points d'un matériau de renforcement | `data/wyverncraft/data_maps/item/forge_points.json` |
 | attaques du mannequin | `beast/rules/SparringMove` |
