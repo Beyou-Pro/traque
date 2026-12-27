@@ -35,7 +35,7 @@ rarities and the special worlds of the specification do not exist yet.
 
 ## Contracts
 
-- The **Hunting Board** (4 planks and 1 paper, anywhere in a crafting grid) opens the hunting book on its contracts. The key H opens the same book. Nothing has to be hunted first.
+- The **Hunting Board** (4 planks and 1 paper, anywhere in a crafting grid) opens the hunting book on its contracts. The key H opens the same book, and so does the hunter's menu (key G). Nothing has to be hunted first.
 - One contract for each file `data/<namespace>/wyverncraft/contract/<name>.json`, sent to the clients: `species` (a `Quarry` with a habitat), `stars`, `ticks` (30000), `faints` (2),
   `reward` (a loot table). Texts: `contract.<namespace>.<name>` and the same with `.reward`. Its points are those of the species.
 - The leader takes it for the whole party, whose hunters do not change any more. Refused during a fight, in peaceful, or when one of them already has a hunt or a contract.

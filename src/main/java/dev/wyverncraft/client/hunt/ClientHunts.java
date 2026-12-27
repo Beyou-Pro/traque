@@ -38,12 +38,12 @@ public final class ClientHunts {
         }
     }
 
-    static HuntBookChanged book() {
+    public static HuntBookChanged book() {
         return book;
     }
 
     /** Minutes and seconds. */
-    static String timeLeft() {
+    public static String timeLeft() {
         int seconds = (ticksLeft + 19) / 20;
         return "%d:%02d".formatted(seconds / 60, seconds % 60);
     }
@@ -58,7 +58,7 @@ public final class ClientHunts {
     }
 
     /** How far the site of the contract is. */
-    static Component way(HuntBookChanged.Site site) {
+    public static Component way(HuntBookChanged.Site site) {
         return isHere(site) ? Component.translatable("hud.wyverncraft.way", Math.round(distance(site))) : Component.translatable("hud.wyverncraft.other_world");
     }
 

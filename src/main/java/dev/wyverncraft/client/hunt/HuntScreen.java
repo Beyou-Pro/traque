@@ -45,6 +45,9 @@ public final class HuntScreen extends Screen {
     private static final int CONTRACT_ROWS = 5, LIST = 116, SHEET = WIDTH - 3 * BORDER - LIST;
     private static final int BAR = 0xFFE0B040, BAR_LIGHT = 0xFFF3D27E;
 
+    /** Null when it was opened from the game itself. */
+    @Nullable
+    private final Screen parent;
     private int left, top, page, contractPage;
     private List<PlayerInfo> others = List.of();
     private boolean showsContracts;
@@ -52,14 +55,20 @@ public final class HuntScreen extends Screen {
     @Nullable
     private ResourceLocation chosen;
 
-    private HuntScreen(boolean showsContracts) {
+    private HuntScreen(@Nullable Screen parent, boolean showsContracts) {
         super(Component.translatable("hunts.wyverncraft.title"));
+        this.parent = parent;
         this.showsContracts = showsContracts;
     }
 
     /** What the board does. */
     public static void openContracts() {
-        Minecraft.getInstance().setScreen(new HuntScreen(true));
+        open(null, true);
+    }
+
+    /** @param parent where it goes back to */
+    public static void open(@Nullable Screen parent, boolean showsContracts) {
+        Minecraft.getInstance().setScreen(new HuntScreen(parent, showsContracts));
     }
 
     @SubscribeEvent
@@ -67,7 +76,7 @@ public final class HuntScreen extends Screen {
         var mc = Minecraft.getInstance();
         while (KEY.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
-                mc.setScreen(new HuntScreen(false));
+                open(null, false);
             }
         }
     }
@@ -334,6 +343,11 @@ public final class HuntScreen extends Screen {
             return true;
         }
         return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
     }
 
     @Override

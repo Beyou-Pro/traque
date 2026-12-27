@@ -36,7 +36,7 @@ public record CameraSettings(double distance, double height, double side, int fi
     }
 
     public static final CameraSettings DEFAULT = new CameraSettings(Preset.HUNT.distance, Preset.HUNT.height, Preset.HUNT.side, SAME_AS_GAME,
-            Active.WEAPON_OUT, true, Follow.NO);
+            Active.ALWAYS, true, Follow.NO);
 
     /** Whatever a file says, what is used is within the limits. */
     public CameraSettings {

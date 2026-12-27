@@ -38,7 +38,7 @@ What the player gets when they choose a part of a creature, and from where they 
   sleeping, in spectator mode or looking through another entity.
 - Three views: Shoulder 3 blocks behind and 0.5 above; Hunt, the default, 5 and 1.4; Wide 7.5 and 3, centred. The first two stand 1.1 block
   to the side.
-- Then, one by one: distance 2 to 10, height 0 to 3, side 3 to the left to 3 to the right, field of view as the game or 60 to 110, active with the weapon out or always, whether
+- Then, one by one: distance 2 to 10, height 0 to 3, side 3 to the left to 3 to the right, field of view as the game or 60 to 110, active always (the default since 0.16.0) or only with the weapon out, whether
   drawing changes the view, follow the aimed part no / softly / locked. They apply at once and are kept in `config/wyverncraft-client.toml`.
 - Drawing switches to it, sheathing gives back the view the player had. A press on F5 meanwhile wins until the next draw.
 - The change takes about a third of a second, at any frame rate. The turn of the view itself is never delayed.

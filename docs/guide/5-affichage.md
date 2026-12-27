@@ -29,6 +29,7 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | les cadres de nos emplacements, et le panneau des pièces en attente |
 | [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) | ce qu'une arme, une pièce, un talisman ou un joyau apporte ; la Forge s'en sert aussi |
 | [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | l'écran de la [Forge](10-forge.md) |
+| [MenuScreen](../../src/main/java/dev/wyverncraft/client/MenuScreen.java) | le menu du chasseur (touche G), qui mène à tous les écrans du mod. Une entrée de plus : une ligne `entry(...)` et ses textes `menu.wyverncraft.<nom>` et `.help` (`.not_now` si elle peut être grisée) |
 | [SkillsScreen](../../src/main/java/dev/wyverncraft/client/SkillsScreen.java) | la liste des talents actifs : touche K, ou bouton de l'inventaire |
 | [SkillMarks](../../src/main/java/dev/wyverncraft/client/SkillMarks.java) | sous les jauges, les talents à condition qui comptent maintenant |
 | [SkillText](../../src/main/java/dev/wyverncraft/client/SkillText.java) | l'effet d'un talent en toutes lettres, fabriqué à partir de son fichier |

@@ -51,6 +51,7 @@ public final class WyverncraftClient {
         event.register(ClientCombat.GUARD_KEY);
         event.register(ClientCombat.SHEATHE_KEY);
         event.register(ClientRolls.ROLL_KEY);
+        event.register(MenuScreen.KEY);
         event.register(SkillsScreen.KEY);
         event.register(PartWheel.KEY);
         event.register(HuntingCamera.SHOULDER_KEY);

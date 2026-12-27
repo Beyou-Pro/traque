@@ -56,7 +56,7 @@ public final class SkillsScreen extends Screen {
     /** @param icon of the skill that begins here, or null */
     private record Line(@Nullable String icon, FormattedCharSequence text, int color, Component level) {}
 
-    private SkillsScreen(@Nullable Screen parent) {
+    SkillsScreen(@Nullable Screen parent) {
         super(Component.translatable("skills.wyverncraft.title"));
         this.parent = parent;
     }

@@ -1,6 +1,6 @@
 # Talents
 
-**49 talents fonctionnent dans la 0.15.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
+**49 talents fonctionnent dans la 0.16.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
 pas encore : voir [Plus tard](#plus-tard).
 
 Un talent a des niveaux. Ceux de l'arme, des pièces, des joyaux, du talisman et des bonus de set s'additionnent, jusqu'au maximum du talent.
