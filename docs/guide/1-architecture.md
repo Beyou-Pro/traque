@@ -28,17 +28,18 @@ if (next == state) return; // refusé
 | Mise au sol | [Knockdowns](../../src/main/java/dev/wyverncraft/combat/Knockdowns.java) | dans `ClientCombat` |
 | Mémoire des touches | | [ClientActions](../../src/main/java/dev/wyverncraft/client/ClientActions.java) |
 | Sons et particules des coups | [SwingEffects](../../src/main/java/dev/wyverncraft/combat/SwingEffects.java) | [ElementEffects](../../src/main/java/dev/wyverncraft/client/ElementEffects.java) |
-| Arme équipée | [Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) |
+| Arme et armure équipées | [Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) |
+| Défense et résistances | [ArmourProtection](../../src/main/java/dev/wyverncraft/armour/ArmourProtection.java) | [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) |
 | Interdictions, arme sortie | [WeaponRestrictions](../../src/main/java/dev/wyverncraft/combat/WeaponRestrictions.java) | [HotbarLock](../../src/main/java/dev/wyverncraft/client/HotbarLock.java) |
 
 ## Où vit l'état
 
 Quatre « attachments » NeoForge, déclarés dans [Wyverncraft](../../src/main/java/dev/wyverncraft/Wyverncraft.java), accrochent des données à
-chaque joueur. Seul `EQUIPMENT` est sauvegardé : quitter le jeu range l'arme, mais elle reste équipée.
+chaque joueur. Seul `EQUIPMENT` est sauvegardé : quitter le jeu range l'arme, mais elle reste équipée, comme l'armure.
 
 | Attachment | Contenu |
 |---|---|
-| `EQUIPMENT` | l'arme équipée ; à lire avec `Equipment.weapon(player)`, jamais nulle, vide sans arme |
+| `EQUIPMENT` | l'arme, l'armure et le talisman ; à lire avec `Equipment.weapon(player)`, jamais nulle, vide sans arme, et `Armour.worn(player)` pour le total de l'armure |
 | `COMBAT` | le `CombatState` ; à lire avec `Combat.get(player)` |
 | `SWING` | l'attaque ou la garde en cours : direction verrouillée, cibles déjà touchées, dernier blocage, usure déjà comptée |
 | `ROLL_DIRECTION` | la direction de la dernière roulade |
@@ -77,7 +78,7 @@ Enregistrés dans [WyverncraftNetwork](../../src/main/java/dev/wyverncraft/net/W
 | `AttackAnswer` | serveur vers le demandeur | accepté ou non, et l'état réel |
 | `RollStarted`, `RollRefused` | serveur vers clients, vers le demandeur | réponse à une roulade |
 | `StanceChanged` | serveur vers clients | nouvelle posture d'un joueur |
-| `WeaponChanged` | serveur vers clients | l'arme équipée d'un joueur, ou la même après usure |
+| `EquipmentChanged` | serveur vers clients | ce qu'un joueur porte dans un emplacement, ou la même arme après usure |
 | `GuardHit` | serveur vers clients | la garde a encaissé un coup |
 | `Impact` | serveur vers l'attaquant | son coup a touché |
 | `ElementImpact` | serveur vers les joueurs proches | particules d'élément |

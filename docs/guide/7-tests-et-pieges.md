@@ -37,6 +37,8 @@ Son épée est équipée, ses mains sont vides : `hunter.weapon()` la lit, `hunt
 simples. [EdgeGameTests](../../src/probe/java/dev/wyverncraft/probe/EdgeGameTests.java) teste les vrais tranchants. La classe de test doit porter
 `@GameTestHolder(Wyverncraft.ID)` et `@PrefixGameTestTemplate(false)`.
 
+`src/probe/resources` contient aussi des talents, un ensemble et un talisman inventés pour les tests. Ils existent dans `runClient`, pas dans le jar.
+
 ## Les pièges déjà rencontrés
 
 **Comparer avec `==`.** Une règle renvoie la même instance pour dire non. Reconstruire un `CombatState` identique ferait croire à une

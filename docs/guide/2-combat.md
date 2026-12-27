@@ -8,8 +8,9 @@ Les chiffres sont dans [CombatRules](../../src/main/java/dev/wyverncraft/combat/
 **L'arme est celle de l'emplacement, partout :** `Equipment.weapon(player)`. Une épée lourde tenue en main ou rangée dans la barre
 d'objets n'est qu'un bagage.
 
-[Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) est un petit inventaire d'une case attaché au joueur.
-[WeaponSlot](../../src/main/java/dev/wyverncraft/equipment/WeaponSlot.java) est la case que l'on voit dans l'écran d'inventaire.
+[Equipment](../../src/main/java/dev/wyverncraft/equipment/Equipment.java) est un petit inventaire attaché au joueur : l'arme,
+puis l'armure et le talisman (voir [Armures](8-armures.md)).
+[HunterSlot](../../src/main/java/dev/wyverncraft/equipment/HunterSlot.java) est la case que l'on voit dans l'écran d'inventaire.
 
 - **Changer l'arme :** `Equipment.setWeapon(joueur, arme)`.
 - **Modifier l'arme elle-même** (son usure, par exemple) : appeler ensuite `Equipment.of(joueur).setChanged()`, sinon les autres
@@ -25,7 +26,7 @@ d'objets n'est qu'un bagage.
 - la barre d'objets est bloquée deux fois : chez le client ([HotbarLock](../../src/main/java/dev/wyverncraft/client/HotbarLock.java)) pour que rien ne bouge à
   l'écran, et sur le serveur ([ServerGamePacketListenerImplMixin](../../src/main/java/dev/wyverncraft/mixin/ServerGamePacketListenerImplMixin.java)), qui ne fait pas
   confiance au client ;
-- l'arme ne peut pas être retirée de sa case à la main (`WeaponSlot.mayPickup`) : ce serait plus rapide que de rengainer.
+- l'arme ne peut pas être retirée de sa case à la main (`HunterSlot.mayPickup`) : ce serait plus rapide que de rengainer.
 
 **Arme dans le dos.** La barre et les mains fonctionnent comme dans Minecraft. Le clic gauche ne dégaine que si la main est vide et
 qu'aucun bloc n'est visé (`ClientSwings.drawsByClick`).

@@ -6,7 +6,8 @@
     elemental = element / 10 x element coefficient x zone / 100
     total     = physical + elemental, each rounded once to a tenth, so that the numbers shown add up
 
-Sharpness is one more factor, see below. Skills and buffs will be others, once they exist.
+Sharpness is one more factor, see below. The Attack skill multiplies `raw` (+3 % per level), see `armour-contract.md`. Buffs will be
+others, once they exist. What the armour of a player takes away from a blow is in `armour-contract.md` too.
 
 ## Three features
 

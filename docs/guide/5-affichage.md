@@ -21,7 +21,9 @@ La caméra et la vraie rotation ne changent pas.
 |---|---|
 | [SheathedWeaponLayer](../../src/main/java/dev/wyverncraft/client/SheathedWeaponLayer.java) | l'arme dans le dos |
 | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) | ce que les mains **semblent** tenir |
-| [WeaponSlotFrame](../../src/main/java/dev/wyverncraft/client/WeaponSlotFrame.java) | le cadre de l'emplacement d'arme |
+| [ArmourLayer](../../src/main/java/dev/wyverncraft/client/ArmourLayer.java) | l'armure sur le corps |
+| [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | les cadres de nos emplacements, et le panneau à droite de l'inventaire |
+| [ArmourTooltip](../../src/main/java/dev/wyverncraft/client/ArmourTooltip.java) | l'infobulle d'une pièce d'armure |
 | [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
 | [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
 | [StaminaBar](../../src/main/java/dev/wyverncraft/client/StaminaBar.java) | l'endurance |
@@ -48,9 +50,9 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 | Mixin | Effet |
 |---|---|
 | `PlayerMixin` | la main principale tient l'arme sortie |
-| `InventoryMenuMixin` | ajoute l'emplacement d'arme à l'inventaire, et le Maj + clic qui y mène |
-| `InventoryMixin` | la commande `/clear` compte aussi l'arme équipée |
-| `ServerGamePacketListenerImplMixin` | refuse les changements de la barre bloquée ; accepte l'emplacement en mode créatif |
+| `InventoryMenuMixin` | ajoute nos emplacements à l'inventaire, et le Maj + clic qui y mène |
+| `InventoryMixin` | la commande `/clear` compte aussi l'arme et l'armure équipées |
+| `ServerGamePacketListenerImplMixin` | refuse les changements de la barre bloquée ; accepte nos emplacements en mode créatif |
 
 **Chez le joueur seulement**
 
@@ -58,7 +60,8 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 |---|---|
 | `LocalPlayerMixin` | empêche de commencer un sprint, arme sortie |
 | `KeyMappingMixin` | évite un faux conflit entre « Rengainer » et l'inventaire, tous deux sur E |
-| `CreativeModeInventoryScreenMixin` | place l'emplacement d'arme dans l'écran créatif |
+| `CreativeModeInventoryScreenMixin` | place nos emplacements dans l'écran créatif |
+| `InventoryScreenMixin` | un clic sur le bord du panneau ne jette pas l'objet tenu |
 | `ItemInHandLayerMixin`, `PlayerRendererMixin` | dessinent `ShownHands` à la troisième personne |
 | `ItemInHandRendererMixin` | dessine `ShownHands` à la première personne |
 
@@ -77,7 +80,8 @@ python3 tools/make_tide_greatsword.py
 | `make_animations.py` | toutes les animations du joueur |
 | `make_greatsword.py` | l'épée du chasseur, et les fonctions communes aux autres |
 | `make_<nom>_greatsword.py` | une épée : un modèle et une texture |
-| `make_empty_slot.py` | le contour affiché dans l'emplacement d'arme vide |
+| `make_empty_slot.py` | les contours affichés dans nos emplacements vides |
+| `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |
 | `make_whetstone.py` | l'aiguisoir |
 | `make_dummy.py`, `make_sparring_dummy.py` | les mannequins |
 | `make_corvalith.py` | la forme et les textures du Corvalith |

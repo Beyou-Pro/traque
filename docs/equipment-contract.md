@@ -1,12 +1,13 @@
-# Equipment (0.6.0)
+# Equipment (0.6.0, armour in 0.8.0)
 
-A hunter wears a weapon in a slot of its own, apart from the hotbar. The slot is the first of several: armour pieces and
-charms of the mod may follow, so nothing should assume that it stays alone, but only the weapon exists for now.
+A hunter wears a weapon in a slot of its own, apart from the hotbar. Since 0.8.0 five pieces of armour
+and a talisman have their own slots too, with the same rules: see `armour-contract.md`. This page is about the weapon.
 
 ## The weapon slot
 
 - One stack, only an item of `wyverncraft:greatswords`. No other mod is needed.
-- Shown in the player's inventory, survival and creative, with an outline of a great sword when empty. Clicks, shift-click,
+- Shown in the player's inventory, survival and creative, with an outline of a great sword when empty: above the off hand in
+  survival, beside it in creative. Clicks, shift-click,
   number keys and dragging work as with an armour slot.
 - Right click with a great sword in the main hand, not aiming at something that reacts: puts it in the slot; the one that was
   there comes to the hand. Its tooltip says so while it is not equipped.
