@@ -38,11 +38,13 @@ public final class WyverncraftClient {
         event.register(ClientCombat.GUARD_KEY);
         event.register(ClientCombat.SHEATHE_KEY);
         event.register(ClientRolls.ROLL_KEY);
+        event.register(SkillsScreen.KEY);
     }
 
     @SubscribeEvent
     static void onRegisterLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Wyverncraft.id("hunting_bars"), HuntingBars::render);
         event.registerAboveAll(Wyverncraft.id("sharpness"), SharpnessBar::render);
+        event.registerAboveAll(Wyverncraft.id("skills"), SkillMarks::render);
     }
 }

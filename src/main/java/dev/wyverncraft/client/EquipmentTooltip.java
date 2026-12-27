@@ -78,7 +78,9 @@ public final class EquipmentTooltip {
         Jewel jewel = stack.get(Armour.JEWEL.get());
         if (jewel != null && player != null) {
             lines.add(Component.translatable("tooltip.wyverncraft.jewel", socket(jewel.kind(), jewel.tier())).withColor(SOCKET));
-            skills(lines, jewel.skills(), Armour.worn(player), Armour.catalogue(player.registryAccess()), jewel.kind()::equals);
+            var known = Armour.catalogue(player.registryAccess());
+            skills(lines, jewel.skills(), Armour.worn(player), known, jewel.kind()::equals);
+            effects(lines, jewel.skills(), known);
         }
         return lines;
     }
@@ -117,6 +119,9 @@ public final class EquipmentTooltip {
                     .withStyle(ChatFormatting.GRAY));
         }
         skills(lines, piece.skills(), worn, known, carrier::admits);
+        if (carrier == Carrier.TALISMAN) {
+            effects(lines, piece.skills(), known);
+        }
         var jewels = Armour.jewels(stack);
         for (int i = 0; i < piece.sockets().size(); i++) {
             Socket socket = piece.sockets().get(i);
@@ -162,6 +167,17 @@ public final class EquipmentTooltip {
             } else {
                 lines.add(Component.translatable("tooltip.wyverncraft.skill", Armour.skillName(id), level, worn.level(id), skill.maxLevel())
                         .withColor(SKILL));
+            }
+        });
+    }
+
+    /** What the levels of this item do by themselves. */
+    private static void effects(List<Component> lines, Map<String, Integer> skills, Worn.Catalogue known) {
+        skills.forEach((id, level) -> {
+            Skill skill = known.skill(id);
+            if (skill != null) {
+                SkillText.lines(skill.level(Math.min(level, skill.maxLevel()))).values()
+                        .forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
             }
         });
     }

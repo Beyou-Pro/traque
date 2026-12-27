@@ -4,6 +4,7 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.client.EquipmentTooltip;
+import dev.wyverncraft.client.Panel;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.forge.Forge;
@@ -162,15 +163,15 @@ final class ForgeSheet {
         Component lock = screen.locked.get(holder.id());
         if (lock != null) {
             outcome = ForgeOutcome.LOCKED;
-            text(Component.translatable("forge.wyverncraft.requires", lock), ForgeScreen.BAD);
+            text(Component.translatable("forge.wyverncraft.requires", lock), Panel.BAD);
         }
         if (recipe.base().isPresent()) {
             heading(recipe.operation() == ForgeOperation.REINFORCE ? "to_reinforce" : "to_transform");
             if (targets.isEmpty()) {
-                item(shown(recipe.base().get()), name(recipe.base().get()).append(" 0/1"), ForgeScreen.BAD, false, null);
+                item(shown(recipe.base().get()), name(recipe.base().get()).append(" 0/1"), Panel.BAD, false, null);
             }
             for (int slot : targets) {
-                item(menu.target(slot), owned(menu, slot), ForgeScreen.TEXT, slot == target, () -> target = slot);
+                item(menu.target(slot), owned(menu, slot), Panel.TEXT, slot == target, () -> target = slot);
             }
         }
         if (!recipe.ingredients().isEmpty()) {
@@ -182,7 +183,7 @@ final class ForgeSheet {
                 // Enough for this line alone, but another one takes the same items.
                 int missing = reserved.missing(i);
                 item(shown(cost.ingredient()), name(cost.ingredient()).append(" " + (missing > 0 ? Math.min(held, cost.count() - missing) : held) + "/" + cost.count()),
-                        missing == 0 ? ForgeScreen.GOOD : ForgeScreen.BAD, false, null);
+                        missing == 0 ? Panel.GOOD : Panel.BAD, false, null);
             }
         }
         if (recipe.operation() == ForgeOperation.REINFORCE) {
@@ -216,12 +217,12 @@ final class ForgeSheet {
             return;
         }
         heading("cost");
-        text(Component.translatable("forge.wyverncraft.points", reinforcement.missing(Armour.reinforced(piece))), ForgeScreen.TEXT);
+        text(Component.translatable("forge.wyverncraft.points", reinforcement.missing(Armour.reinforced(piece))), Panel.TEXT);
         for (Item item : Forge.materials()) {
             int held = screen.getMenu().materials(target).stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
             int count = ForgeWork.price(piece, item);
             item(new ItemStack(item), Component.translatable("forge.wyverncraft.material", item.getDescription(), Forge.points(item)).append(" " + held + "/" + count),
-                    held >= count ? ForgeScreen.GOOD : ForgeScreen.FAINT, item == material, () -> material = item);
+                    held >= count ? Panel.GOOD : Panel.FAINT, item == material, () -> material = item);
         }
     }
 
@@ -252,7 +253,7 @@ final class ForgeSheet {
             Component content = inPlace.isEmpty() ? Component.translatable("tooltip.wyverncraft.socket_empty") : inPlace.getHoverName();
             Component text = i >= sockets.size() ? content
                     : EquipmentTooltip.socket(sockets.get(i).kind(), sockets.get(i).tier()).append(" : ").append(content);
-            item(inPlace.isEmpty() ? new ItemStack(Items.GLASS_PANE) : inPlace, text, ForgeScreen.TEXT, i == socket, () -> socket = index);
+            item(inPlace.isEmpty() ? new ItemStack(Items.GLASS_PANE) : inPlace, text, Panel.TEXT, i == socket, () -> socket = index);
         }
         boolean taken = !jewels.get(socket).isEmpty();
         verb = taken ? "remove" : "insert";
@@ -274,10 +275,10 @@ final class ForgeSheet {
             }
             for (int i : fitting) {
                 item(inventory.get(i), Component.empty().append(inventory.get(i).getHoverName()).append(" x" + inventory.get(i).getCount()),
-                        ForgeScreen.TEXT, i == jewel, () -> jewel = i);
+                        Panel.TEXT, i == jewel, () -> jewel = i);
             }
             if (fitting.isEmpty()) {
-                text(Component.translatable("forge.wyverncraft.no_jewel"), ForgeScreen.FAINT);
+                text(Component.translatable("forge.wyverncraft.no_jewel"), Panel.FAINT);
             }
             if (!fitting.isEmpty()) {
                 ForgeWork work = ForgeWork.insert(menu, slot, socket, jewel);
@@ -304,7 +305,7 @@ final class ForgeSheet {
     }
 
     private void heading(String key) {
-        text(Component.translatable("forge.wyverncraft.heading." + key), ForgeScreen.HEADING);
+        text(Component.translatable("forge.wyverncraft.heading." + key), Panel.HEADING);
     }
 
     private void text(Component text, int color) {
@@ -324,7 +325,7 @@ final class ForgeSheet {
     private void facts(ItemStack stack) {
         Player player = Minecraft.getInstance().player;
         nature(stack, player);
-        EquipmentTooltip.facts(stack, player).forEach(fact -> text(fact, ForgeScreen.TEXT));
+        EquipmentTooltip.facts(stack, player).forEach(fact -> text(fact, Panel.TEXT));
     }
 
     private void nature(ItemStack stack, Player player) {
@@ -332,9 +333,9 @@ final class ForgeSheet {
         EquipmentSlot slot = player.getEquipmentSlotForItem(stack);
         String where = place != null ? place.key : slot.isArmor() ? slot.getName() : null;
         if (where != null) {
-            text(Component.translatable("forge.wyverncraft.place", Component.translatable("forge.wyverncraft.place." + where)), ForgeScreen.FAINT);
+            text(Component.translatable("forge.wyverncraft.place", Component.translatable("forge.wyverncraft.place." + where)), Panel.FAINT);
         }
-        text(Component.translatable("forge.wyverncraft.rarity", Component.translatable("forge.wyverncraft.rarity." + Names.of(stack.getRarity()))), ForgeScreen.FAINT);
+        text(Component.translatable("forge.wyverncraft.rarity", Component.translatable("forge.wyverncraft.rarity." + Names.of(stack.getRarity()))), Panel.FAINT);
     }
 
     private void changes(String heading, String sign, List<Component> facts, Set<Component> kept, int color) {
@@ -357,10 +358,10 @@ final class ForgeSheet {
         }
         var kept = new HashSet<>(then);
         kept.retainAll(now);
-        changes("before", "- ", then, kept, ForgeScreen.BAD);
-        changes("after", "+ ", now, kept, ForgeScreen.GOOD);
+        changes("before", "- ", then, kept, Panel.BAD);
+        changes("after", "+ ", now, kept, Panel.GOOD);
         heading("unchanged");
         nature(after, player);
-        now.stream().filter(kept::contains).forEach(fact -> text(fact, ForgeScreen.TEXT));
+        now.stream().filter(kept::contains).forEach(fact -> text(fact, Panel.TEXT));
     }
 }

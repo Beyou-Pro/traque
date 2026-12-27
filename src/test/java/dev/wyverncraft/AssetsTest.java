@@ -2,6 +2,8 @@ package dev.wyverncraft;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.wyverncraft.armour.rules.Condition;
+import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -11,6 +13,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,12 +30,47 @@ class AssetsTest {
             "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
-            "hunters_talisman", "hunters_talisman_ii", "keen_eye_jewel", "lasting_edge_jewel", "constitution_jewel", "stamina_jewel"
+            "hunters_talisman", "hunters_talisman_ii"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
         if (model.has("textures")) {
             model.getAsJsonObject("textures").asMap().values().forEach(texture -> requireOurs(texture.getAsString(), "textures/", ".png"));
+        }
+    }
+
+    private static List<String> files(String folder) throws Exception {
+        try (var files = Files.list(Path.of(AssetsTest.class.getResource(folder).toURI()))) {
+            return files.map(file -> file.getFileName().toString().replace(".json", "")).sorted().toList();
+        }
+    }
+
+    /** What the panel and the marks show, and what the tooltips say. */
+    @Test
+    void eachSkillHasItsPictureAndItsWords() throws Exception {
+        JsonObject words = json("lang/en_us.json");
+        var skills = files("/data/wyverncraft/wyverncraft/skill");
+        assertEquals(49, skills.size());
+        for (String skill : skills) {
+            requireOurs("wyverncraft:gui/skill/" + skill, "textures/", ".png");
+            assertTrue(words.has("skill.wyverncraft." + skill), skill);
+        }
+        for (var parameter : SkillParameter.values()) {
+            assertTrue(words.has("skill_effect.wyverncraft." + parameter.name().toLowerCase(Locale.ROOT)), parameter.name());
+        }
+        for (var condition : Condition.values()) {
+            assertTrue(condition == Condition.ALWAYS || words.has("condition.wyverncraft." + condition.name().toLowerCase(Locale.ROOT)), condition.name());
+        }
+    }
+
+    @Test
+    void whatTheForgeMakesHasItsPicture() throws Exception {
+        JsonObject words = json("lang/en_us.json");
+        for (String recipe : files("/data/wyverncraft/recipe/forge")) {
+            if (recipe.contains("_jewel") || recipe.contains("_talisman")) {
+                itemModelsOnlyUseFilesThatExist(recipe);
+                assertTrue(words.has("item.wyverncraft." + recipe), recipe);
+            }
         }
     }
 

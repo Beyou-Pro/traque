@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * Health and stamina, in the top left corner. The length of each frame tells its maximum: a meal makes both longer. Under them
- * comes {@link SharpnessBar}, then the time left to the meal.
+ * comes {@link SharpnessBar}, then the time left to the meal, then {@link SkillMarks}.
  */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 final class HuntingBars {
@@ -49,6 +49,11 @@ final class HuntingBars {
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && isMortal()) {
             event.setCanceled(true);
         }
+    }
+
+    /** Where {@link SkillMarks} begins. */
+    static int marksTop(LocalPlayer player) {
+        return MEAL_TOP + (Recovery.get(player).mealTicks() > 0 ? 15 : 0);
     }
 
     private static boolean isMortal() {
