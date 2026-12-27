@@ -194,10 +194,10 @@ final class ClientActions {
         return true;
     }
 
-    /** Whether the current move cannot be followed yet by what is wanted. */
+    /** Whether the current move cannot be followed yet by what is wanted. Drawing counts: a blow asked one tick early is refused. */
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
-            case ROLLING, DOWNED -> true;
+            case DRAWING, ROLLING, DOWNED -> true;
             case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> CombatRules.tryStart(state,
                     wanted == CombatAction.BOTH ? CombatAction.BOTH : CombatAction.PRIMARY) == state;
             default -> false;

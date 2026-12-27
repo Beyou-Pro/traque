@@ -212,9 +212,9 @@ final class ProbeClient {
             case 660 -> mouse(0, true);
             case 661 -> mouse(0, false);
             // Held through a tackle: charges again. Held until the forced release: does not.
-            case 700 -> mouse(0, true);
-            case 710 -> mouse(1, true);
-            case 712 -> mouse(1, false);
+            case 704 -> mouse(0, true);
+            case 714 -> mouse(1, true);
+            case 716 -> mouse(1, false);
             case 845 -> mouse(0, false);
             // Now there is a gate in front instead of the golem.
             case 875 -> mouse(1, true);
