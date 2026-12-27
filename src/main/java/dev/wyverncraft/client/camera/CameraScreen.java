@@ -39,7 +39,7 @@ public final class CameraScreen extends Screen {
 
     private static final int WIDTH = 184, HEIGHT = 226, BORDER = 6, INNER = WIDTH - 2 * BORDER, TOP = 20, ROW = 22;
     private static final int VALUE = 0xFFF5BD4F, LABEL = 0xFF000000 | Panel.TEXT, RAIL = 0xFF4A4038;
-    private static final double DISTANCE_STEP = 0.5, HEIGHT_STEP = 0.1;
+    private static final double DISTANCE_STEP = 0.5, HEIGHT_STEP = 0.1, SIDE_STEP = 0.1;
 
     @Nullable
     private final Screen parent;
@@ -90,8 +90,8 @@ public final class CameraScreen extends Screen {
                 (settings, value) -> settings.withFieldOfView(value < CameraSettings.NARROWEST ? CameraSettings.SAME_AS_GAME : (int) value),
                 value -> value < CameraSettings.NARROWEST ? Component.translatable("camera.wyverncraft.same_as_game")
                         : Component.translatable("camera.wyverncraft.degrees", (int) value)));
-        addRenderableWidget(new Pick(x, y += ROW, "side", () -> text(CameraConfig.get().side()),
-                settings -> settings.withSide(next(settings.side(), CameraSettings.Side.values()))));
+        addRenderableWidget(new Slide(x, y += ROW, "side", -CameraSettings.WIDEST_SIDE, CameraSettings.WIDEST_SIDE, SIDE_STEP, CameraSettings::side,
+                CameraSettings::withSide, CameraScreen::side));
         addRenderableWidget(new Pick(x, y += ROW, "active", () -> text(CameraConfig.get().active()),
                 settings -> settings.withActive(next(settings.active(), CameraSettings.Active.values()))));
         addRenderableWidget(new Pick(x, y += ROW, "switches", () -> CameraConfig.get().switches() ? CommonComponents.GUI_YES : CommonComponents.GUI_NO,
@@ -104,6 +104,12 @@ public final class CameraScreen extends Screen {
 
     private static <E extends Enum<E>> E next(E value, E[] values) {
         return values[(value.ordinal() + 1) % values.length];
+    }
+
+    /** Which side, and how far. */
+    static Component side(double value) {
+        return value == 0 ? Component.translatable("camera.wyverncraft.side.centre")
+                : Component.translatable("camera.wyverncraft.side." + (value < 0 ? "left" : "right"), number(Math.abs(value)));
     }
 
     private static String number(double value) {
@@ -282,7 +288,9 @@ public final class CameraScreen extends Screen {
             value = (now - from) / (to - from);
             row(graphics, getX(), getY(), label, text.apply(now), isHoveredOrFocused());
             int rail = INNER - 10, at = getX() + 3 + (int) (rail * value), y = getY() + ROW - 5;
-            graphics.fill(getX() + 3, y, at + 2, y + 2, Panel.EDGE);
+            // From nothing, which is in the middle when it goes both ways.
+            int zero = getX() + 3 + (int) (rail * Math.clamp(-from / (to - from), 0, 1)) + (from < 0 ? 2 : 0);
+            graphics.fill(Math.min(zero, at + 2), y, Math.max(zero, at + 2), y + 2, Panel.EDGE);
             graphics.fill(at, y - 2, at + 4, y + 4, VALUE);
         }
     }

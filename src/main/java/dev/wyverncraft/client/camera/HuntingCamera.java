@@ -102,7 +102,7 @@ public final class HuntingCamera {
                 CameraConfig.save();
                 if (!isHunting()) {
                     mc.gui.setOverlayMessage(Component.translatable("hud.wyverncraft.shoulder",
-                            CameraScreen.text(CameraConfig.get().side())), false);
+                            CameraScreen.side(CameraConfig.get().side())), false);
                 }
             }
         }

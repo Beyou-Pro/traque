@@ -3,7 +3,6 @@ package dev.wyverncraft.client.rules;
 import dev.wyverncraft.client.rules.CameraSettings.Active;
 import dev.wyverncraft.client.rules.CameraSettings.Follow;
 import dev.wyverncraft.client.rules.CameraSettings.Preset;
-import dev.wyverncraft.client.rules.CameraSettings.Side;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -115,19 +114,29 @@ class CameraRulesTest {
     @Test
     void shoulders() {
         var left = CameraSettings.DEFAULT.otherShoulder();
-        assertEquals(Side.LEFT, left.side());
+        assertEquals(-1.1, left.side());
         assertEquals(-1.1, left.view().side());
         assertEquals(CameraSettings.DEFAULT, left.otherShoulder());
-        assertEquals(Side.LEFT, left.with(Preset.SHOULDER).side(), "a preset keeps the shoulder");
+        assertEquals(-1.1, left.with(Preset.SHOULDER).side(), "a preset keeps the shoulder");
         assertTrue(left.is(Preset.HUNT));
-        assertEquals(Side.RIGHT, left.with(Preset.WIDE).otherShoulder().side(), "from the middle to the right");
+        assertEquals(1.1, left.with(Preset.WIDE).otherShoulder().side(), "from the middle to the right");
+    }
+
+    @Test
+    void theSideIsChosenFreely() {
+        var far = CameraSettings.DEFAULT.withSide(23 * 0.1);
+        assertEquals(2.3, far.side(), "steps of a slider are rounded");
+        assertEquals(-2.3, far.otherShoulder().side());
+        assertFalse(far.is(Preset.HUNT));
+        assertTrue(CameraSettings.DEFAULT.withSide(11 * 0.1).withHeight(14 * 0.1).is(Preset.HUNT));
     }
 
     @Test
     void whatAFileSaysIsKeptWithinTheLimits() {
-        var wild = new CameraSettings(99, -4, Side.LEFT, 170, Active.ALWAYS, false, Follow.SOFT);
+        var wild = new CameraSettings(99, -4, -8, 170, Active.ALWAYS, false, Follow.SOFT);
         assertEquals(CameraSettings.FARTHEST, wild.distance());
         assertEquals(0, wild.height());
+        assertEquals(-CameraSettings.WIDEST_SIDE, wild.side());
         assertEquals(CameraSettings.WIDEST, wild.fieldOfView());
         assertEquals(CameraSettings.NARROWEST, wild.withFieldOfView(12).fieldOfView());
         assertEquals(CameraSettings.SAME_AS_GAME, wild.withFieldOfView(0).fieldOfView());

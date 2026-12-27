@@ -3,18 +3,15 @@ package dev.wyverncraft.client.rules;
 /**
  * What the player chose for the camera.
  *
+ * @param side        blocks to the right of the hunter, negative to the left
  * @param fieldOfView in degrees, or {@link #SAME_AS_GAME}
  * @param switches    whether drawing the weapon changes the view by itself
  */
-public record CameraSettings(double distance, double height, Side side, int fieldOfView, Active active, boolean switches, Follow follow) {
-    public static final double CLOSEST = 2, FARTHEST = 10, HIGHEST = 3;
+public record CameraSettings(double distance, double height, double side, int fieldOfView, Active active, boolean switches, Follow follow) {
+    public static final double CLOSEST = 2, FARTHEST = 10, HIGHEST = 3, WIDEST_SIDE = 3;
     public static final int NARROWEST = 60, WIDEST = 110, SAME_AS_GAME = 0;
     /** From the middle of the hunter to a camera over the shoulder. */
     private static final double SHOULDER = 1.1;
-
-    public enum Side {
-        LEFT, CENTRE, RIGHT
-    }
 
     /** When the hunting view replaces the third person of the game. */
     public enum Active {
@@ -27,12 +24,11 @@ public record CameraSettings(double distance, double height, Side side, int fiel
     }
 
     public enum Preset {
-        SHOULDER(3, 0.5, Side.RIGHT), HUNT(5, 1.4, Side.RIGHT), WIDE(7.5, 3, Side.CENTRE);
+        SHOULDER(3, 0.5, CameraSettings.SHOULDER), HUNT(5, 1.4, CameraSettings.SHOULDER), WIDE(7.5, 3, 0);
 
-        private final double distance, height;
-        private final Side side;
+        private final double distance, height, side;
 
-        Preset(double distance, double height, Side side) {
+        Preset(double distance, double height, double side) {
             this.distance = distance;
             this.height = height;
             this.side = side;
@@ -44,18 +40,24 @@ public record CameraSettings(double distance, double height, Side side, int fiel
 
     /** Whatever a file says, what is used is within the limits. */
     public CameraSettings {
-        distance = Math.clamp(distance, CLOSEST, FARTHEST);
-        height = Math.clamp(height, 0, HIGHEST);
+        distance = round(Math.clamp(distance, CLOSEST, FARTHEST));
+        height = round(Math.clamp(height, 0, HIGHEST));
+        side = round(Math.clamp(side, -WIDEST_SIDE, WIDEST_SIDE));
         fieldOfView = fieldOfView == SAME_AS_GAME ? SAME_AS_GAME : Math.clamp(fieldOfView, NARROWEST, WIDEST);
     }
 
+    /** The steps of a slider do not fall exactly on the numbers of the presets. */
+    private static double round(double value) {
+        return Math.round(value * 100) / 100.0;
+    }
+
     public CameraView view() {
-        return new CameraView(distance, height, side == Side.CENTRE ? 0 : side == Side.LEFT ? -SHOULDER : SHOULDER);
+        return new CameraView(distance, height, side);
     }
 
     /** Over a shoulder, it stays on the one the player chose. */
     public CameraSettings with(Preset preset) {
-        Side kept = preset.side == Side.CENTRE || side == Side.CENTRE ? preset.side : side;
+        double kept = side < 0 ? -preset.side : preset.side;
         return new CameraSettings(preset.distance, preset.height, kept, fieldOfView, active, switches, follow);
     }
 
@@ -63,8 +65,9 @@ public record CameraSettings(double distance, double height, Side side, int fiel
         return equals(with(preset));
     }
 
+    /** As far on the other side, or over the right shoulder from the middle. */
     public CameraSettings otherShoulder() {
-        return withSide(side == Side.RIGHT ? Side.LEFT : Side.RIGHT);
+        return withSide(side == 0 ? SHOULDER : -side);
     }
 
     public CameraSettings withDistance(double value) {
@@ -75,7 +78,7 @@ public record CameraSettings(double distance, double height, Side side, int fiel
         return new CameraSettings(distance, value, side, fieldOfView, active, switches, follow);
     }
 
-    public CameraSettings withSide(Side value) {
+    public CameraSettings withSide(double value) {
         return new CameraSettings(distance, height, value, fieldOfView, active, switches, follow);
     }
 
