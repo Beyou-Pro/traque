@@ -99,7 +99,7 @@ class DataTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', value = {"{'tail': {'fire': 5}} | tail", "{'head': {'steam': 5}} | steam", "{'head': {'fire': 101}} | 101",
+    @CsvSource(delimiter = '|', value = {"{'wing': {'fire': 5}} | wing", "{'head': {'steam': 5}} | steam", "{'head': {'fire': 101}} | 101",
             "{'body': {'severing': -1}} | -1", "{'body': {'severing': 'a lot'}} | a number"})
     void wrongZonesAreRefusedClearly(String json, String named) {
         var error = read(Zones.CODEC, json).error().orElseThrow();

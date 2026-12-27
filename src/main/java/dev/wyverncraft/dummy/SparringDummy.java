@@ -1,13 +1,12 @@
 package dev.wyverncraft.dummy;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.beast.rules.SparringProgram;
-import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.rules.CombatRules;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.registries.Registries;
@@ -28,10 +27,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -280,25 +276,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     }
 
     private void strike(BeastMove rules) {
-        double sin = Math.sin(getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(getYRot() * Mth.DEG_TO_RAD);
-        for (Player player : level().players()) {
-            double x = player.getX() - getX(), z = player.getZ() - getZ(), bottom = player.getY() - getY();
-            // A roll only avoids the blow while it is safe: this one can still hit a moment later.
-            if (!touched.contains(player.getId()) && player.isAlive() && !CombatRules.isInvulnerable(Combat.get(player))
-                    && rules.hurts(moveTicks, x * cos + z * sin, z * cos - x * sin, player.getBbWidth() / 2,
-                    bottom, bottom + player.getBbHeight()) && !isWallBefore(player)) {
-                touched.add(player.getId());
-                player.hurt(damageSources().source(rules.heavy() ? CRUSHING : BLOW, this), rules.damage());
-            }
-        }
-    }
-
-    private boolean isWallBefore(Player player) {
-        Vec3 shoulder = position().add(0, SHOULDER_HEIGHT, 0);
-        AABB box = player.getBoundingBox();
-        Vec3 chest = new Vec3(player.getX(), Mth.clamp(shoulder.y, box.minY, box.maxY), player.getZ());
-        return level().clip(new ClipContext(shoulder, chest, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
-                .getType() != HitResult.Type.MISS;
+        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, touched, damageSources().source(rules.heavy() ? CRUSHING : BLOW, this));
     }
 
     /** Training never kills. Called once armour and effects have been counted, absorption comes next. */

@@ -555,7 +555,7 @@ public final class SparringGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
         fight.hunter.ticks(30);
         double total = 0;
-        for (var kind : BodyPart.values()) {
+        for (var kind : List.of(BodyPart.HEAD, BodyPart.BODY, BodyPart.ARM)) {
             fight.dummy.invulnerableTime = 0;
             player.resetAttackStrengthTicker();
             fight.hunter.ticks(20);
@@ -564,6 +564,7 @@ public final class SparringGameTests {
                 case HEAD -> 1.5;
                 case BODY -> 1;
                 case ARM -> 0.6;
+                default -> throw new IllegalStateException("no such part");
             };
             helper.assertTrue(Math.abs(fight.dummy.series().total() - total) < 0.01, "total " + fight.dummy.series().total() + " after " + kind);
         }

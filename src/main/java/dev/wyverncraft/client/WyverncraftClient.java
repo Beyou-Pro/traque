@@ -1,6 +1,7 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.client.beast.BeastClient;
 import dev.wyverncraft.client.dummy.DummyClient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,7 @@ public final class WyverncraftClient {
         SheathedWeaponLayer.install(modBus);
         ChargeAura.install(modBus);
         DummyClient.install(modBus);
+        BeastClient.install(modBus);
     }
 
     @SubscribeEvent

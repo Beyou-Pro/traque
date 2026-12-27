@@ -1,6 +1,7 @@
 package dev.wyverncraft;
 
 import com.mojang.logging.LogUtils;
+import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.combat.Swing;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.damage.GreatswordItem;
@@ -77,6 +78,7 @@ public final class Wyverncraft {
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
         TrainingDummies.register(modBus);
+        Beasts.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(Wyverncraft::fillCreativeTabs);

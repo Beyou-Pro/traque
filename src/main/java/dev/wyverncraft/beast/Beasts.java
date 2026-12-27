@@ -1,0 +1,42 @@
+package dev.wyverncraft.beast;
+
+import dev.wyverncraft.Wyverncraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
+
+/** Everything the game has to know about the beasts, except their look. They only appear with their egg or a command. */
+public final class Beasts {
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Wyverncraft.ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Wyverncraft.ID);
+
+    public static final Supplier<EntityType<Corvalith>> CORVALITH = ENTITIES.register("corvalith",
+            () -> EntityType.Builder.of(Corvalith::new, MobCategory.MONSTER)
+                    .sized(1.8f, 3).eyeHeight(2.9f).clientTrackingRange(8)
+                    .build("wyverncraft:corvalith"));
+    public static final DeferredItem<Item> CORVALITH_EGG = ITEMS.registerItem("corvalith_spawn_egg",
+            properties -> new DeferredSpawnEggItem(CORVALITH, 0x322F58, 0x9C54E2, properties));
+
+    private Beasts() {}
+
+    public static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        ITEMS.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(CORVALITH.get(), Corvalith.createAttributes().build()));
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+                event.accept(CORVALITH_EGG);
+            }
+        });
+    }
+}
