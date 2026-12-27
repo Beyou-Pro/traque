@@ -13,6 +13,10 @@
 Pour l'essai à deux joueurs, `run/probe-server/` doit contenir un `server.properties` avec `online-mode=false`, `server-port=25590` et un
 monde plat. Chaque client écrit des lignes `PROBE ... ok` puis `PROBE PASS`.
 
+**Sur GitHub.** Les deux premiers niveaux se lancent seuls, sur chaque pull request et à chaque changement de `main`
+([tests.yml](../../.github/workflows/tests.yml)). En cas d'échec, les rapports sont gardés 7 jours, en bas de la page de l'exécution.
+L'essai à deux joueurs reste à faire à la main.
+
 ## Écrire un test en jeu
 
 [TestHunter](../../src/probe/java/dev/traque/probe/TestHunter.java) crée un vrai joueur de serveur avec une fausse connexion.
