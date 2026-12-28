@@ -580,6 +580,7 @@ Une famille faite avec `Moveset.builder()` et `Attack.blade` ou `body` marche sa
 - `Attack.heft` (KO, épuisement, onde de choc) et `Attack.flow` (plusieurs coups, saut, suite automatique) ;
 - `BladePath.backhand`, `turning` et `rolling` ;
 - `WeaponLook.stop`, l'arrêt sur impact ;
+- l'aide des combos, en bas à droite, marche aussi avec tes armes : ajoute `move.<ton mod>.<famille>.<coup>` à tes fichiers de langue pour nommer les coups ;
 - `GreatBeast.daze`, la chute de ton monstre étourdi. Sans elle, il s'arrête sur place.
 
 À changer seulement si ton code appelle directement le constructeur d'`Attack` ou de `Moveset.Charge` avec tous ses champs, ou fait un `switch` complet sur `CombatAction`.

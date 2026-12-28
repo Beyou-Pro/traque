@@ -3,6 +3,7 @@ package dev.wyverncraft;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.wyverncraft.beast.rules.GalevoltCharge;
+import dev.wyverncraft.combat.rules.GreatswordMoves;
 import dev.wyverncraft.combat.rules.HammerMoves;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.armour.rules.Condition;
@@ -24,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -153,6 +155,23 @@ class AssetsTest {
         JsonObject english = json("lang/en_us.json");
         assertTrue(english.has("item.wyverncraft.hunters_greatsword"));
         assertEquals(english.keySet(), json("lang/fr_fr.json").keySet());
+    }
+
+    /** For the help in the corner of the screen. */
+    @Test
+    void everyMoveOfAWeaponHasItsName() throws IOException {
+        JsonObject words = json("lang/en_us.json");
+        for (var family : Map.of("greatsword", GreatswordMoves.MOVES, "hammer", HammerMoves.MOVES).entrySet()) {
+            var names = new HashSet<>(family.getValue().attacks());
+            names.addAll(family.getValue().charges());
+            if (family.getValue().power() != null) {
+                names.add("power");
+            }
+            for (String name : names) {
+                String key = "move.wyverncraft." + family.getKey() + "." + name;
+                assertTrue(words.has(key), key);
+            }
+        }
     }
 
     /** On the menu of the baton. */

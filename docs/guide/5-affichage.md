@@ -54,6 +54,16 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 Les couleurs sont dans [SharpnessColors](../../src/main/java/dev/wyverncraft/damage/SharpnessColors.java) et
 [ElementColors](../../src/main/java/dev/wyverncraft/damage/ElementColors.java), hors de `client/` : le serveur s'en sert aussi pour ses textes.
 
+## L'aide des combos
+
+En bas à droite, arme en main : le coup en cours, puis ce que chaque touche peut faire ensuite. Une ligne pâle attend que le coup soit assez avancé.
+
+- [ComboStep](../../src/main/java/dev/wyverncraft/combat/rules/ComboStep.java) essaie chaque bouton dans `CombatRules`, sans rien connaître d'une arme : une nouvelle famille
+  n'a rien à faire. Pour une charge, il donne l'attaque de ce niveau et celle du suivant. Tant qu'une attaque n'a pas raté, elle compte comme réussie. Java pur.
+- [ComboHelp](../../src/main/java/dev/wyverncraft/client/ComboHelp.java) le dessine, avec les touches choisies par le joueur. J l'affiche ou le cache (`combo_help` dans
+  `wyverncraft-effects.toml`).
+- Le nom d'un coup est `move.<mod>.<famille>.<coup>` dans les fichiers de langue, et celui de la charge puissante `...power`. Sans traduction, `big_swing` s'affiche « Big swing ».
+
 ## Les mixins
 
 Un mixin modifie directement le code de Minecraft. À n'utiliser que si aucun événement NeoForge ne convient.

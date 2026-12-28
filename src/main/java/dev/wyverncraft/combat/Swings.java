@@ -15,6 +15,7 @@ import dev.wyverncraft.combat.rules.BladePath.Blade;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.ComboStep;
 import dev.wyverncraft.combat.rules.Footing;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Strike;
@@ -92,6 +93,16 @@ public final class Swings {
                 && (action == CombatAction.RELEASE || action == CombatAction.LOWER || !player.isPassenger() && !player.isSleeping())
                 && (action != CombatAction.SLIDE || Slopes.canStart(player));
         return able ? CombatRules.tryStart(state, action, Skills.handling(player), state.moves(), footing(player, moving)) : state;
+    }
+
+    /**
+     * What the player can do next, see {@link ComboStep}.
+     *
+     * @param moving whether the player walks
+     */
+    public static List<ComboStep> next(Player player, boolean moving) {
+        List<ComboStep> steps = Combat.canFight(player) ? ComboStep.next(Combat.get(player), footing(player, moving)) : List.of();
+        return steps.stream().filter(step -> step.button() != CombatAction.SLIDE || Slopes.canStart(player)).toList();
     }
 
     /** Begins a new swing in that direction. */

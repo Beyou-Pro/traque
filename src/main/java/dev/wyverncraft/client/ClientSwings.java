@@ -91,9 +91,14 @@ public final class ClientSwings {
         return block.is(USABLE_WITH_WEAPON_OUT) || block.getMenuProvider(mc.level, hit.getBlockPos()) != null;
     }
 
-    static boolean tryStart(LocalPlayer player, CombatAction action) {
+    /** Whether the player asks to walk. */
+    static boolean isMoving(LocalPlayer player) {
         var keys = player.input;
-        boolean moving = keys.up != keys.down || keys.left != keys.right;
+        return keys.up != keys.down || keys.left != keys.right;
+    }
+
+    static boolean tryStart(LocalPlayer player, CombatAction action) {
+        boolean moving = isMoving(player);
         CombatState next = Swings.start(player, action, moving);
         if (next == Combat.get(player)) {
             return false;

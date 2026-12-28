@@ -140,6 +140,7 @@ public final class ClientCombat {
     /** Before the game reads its own keys, so that the inventory does not open while the weapon is out. */
     @SubscribeEvent
     static void onBeforeTick(ClientTickEvent.Pre event) {
+        ComboHelp.tick();
         boolean sheathe = consumeAll(SHEATHE_KEY);
         boolean guard = consumeAll(GUARD_KEY);
         var mc = Minecraft.getInstance();

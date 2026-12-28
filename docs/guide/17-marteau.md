@@ -25,6 +25,8 @@ La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queu
 
 R est la touche de la garde (`CombatAction.SPECIAL` au lieu de `GUARD` quand `Moveset.usesSpecial()`).
 
+En bas à droite, [l'aide des combos](5-affichage.md#laide-des-combos) dit à chaque instant ce que fait chaque touche. J la cache.
+
 ## Le fichier des attaques
 
 Il est lu au démarrage, des deux côtés : il faut **relancer le jeu** pour voir un changement, et le serveur doit avoir le même. Une faute (nom inconnu, clé

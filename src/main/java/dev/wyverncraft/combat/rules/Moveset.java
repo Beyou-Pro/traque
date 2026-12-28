@@ -120,6 +120,11 @@ public final class Moveset {
         return attacks.keySet();
     }
 
+    /** The names of all the charges. */
+    public Set<String> charges() {
+        return charges.keySet();
+    }
+
     /** Whether the guard key is one more button. */
     public boolean usesSpecial() {
         return starts.containsKey(CombatAction.SPECIAL);
