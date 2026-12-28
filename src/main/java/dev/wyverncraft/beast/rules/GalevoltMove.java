@@ -4,6 +4,8 @@ import dev.wyverncraft.beast.rules.BeastMove.Zone;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.harm.rules.HarmProfile;
 
+import java.util.List;
+
 /**
  * What the Galevolt does in a fight. Every tick written here is one of the ordinary rhythm; its rage makes the preparations shorter, see {@link #moment}.
  * Distances are in blocks from its middle, for one of the ordinary size. The order is the one sent to clients: add at the end.
@@ -75,6 +77,11 @@ public enum GalevoltMove implements BeastAction {
     @Override
     public BeastMove move() {
         return move;
+    }
+
+    @Override
+    public List<BeastMove> strikes() {
+        return this == PIN ? List.of(move, PIN_BITE, PIN_SHOCK) : BeastAction.super.strikes();
     }
 
     /** Begins and stays in the air, or only begins there. */

@@ -18,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -378,10 +379,32 @@ public final class GalevoltGameTests {
             expected.removeAll(seen);
             helper.assertTrue(expected.isEmpty(), "never did " + expected);
             helper.assertTrue(hurt > 40, "hurt only " + hurt);
-            helper.assertTrue(flights >= ticks / 2400 && flights <= ticks / 600, flights + " flights in " + ticks);
-            helper.assertTrue(longest < 800, "in the sky for " + longest);
-            helper.assertTrue(flown > ticks * 0.35 && flown < ticks * 0.65, "in the sky for " + flown + " of " + ticks);
+            helper.assertTrue(flights >= ticks / 2400 && flights <= ticks / 500, flights + " flights in " + ticks);
+            helper.assertTrue(longest < 900, "in the sky for " + longest);
+            helper.assertTrue(flown > ticks * 0.45 && flown < ticks * 0.75, "in the sky for " + flown + " of " + ticks);
             helper.assertTrue(highest > 7 && highest < 16, "as high as " + highest);
+            hunt.end();
+        });
+    }
+
+    /** Nobody is there. */
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void galevoltSpendsMostOfItsTimeInTheSky(GameTestHelper helper) {
+        at(helper, 14400, ground -> {
+            var hunt = new Hunt(helper, ground, 10);
+            hunt.hunter.player.setGameMode(GameType.CREATIVE);
+            int flown = 0, flights = 0, ticks = 16000;
+            double furthest = 0;
+            for (int i = 0; i < ticks; i++) {
+                boolean flew = hunt.beast.isAirborne();
+                hunt.ticks(1);
+                flown += hunt.beast.isAirborne() ? 1 : 0;
+                flights += hunt.beast.isAirborne() && !flew ? 1 : 0;
+                furthest = Math.max(furthest, hunt.beast.position().subtract(ground.getBottomCenter()).horizontalDistance());
+            }
+            helper.assertTrue(flown > ticks * 0.65 && flown < ticks * 0.77, "in the sky for " + flown + " of " + ticks);
+            helper.assertTrue(flights >= 8, "it comes down between its flights, " + flights);
+            helper.assertTrue(furthest > 20 && furthest < 64, "around its home, " + furthest);
             hunt.end();
         });
     }
@@ -432,7 +455,8 @@ public final class GalevoltGameTests {
             var saved = new CompoundTag();
             hunt.beast.addAdditionalSaveData(saved);
             helper.assertTrue(saved.getBoolean("Airborne"), "saved in the sky");
-            hunt.until(GalevoltMove.LANDING, 200);
+            // Not before the end of its stroll.
+            hunt.until(GalevoltMove.LANDING, 1500);
             hunt.ticks(GalevoltMove.LANDING.move().ticks() + 2);
             helper.assertTrue(!hunt.beast.isAirborne() && hunt.beast.onGround(), "on the ground");
             hunt.end();

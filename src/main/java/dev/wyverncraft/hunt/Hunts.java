@@ -2,6 +2,7 @@ package dev.wyverncraft.hunt;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.rules.Territory;
+import dev.wyverncraft.bestiary.Bestiary;
 import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.hunt.rules.HunterRank;
 import dev.wyverncraft.hunt.rules.Order;
@@ -182,7 +183,10 @@ public final class Hunts {
             }
             HuntBook.Hunter before = book.hunter(id);
             int given = before.hunted().contains(hunt.species()) ? points.again() : points.first();
-            book.reward(id, hunt.species(), given);
+            book.reward(id, hunt.species(), given, beast.getHeight());
+            if (player != null) {
+                Bestiary.tell(player);
+            }
             message(player, Component.translatable("message.wyverncraft.hunt_won", beast.getType().getDescription(), given).withStyle(ChatFormatting.GOLD));
             if (HunterRank.of(before.points() + given) > before.rank()) {
                 message(player, Component.translatable("message.wyverncraft.rank_up", book.hunter(id).rank()).withStyle(ChatFormatting.YELLOW));

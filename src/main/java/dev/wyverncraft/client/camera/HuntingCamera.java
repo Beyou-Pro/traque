@@ -81,7 +81,7 @@ public final class HuntingCamera {
                 || CombatRules.isWeaponOut(Combat.get(player)));
     }
 
-    private static void show(CameraType type) {
+    public static void show(CameraType type) {
         var mc = Minecraft.getInstance();
         CameraType before = mc.options.getCameraType();
         if (type != before) {

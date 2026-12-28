@@ -20,16 +20,31 @@ public final class GalevoltTemper {
      */
     public boolean tick(float health) {
         ticksLeft = Math.max(0, ticksLeft - 1);
-        int due = 0;
-        for (float below : BELOW) {
-            due += health <= below ? 1 : 0;
-        }
+        int due = due(health);
         if (due <= rages) {
             return false;
         }
         rages = due;
         ticksLeft = RAGE_TICKS;
         return true;
+    }
+
+    private static int due(float health) {
+        int due = 0;
+        for (float below : BELOW) {
+            due += health <= below ? 1 : 0;
+        }
+        return due;
+    }
+
+    public int ticksLeft() {
+        return ticksLeft;
+    }
+
+    /** Whatever it was: its rage begins or ends now. What its health already called for does not come on top of it. */
+    public void force(boolean rage, float health) {
+        ticksLeft = rage ? RAGE_TICKS : 0;
+        rages = Math.max(rages, due(health));
     }
 
     /** Its hunters gave up and it has all its health again. */

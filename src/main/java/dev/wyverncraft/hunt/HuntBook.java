@@ -7,6 +7,7 @@ import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.hunt.rules.HunterRank;
 import dev.wyverncraft.hunt.rules.Order;
 import dev.wyverncraft.hunt.rules.Party;
+import dev.wyverncraft.hunt.rules.Tally;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -28,16 +29,25 @@ import java.util.stream.Stream;
 public final class HuntBook extends SavedData {
     private static final String NAME = "wyverncraft_hunts", TAG = "book";
 
-    /** @param hunted species already hunted once */
-    public record Hunter(String name, long points, Set<String> hunted) {
-        static final Hunter UNKNOWN = new Hunter("?", 0, Set.of());
+    /**
+     * @param hunted  species already hunted once
+     * @param tallies by species. Those hunted before anything was counted are missing: see {@link #tally}
+     */
+    public record Hunter(String name, long points, Set<String> hunted, Map<String, Tally> tallies) {
+        static final Hunter UNKNOWN = new Hunter("?", 0, Set.of(), Map.of());
 
         Hunter named(String name) {
-            return new Hunter(name, points, hunted);
+            return new Hunter(name, points, hunted, tallies);
         }
 
-        Hunter rewarded(String species, int more) {
-            return new Hunter(name, points + more, Stream.concat(hunted.stream(), Stream.of(species)).collect(Collectors.toUnmodifiableSet()));
+        Hunter rewarded(String species, int more, float height) {
+            Map<String, Tally> counted = new HashMap<>(tallies);
+            counted.put(species, tally(species).with(height));
+            return new Hunter(name, points + more, Stream.concat(hunted.stream(), Stream.of(species)).collect(Collectors.toUnmodifiableSet()), Map.copyOf(counted));
+        }
+
+        public Tally tally(String species) {
+            return tallies.getOrDefault(species, hunted.contains(species) ? Tally.UNCOUNTED : Tally.NONE);
         }
 
         public int rank() {
@@ -53,10 +63,14 @@ public final class HuntBook extends SavedData {
                 .apply(fields, (id, struck, present) -> new Entry(id, new Hunt.Share(struck, present))));
     }
 
+    private static final Codec<Tally> TALLY = RecordCodecBuilder.create(fields -> fields.group(
+            Codec.INT.fieldOf("hunts").forGetter(Tally::hunts),
+            Codec.FLOAT.fieldOf("tallest").forGetter(Tally::tallest)).apply(fields, Tally::new));
     private static final Codec<Hunter> HUNTER = RecordCodecBuilder.create(fields -> fields.group(
             Codec.STRING.fieldOf("name").forGetter(Hunter::name),
             Codec.LONG.fieldOf("points").forGetter(Hunter::points),
-            Codec.STRING.listOf().<Set<String>>xmap(Set::copyOf, List::copyOf).fieldOf("hunted").forGetter(Hunter::hunted)).apply(fields, Hunter::new));
+            Codec.STRING.listOf().<Set<String>>xmap(Set::copyOf, List::copyOf).fieldOf("hunted").forGetter(Hunter::hunted),
+            Codec.unboundedMap(Codec.STRING, TALLY).optionalFieldOf("tallies", Map.of()).forGetter(Hunter::tallies)).apply(fields, Hunter::new));
     private static final Codec<Party> PARTY = RecordCodecBuilder.create(fields -> fields.group(
             UUIDUtil.CODEC.fieldOf("id").forGetter(Party::id),
             UUIDUtil.CODEC.listOf(1, Party.MOST).fieldOf("members").forGetter(Party::members)).apply(fields, Party::new));
@@ -145,8 +159,9 @@ public final class HuntBook extends SavedData {
         setDirty();
     }
 
-    void reward(UUID id, String species, int points) {
-        hunters.put(id, hunter(id).rewarded(species, points));
+    /** @param height of the beast, in blocks */
+    void reward(UUID id, String species, int points, float height) {
+        hunters.put(id, hunter(id).rewarded(species, points, height));
         setDirty();
     }
 

@@ -48,9 +48,11 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * A long and lean predator, red, on four legs. It never holds its ground: it turns around its prey, crosses the place, leaps from the walls,
@@ -65,6 +67,8 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
     private static final int CHAINS_AFTER = 4;
     /** Of its middle when it clings to a wall: above the ground, and away from the wall. */
     private static final double CLINGS_AT = 2.2, OFF_THE_WALL = 1.45;
+    /** Ticks between the growl that announces its dive and the dive. */
+    private static final int GROWLS_BEFORE = 14;
 
     /** The {@link Tempo} of the current move: it keeps it to its end. */
     private static final EntityDataAccessor<Integer> TEMPO = SynchedEntityData.defineId(BloodClaw.class, EntityDataSerializers.INT);
@@ -286,6 +290,30 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         roars = met = false;
     }
 
+    @Override
+    public List<BeastCondition> conditions() {
+        List<BeastCondition> all = new ArrayList<>(super.conditions());
+        all.add(mood("fury", Mood.FURY));
+        all.add(mood("tired", Mood.TIRED));
+        all.add(mood("calm", Mood.ORDINARY));
+        return all;
+    }
+
+    private BeastCondition mood(String name, Mood mood) {
+        return new BeastCondition(name, () -> mood() == mood, () -> {
+            temper.force(mood, getHealth() / getMaxHealth());
+            roars = mood == Mood.FURY;
+            entityData.set(MOOD, mood.ordinal());
+        });
+    }
+
+    @Override
+    protected void describe(Consumer<Component> lines) {
+        if (mood() != Mood.ORDINARY) {
+            lines.accept(condition(mood() == Mood.FURY ? "fury" : "tired", temper.ticksLeft()));
+        }
+    }
+
     /** Heard from about 130 blocks, quieter with the distance. */
     @Override
     protected void call() {
@@ -433,8 +461,12 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
             setDeltaMovement(wanted.subtract(position()));
             if (passes(BloodClawMove.CLIMB_TICKS, before, now)) {
                 playSound(SoundEvents.GRINDSTONE_USE, 2, 0.7f);
-                Vec3 claws = wall.at.subtract(wall.out.scale(OFF_THE_WALL * getScale() - 0.1)).add(0, 1, 0);
-                burst(crumbs(BlockPos.containing(claws.subtract(wall.out.scale(0.4)))), claws, 40);
+                scratch(wall, 40);
+            } else if (now > BloodClawMove.CLIMB_TICKS && tickCount % 8 == 0) {
+                scratch(wall, 6);
+            }
+            if (passes(move.strikesFrom() - GROWLS_BEFORE, before, now)) {
+                playSound(SoundEvents.WOLF_GROWL, 2, 0.5f);
             }
             return;
         }
@@ -454,6 +486,12 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
             setDeltaMovement(Vec3.ZERO);
             thud(90, 0.6f);
         }
+    }
+
+    /** Pieces of the wall fall from under its claws. */
+    private void scratch(Wall wall, int count) {
+        Vec3 claws = wall.at.subtract(wall.out.scale(OFF_THE_WALL * getScale() - 0.1)).add(0, 1, 0);
+        burst(crumbs(BlockPos.containing(claws.subtract(wall.out.scale(0.4)))), claws, count);
     }
 
     private void roar() {
@@ -486,15 +524,15 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
                 * (!blow.claws() && !tail && move != BloodClawMove.SLAM && isBroken(BloodClawBody.HEAD) ? BloodClawMove.DULL_JAWS : 1);
         var rules = blow.rules(getScale(), tail && isBroken(BloodClawBody.TAIL) ? BloodClawMove.SHORT_TAIL : 1, strength);
         trail(blow, tick);
-        List<ServerPlayer> hurt = BeastBlows.strike(this, rules, tick, species().shoulder() * getScale(), reached,
+        List<LivingEntity> hurt = BeastBlows.strike(this, rules, tick, species().shoulder() * getScale(), reached,
                 (blow.heavy() ? damageSources().source(BeastBlows.CRUSHING) : damageSources().mobAttack(this)).typeHolder());
-        for (ServerPlayer player : hurt) {
-            if (blow.claws()) {
+        for (LivingEntity one : hurt) {
+            if (blow.claws() && one instanceof ServerPlayer player) {
                 Bleeding.claw(player, mood() == Mood.FURY, brokenForelegs());
             }
             if (!blow.heavy()) {
-                player.knockback(blow.push(), getX() - player.getX(), getZ() - player.getZ());
-                player.hurtMarked = true;
+                one.knockback(blow.push(), getX() - one.getX(), getZ() - one.getZ());
+                one.hurtMarked = true;
             }
         }
     }

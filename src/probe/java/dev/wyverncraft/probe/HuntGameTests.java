@@ -5,10 +5,13 @@ import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.beast.rules.Territory;
+import dev.wyverncraft.bestiary.Bestiary;
+import dev.wyverncraft.bestiary.BestiaryChanged;
 import dev.wyverncraft.hunt.HuntBook;
 import dev.wyverncraft.hunt.Hunts;
 import dev.wyverncraft.hunt.Parties;
 import dev.wyverncraft.hunt.rules.Party;
+import dev.wyverncraft.hunt.rules.Tally;
 import dev.wyverncraft.net.HuntBookChanged;
 import dev.wyverncraft.probe.CorvalithGameTests.Hunt;
 import net.minecraft.core.BlockPos;
@@ -22,6 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /** Who may fight a beast, who gets something from it, and what the hunting book keeps. A Corvalith has 500 health: 5 % is 25. */
 @GameTestHolder(Wyverncraft.ID)
@@ -132,6 +136,36 @@ public final class HuntGameTests {
         helper.assertValueEqual(book(helper).hunter(hunt.hunter.player.getUUID()).rank(), 3, "rank");
         again.hunter.leave();
         again.beast.discard();
+        hunt.end();
+    }
+
+    @GameTest(template = "room")
+    public static void theHuntsAndTheTallestAreCounted(GameTestHelper helper) {
+        var hunt = new Hunt(helper, 3);
+        UUID id = hunt.hunter.player.getUUID();
+        String species = "wyverncraft:corvalith";
+        Bestiary.discover(hunt.hunter.player, hunt.beast.getType());
+        hunt.beast.setHeight(6.4f);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 600);
+        hunt.beast.discard();
+        var smaller = new Hunt(helper, 3);
+        smaller.beast.setHeight(5.2f);
+        smaller.wound(hunt.hunter, CorvalithBody.BODY, 600);
+        smaller.hunter.leave();
+        smaller.beast.discard();
+        Tally tally = book(helper).hunter(id).tally(species);
+        helper.assertTrue(tally.hunts() == 2 && Math.abs(tally.tallest() - 6.4f) < 0.01f, "counted: " + tally);
+        helper.assertValueEqual(hunt.hunter.payloads(BestiaryChanged.class).getLast().known().getFirst().tally(), tally, "the client knows");
+
+        var access = helper.getLevel().registryAccess();
+        CompoundTag saved = book(helper).save(new CompoundTag(), access);
+        helper.assertValueEqual(HuntBook.load(saved, access).hunter(id).tally(species), tally, "saved");
+        // As it was saved before anything was counted.
+        saved.getCompound("book").getCompound("hunters").getCompound(id.toString()).remove("tallies");
+        HuntBook.Hunter old = HuntBook.load(saved, access).hunter(id);
+        helper.assertValueEqual(old.tally(species), Tally.UNCOUNTED, "at least one");
+        helper.assertValueEqual(old.tally("wyverncraft:galevolt"), Tally.NONE, "never hunted");
+        helper.assertValueEqual(old.points(), book(helper).hunter(id).points(), "nothing else is lost");
         hunt.end();
     }
 

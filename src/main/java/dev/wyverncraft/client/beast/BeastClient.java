@@ -8,6 +8,7 @@ import dev.wyverncraft.beast.GalevoltBody;
 import dev.wyverncraft.beast.SeveredPart;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 public final class BeastClient {
     private BeastClient() {}
@@ -34,5 +35,7 @@ public final class BeastClient {
             event.registerLayerDefinition(BloodClawModel.LAYER, BloodClawModel::createBodyLayer);
             event.registerLayerDefinition(GalevoltModel.LAYER, GalevoltModel::createBodyLayer);
         });
+        NeoForge.EVENT_BUS.addListener(BeastOverlay::onTick);
+        NeoForge.EVENT_BUS.addListener(BeastOverlay::onRender);
     }
 }

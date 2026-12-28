@@ -1,10 +1,12 @@
 package dev.wyverncraft;
 
 import com.mojang.logging.LogUtils;
+import dev.wyverncraft.admin.AdminSword;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.baton.BeastBaton;
 import dev.wyverncraft.beast.GalevoltConfig;
+import dev.wyverncraft.bestiary.Bestiary;
 import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.content.Jewels;
@@ -47,11 +49,13 @@ public final class Wyverncraft {
         Forge.register(modBus);
         Beasts.register(modBus);
         BeastBaton.register(modBus);
+        AdminSword.register(modBus);
         GalevoltConfig.install(mod);
         Bleeding.register(modBus);
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);
+        Bestiary.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(HarmProfiles::register);

@@ -89,9 +89,13 @@ public record BeastPart(String name, BodyPart kind, float angle, float strength,
         return new BeastPart(name, kind, angle, strength, boxes, lost, bared, new Severed(type, new Point(bone, x, y, z), cut));
     }
 
+    public boolean canBreak() {
+        return strength < Float.POSITIVE_INFINITY;
+    }
+
     WheelPart onWheel() {
         return new WheelPart(name, kind, angle, severed != null ? WheelPart.Fate.SEVERED
-                : strength < Float.POSITIVE_INFINITY ? WheelPart.Fate.BREAKS : WheelPart.Fate.NONE);
+                : canBreak() ? WheelPart.Fate.BREAKS : WheelPart.Fate.NONE);
     }
 
     @Override

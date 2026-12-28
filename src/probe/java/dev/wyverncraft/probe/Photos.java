@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import dev.wyverncraft.hub.Hub;
 import dev.wyverncraft.hub.rules.Grounds;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
@@ -116,6 +117,10 @@ final class Photos {
         if (next.has("use") && next.get("use").getAsBoolean()) {
             STEPS.add(() -> KeyMapping.click(game.options.keyUse.getKey()));
         }
+        game.options.keyUse.setDown(false);
+        if (next.has("hold") && next.get("hold").getAsBoolean()) {
+            STEPS.add(() -> game.options.keyUse.setDown(true));
+        }
         if (next.has("click")) {
             JsonArray at = next.getAsJsonArray("click");
             STEPS.add(() -> {
@@ -123,6 +128,12 @@ final class Photos {
                     game.screen.mouseClicked(game.screen.width / 2.0 + at.get(0).getAsInt(), game.screen.height / 2.0 + at.get(1).getAsInt(), 0);
                 }
             });
+        }
+        if (next.has("hover")) {
+            JsonArray at = next.getAsJsonArray("hover");
+            var window = game.getWindow();
+            STEPS.add(() -> ProbeClient.call(MouseHandler.class, game.mouseHandler, "onMove", new Class<?>[] {long.class, double.class, double.class}, window.getWindow(),
+                    window.getScreenWidth() / 2.0 + at.get(0).getAsInt() * window.getGuiScale(), window.getScreenHeight() / 2.0 + at.get(1).getAsInt() * window.getGuiScale()));
         }
         wait = STEPS.isEmpty() ? waitOf(next) : STEP;
     }

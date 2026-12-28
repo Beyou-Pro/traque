@@ -9,6 +9,7 @@ import dev.wyverncraft.beast.rules.GalevoltTemper;
 import dev.wyverncraft.beast.rules.KeyFrames;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.damage.Names;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -32,7 +33,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -44,8 +44,9 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 
 /**
  * A golden wyvern that lives on lightning. It fights on the ground and from the sky, and what it holds of lightning makes it stronger, up to a great
@@ -305,6 +306,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         }
         charges();
         share();
+        hunt.live();
         super.customServerAiStep();
         if (isDirected() && isAirborne() && move() == null) {
             hover(0);
@@ -488,8 +490,41 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         super.recover();
         hunt.forget();
         temper.calm();
+        charge.broken(brokenParts());
         charge.calm();
         roars = met = false;
+    }
+
+    @Override
+    public List<BeastCondition> conditions() {
+        List<BeastCondition> all = new ArrayList<>(super.conditions());
+        all.add(new BeastCondition("enraged", this::isEnraged, () -> {
+            temper.force(true, getHealth() / getMaxHealth());
+            roars = true;
+            share();
+        }));
+        all.add(new BeastCondition("calm", () -> !isEnraged(), () -> {
+            temper.force(false, getHealth() / getMaxHealth());
+            share();
+        }));
+        all.add(new BeastCondition("charged", () -> is(OVERCHARGED), () -> {
+            charge.calm();
+            charge.hold(GalevoltCharge.MOST);
+            share();
+        }));
+        return all;
+    }
+
+    @Override
+    protected void describe(Consumer<Component> lines) {
+        if (temper.isEnraged()) {
+            lines.accept(condition("enraged", temper.ticksLeft()));
+        }
+        lines.accept(Component.translatable("baton.wyverncraft.charge", (int) charge.held(), charge.capacity(),
+                Component.translatable("baton.wyverncraft.charge_" + Names.of(chargeLevel()))));
+        if (isAirborne()) {
+            lines.accept(Component.translatable("baton.wyverncraft.airborne"));
+        }
     }
 
     /** Heard from about 130 blocks, quieter with the distance. */
@@ -643,9 +678,9 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         ring(isEnraged() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.POOF, position().add(0, 0.5, 0), 4 * getScale(), 2);
     }
 
-    private void push(ServerPlayer player, double strength) {
-        player.knockback(strength, getX() - player.getX(), getZ() - player.getZ());
-        player.hurtMarked = true;
+    private void push(LivingEntity one, double strength) {
+        one.knockback(strength, getX() - one.getX(), getZ() - one.getZ());
+        one.hurtMarked = true;
     }
 
     /** Straight ahead. A wall stops it, and it hurts. */
@@ -740,7 +775,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
 
     private void hurtCaught(BeastMove blow) {
         ServerPlayer player = caught;
-        BeastBlows.strike(this, blow.stronger(strength(GalevoltMove.PIN)), one -> one == player, player.getEyePosition(), new Reached(),
+        BeastBlows.strike(this, blow.stronger(strength(GalevoltMove.PIN)), new BlowArea.Held(player), player.getEyePosition(), new Reached(),
                 damageSources().mobAttack(this).typeHolder());
     }
 
@@ -908,28 +943,28 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     private void strike(GalevoltMove move, int tick) {
         BeastMove rules = move.move().scaled(getScale()).stronger(strength(move));
         var type = (rules.heavy() ? damageSources().source(BeastBlows.CRUSHING) : damageSources().mobAttack(this)).typeHolder();
-        List<ServerPlayer> hurt;
+        List<LivingEntity> hurt;
         if (move.isBeam()) {
             Vec3 start = beamStart(), end = new Vec3(entityData.get(BEAM_END));
             double wide = (move == GalevoltMove.ULTIMATE ? ULTIMATE_RADIUS : BEAM_RADIUS) * getScale();
             // It also bursts where it ends.
-            Predicate<Player> touches = BeastBlows.ray(start, end, wide).or(BeastBlows.ray(end, end, wide + BURSTS_WITHIN));
-            hurt = BeastBlows.strike(this, rules, touches, start, reached, type);
+            BlowArea area = new BlowArea.Ray(start, end, wide).or(new BlowArea.Ray(end, end, wide + BURSTS_WITHIN));
+            hurt = BeastBlows.strike(this, rules, area, start, reached, type);
         } else {
-            hurt = BeastBlows.strike(this, rules, BeastBlows.zone(this, rules, tick, move == GalevoltMove.SWOOP ? 3 : 0),
+            hurt = BeastBlows.strike(this, rules, new BlowArea.Slice(this, rules, tick, move == GalevoltMove.SWOOP ? 3 : 0),
                     position().add(0, species().shoulder() * getScale(), 0), reached, type);
         }
-        for (ServerPlayer player : hurt) {
+        for (LivingEntity one : hurt) {
             switch (move) {
-                case PIN -> caught = caught == null ? player : caught;
+                case PIN -> caught = caught == null && one instanceof ServerPlayer player ? player : caught;
                 case DISCHARGE -> {
-                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHOCK_SLOWS, 1, false, false));
-                    push(player, 0.8);
+                    one.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHOCK_SLOWS, 1, false, false));
+                    push(one, 0.8);
                 }
-                case HORN_CHARGE -> push(player, 1.6);
+                case HORN_CHARGE -> push(one, 1.6);
                 default -> {
                     if (!rules.heavy()) {
-                        push(player, 1.1);
+                        push(one, 1.1);
                     }
                 }
             }

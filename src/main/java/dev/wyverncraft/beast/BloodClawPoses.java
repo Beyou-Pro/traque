@@ -138,15 +138,16 @@ public final class BloodClawPoses implements BeastPoses<BloodClawMove, BeastThou
             key(2, DOWN, 9, PITCH, -6, NECK, -4, HEAD, -6, JAW, 8, TAIL, 4, CLAWS, 0.6f, HIND_CLAWS, 0.6f, RIGHT + STEP, 4, LEFT + STEP, 6),
             key(5, DOWN, 1, CLIMB, 48, NECK, -6, HEAD, 0, JAW, 14, CLAWS, 1, HIND_CLAWS, 1, RIGHT + STEP, 10, RIGHT + OUT, 12, LEFT + STEP, 8, LEFT + OUT, 12,
                     RIGHT_HIND + STEP, -9, LEFT_HIND + STEP, -7),
-            clinging(8, 0), clinging(12, 55), clinging(16, 70),
-            key(19, DOWN, 0, CLIMB, 12, PITCH, -4, NECK, -6, HEAD, -8, JAW, 40, TAIL, 2, CLAWS, 1, HELD, 1, RIGHT + STEP, 19, RIGHT + LIFT, 8, RIGHT + PAW, -25, RIGHT + OUT, 14,
+            clinging(8, 0), clinging(13, 55), clinging(22, 74), clinging(31, 58), clinging(38, 72), and(43, clinging(43, 72), DOWN, 12, JAW, 34, TAIL, 20),
+            clinging(46, 70),
+            key(49, DOWN, 0, CLIMB, 12, PITCH, -4, NECK, -6, HEAD, -8, JAW, 40, TAIL, 2, CLAWS, 1, HELD, 1, RIGHT + STEP, 19, RIGHT + LIFT, 8, RIGHT + PAW, -25, RIGHT + OUT, 14,
                     LEFT + STEP, 19, LEFT + LIFT, 8, LEFT + PAW, -25, LEFT + OUT, 14,
                     RIGHT_HIND + STEP, -13, RIGHT_HIND + LIFT, 5, RIGHT_HIND + PAW, 45, LEFT_HIND + STEP, -14, LEFT_HIND + LIFT, 5, LEFT_HIND + PAW, 45),
-            key(23, DOWN, 1, PITCH, 14, NECK, -10, HEAD, -10, JAW, 42, TAIL, 6, CLAWS, 1, HELD, 1, RIGHT + STEP, 18, RIGHT + LIFT, 5, LEFT + STEP, 18, LEFT + LIFT, 5,
+            key(53, DOWN, 1, PITCH, 14, NECK, -10, HEAD, -10, JAW, 42, TAIL, 6, CLAWS, 1, HELD, 1, RIGHT + STEP, 18, RIGHT + LIFT, 5, LEFT + STEP, 18, LEFT + LIFT, 5,
                     RIGHT_HIND + STEP, -5, RIGHT_HIND + LIFT, 11, LEFT_HIND + STEP, -7, LEFT_HIND + LIFT, 10),
-            key(26, DOWN, 11, PITCH, 7, NECK, -5, HEAD, -10, JAW, 24, TAIL, 12, CLAWS, 1, RIGHT + STEP, 11, RIGHT + OUT, 8, LEFT + STEP, 10, LEFT + OUT, 8, RIGHT_HIND + STEP, 7, LEFT_HIND + STEP, 6),
-            key(38, DOWN, 9, PITCH, 4, NECK, 4, HEAD, -6, JAW, 14, TAIL, 3, CLAWS, 0.8f, RIGHT + STEP, 8, LEFT + STEP, 7, RIGHT_HIND + STEP, 4, LEFT_HIND + STEP, 3),
-            key(50)};
+            key(56, DOWN, 11, PITCH, 7, NECK, -5, HEAD, -10, JAW, 24, TAIL, 12, CLAWS, 1, RIGHT + STEP, 11, RIGHT + OUT, 8, LEFT + STEP, 10, LEFT + OUT, 8, RIGHT_HIND + STEP, 7, LEFT_HIND + STEP, 6),
+            key(68, DOWN, 9, PITCH, 4, NECK, 4, HEAD, -6, JAW, 14, TAIL, 3, CLAWS, 0.8f, RIGHT + STEP, 8, LEFT + STEP, 7, RIGHT_HIND + STEP, 4, LEFT_HIND + STEP, 3),
+            key(80)};
 
     /** Its hips turn and its tail is on the other side. */
     private static final Key[] SWEEP = {STILL,

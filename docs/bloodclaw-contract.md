@@ -17,7 +17,7 @@ Prepares / strikes / recovers, in seconds. It follows its target only while it p
 | BITE | 0.5 / 0.4 / 0.8 | 45 | straight rush over 8 blocks, pushes |
 | FEINT | 0.3 / 0.9 / 0.7 | 30 | hops back 5 blocks, then bites whoever followed |
 | POUNCE | 0.6 / 0.7 / 0.8 | 30 | leap up to 12 blocks, 3 around the landing; bleeding |
-| RICOCHET | 0.8 / 0.5 / 1.2 | 60, throws | needs a wall 4 blocks high within 10: clings to it, then dives where its target was, 4 blocks around; bleeding |
+| RICOCHET | 2.3 / 0.5 / 1.2 | 60, throws | needs a wall 4 blocks high within 10: clings to it for 2 s, growls, then dives where its target was, 4 blocks around; bleeding |
 | SWEEP | 0.5 / 0.5 / 0.9 | 45 | its tail goes all around at ground level, 6 blocks; can be jumped over |
 | SLAM | 0.9 / 0.3 / 1.5 | 60, throws; 25 for the wave | falls on its claws, which stay stuck; bleeding for the direct hit |
 | FLURRY | 0.8 / 2.5 / 2 | 4 x 14, 45, 45 | fury only: four slashes, a rush, the tail |

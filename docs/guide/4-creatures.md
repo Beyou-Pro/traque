@@ -36,6 +36,7 @@ Les trois attaques du mannequin sont dans [SparringMove](../../src/main/java/dev
 1. Endormi jusqu'à ce qu'un joueur le touche : `onDamageTaken` appelle `wake`.
 2. `fight()` tourne à chaque tick du serveur : repos de 26 ticks, `begin(attaque)`, coups avec `strike`, puis repos.
 3. `strike` demande à `BeastMove.hurts` qui est dans la zone, vérifie les murs, et blesse chaque joueur une fois par attaque.
+   Un `GreatBeast` blesse tout ce qui vit : aussi les animaux, les villageois et les autres monstres.
 4. Un joueur invulnérable pendant sa roulade n'est pas compté comme touché : s'il reste dans la zone, il peut l'être ensuite.
 5. Il se rendort si sa cible est morte, partie, ou à plus de 10 blocs pendant 60 ticks.
 
@@ -175,7 +176,8 @@ déserts, les badlands et les savanes. Tous les chiffres sont dans [galevolt-con
 
 Trois choses le distinguent des autres :
 
-- **Le vol.** Il décolle, reste jusqu'à une vingtaine de secondes en l'air, attaque quatre ou cinq fois, puis se pose. Une partie brisée ou assez de dégâts en vol le
+- **Le vol.** Il décolle, reste jusqu'à une trentaine de secondes en l'air, attaque cinq ou six fois, puis se pose pour
+  au moins 7 secondes. Sans proie, il tourne autour de son territoire et passe 70 % de son temps en vol. Une partie brisée ou assez de dégâts en vol le
   font tomber : il reste alors 6 secondes au sol.
 - **La charge**, de 0 à 100. Plus elle monte, plus il brille et plus ses attaques sont fortes. À 100, il prépare son grand rayon, qui la vide et l'épuise.
 - **La fulgurite.** Ses ailes et sa queue en laissent sur le sable. La briser à la main, ou courir dedans l'arme sortie, lui retire de la charge. Elle
@@ -203,16 +205,35 @@ datapack et `/reload`.
 
 `wyverncraft:beast_baton`, dans l'onglet des œufs, pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
 `GreatBeast`, jusqu'à 64 blocs, ouvre à gauche de l'écran la liste de ses mouvements ; un clic en lance un tout de suite, sans pause. « N'agit que sur ordre »
-le garde sur place entre deux, « Répète la dernière attaque » la rejoue en boucle. Rien n'est sauvegardé : il redevient libre au rechargement du monde.
+le garde sur place entre deux, « Répète la dernière attaque » la rejoue en boucle.
+
+À droite de l'écran :
+
+- **Casse une partie** : brise ou tranche la partie tout de suite, comme un coup.
+- **Change son état** : comme neuf, 10 % de vie, et ce que l'espèce ajoute (Fureur, fatigue, foudre au maximum). Une espèce surcharge `conditions()`.
+- **Infos au-dessus** : la vie, l'état, le mouvement en cours, la cible et les dégâts de chaque partie, au-dessus de tous les monstres. Une espèce ajoute ses
+  lignes dans `describe()`.
+- **Zones de coup au sol** : les carrés de sol où quelqu'un vient d'être touchable, jaunes à l'instant du coup puis rouges pendant deux secondes. C'est ce que le
+  serveur a calculé, pas un dessin à part ; seul un mur entre le monstre et sa cible n'y est pas compté.
+
+Les deux derniers restent allumés jusqu'à la déconnexion, même sans le bâton en main. Rien n'est sauvegardé : il redevient libre au rechargement du monde.
 Pour voir au ralenti : `/tick rate 5`.
 
 | Fichier | Rôle |
 |---|---|
 | [BeastBaton](../../src/main/java/dev/wyverncraft/beast/baton/BeastBaton.java) | l'objet, qui a le droit, et ce que le serveur vérifie |
+| [BeastWatch](../../src/main/java/dev/wyverncraft/beast/baton/BeastWatch.java) | qui regarde, et ce que le serveur lui envoie |
+| [BeastOverlay](../../src/main/java/dev/wyverncraft/client/beast/BeastOverlay.java) | le texte et les carrés dessinés |
 | [BatonScreen](../../src/main/java/dev/wyverncraft/client/beast/BatonScreen.java) | le menu |
 | `GreatBeast.direct` et `obey` | ce que le monstre en fait ; une espèce surcharge `obey` pour se placer d'abord, comme le Galevolt qui monte avant un piqué |
 
 Un monstre d'addon marche sans rien faire. Le nom d'un mouvement est le texte `beast_move.<mod>.<espèce>.<mouvement>`, ou son nom dans le code.
+
+## L'épée d'admin
+
+`wyverncraft:admin_sword`, dans l'onglet des œufs : une épée du jeu, qui tue en un coup n'importe quel mob, monstres compris. Il faut être opérateur, comme
+pour le bâton. Le joueur compte comme le tueur : le butin, le dépeçage et le contrat se testent donc sans se battre. Les joueurs, les mannequins et les
+habitants du hub ne reçoivent qu'un coup d'épée ordinaire. Tout est dans [AdminSword](../../src/main/java/dev/wyverncraft/admin/AdminSword.java).
 
 ## Ce qu'il reste à construire
 

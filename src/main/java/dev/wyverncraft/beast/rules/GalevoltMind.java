@@ -141,7 +141,7 @@ public final class GalevoltMind {
             }
         }
         if (scene.mayFly) {
-            weights.put(TAKEOFF, scene.rage ? 140.0 : 110);
+            weights.put(TAKEOFF, scene.rage ? 280.0 : 220);
         }
         return weights;
     }
