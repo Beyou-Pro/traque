@@ -249,6 +249,20 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         from = position();
     }
 
+    /** Without a wall, it leaps from an invisible one in front of it. */
+    @Override
+    protected void obey(BloodClawMove move) {
+        if (move != BloodClawMove.RICOCHET) {
+            super.obey(move);
+            return;
+        }
+        Wall real = getTarget() == null ? null : findWall(getTarget());
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+        begin(move);
+        wall = real != null ? real : new Wall(position().add(ahead.scale(JUMPS_TO_WALL * getScale())).add(0, CLINGS_AT * getScale(), 0), ahead.scale(-1));
+        from = position();
+    }
+
     /** What had to follow is in {@link #chain}. */
     @Nullable
     @Override

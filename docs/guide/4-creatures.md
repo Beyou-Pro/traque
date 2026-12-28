@@ -199,6 +199,21 @@ Pour voir ses parties brisées : `/summon wyverncraft:galevolt ~ ~ ~ {PartDamage
 Un `GreatBeast` est déjà un `Carcass` : il ne lui manque que sa table, `beast/<espèce>_body`. Les tables sont des données : on peut les changer avec un
 datapack et `/reload`.
 
+## Le bâton de dressage
+
+`wyverncraft:beast_baton`, dans l'onglet des œufs, pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
+`GreatBeast`, jusqu'à 64 blocs, ouvre à gauche de l'écran la liste de ses mouvements ; un clic en lance un tout de suite, sans pause. « N'agit que sur ordre »
+le garde sur place entre deux, « Répète la dernière attaque » la rejoue en boucle. Rien n'est sauvegardé : il redevient libre au rechargement du monde.
+Pour voir au ralenti : `/tick rate 5`.
+
+| Fichier | Rôle |
+|---|---|
+| [BeastBaton](../../src/main/java/dev/wyverncraft/beast/baton/BeastBaton.java) | l'objet, qui a le droit, et ce que le serveur vérifie |
+| [BatonScreen](../../src/main/java/dev/wyverncraft/client/beast/BatonScreen.java) | le menu |
+| `GreatBeast.direct` et `obey` | ce que le monstre en fait ; une espèce surcharge `obey` pour se placer d'abord, comme le Galevolt qui monte avant un piqué |
+
+Un monstre d'addon marche sans rien faire. Le nom d'un mouvement est le texte `beast_move.<mod>.<espèce>.<mouvement>`, ou son nom dans le code.
+
 ## Ce qu'il reste à construire
 
 Meute, fatigue et colère. Les chiffres de dégâts ne

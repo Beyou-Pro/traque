@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -33,7 +34,7 @@ class AssetsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "hunters_greatsword", "bloodclaw_greatsword", "galevolt_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
-            "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
+            "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "beast_baton", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
             "hunters_talisman", "hunters_talisman_ii",
             "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal",
@@ -141,6 +142,18 @@ class AssetsTest {
         JsonObject english = json("lang/en_us.json");
         assertTrue(english.has("item.wyverncraft.hunters_greatsword"));
         assertEquals(english.keySet(), json("lang/fr_fr.json").keySet());
+    }
+
+    /** On the menu of the baton. */
+    @Test
+    void everyMoveOfABeastHasItsName() throws IOException {
+        JsonObject words = json("lang/en_us.json");
+        for (var species : Map.of("corvalith", CorvalithBody.SPECIES, "bloodclaw", BloodClawBody.SPECIES, "galevolt", GalevoltBody.SPECIES).entrySet()) {
+            for (var move : species.getValue().moves()) {
+                String key = "beast_move.wyverncraft." + species.getKey() + "." + move.toString().toLowerCase(Locale.ROOT);
+                assertTrue(words.has(key), key);
+            }
+        }
     }
 
     @Test

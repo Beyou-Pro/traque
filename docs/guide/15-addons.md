@@ -559,7 +559,7 @@ Pour l'instant, sans modifier Wyverncraft :
 
 - un nouvel **élément** ou un nouveau **type physique** : les deux listes sont fermées ;
 - un nouvel **onglet de la Forge** : les catégories de recettes sont fermées ;
-- un monstre qui **vole ou nage**, ou qui a plus de **32 parties** ;
+- un monstre qui **nage**, ou qui a plus de **32 parties**. Un monstre qui **vole** écrit lui-même son vol, comme le Galevolt : `GreatBeast` ne connaît que le sol ;
 - un **projectile**, d'une arme comme d'un monstre : les attaques sont le trajet d'une lame ou une zone autour du monstre ;
 - une durée propre à une famille pour **dégainer, rengainer ou rouler** (les animations pour dégainer et rengainer, elles, changent) ;
 - une condition de talent qui se **lit** sur le joueur, comme « vie pleine » : seulement des conditions qui commencent et durent (`Condition.timed`) ;
@@ -569,6 +569,14 @@ Pour l'instant, sans modifier Wyverncraft :
 - jouer avec un addon présent d'**un seul côté** : le client et le serveur doivent avoir le même, dans la même version.
 
 ## Changements de l'API
+
+### 0.26.0
+
+Rien à changer dans un addon de la 0.25.0. En plus dans `GreatBeast` :
+
+- `huntWith`, `perform`, `rest`, `leaves` et `news`, pour un monstre qui se bat à sa manière ;
+- `obey`, pour le placer avant un mouvement demandé avec le bâton de dressage ;
+- `BeastPoses.Bones.move` prend aussi la profondeur.
 
 ### 0.25.0
 

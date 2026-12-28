@@ -306,6 +306,9 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         charges();
         share();
         super.customServerAiStep();
+        if (isDirected() && isAirborne() && move() == null) {
+            hover(0);
+        }
     }
 
     private void charges() {
@@ -425,6 +428,23 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         caught = null;
         setNoGravity(isAirborne() && next != GalevoltMove.FALL);
         super.begin(next);
+    }
+
+    /** What begins in the sky takes it there first, and what begins on the ground brings it down. */
+    @Override
+    protected void obey(GalevoltMove move) {
+        double high = GalevoltHunt.HIGH * getScale(), altitude = altitude();
+        if (move.isFromTheAir() && (!isAirborne() || altitude < high / 2)) {
+            Vec3 top = position().add(0, getBbHeight(), 0), up = top.add(0, high, 0);
+            double free = level().clip(new ClipContext(top, up, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation().y - top.y;
+            setPos(getX(), getY() + free, getZ());
+            setAirborne(true);
+        } else if (!move.isFromTheAir() && isAirborne()) {
+            setPos(getX(), getY() - (Double.isNaN(altitude) ? 0 : altitude), getZ());
+            setAirborne(false);
+            setDeltaMovement(Vec3.ZERO);
+        }
+        super.obey(move);
     }
 
     @Override

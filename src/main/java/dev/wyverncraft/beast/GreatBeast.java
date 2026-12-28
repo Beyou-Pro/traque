@@ -91,6 +91,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     /** Hunters further than this when a part breaks get nothing from it. */
     private static final double SHARES_WITHIN = 64;
     private static final int CORPSE_SYNC_TICKS = 20;
+    /** Between two times the same order. */
+    private static final int REPEATS_AFTER = 20;
 
     private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     /** The thought and its length, see {@link #think}. */
@@ -127,6 +129,10 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private boolean fled;
     private final Reached reached = new Reached();
     private final Map<BeastPart, UUID> severed = new HashMap<>();
+    /** Under the orders of somebody, see {@link #direct}. Not saved. */
+    private boolean held, repeats;
+    @Nullable
+    private M ordered;
 
     protected GreatBeast(EntityType<? extends GreatBeast<M, T>> type, Level level, BeastSpecies<M, T> species) {
         super(type, level);
@@ -410,6 +416,57 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         act(next, 0, getTarget());
     }
 
+    // Orders, to look at its moves
+
+    /**
+     * Makes it do a move at once, whatever it was doing. Server side.
+     *
+     * @param held    between two orders it stays where it is
+     * @param repeats it does the last one it was given again and again
+     * @param move    its place among those of its species, or anything else for none
+     */
+    public final void direct(boolean held, boolean repeats, int move) {
+        this.held = held;
+        this.repeats = repeats;
+        if (isDirected()) {
+            getNavigation().stop();
+        }
+        updateControlFlags();
+        if (move >= 0 && move < species.moves().size()) {
+            setNoAi(false);
+            ordered = species.moves().get(move);
+            obey(ordered);
+        }
+    }
+
+    /** Starts a move out of its place in a fight: first puts the beast where it can do it. */
+    protected void obey(M move) {
+        begin(move);
+    }
+
+    public final boolean isHeld() {
+        return held;
+    }
+
+    public final boolean repeats() {
+        return repeats;
+    }
+
+    /** It decides nothing by itself. */
+    protected final boolean isDirected() {
+        return held || repeats;
+    }
+
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (isDirected()) {
+            for (var flag : List.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP)) {
+                goalSelector.setControlFlag(flag, false);
+            }
+        }
+    }
+
     /** Takes a pause of this many ticks, or ends the current one with null. Server side. */
     public void think(@Nullable T thought, int ticks) {
         entityData.set(THOUGHT, thought == null ? 0 : species.thoughts().indexOf(thought) + 1 | ticks << THOUGHT_LENGTH_SHIFT);
@@ -455,6 +512,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         M move = move();
         if (move != null) {
             perform(move, target);
+        } else if (repeats && ordered != null && stateTicks >= REPEATS_AFTER) {
+            obey(ordered);
         }
     }
 

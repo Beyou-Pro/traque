@@ -1,0 +1,165 @@
+package dev.wyverncraft.client.beast;
+
+import dev.wyverncraft.beast.GreatBeast;
+import dev.wyverncraft.beast.baton.BatonOpened;
+import dev.wyverncraft.beast.baton.BatonOrder;
+import dev.wyverncraft.beast.rules.BeastAction;
+import dev.wyverncraft.client.Panel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+
+/** All the moves of one beast, on the left: a click makes it do one. The game goes on beside it, and the menu stays to try the next one. */
+public final class BatonScreen extends Screen {
+    private static final int LEFT = 4, BORDER = 6, COLUMN = 104, GAP = 2, ROW = 15, HEADER = 32, SWITCH = 15;
+    private static final int WIDTH = 2 * BORDER + 2 * COLUMN + GAP;
+    private static final int LIT = 0xFFE0B040, DARK = 0xFF1C1710, PALE = 0x30FFFFFF;
+
+    private final GreatBeast<?, ?> beast;
+    private boolean held, repeats;
+    /** Rows of moves that are shown, and those above them. */
+    private int rows, scroll;
+    private int top, tall;
+
+    private BatonScreen(GreatBeast<?, ?> beast, BatonOpened state) {
+        super(beast.getDisplayName());
+        this.beast = beast;
+        held = state.held();
+        repeats = state.repeats();
+    }
+
+    public static void open(BatonOpened message) {
+        var mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(message.beast()) instanceof GreatBeast<?, ?> beast) {
+            mc.setScreen(new BatonScreen(beast, message));
+        }
+    }
+
+    private List<? extends BeastAction> moves() {
+        return beast.species().moves();
+    }
+
+    private int allRows() {
+        return Mth.positiveCeilDiv(moves().size(), 2);
+    }
+
+    @Override
+    protected void init() {
+        rows = Mth.clamp((height - HEADER - 2 * SWITCH - 2 * BORDER) / ROW, 1, allRows());
+        scroll = Mth.clamp(scroll, 0, allRows() - rows);
+        tall = HEADER + rows * ROW + 2 * SWITCH + BORDER + 4;
+        top = Math.max(0, (height - tall) / 2);
+        for (int i = 2 * scroll; i < Math.min(moves().size(), 2 * (scroll + rows)); i++) {
+            int move = i;
+            addRenderableWidget(new Choice(LEFT + BORDER + i % 2 * (COLUMN + GAP), top + HEADER + (i / 2 - scroll) * ROW, COLUMN, name(moves().get(i)),
+                    moves().get(i).move().damage() > 0, () -> beast.move() == moves().get(move), () -> send(move)));
+        }
+        int y = top + HEADER + rows * ROW + 4;
+        addRenderableWidget(new Choice(LEFT + BORDER, y, WIDTH - 2 * BORDER, Component.translatable("baton.wyverncraft.held"), true, () -> held, () -> {
+            held = !held;
+            send(BatonOrder.NONE);
+        }));
+        addRenderableWidget(new Choice(LEFT + BORDER, y + SWITCH, WIDTH - 2 * BORDER, Component.translatable("baton.wyverncraft.repeats"), true, () -> repeats, () -> {
+            repeats = !repeats;
+            send(BatonOrder.NONE);
+        }));
+    }
+
+    /** Those of an addon that gives them no name are shown as they are written in its code. */
+    private Component name(BeastAction move) {
+        String name = move.toString().toLowerCase(Locale.ROOT);
+        return Component.translatableWithFallback(BuiltInRegistries.ENTITY_TYPE.getKey(beast.getType()).toLanguageKey("beast_move") + "." + name, name.replace('_', ' '));
+    }
+
+    private void send(int move) {
+        PacketDistributor.sendToServer(new BatonOrder(beast.getId(), move, held, repeats));
+    }
+
+    private final class Choice extends AbstractButton {
+        private final boolean strong;
+        private final BooleanSupplier on;
+        private final Runnable chosen;
+
+        /** @param strong written in the ordinary colour: what hurts nobody is paler */
+        private Choice(int x, int y, int width, Component name, boolean strong, BooleanSupplier on, Runnable chosen) {
+            super(x, y, width, ROW - 2, name);
+            this.strong = strong;
+            this.on = on;
+            this.chosen = chosen;
+        }
+
+        @Override
+        public void onPress() {
+            chosen.run();
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            boolean lit = on.getAsBoolean();
+            graphics.fill(getX(), getY(), getX() + width, getY() + height, lit ? LIT : PALE);
+            if (isHoveredOrFocused()) {
+                graphics.renderOutline(getX(), getY(), width, height, 0xFFFFFFFF);
+            }
+            graphics.drawString(font, font.plainSubstrByWidth(getMessage().getString(), width - 6), getX() + 4, getY() + 3,
+                    lit ? DARK : strong ? Panel.TEXT : Panel.FAINT, !lit);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+    }
+
+    /** No blur over the world: the beast is what matters. */
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        Panel.light(graphics, LEFT, top, WIDTH, tall);
+        graphics.drawString(font, title, LEFT + BORDER, top + 6, Panel.HEADING);
+        BeastAction move = beast.move();
+        Component now = move == null ? Component.translatable("baton.wyverncraft.nothing")
+                : Component.translatable("baton.wyverncraft.now", name(move), (int) beast.moveTicks(0), move.move().ticks());
+        graphics.drawString(font, now, LEFT + BORDER, top + 18, Panel.TEXT);
+        Panel.bar(graphics, LEFT + WIDTH - 1, top + HEADER, top + HEADER + rows * ROW, scroll * ROW, allRows() * ROW);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int to = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, allRows() - rows);
+        if (to != scroll) {
+            scroll = to;
+            rebuildWidgets();
+        }
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        if (!beast.isAlive() || beast.isRemoved()) {
+            onClose();
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (minecraft.options.keyInventory.matches(key, scan)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
