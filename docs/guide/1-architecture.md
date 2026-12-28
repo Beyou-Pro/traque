@@ -24,6 +24,7 @@ if (next == state) return; // refusé
 | État et tick | [Combat](../../src/main/java/dev/wyverncraft/combat/Combat.java) | [ClientCombat](../../src/main/java/dev/wyverncraft/client/ClientCombat.java) |
 | Partie visée | [Aims](../../src/main/java/dev/wyverncraft/combat/Aims.java) | [ClientAims](../../src/main/java/dev/wyverncraft/client/aim/ClientAims.java), [PartWheel](../../src/main/java/dev/wyverncraft/client/aim/PartWheel.java) |
 | Attaques | [Swings](../../src/main/java/dev/wyverncraft/combat/Swings.java) | [ClientSwings](../../src/main/java/dev/wyverncraft/client/ClientSwings.java) |
+| Ce que chaque famille d'armes sait faire | [WeaponFamilies](../../src/main/java/dev/wyverncraft/api/WeaponFamilies.java) | [WeaponLooks](../../src/main/java/dev/wyverncraft/client/WeaponLooks.java) |
 | Roulade | [Rolls](../../src/main/java/dev/wyverncraft/combat/Rolls.java) | [ClientRolls](../../src/main/java/dev/wyverncraft/client/ClientRolls.java) |
 | Garde | [Guards](../../src/main/java/dev/wyverncraft/combat/Guards.java) | dans `ClientSwings` |
 | Mise au sol | [Knockdowns](../../src/main/java/dev/wyverncraft/combat/Knockdowns.java) | dans `ClientCombat` |
@@ -39,7 +40,7 @@ if (next == state) return; // refusé
 
 ## Où vit l'état
 
-Des « attachments » NeoForge, déclarés dans [Wyverncraft](../../src/main/java/dev/wyverncraft/Wyverncraft.java), accrochent des données à
+Des « attachments » NeoForge, déclarés dans [HunterData](../../src/main/java/dev/wyverncraft/HunterData.java), accrochent des données à
 chaque joueur. `EQUIPMENT`, `VITALS` et l'endurance de `COMBAT` sont sauvegardés. Quitter le jeu range l'arme, mais elle reste
 équipée, comme l'armure.
 
@@ -68,7 +69,7 @@ Exemple : arme sortie, clic gauche maintenu puis relâché, une créature devant
    `AttackRequest(PRIMARY, yaw)`.
 4. **Serveur.** `Swings.answer` refait le même calcul avec son propre état, puis répond toujours par **un seul**
    `AttackAnswer`. S'il accepte, il prévient aussi les joueurs autour avec `StanceChanged`.
-5. **Relâchement.** Même chemin avec `RELEASE`. `CombatRules` passe de `CHARGING` à `CLEAVING`. Le niveau de charge retenu est
+5. **Relâchement.** Même chemin avec `RELEASE`. `CombatRules` passe de `CHARGING` à `ATTACKING`. Le niveau de charge retenu est
    celui calculé par le serveur.
 6. **Pendant l'attaque.** À chaque tick, `Combat.tick` fait avancer l'état puis appelle `Swings.tick`. Durant les ticks qui
    frappent, `Swings.strike` suit le trajet de la lame et cherche ce qu'elle touche.

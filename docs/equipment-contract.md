@@ -6,7 +6,7 @@ This page is about the weapon.
 
 ## The weapon slot
 
-- One stack, only an item of `wyverncraft:greatswords`. No other mod is needed.
+- One stack, only a weapon: an item in the tag of a weapon family (`wyverncraft:greatswords` is ours). No other mod is needed.
 - Shown in the player's inventory, survival and creative, with an outline of a great sword when empty: above the off hand in
   survival, beside it in creative. Clicks, shift-click,
   number keys and dragging work as with an armour slot.

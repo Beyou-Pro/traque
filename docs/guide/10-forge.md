@@ -17,7 +17,10 @@ Ce que le joueur doit constater, et tous les coûts, sont dans [forge-contract.m
 | [HunterStatus](../../src/main/java/dev/wyverncraft/client/HunterStatus.java) | les pages « Talents » et « Statut » : avant et après ; l'inventaire s'en sert aussi |
 | [Mannequin](../../src/main/java/dev/wyverncraft/client/forge/Mannequin.java) | **le chasseur qui essaie** : un joueur que seul cet écran connaît, habillé autrement |
 | [PanelLine](../../src/main/java/dev/wyverncraft/client/PanelLine.java) | une ligne de la partie droite, et comment elle se dessine |
-| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | dessine le tout, la wishlist et les boutons |
+| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | l'écran : assemble les parties ci-dessous, envoie les ordres |
+| [CatalogueView](../../src/main/java/dev/wyverncraft/client/forge/CatalogueView.java), [SheetView](../../src/main/java/dev/wyverncraft/client/forge/SheetView.java) | dessinent la gauche, et les lignes de la droite |
+| [FittingRoom](../../src/main/java/dev/wyverncraft/client/forge/FittingRoom.java), [WishBanner](../../src/main/java/dev/wyverncraft/client/forge/WishBanner.java) | le chasseur au milieu ; la wishlist en bas |
+| [Basis](../../src/main/java/dev/wyverncraft/client/forge/Basis.java) | dit quand il faut tout recalculer |
 | [Wishlist](../../src/main/java/dev/wyverncraft/forge/Wishlist.java) | les recettes que le joueur veut retenir, côté serveur : sauvegarde et messages |
 | [ClientWishes](../../src/main/java/dev/wyverncraft/client/forge/ClientWishes.java), [WishlistScreen](../../src/main/java/dev/wyverncraft/client/forge/WishlistScreen.java) | sa copie chez le joueur, et sa page dans le menu G |
 
@@ -44,7 +47,7 @@ Une ligne de plus dans « Statut » s'ajoute dans `HunterStatus.status` : elle a
 
 ## Écrire une recette
 
-Un fichier dans `data/wyverncraft/recipe/forge/`. `/reload` suffit pour l'essayer.
+Un fichier dans `data/wyverncraft/recipe/forge/`, ou dans `data/<mod>/recipe/` pour un autre mod. `/reload` suffit pour l'essayer.
 
 **Fabriquer :**
 
@@ -64,7 +67,7 @@ ce qu'il perd. Il prend la rareté de `result`. Si un joyau en place n'entre plu
  "result": {"id": "wyverncraft:ember_greatsword"}, "reset": ["wyverncraft:edge_lost"]}
 ```
 
-**Renforcer.** Pas de prix ni de résultat : les seuils sont sur la pièce (`Reinforcement` dans `Wyverncraft.java`), les points des matériaux dans
+**Renforcer.** Pas de prix ni de résultat : les seuils sont sur la pièce (`.reinforcement(...)` dans `content/HunterArmour`), les points des matériaux dans
 `data/wyverncraft/data_maps/item/forge_points.json`.
 
 ```json

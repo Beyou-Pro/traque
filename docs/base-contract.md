@@ -60,7 +60,7 @@ A blow has an impact, apart from its damage. The weapon (`wyverncraft:guard` com
 ## Stamina
 
 - 100, refilled by 1.25 per tick from 20 ticks after the last cost. A skill makes it faster, another one makes the roll cheaper.
-- Every 5 minutes of hunting take 25 from the cap, never under 25. Hunting means that a Corvalith is after the player; it stops 10 seconds
+- Every 5 minutes of hunting take 25 from the cap, never under 25. Hunting means that a great beast is after the player; it stops 10 seconds
   after. Outside, the count waits. Hunger resistance: every 7.5 minutes, 10 minutes, never.
 - Saved with the player.
 

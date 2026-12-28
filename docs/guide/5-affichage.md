@@ -5,8 +5,8 @@ touches, les jauges et les couches de rendu.
 
 ## Les animations du joueur
 
-[PlayerAnimations](../../src/main/java/dev/wyverncraft/client/PlayerAnimations.java) relie les postures aux animations : `playFor(player, state)`
-contient un `switch` avec un cas par posture. Une animation absente est ignorée sans erreur ; une faute de frappe dans son nom se
+[PlayerAnimations](../../src/main/java/dev/wyverncraft/client/PlayerAnimations.java) joue l'animation de chaque posture (`playFor(player, state)`). Laquelle
+dépend de la famille d'armes : [WeaponLooks](../../src/main/java/dev/wyverncraft/client/WeaponLooks.java) contient celles de la grande épée, qui servent aussi à toute famille qui n'en donne pas. Une animation absente est ignorée sans erreur ; une faute de frappe dans son nom se
 voit donc seulement en jeu.
 
 `keepPace` accélère une animation quand un talent raccourcit le geste : charge, rengainage, relevé. Il lit le `Handling` de l'état, pour tous les
@@ -22,7 +22,7 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 
 | Fichier | Affiche |
 |---|---|
-| [SheathedWeaponLayer](../../src/main/java/dev/wyverncraft/client/SheathedWeaponLayer.java) | l'arme dans le dos |
+| [SheathedWeaponLayer](../../src/main/java/dev/wyverncraft/client/SheathedWeaponLayer.java) | l'arme dans le dos, à la place que dit `WeaponLooks` |
 | [ShownHands](../../src/main/java/dev/wyverncraft/client/ShownHands.java) | ce que les mains **semblent** tenir |
 | [ArmourModel](../../src/main/java/dev/wyverncraft/client/ArmourModel.java) | la forme de nos pièces, sur tout ce qui porte une armure |
 | [BeltLayer](../../src/main/java/dev/wyverncraft/client/BeltLayer.java) | la ceinture, que Minecraft ne connaît pas |
@@ -31,7 +31,7 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [PanelRoom](../../src/main/java/dev/wyverncraft/client/rules/PanelRoom.java) | la place de ces panneaux selon la fenêtre, le livre de recettes et les effets ; Java pur |
 | [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) | ce qu'une arme, une pièce, un talisman ou un joyau apporte ; la Forge s'en sert aussi |
 | [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | l'écran de la [Forge](10-forge.md) |
-| [MenuScreen](../../src/main/java/dev/wyverncraft/client/MenuScreen.java) | le menu du chasseur (touche G), qui mène à tous les écrans du mod. Une entrée de plus : une ligne `entry(...)` et ses textes `menu.wyverncraft.<nom>` et `.help` (`.not_now` si elle peut être grisée) |
+| [MenuScreen](../../src/main/java/dev/wyverncraft/client/MenuScreen.java) | le menu du chasseur (touche G), qui mène à tous les écrans du mod. Une entrée de plus : une ligne `ours(...)` et ses textes `menu.wyverncraft.<nom>` et `.help` (`.not_now` si elle peut être grisée) |
 | [SkillsScreen](../../src/main/java/dev/wyverncraft/client/SkillsScreen.java) | la liste des talents actifs : touche K, ou bouton de l'inventaire |
 | [SkillMarks](../../src/main/java/dev/wyverncraft/client/SkillMarks.java) | sous les jauges, les talents à condition qui comptent maintenant |
 | [SkillText](../../src/main/java/dev/wyverncraft/client/SkillText.java) | l'effet d'un talent en toutes lettres, fabriqué à partir de son fichier |
@@ -51,9 +51,8 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [GroundDust](../../src/main/java/dev/wyverncraft/client/GroundDust.java) | la poussière au sol |
 | [DamageNumbers](../../src/main/java/dev/wyverncraft/client/dummy/DamageNumbers.java) | les chiffres de dégâts |
 
-Les couleurs sont dans [SharpnessColors](../../src/main/java/dev/wyverncraft/client/SharpnessColors.java) et
-[ElementColors](../../src/main/java/dev/wyverncraft/client/ElementColors.java). Le serveur s'en sert aussi pour ses textes : elles ne doivent donc
-importer aucune classe du client.
+Les couleurs sont dans [SharpnessColors](../../src/main/java/dev/wyverncraft/damage/SharpnessColors.java) et
+[ElementColors](../../src/main/java/dev/wyverncraft/damage/ElementColors.java), hors de `client/` : le serveur s'en sert aussi pour ses textes.
 
 ## Les mixins
 
@@ -113,5 +112,5 @@ python3 tools/make_tide_greatsword.py
 Dans `make_animations.py`, une pose dit où sont les mains et la lame ; le script en déduit les angles du corps. Unités : pixels du
 modèle, x vers la gauche du joueur, y vers le bas, z vers l'arrière.
 
-Les durées des animations doivent suivre celles de `Attacks` et de `CombatRules`, sans talent. Rien ne les relie automatiquement ; `keepPace` ne fait
+Les durées des animations doivent suivre celles de `GreatswordMoves` et de `CombatRules`, sans talent. Rien ne les relie automatiquement ; `keepPace` ne fait
 que suivre les talents.

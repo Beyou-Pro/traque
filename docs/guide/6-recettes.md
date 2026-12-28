@@ -1,34 +1,35 @@
 # 6. Recettes
 
+Cette page parle du code de Wyverncraft lui-même. Depuis un autre mod : [Écrire un addon](15-addons.md).
+
 ## Changer l'équilibrage
 
 | Pour changer | Va dans |
 |---|---|
-| durée ou puissance d'une attaque | `combat/rules/Attacks` |
+| durée, puissance, charge ou suite d'une attaque | `combat/rules/GreatswordMoves` |
 | endurance, garde, roulade, mise au sol | constantes en haut de `combat/rules/CombatRules` |
 | réactions de la garde, seuils par défaut | `combat/rules/GuardReaction`, `GuardStrength` |
 | plafond, usure et retour de l'endurance | `combat/rules/Stamina` |
 | vie maximum, apport d'un repas, vie rouge | `vitals/rules/Vitals`, `RedHealth` |
-| soin ou durée d'une potion, d'un repas | `Wyverncraft.java` |
+| soin ou durée d'une potion, d'un repas | `content/Supplies` ; la soupe de poisson, `hub/folk/Folk` |
 | ce qu'une source de dégâts fait au joueur | `data/wyverncraft/data_maps/damage_type/harm.json` |
-| puissance ou tranchant d'une épée | `Wyverncraft.java` |
+| puissance ou tranchant d'une épée | `content/Greatswords` |
 | multiplicateurs du tranchant | `damage/rules/Sharpness` |
 | usure par coup | `damage/rules/Edge.cost` |
 | résistances d'une créature | `data/wyverncraft/data_maps/entity_type/hit_zones.json` |
 | courbe de défense, limites des résistances | `armour/rules/Protection` |
-| défense et résistances d'une pièce | `Wyverncraft.java` |
+| défense et résistances d'une pièce | `content/HunterArmour` |
 | chiffres d'un talent, niveau par niveau | `data/wyverncraft/wyverncraft/skill/<talent>.json` |
 | conditions d'un talent : vie basse, zone fragile, durées de Force tranquille | `armour/rules/Condition`, `SkillTimers` |
-| ce que donne un joyau, et son rang | `Jewels.java` |
-| emplacements de joyau d'une épée ou d'une pièce | `Wyverncraft.java` |
+| ce que donne un joyau, et son rang | `content/Jewels` |
+| emplacements de joyau d'une épée ou d'une pièce | `content/Greatswords`, `content/HunterArmour` |
 | coût d'une fabrication, d'une amélioration | `data/wyverncraft/recipe/forge/` |
 | points d'un matériau de renforcement | `data/wyverncraft/data_maps/item/forge_points.json` |
 | attaques du mannequin | `beast/rules/SparringMove` |
 | attaques du Corvalith, distances où il les choisit | `beast/rules/CorvalithMove` |
 | ses pauses : durées, fréquence | `beast/rules/CorvalithThought` |
-| ses tailles : `SMALLEST` et `LARGEST` | `beast/rules/CorvalithSize` |
-| dégâts qui cassent ses parties | `beast/rules/CorvalithBreaks` |
-| temps du corps (`CORPSE_TICKS`), nombre de dépeçages (`CARVINGS`), vitesse à laquelle il tourne (`TURN`) | `beast/Corvalith` |
+| ses tailles (`height`), les dégâts qui cassent ses parties, le temps du corps et le nombre de dépeçages (`body`), la vitesse à laquelle il tourne (`turns`) | `beast/CorvalithBody` |
+| sa vie, sa vitesse | `beast/Corvalith.createAttributes` |
 | durée d'un dépeçage | `beast/carving/Carving` |
 | les trois vues, les limites des réglages, l'écart à l'épaule | `client/rules/CameraSettings` |
 | vitesse des changements de vue, hauteur dos au mur | `client/rules/CameraView`, `Slack` |
@@ -42,7 +43,7 @@ autres signalent un vrai problème.
 
 ## Ajouter une épée
 
-1. `Wyverncraft.java` : une ligne `greatsword("mon_epee", rareté, ...)`, puis l'ajouter à la liste `GREATSWORDS`.
+1. `content/Greatswords` : une ligne `new WeaponBuilder(100)...register(ITEMS, "mon_epee")`, puis l'ajouter à la liste `GREATSWORDS`.
 2. `data/wyverncraft/tags/item/greatswords.json` : ajouter `wyverncraft:mon_epee`. **Sans cela, l'objet existe mais ne combat pas.**
 3. `lang/en_us.json` et `lang/fr_fr.json` : `item.wyverncraft.mon_epee`.
 4. L'apparence : copier un `tools/make_..._greatsword.py`, changer le nom et le dessin, le lancer.
@@ -79,17 +80,19 @@ vérifie qu'aucun objet n'apparaît ni ne disparaît.
 
 ## Ajouter une attaque du joueur
 
-1. `Stance` : la nouvelle posture, **à la fin**.
-2. `Attacks` : son `Move`, puis un cas dans `move`, `blow`, `blade` et, si elle avance, `advance`.
-3. `CombatRules` : la transition dans `tryStart`, la durée dans `duration`.
-4. Nouveau bouton ? `CombatAction` à la fin, puis `Swings.isAttack`.
-5. Client : `ClientActions` pour la touche et `isLocked`, `PlayerAnimations.playFor` pour l'animation.
-6. `SwingEffects.swing` pour le son.
-7. L'animation dans `tools/make_animations.py`.
-8. Tests : `CombatRulesTest` pour les enchaînements, `AttacksTest` pour les chiffres, un test en jeu pour les dégâts.
-9. Augmenter `PROTOCOL` dans `WyverncraftNetwork`.
+Pour la grande épée :
 
-Le joueur est immobilisé, tourné et poussé automatiquement : tout cela dépend de `Attacks.move(state) != null`.
+1. `GreatswordMoves` : une ligne `.attack("mon_coup", ...)`, puis `start` ou `after` pour dire quel bouton la lance, et après quoi.
+2. `WeaponLooks` : `.move("mon_coup", ours("mon_coup"), 3)`, son animation. Elle vient de `tools/make_animations.py`.
+3. `content/Greatswords` : `.swing("mon_coup", ...)` ou `.impact(...)`, si le bruit d'usage ne convient pas.
+4. Tests : `CombatRulesTest` pour les enchaînements, `AttacksTest` pour les chiffres, un test en jeu pour les dégâts.
+5. Augmenter `PROTOCOL` dans `WyverncraftNetwork` : les deux côtés doivent connaître les mêmes noms.
+
+Le joueur est immobilisé, tourné et poussé automatiquement. Aucune posture ni aucun `switch` à compléter.
+
+Un nouveau bouton est plus long : `CombatAction` à la fin, `CombatRules.start`, `Moveset`, `Swings.isAttack`, puis `ClientActions` pour la touche.
+
+Pour une autre famille d'armes : [Écrire un addon](15-addons.md#une-famille-darmes). La nôtre se déclare de la même façon, dans `Greatswords`.
 
 ## Ajouter une attaque au mannequin
 
@@ -99,10 +102,12 @@ Le joueur est immobilisé, tourné et poussé automatiquement : tout cela dépen
 
 ## Mettre les parties d'une créature sur la roue
 
+Un `GreatBeast` le fait déjà, avec les `BeastPart` de son espèce. Pour une autre créature :
+
 1. La créature implémente `CreaturePart.Owner`. Chaque boîte reçoit, dans son constructeur, le nom de la partie qu'elle couvre.
 2. `wheel()` renvoie une liste **fixe** de `WheelPart(nom, genre, angle, sort)` : 0 degré en haut, puis dans le sens des aiguilles, `CENTRE` au milieu.
    Les angles n'ont pas à être réguliers et il peut y en avoir plus de quatre. La position dans la liste passe sur le réseau.
-3. Les deux fichiers de langue : `beast_part.wyverncraft.<nom>`.
+3. Les deux fichiers de langue : `beast_part.<mod>.<nom>`. Sans lui, c'est `beast_part.wyverncraft.<nom>` qui sert.
 4. Un test comme `AimGameTests` : chaque partie peut-elle être touchée de tous les côtés ?
 
 ## Décrire une créature d'un autre mod
@@ -115,7 +120,7 @@ Aucun code. Dans un datapack, `data/wyverncraft/data_maps/entity_type/hit_zones.
 
 ## Donner un élément à un coup de créature
 
-Pour une attaque de nos créatures : `.with(Element.FIRE, 0.4f)` sur son `HarmProfile`, dans son enum d'attaques.
+Pour une attaque de nos créatures : `.with(Element.FIRE, 0.4f)` sur son `HarmProfile`, dans son enum d'attaques. Un deuxième `.with` ajoute un autre élément.
 
 Pour un type de dégât de Minecraft ou d'un autre mod : le tag `data/wyverncraft/tags/damage_type/element/<élément>.json` si tout le coup est
 de cet élément, sinon une ligne à son nom dans `harm.json`, qui l'emporte sur les tags :
@@ -134,7 +139,7 @@ que la garde soit bousculée, donne-lui aussi un `impact` de plus de 50.
 
 ## Ajouter une ration, un repas ou une potion
 
-1. `Wyverncraft.java` : une ligne avec `SupplyItem.potion(...)`, `meal(...)` ou `ration(...)`, et son nom dans `SUPPLIES`.
+1. `content/Supplies` : une ligne avec `SupplyItem.potion(...)`, `meal(...)` ou `ration(...)`, et son nom dans `SUPPLIES`.
 2. Une recette dans `data/wyverncraft/recipe/`, et la recette dans une avancée de `advancement/recipes/food/` pour qu'elle apparaisse dans le livre.
 3. Les deux fichiers de langue : `item.wyverncraft.<nom>`.
 4. L'icône : un dessin dans [make_supplies.py](../../tools/make_supplies.py), puis `python3 tools/make_supplies.py`.

@@ -7,7 +7,7 @@ What the hunters get. `hub/rules` holds every number.
 - A new world begins at the hub: it is built around the world spawn, once, on dry land. Nobody has to look for it. An older world does not change by itself;
   an operator builds one with `/hub build`. A world made without structures has none.
 - **100 blocks** around its middle, at every height (flat distance): no monster appears, whatever the reason, except by command or spawn egg. The sites of the contracts are further than that.
-  One that walks in from outside goes away, unless it has a name; a Corvalith walks home. No player can hurt another one there, neither with a weapon, an arrow, nor a pet.
+  One that walks in from outside goes away, unless it has a name; a great beast walks home. No player can hurt another one there, neither with a weapon, an arrow, nor a pet.
 - Everything that matters is on one level, around one square: Forge, shop, canteen, hunting board. No door and no loading between them.
 
 ## The people
@@ -21,6 +21,8 @@ One entity, `wyverncraft:townsfolk`, with a role. They cannot be hurt, moved nor
 | `cook` | the menu: a dish is chosen, paid, cooked for 3 seconds in front of the hunter, then served |
 | `angler` | sells a rod and buys fish |
 | `champion` | an arm wrestling match, for whoever is alone |
+
+Roles, trades and dishes can come from another mod, see `guide/15-addons.md`.
 
 Emeralds are the currency: the contracts already give some.
 

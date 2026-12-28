@@ -195,9 +195,9 @@ A jewel of tier I costs 2 amethyst shards and what is in the table; one of tier 
 Reinforcing a piece of armour, whatever its set: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
 `data/wyverncraft/data_maps/item/forge_points.json`:
 
-| Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond |
-|---|---|---|---|---|---|
-| 2 | 2 | 5 | 5 | 5 | 20 |
+| Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond | Corvalith feather | Talon | Crest shard | Tail crystal |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 5 | 5 | 5 | 20 | 8 | 10 | 20 | 20 |
 
 The dummies are made at the crafting table: training dummy ` H ` / `SHS` / ` S ` with 2 hay bales and 3 sticks; sparring dummy with a training dummy,
 2 iron ingots and 1 redstone, without a shape.

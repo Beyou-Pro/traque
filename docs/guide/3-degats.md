@@ -33,7 +33,7 @@ résistances de la cible s'appliquent ensuite au total.
 
 | Facteur | Où |
 |---|---|
-| motion | tableaux `CLEAVE_MOTION`, `RISE_MOTION` et `blow()` dans [Attacks](../../src/main/java/dev/wyverncraft/combat/rules/Attacks.java) |
+| motion | les pourcentages de chaque attaque dans [GreatswordMoves](../../src/main/java/dev/wyverncraft/combat/rules/GreatswordMoves.java), lus par `Attack.blow` |
 | talents | leurs fichiers, dans [skill/](../../src/main/resources/data/wyverncraft/wyverncraft/skill), appliqués par `Strike.of` (voir [Armures](8-armures.md)) |
 | puissance, élément, affinité | [WeaponStats](../../src/main/java/dev/wyverncraft/damage/rules/WeaponStats.java), porté par l'objet |
 | zones | [hit_zones.json](../../src/main/resources/data/wyverncraft/data_maps/entity_type/hit_zones.json), par créature et par partie |
@@ -43,7 +43,8 @@ résistances de la cible s'appliquent ensuite au total.
 ## Les données d'une arme
 
 Une épée lourde est un objet du tag [wyverncraft:greatswords](../../src/main/resources/data/wyverncraft/tags/item/greatswords.json). Aucun code ne
-teste une épée précise. Ses données sont des composants, déclarés dans [Weapons](../../src/main/java/dev/wyverncraft/damage/Weapons.java) :
+teste une épée précise : `WeaponFamilies.of(objet)` donne sa famille d'après les tags. Les nôtres sont dans [Greatswords](../../src/main/java/dev/wyverncraft/content/Greatswords.java), une ligne
+[WeaponBuilder](../../src/main/java/dev/wyverncraft/api/WeaponBuilder.java) chacune. Leurs données sont des composants, déclarés dans [Weapons](../../src/main/java/dev/wyverncraft/damage/Weapons.java) :
 
 | Composant | Contenu | S'il manque |
 |---|---|---|
@@ -51,6 +52,7 @@ teste une épée précise. Ses données sont des composants, déclarés dans [We
 | `wyverncraft:edge` | points de tranchant par niveau, du rouge au blanc | 30 30 40 50 |
 | `wyverncraft:hidden_edge` | points que le talent Fil allongé peut révéler, par niveau | le meilleur niveau s'allonge |
 | `wyverncraft:edge_lost` | points perdus depuis le dernier aiguisage | 0 |
+| `wyverncraft:guard` | les deux seuils de sa garde | 25 et 50 |
 | `wyverncraft:armour` | ses talents et ses emplacements de joyaux (voir [Armures](8-armures.md)) | aucun |
 
 Passe toujours par `Weapons.stats`, `edge` et `edgeLost` : ils gèrent les composants absents ou aberrants. Pour l'arme équipée, donne-leur le

@@ -18,9 +18,9 @@ Le contrat est [hunt-contract.md](../hunt-contract.md) (en anglais). Tout se dé
 ## Une chasse
 
 1. `Hunts.onIncoming` refuse les coups de ceux qui n'ont pas le droit, avant toute autre règle.
-2. `Corvalith.onDamageTaken` appelle `Hunts.onStruck` avec les points de vie vraiment retirés. `Engagement` les compte par groupe.
+2. `GreatBeast.onDamageTaken` appelle `Hunts.onStruck` avec les points de vie vraiment retirés. `Engagement` les compte par groupe.
 3. À 5 %, `open` crée la chasse. Les participants ne changent plus.
-4. `die` appelle `onKilled` : la chasse est retirée **avant** de donner les points, un second appel ne donne donc rien.
+4. `GreatBeast.die` appelle `onKilled` : la chasse est retirée **avant** de donner les points, un second appel ne donne donc rien.
 5. Abandonnée, la chasse disparaît seulement du `HuntBook`. Le monstre s'en rend compte à son tick suivant (`recover`), même s'il n'était pas chargé.
 
 ## Un contrat
@@ -33,5 +33,5 @@ Un contrat de plus : un fichier dans `data/wyverncraft/wyverncraft/contract/`, u
 
 ## Ajouter un monstre
 
-Il implémente `Quarry`, appelle `Hunts.onStruck`, `onKilled` et `onLost` aux mêmes endroits que le Corvalith, et `Dwellers.see` et `gone`. Ses points
-vont dans `hunter_points.json`, ses biomes et ses chances selon le moment dans `habitat.json`.
+Il étend `GreatBeast`, qui fait tout ce qui précède. Il ne reste que des données : ses points dans `hunter_points.json`, ses biomes et ses chances selon le
+moment dans `habitat.json`. Le reste est dans [Écrire un addon](15-addons.md#un-monstre).

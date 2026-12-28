@@ -16,7 +16,7 @@ Le tonneau de bras de fer, le tabouret et le banc. Le code est dans `hub/social`
 
 - **Une pression = un message `PullRequest`, sans contenu.** Le serveur en compte 10 par seconde au plus (`MOST_PER_SECOND`) : au-delà, elles sont
   perdues. 20 pressions d'avance (`FULL_TILT`) plaquent la main de l'autre.
-- **`ArmWrestling.isHeld(joueur)`** est vrai des deux côtés pendant une partie. `Combat.canFight` répond alors non : l'arme est rangée, et ni attaque, ni
+- **`ArmWrestling.isHeld(joueur)`** est vrai des deux côtés pendant une partie. Il répond à `HunterBusyEvent`, et `Combat.canFight` dit alors non : l'arme est rangée, et ni attaque, ni
   garde, ni roulade ne partent.
 - **`BoutShown` dit tout, dix fois par seconde.** Qui arrive en cours de partie n'a donc rien à demander. Sans nouvelles pendant une seconde, le client
   oublie la partie.

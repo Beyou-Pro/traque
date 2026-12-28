@@ -24,7 +24,8 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 | [Skill](../../src/main/java/dev/wyverncraft/armour/rules/Skill.java), [SkillParameter](../../src/main/java/dev/wyverncraft/armour/rules/SkillParameter.java) | un talent et ce que ses niveaux changent |
 | [Condition](../../src/main/java/dev/wyverncraft/armour/rules/Condition.java), [SkillTimers](../../src/main/java/dev/wyverncraft/armour/rules/SkillTimers.java) | quand un talent compte, et combien de temps |
 | [Skills](../../src/main/java/dev/wyverncraft/armour/Skills.java) | ce qui est vrai d'un joueur maintenant, et ce que ses talents changent à ses gestes |
-| [Jewels](../../src/main/java/dev/wyverncraft/Jewels.java) | la liste des joyaux |
+| [HunterArmour](../../src/main/java/dev/wyverncraft/content/HunterArmour.java), [Talismans](../../src/main/java/dev/wyverncraft/content/Talismans.java), [Jewels](../../src/main/java/dev/wyverncraft/content/Jewels.java) | la liste de nos pièces, talismans et joyaux |
+| [ArmourSetBuilder](../../src/main/java/dev/wyverncraft/api/ArmourSetBuilder.java) | déclare les cinq pièces d'un ensemble en une fois, pour nous et pour les addons |
 | [ArmourSet](../../src/main/java/dev/wyverncraft/armour/rules/ArmourSet.java), [ArmourGroup](../../src/main/java/dev/wyverncraft/armour/rules/ArmourGroup.java) | les bonus d'un ensemble, d'un groupe |
 | [Socket](../../src/main/java/dev/wyverncraft/armour/rules/Socket.java), [Jewel](../../src/main/java/dev/wyverncraft/armour/rules/Jewel.java), [Reinforcement](../../src/main/java/dev/wyverncraft/armour/rules/Reinforcement.java) | emplacement, joyau, renforcement |
 | [Worn](../../src/main/java/dev/wyverncraft/armour/rules/Worn.java) | **l'addition de tout ce qui est porté** |
@@ -45,7 +46,7 @@ pièce a changé.
 ## La rareté
 
 Chaque arme, pièce d'armure et talisman porte un nombre de R1 à R12, le composant `wyverncraft:rarity`. Il indique le palier de fabrication, ne bloque rien et ne
-change aucune valeur. Le nombre se choisit dans `Wyverncraft.java`, sur la ligne de l'objet.
+change aucune valeur. Le nombre se choisit dans `content/`, sur la ligne de l'objet.
 
 - **[Rarity](../../src/main/java/dev/wyverncraft/equipment/Rarity.java) est le seul endroit qui connaît les couleurs.** Pour en changer une, c'est là, et tout suit.
 - [RarityFrame](../../src/main/java/dev/wyverncraft/client/RarityFrame.java) dessine le cadre et le petit « R3 » autour de l'icône, partout où Minecraft dessine un objet.
@@ -100,13 +101,13 @@ Quatre ensembles ont leurs propres formes : `edge_surveyor` (Arpenteur des lisi�
 - **Ce qui pend à la taille** (pans de manteau, tablier, sacoche) va dans un os `<pièce>_front_left`, `_front_right`, `_back_left` ou `_back_right`. `ArmourModel.follow` le pousse
   avec la jambe.
 - **Ce qui brille** dans le noir va dans `helmet_glow`.
-- Les valeurs, dans `Wyverncraft.trade`, valent pour les quatre ; seules la rareté et les résistances changent, dans `TRADE_ARMOUR`.
+- Les valeurs, dans `HunterArmour`, valent pour les quatre ; seules la rareté et les résistances changent, dans `TRADE_ARMOUR`.
 
 Un cinquième : copier un fichier `armour_*.py`, l'ajouter à `SETS` dans [make_trade_armours.py](../../tools/make_trade_armours.py), ajouter une ligne à `TRADE_ARMOUR`, puis les étapes 2 à 6 ci-dessous.
 
 ## L'armure du Corvalith
 
-Même atelier que les armures de métier : `tools/armour_corvalith.py`. Les valeurs sont dans `CORVALITH_ARMOUR`, faites par `Wyverncraft.hunted` : c'est le modèle pour l'armure d'un autre
+Même atelier que les armures de métier : `tools/armour_corvalith.py`. Les valeurs sont dans `CORVALITH_ARMOUR`, dans `HunterArmour` : c'est le modèle pour l'armure d'un autre
 monstre.
 
 - **La cape** est dans deux os, `chest_cloak` (du cou) et `chest_cloak_low` (de la taille). `ArmourModel.trail` les soulève avec la vitesse ; une épée dans le dos les plaque.
@@ -114,12 +115,12 @@ monstre.
 - **Sillage** attend la condition `dodge`. Un coup évité arrive par `Rolls.avoided` : depuis `BeastBlows` pour les bêtes, qui note dans [Reached](../../src/main/java/dev/wyverncraft/beast/Reached.java)
   qui l'a déjà évité, et depuis les dégâts annulés pour le reste.
 
-## Ajouter une pièce
+## Ajouter les pièces d'un ensemble
 
-1. `Wyverncraft.java` : une ligne `armour("monset_helmet", ArmorItem.Type.HELMET, "helmet", défense, talents, emplacement)`, puis l'ajouter à la liste
-   `ARMOUR`. Le mot entre guillemets est la forme : `helmet`, `chest`, `leggings`, `boots` ou `gloves`. Les méthodes `armour` et `wayfarer` donnent les
-   résistances, l'apparence et le nom de l'arpenteur : pour un deuxième ensemble, en faire des paramètres.
-2. Une ceinture est un `BeltItem`, à ajouter au tag `data/wyverncraft/tags/item/belts.json`. **Sans cela, aucune case ne l'accepte.**
+1. `content/HunterArmour` : `set("monset", rareté, résistances).defence(casque, plastron, ceinture, jambières, bottes)`, un `.skill(Piece.HELMET, ...)` par talent, puis
+   `.register()`, et l'ajouter à la liste `ARMOUR`. Les objets s'appellent `monset_helmet`, `monset_chestplate`, `monset_belt`, `monset_leggings` et `monset_boots`.
+   Depuis un autre mod : [Écrire un addon](15-addons.md#un-ensemble-darmure).
+2. La ceinture est à ajouter au tag `data/wyverncraft/tags/item/belts.json`. **Sans cela, aucune case ne l'accepte.**
    Les autres pièces n'ont besoin d'aucun tag : leur type suffit à Minecraft.
 3. `lang/en_us.json` et `lang/fr_fr.json` : `item.wyverncraft.monset_helmet`.
 4. `models/item/monset_helmet.json`, copié d'une pièce de l'arpenteur.
@@ -128,8 +129,8 @@ monstre.
 
 ## Ajouter un talisman ou un joyau
 
-Un talisman : une ligne `talisman(...)`, avec sa rareté, dans `Wyverncraft.java`, et son nom dans `tags/item/talismans.json`. Un joyau : le nom du talent dans la bonne liste de
-[Jewels](../../src/main/java/dev/wyverncraft/Jewels.java). Puis les étapes 3 à 6. L'icône vient de [make_jewels.py](../../tools/make_jewels.py), qui met le dessin du talent sur une
+Un talisman : une ligne `talisman(...)`, avec sa rareté, dans la liste de `content/Talismans`, et son nom dans `tags/item/talismans.json`. Un joyau : le nom du talent dans la bonne liste de
+[Jewels](../../src/main/java/dev/wyverncraft/content/Jewels.java). Puis les étapes 3 à 6. L'icône vient de [make_jewels.py](../../tools/make_jewels.py), qui met le dessin du talent sur une
 gemme : il suffit d'y ajouter le nom et de le relancer.
 
 ## Ajouter un ensemble ou un groupe
@@ -170,13 +171,13 @@ Un bonus est toujours un talent d'armure. Un effet propre à un ensemble se fait
 
 Si les paramètres et les conditions existants suffisent, c'est fini : aucun code. La liste des talents, les marques et les infobulles suivent seules. Sinon :
 
-5. `SkillParameter` : le nouveau paramètre et ses bornes.
+5. `SkillParameter` : une constante `own("mon_parametre", bornes, ...)`. Un addon crée les siens avec `sum` ou `factor`.
 6. L'effet, là où il agit : `Skills.value(joueur, SkillParameter.MON_PARAMETRE)`. `Strike.of` et `Remedies` montrent comment faire.
 7. Son texte : `skill_effect.wyverncraft.mon_parametre` dans les deux langues. `AssetsTest` le réclame.
 8. S'il change une durée ou une règle de `CombatRules`, le client et le serveur doivent lire la même valeur, sinon l'anticipation se trompe : l'ajouter à
    `Handling`, et à `PlayerAnimations.keepPace` si l'animation doit suivre.
 
-Une nouvelle condition : une valeur de `Condition` (sur le réseau, donc à la fin de la liste et avec un nouveau `PROTOCOL`), son texte `condition.wyverncraft.<nom>`, et l'endroit
+Une nouvelle condition : une constante de `Condition` (`own`, ou `earned` si elle dure ; un nouveau `PROTOCOL`), son texte `condition.wyverncraft.<nom>`, et l'endroit
 où elle devient vraie : `Skills.now` si elle se lit sur le joueur, `Skills.begin` si elle dure, `Strike.conditions` si elle dépend du coup.
 
 Les fichiers de talents, d'ensembles et de groupes se lisent au chargement du monde : `/reload` ne suffit pas.

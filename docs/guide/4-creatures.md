@@ -16,7 +16,7 @@ chaque coup dans `onDamageTaken`. [HitSeries](../../src/main/java/dev/wyverncraf
 - `lockFrom` : à partir de ce tick, la créature ne tourne plus vers sa cible. C'est ce qui rend l'esquive possible.
 - `damage` : en points de vie du joueur, sur 100, avant son armure.
 - `harm` : le profil du coup. `HarmProfile.blow(35)` est un coup physique qui pousse la garde de 35 ; `.with(Element.VOID, 0.375f)`
-  en fait en partie un coup d'élément.
+  en fait en partie un coup d'élément, et peut se répéter pour un deuxième.
 - `heavy` : met au sol.
 - `Zone(reach, height, halfWidth, from, to)` : une part de disque autour de la créature, qui peut tourner de `from` à `to` pendant
   l'attaque. Angles en degrés, 0 devant, positif à gauche.
@@ -52,8 +52,8 @@ Le serveur n'envoie que le début des attaques (`SparringChanged`). Chaque clien
   que le serveur ne connaît pas ;
 - déplacer ses boîtes quand elle bouge (`placeParts`).
 
-[BodyPart](../../src/main/java/dev/wyverncraft/beast/rules/BodyPart.java) connaît `HEAD`, `BODY`, `ARM`, `TAIL` et `LEG`. Une nouvelle partie
-s'ajoute **à la fin**, avec son texte `body_part.wyverncraft.<nom>` et un `PROTOCOL` de plus dans `TrainingDummies`.
+[BodyPart](../../src/main/java/dev/wyverncraft/beast/rules/BodyPart.java) est le genre d'une partie, celui des zones de dégâts. `HEAD`, `BODY`, `ARM`, `TAIL` et `LEG` sont ceux que nous utilisons ;
+`new BodyPart("horn")` en crée un autre. Un grand monstre n'a rien à faire de cette liste : `GreatBeast` s'en charge.
 
 ## Deux tableaux de poses à garder d'accord
 
@@ -67,28 +67,39 @@ constantes `SLAM_LANDS` et `CRUSH_LANDS` de [SparringMotion](../../src/main/java
 
 ## Le Corvalith
 
-Le premier monstre. Le joueur l'obtient avec son œuf (onglet des œufs) ou `/summon wyverncraft:corvalith` ; il n'apparaît pas encore
-dans le monde. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
+Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet des œufs) ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
 
 | Fichier | Rôle |
 |---|---|
 | [CorvalithMove](../../src/main/java/dev/wyverncraft/beast/rules/CorvalithMove.java) | ses attaques, leurs chiffres et le choix de la suivante |
 | [CorvalithThought](../../src/main/java/dev/wyverncraft/beast/rules/CorvalithThought.java) | ses pauses entre deux attaques |
-| [CorvalithSize](../../src/main/java/dev/wyverncraft/beast/rules/CorvalithSize.java) | ses limites de taille et le tirage |
-| [CorvalithBreaks](../../src/main/java/dev/wyverncraft/beast/rules/CorvalithBreaks.java) | ce que ses parties supportent |
-| [Corvalith](../../src/main/java/dev/wyverncraft/beast/Corvalith.java) | l'entité : état, bond, parties, corps, sauvegarde |
-| [CorvalithHunt](../../src/main/java/dev/wyverncraft/beast/CorvalithHunt.java) | la décision de chaque tick : réfléchir, se tourner, approcher, attaquer, fuir |
-| [CorvalithSteering](../../src/main/java/dev/wyverncraft/beast/CorvalithSteering.java) | la marche, qui respecte sa vitesse de rotation |
+| [CorvalithBody](../../src/main/java/dev/wyverncraft/beast/CorvalithBody.java) | son espèce : tailles, parties et ce qu'elles supportent, vitesses, corps |
+| [Corvalith](../../src/main/java/dev/wyverncraft/beast/Corvalith.java) | l'entité : ce qui lui est propre, bond, cristaux, chute, cris |
 | [CorvalithTail](../../src/main/java/dev/wyverncraft/beast/CorvalithTail.java) | la queue tranchée |
 | [CorvalithPoses](../../src/main/java/dev/wyverncraft/beast/CorvalithPoses.java) | toutes ses poses, en degrés : attaques, pauses, chute, mort |
-| [CorvalithSkeleton](../../src/main/java/dev/wyverncraft/beast/CorvalithSkeleton.java) | où ces poses mettent chaque partie |
 | [BeastBlows](../../src/main/java/dev/wyverncraft/beast/BeastBlows.java) | qui est touché par une attaque ; sert aussi au mannequin |
 | [Beasts](../../src/main/java/dev/wyverncraft/beast/Beasts.java) | déclaration des entités, de l'œuf et des matériaux |
 | [CorvalithModel](../../src/main/java/dev/wyverncraft/client/beast/CorvalithModel.java) | la marche, la respiration, et l'application des poses |
 | [make_corvalith.py](../../tools/make_corvalith.py) | sa forme et ses textures |
 
+Ce que tous les grands monstres partagent :
+
+| Fichier | Rôle |
+|---|---|
+| [GreatBeast](../../src/main/java/dev/wyverncraft/beast/GreatBeast.java) | l'entité : état, attaques, taille, parties cassées, corps, sauvegarde |
+| [BeastSpecies](../../src/main/java/dev/wyverncraft/beast/BeastSpecies.java), [BeastPart](../../src/main/java/dev/wyverncraft/beast/BeastPart.java) | ce qui est vrai d'une espèce ; une de ses parties |
+| [BeastHunt](../../src/main/java/dev/wyverncraft/beast/BeastHunt.java) | la décision de chaque tick : réfléchir, se tourner, approcher, attaquer, fuir |
+| [BeastSteering](../../src/main/java/dev/wyverncraft/beast/BeastSteering.java) | la marche, qui respecte sa vitesse de rotation |
+| [BeastTerritory](../../src/main/java/dev/wyverncraft/beast/BeastTerritory.java) | son territoire, ceux qui l'ont blessé, son départ |
+| [BeastSkeleton](../../src/main/java/dev/wyverncraft/beast/BeastSkeleton.java) | où les poses mettent chaque partie |
+| [SeveredPart](../../src/main/java/dev/wyverncraft/beast/SeveredPart.java) | une partie coupée, au sol |
+| [BeastModel](../../src/main/java/dev/wyverncraft/client/beast/BeastModel.java), [BeastRenderer](../../src/main/java/dev/wyverncraft/client/beast/BeastRenderer.java) | l'affichage : poses, parties cassées, taille, disparition du corps |
+
+Pour un nouveau monstre, suivre [Écrire un addon](15-addons.md#un-monstre) : le Corvalith passe par la même porte.
+
+
 - La forme n'est écrite qu'une fois, dans le script, qui produit `geometry/corvalith.json`. `Geometry` lit ce fichier pour l'affichage,
-  `CorvalithSkeleton` pour placer les boîtes. GeckoLib n'est donc pas nécessaire.
+  `BeastSkeleton` pour placer les boîtes. GeckoLib n'est donc pas nécessaire.
 - **Un seul tableau de poses**, contrairement au mannequin : ce que l'on voit est ce que l'on touche, sur le serveur aussi.
 - L'attaque et la réflexion en cours sont des données synchronisées de l'entité : pas de message réseau. Le client compte ensuite les ticks.
 - Si tu changes le rythme d'une attaque, change `CorvalithMove` **et** `CorvalithPoses`.
@@ -96,25 +107,25 @@ dans le monde. Ce que le joueur doit constater, avec tous les chiffres, est dans
 
 ### Réfléchir
 
-À la fin d'une attaque, `Corvalith.rest` demande une pause à `CorvalithThought.next`, qui connaît l'attaque finie, la pause d'avant et si le
+À la fin d'une attaque, `GreatBeast.rest` demande une pause à `pauseAfter`, donc ici à `CorvalithThought.next`, qui connaît l'attaque finie, la pause d'avant et si le
 monstre boite. Pendant la pause, son corps ne tourne plus : c'est là que ses flancs et sa queue sont à prendre. Il peut enchaîner, mais jamais
 deux fois de suite.
 
-Il tourne ensuite de 3,5 degrés par tick au plus. `CorvalithMove.choose` refuse une attaque de face si la cible n'est pas devant : il doit
+Il tourne ensuite de 3,5 degrés par tick au plus. `CorvalithMove.suits` refuse une attaque de face si la cible n'est pas devant : il doit
 donc se tourner d'abord, ou balayer si quelqu'un reste derrière lui.
 
 ### La taille
 
-`CorvalithSize` compte en blocs, crête comprise. Pour changer les limites, change `SMALLEST` et `LARGEST`, c'est tout. L'attribut
-`scale` du jeu porte la taille : 1 veut dire 5,8 blocs (`ORDINARY`). Les règles donnent toutes leurs distances pour cette taille ;
+`.height(5, 5.8f, 6.6f, 53.6f)`, dans `CorvalithBody`, donne en blocs, crête comprise, la plus petite taille, l'ordinaire et la plus grande, puis la hauteur du
+modèle en pixels. L'attribut `scale` du jeu porte la taille : 1 veut dire 5,8 blocs. Les règles donnent toutes leurs distances pour cette taille ;
 `BeastMove.scaled` et `getScale()` les convertissent. **Un nouveau chiffre en blocs doit donc être multiplié par `getScale()`.**
 
 Pour essayer : `/summon wyverncraft:corvalith ~ ~ ~ {Height:6.5f}`.
 
 ### Casser une partie
 
-`BeastPart` nomme les cinq parties, `Corvalith.position(partie)` donne leur place et `WHEEL` leur place sur la roue. `Corvalith.hurt`
-ajoute les dégâts à la partie touchée, `CorvalithBreaks` dit quand elle cède. Le masque des parties cassées est synchronisé, et le modèle
+`CorvalithBody` décrit les cinq parties : boîtes, place sur la roue, dégâts supportés, os cachés ou montrés. `GreatBeast.onDamageTaken`
+ajoute les dégâts à la partie touchée, `BeastBreaks` dit quand elle cède. Le masque des parties cassées est synchronisé, et le modèle
 montre ou cache des os (`crest` / `crest_broken`, `right_thigh` / `right_bare`...). Leur butin passe par
 [Rewards](../../src/main/java/dev/wyverncraft/beast/carving/Rewards.java), droit dans l'inventaire des chasseurs qui ont blessé le monstre.
 
@@ -133,10 +144,10 @@ Pour voir une partie cassée sans combattre : `/summon wyverncraft:corvalith ~ ~
 2. Le serveur compte 30 ticks. Un coup reçu, un pas de plus d'un bloc ou l'arme sortie l'arrêtent.
 3. Il décompte le dépeçage, tire la table `loot_table/beast/...`, donne les objets et répond `CarvingChanged`.
 
-Un prochain monstre n'a qu'à implémenter `Carcass` et à donner sa table. Les tables sont des données : on peut les changer avec un
+Un `GreatBeast` est déjà un `Carcass` : il ne lui manque que sa table, `beast/<espèce>_body`. Les tables sont des données : on peut les changer avec un
 datapack et `/reload`.
 
 ## Ce qu'il reste à construire
 
-Apparition dans le monde, meute, recettes et équipement propres au monstre, fatigue et colère. Les chiffres de dégâts ne
+Meute, fatigue et colère. Les chiffres de dégâts ne
 s'affichent que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.

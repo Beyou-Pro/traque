@@ -204,7 +204,7 @@ in between. A breath of wind and a small cloud show it.
 - The former format still loads, and its bonuses still add up: `{"bonuses": [{"pieces": 2, "skills": {...}}]}`.
 - A group goes across the sets: `data/<namespace>/wyverncraft/armour_group/<name>.json`, `{"pieces": 3, "skills": {...}}`. A piece says in which groups
   it is. Each group has its own threshold, and works beside the sets.
-- **No shipped set has a tier, and no group is shipped.** The rules, the tooltip and the tests are ready, with made-up data in `src/probe`.
+- **Only the Corvalith set has tiers** (2 and 4 pieces: slipstream 1 and 2), **and no group is shipped.** Groups are tested with made-up data in `src/probe`.
 
 ## Sockets and jewels
 

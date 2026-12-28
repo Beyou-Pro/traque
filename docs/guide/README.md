@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.24.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.25.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -19,6 +19,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [12. Chasses](12-chasses.md) | Le rang, les groupes, la réservation, les contrats, le territoire, les apparitions |
 | [13. Hub](13-hub.md) | Les habitants, les échanges, la cuisine, le bâti, sa place dans le monde et sa paix |
 | [14. Activités du hub](14-activites.md) | Le bras de fer, le tabouret et le banc |
+| [15. Écrire un addon](15-addons.md) | Ajouter armes, armures, monstres, etc. **depuis un autre mod**, sujet par sujet |
 
 ## Démarrer
 
@@ -32,6 +33,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | `./gradlew test` | Tests unitaires seuls |
 | `./gradlew runGameTestServer` | Tests dans un vrai serveur Minecraft, sans fenêtre |
 | `./gradlew runClient` | Ouvre le jeu avec le mod |
+| `./gradlew runExampleClient` | Pareil, avec l'[addon d'exemple](15-addons.md) en plus |
 
 La version du mod est `mod_version` dans [gradle.properties](../../gradle.properties).
 
@@ -39,7 +41,10 @@ La version du mod est `mod_version` dans [gradle.properties](../../gradle.proper
 
 ```
 src/main/java/dev/wyverncraft/
-  Wyverncraft.java        point d'entrée : objets, états attachés aux joueurs
+  Wyverncraft.java   point d'entrée : appelle chaque partie du mod
+  HunterData.java    les états attachés aux joueurs
+  api/               ce que les autres mods peuvent utiliser, avec les classes marquées @AddonApi
+  content/           nos objets : épées, armures, talismans, joyaux, provisions
   combat/            le combat côté serveur (et ce que les deux côtés partagent)
     rules/           ses règles et ses chiffres, sans aucune classe Minecraft
   damage/            armes, zones, coups, aiguisoir
@@ -59,7 +64,7 @@ src/main/java/dev/wyverncraft/
   hunt/              rang de chasseur, groupes, chasses réservées, contrats
     rules/           leurs règles, sans aucune classe Minecraft
   hub/folk/          les habitants du hub : rôles, échanges, cuisine
-    rules/           plats, commande, regard, sans aucune classe Minecraft
+    rules/           commande, regard, sans aucune classe Minecraft
   hub/               le hub : sa place, sa paix
     folk/            ses habitants : marchand, cuisinier, forgeron, pêcheur, champion
     social/          bras de fer, tabouret, banc
@@ -77,6 +82,7 @@ src/main/java/dev/wyverncraft/
 src/main/resources/  textures, modèles, animations, textes, données
 src/test/            tests unitaires (JUnit)
 src/probe/           tests en jeu ; jamais dans le jar
+src/example/         un addon complet, et ses tests en jeu dans src/exampleProbe ; jamais dans le jar
 tools/               scripts Python qui fabriquent textures, modèles et animations
 ```
 
@@ -86,7 +92,9 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 |---|---|
 | tick | 1/20 de seconde, le battement du jeu |
 | `Stance` | posture : ce que le joueur est en train de faire avec l'arme |
-| `CombatState` | posture, plus endurance (`Stamina`), niveau de charge et étape du combo |
+| `Moveset`, `Attack`, `Hold` | ce qu'une famille d'armes sait faire ; une de ses attaques ; une de ses charges |
+| `WeaponFamily` | famille d'armes : son `Moveset`, ses bruits et le tag de ses objets |
+| `CombatState` | posture, plus endurance (`Stamina`), nom de l'attaque en cours et niveau de charge |
 | motion | part de la puissance de l'arme utilisée par une attaque (valeur de mouvement) |
 | `Equipment` | ce que le joueur porte hors des cases de Minecraft : arme, ceinture, talisman |
 | `Place` | un emplacement de `Equipment` |
@@ -106,8 +114,9 @@ tools/               scripts Python qui fabriquent textures, modèles et animati
 | supply | ration, repas ou potion |
 | `Edge` | réserve de tranchant d'une arme ; `Sharpness` est son niveau actuel |
 | cleave | attaque chargée du combo principal ; la 3e s'appelle « mountainfall » dans le code |
-| bound (`LEAPING`) | large balayage en avançant, après un tacle |
-| `BeastPart` | une partie précise d'un monstre (`LEFT_LEG`) ; `BodyPart` est son genre (`LEG`), celui des zones de dégâts |
+| bound | large balayage en avançant, après un tacle |
+| `BeastPart` | une partie précise d'un monstre (`left_leg`) ; `BodyPart` est son genre (`leg`), celui des zones de dégâts |
+| `BeastSpecies` | tout ce qui est vrai d'une espèce : attaques, poses, tailles, parties |
 | `Aim`, `WheelPart` | ce que le joueur vise : une créature et un numéro de partie ; une partie de la roue |
 | `CameraView` | une place de la caméra : distance, hauteur, côté |
 | thought | réflexion : ce que fait un monstre entre deux attaques |
