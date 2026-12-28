@@ -17,10 +17,32 @@ import java.util.List;
  * @param step     blocks it carries the player forward during each tick, from {@code stepFrom} to {@code stepTo} included
  * @param push     how hard it pushes what it hurts, besides what the game and the charge do
  * @param bracedTo last tick during which the player takes half of a blow without flinching, or -1
+ * @param heft     what it does to a creature besides its damage
+ * @param flow     how it goes on by itself
  */
 @AddonApi
 public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List<Integer> motion, int stepFrom, int stepTo, double step,
-                     double push, int bracedTo) {
+                     double push, int bracedTo, Heft heft, Flow flow) {
+    /**
+     * @param stun    what a blow on the head adds towards stunning a creature
+     * @param exhaust what any blow adds towards exhausting it
+     * @param lift    blocks per tick at which it throws a small creature up
+     * @param shock   blocks around the last place of the blade where the ground shakes: half of the damage for those who were not hit
+     */
+    public record Heft(float stun, float exhaust, double lift, double shock) {
+        public static final Heft NONE = new Heft(0, 0, 0, 0);
+    }
+
+    /**
+     * @param every ticks after which it can hurt the same creature again, 0 for never
+     * @param steer degrees by which the hunter can turn it at each tick
+     * @param leap  blocks per tick at which the hunter leaves the ground when it begins
+     * @param then  name of the attack that follows by itself, or empty
+     */
+    public record Flow(int every, double steer, double leap, String then) {
+        public static final Flow NONE = new Flow(0, 0, 0, "");
+    }
+
     /** Part of the elemental value that every blow of the blade uses, besides its motion. */
     private static final float BLADE_ELEMENT = 0.4f;
     private static final double PUSH_PER_CHARGE = 0.25;
@@ -38,27 +60,40 @@ public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List
      * @param motion percent of the raw strength of the weapon, at each charge level. One number for an attack without charge.
      */
     public static Attack blade(Move move, BladePath path, int... motion) {
-        return new Attack(move, path, null, Arrays.stream(motion).boxed().toList(), 0, -1, 0, 0, -1);
+        return new Attack(move, path, null, Arrays.stream(motion).boxed().toList(), 0, -1, 0, 0, -1, Heft.NONE, Flow.NONE);
     }
 
     /** A blow of the shoulder, the foot, the shaft: the edge and the element do not matter. */
     public static Attack body(Move move, BladePath path, PhysicalType type, int motion) {
-        return new Attack(move, path, type, List.of(motion), 0, -1, 0, 0, -1);
+        return new Attack(move, path, type, List.of(motion), 0, -1, 0, 0, -1, Heft.NONE, Flow.NONE);
     }
 
     /** Carries the player this many blocks forward during each of these ticks, both included. */
     public Attack advance(int from, int to, double blocksPerTick) {
-        return new Attack(move, path, own, motion, from, to, blocksPerTick, push, bracedTo);
+        return new Attack(move, path, own, motion, from, to, blocksPerTick, push, bracedTo, heft, flow);
     }
 
     /** Pushes harder: 0.4 is about what the game does for any blow. */
     public Attack push(double strength) {
-        return new Attack(move, path, own, motion, stepFrom, stepTo, step, strength, bracedTo);
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, strength, bracedTo, heft, flow);
     }
 
     /** Until this tick, half of a blow is taken without flinching. */
     public Attack bracedTo(int tick) {
-        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, tick);
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, tick, heft, flow);
+    }
+
+    public Attack heft(Heft value) {
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, value, flow);
+    }
+
+    public Attack flow(Flow value) {
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, heft, value);
+    }
+
+    /** Whether it begins one more round at this tick: from then on it can hurt again those that it already hurt. */
+    public boolean isRound(int ticks) {
+        return flow.every > 0 && hits(ticks) && (ticks - move.hitsFrom()) % flow.every == 0;
     }
 
     public boolean usesBlade() {

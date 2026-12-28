@@ -3,6 +3,7 @@ package dev.wyverncraft;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.wyverncraft.beast.rules.GalevoltCharge;
+import dev.wyverncraft.combat.rules.HammerMoves;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -36,7 +37,7 @@ class AssetsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "hunters_greatsword", "bloodclaw_greatsword", "galevolt_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
+            "hunters_greatsword", "hunters_hammer", "hunters_hammer_power", "bloodclaw_greatsword", "galevolt_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "beast_baton", "admin_sword", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
             "hunters_talisman", "hunters_talisman_ii", "bestiary", "binoculars",
@@ -49,6 +50,13 @@ class AssetsTest {
         if (model.has("textures")) {
             model.getAsJsonObject("textures").asMap().values().forEach(texture -> requireOurs(texture.getAsString(), "textures/", ".png"));
         }
+    }
+
+    @Test
+    void everyMoveOfTheHammerHasItsAnimation() {
+        requireOurs("wyverncraft:hammer_charge", "player_animations/", ".json");
+        requireOurs("wyverncraft:hammer_slide", "player_animations/", ".json");
+        HammerMoves.MOVES.attacks().forEach(attack -> requireOurs("wyverncraft:hammer_" + attack, "player_animations/", ".json"));
     }
 
     private static List<String> files(String folder) throws Exception {

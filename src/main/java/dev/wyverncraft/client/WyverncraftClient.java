@@ -38,6 +38,8 @@ public final class WyverncraftClient {
         BeltLayer.install(modBus);
         SheathedWeaponLayer.install(modBus);
         ChargeAura.install(modBus);
+        AilmentClient.install(modBus);
+        EffectsConfig.install(mod);
         DummyClient.install(modBus);
         BeastClient.install(modBus);
         FolkClient.install(modBus);
@@ -46,6 +48,7 @@ public final class WyverncraftClient {
     @SubscribeEvent
     static void onSetup(FMLClientSetupEvent event) {
         event.enqueueWork(PlayerAnimations::registerLayer);
+        event.enqueueWork(WeaponLooks::registerPower);
     }
 
     @SubscribeEvent

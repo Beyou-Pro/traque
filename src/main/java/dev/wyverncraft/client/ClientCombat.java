@@ -146,8 +146,13 @@ public final class ClientCombat {
         if (!sheathe && !guard || mc.player == null) {
             return;
         }
-        if (guard && Combat.canFight(mc.player) && WeaponFamilies.moves(Equipment.weapon(mc.player)).guards()) {
-            ClientActions.pressGuard();
+        if (guard && Combat.canFight(mc.player)) {
+            var moves = WeaponFamilies.moves(Equipment.weapon(mc.player));
+            if (moves.guards()) {
+                ClientActions.pressGuard();
+            } else if (moves.usesSpecial()) {
+                ClientActions.want(CombatAction.SPECIAL);
+            }
         }
         if (sheathe && !isOnBack(mc.player)) {
             ClientActions.want(CombatAction.SHEATHE);
@@ -183,7 +188,7 @@ public final class ClientCombat {
             CombatState state = Combat.get(player);
             if (!Combat.isResting(state)) {
                 CombatState next = Combat.next(player, state);
-                if (state.isCharging() && !next.isCharging()) {
+                if ((next.isCharging() || next.attack() != null) && !next.isSameMove(state)) {
                     ClientSwings.begin(player, next);
                 } else if (state.stance() == Stance.DOWNED) {
                     adopt(player, next);
@@ -191,13 +196,14 @@ public final class ClientCombat {
                     Combat.store(player, next);
                 }
             }
+            Swings.steer(player, Combat.get(player));
             Skills.followTick(player);
         } else if (event.getEntity() instanceof AbstractClientPlayer other) {
             CombatState state = Combat.get(other);
             // The charge level and the fall of the others follow their ticks. The server tells when they end.
             if (state.isCharging() || state.stance() == Stance.DOWNED) {
                 CombatState next = CombatRules.tick(state);
-                if (next.stance() == state.stance()) {
+                if (next.isSameMove(state)) {
                     Combat.store(other, next);
                 }
             }

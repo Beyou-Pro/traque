@@ -10,6 +10,7 @@ import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.net.AttackAnswer;
 import dev.wyverncraft.net.AttackRequest;
+import dev.wyverncraft.net.Impact;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.Registries;
@@ -91,18 +92,25 @@ public final class ClientSwings {
     }
 
     static boolean tryStart(LocalPlayer player, CombatAction action) {
-        CombatState next = Swings.start(player, action);
+        var keys = player.input;
+        boolean moving = keys.up != keys.down || keys.left != keys.right;
+        CombatState next = Swings.start(player, action, moving);
         if (next == Combat.get(player)) {
             return false;
         }
         begin(player, next);
         ClientActions.sent(next);
-        PacketDistributor.sendToServer(new AttackRequest(action, player.getYRot()));
+        PacketDistributor.sendToServer(new AttackRequest(action, player.getYRot(), moving));
         return true;
     }
 
-    /** Also used when the rules end a charge that was held for too long. */
+    /** Also used when a move goes on into another one by itself. */
     static void begin(LocalPlayer player, CombatState state) {
+        // The same charge, with more power in it.
+        if (state.isCharging() && state.isSameMove(Combat.get(player))) {
+            Combat.store(player, state);
+            return;
+        }
         Swings.aim(player, state, player.getYRot());
         Combat.store(player, state);
         PlayerAnimations.playFor(player, state);
@@ -122,6 +130,8 @@ public final class ClientSwings {
         CombatState state = Combat.get(player);
         if (holdsLeft(state) && !leftHeld || holdsRight(state) && !rightHeld) {
             tryStart(player, CombatAction.RELEASE);
+        } else if (state.isCharging() && Minecraft.getInstance().options.keySprint.isDown()) {
+            tryStart(player, CombatAction.SLIDE);
         } else if (state.stance() == Stance.GUARDING && !guardHeld
                 && state.ticks() >= CombatRules.GUARD_MIN_TICKS + ClientActions.REST_TICKS) {
             tryStart(player, CombatAction.LOWER);
@@ -134,6 +144,18 @@ public final class ClientSwings {
         if (event.getEntity() instanceof LocalPlayer player) {
             Swings.push(player);
             Knockdowns.push(player);
+        }
+    }
+
+    /** What follows can depend on whether the attack hurt somebody. */
+    public static void onImpact(Impact message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && Combat.get(player).attack() != null && Combat.get(player).move().equals(message.move())) {
+            Combat.store(player, Combat.get(player).withLanded());
+        }
+        CameraKick.onImpact(message);
+        if (player != null && EffectsConfig.stopsOnHit()) {
+            PlayerAnimations.stopFor(player, WeaponLooks.of(player).stop(message.move()));
         }
     }
 
@@ -161,8 +183,12 @@ public final class ClientSwings {
 
     @SubscribeEvent
     static void onMovementInput(MovementInputUpdateEvent event) {
-        if (CombatRules.isRooted(Combat.get(event.getEntity()))) {
-            var input = event.getInput();
+        CombatState state = Combat.get(event.getEntity());
+        var input = event.getInput();
+        if (state.isSliding() && input.jumping && event.getEntity() instanceof LocalPlayer player) {
+            tryStart(player, CombatAction.RELEASE);
+        }
+        if (CombatRules.isRooted(state)) {
             input.leftImpulse = 0;
             input.forwardImpulse = 0;
             input.jumping = false;

@@ -1,0 +1,167 @@
+{
+  "base_damage": 20,
+  "power": {"button": "special", "damage": 1.1, "stun": 1.2},
+  "start": {
+    "primary": "charge",
+    "secondary": [
+      {"move": "jumping_smash", "footing": "airborne"},
+      {"move": "swing", "fresh": true},
+      {"move": "side_smash", "footing": "moving"},
+      "overhead_smash_1"
+    ],
+    "special": "big_bang_1"
+  },
+  "charges": {
+    "charge": {
+      "button": "primary", "ticks_per_level": 12, "levels": 3, "speed": 0.85, "stamina": 0.8,
+      "releases": [
+        {"move": "jumping_charge_3", "footing": "airborne", "level": 3},
+        {"move": "jumping_charge_2", "footing": "airborne", "level": 2},
+        {"move": "jumping_charge_1", "footing": "airborne"},
+        {"move": "spinning_bludgeon", "footing": "moving", "level": 3},
+        {"move": "charged_brutal_big_bang", "level": 3, "power": true},
+        {"move": "charged_big_bang", "level": 3},
+        {"move": "charged_brutal_upswing", "level": 2, "power": true},
+        {"move": "charged_upswing", "level": 2},
+        {"move": "charged_side_blow", "level": 1},
+        {"move": "swing", "fresh": true},
+        "quick_side_blow"
+      ],
+      "after": {"slide": "sliding_charge"}
+    },
+    "sliding_charge": {
+      "button": "primary", "ticks_per_level": 12, "levels": 3, "speed": 0, "stamina": 0.8, "slide": 0.42, "landing": "charge",
+      "releases": "midair_spinning_bludgeon",
+      "after": {"secondary": "jumping_charge_3"}
+    }
+  },
+  "attacks": {
+    "swing": {
+      "ticks": 22, "hits": [5, 9], "follow": 13, "path": ["level", 90], "damage": 0.8, "stun": 10, "exhaust": 10, "advance": [2, 5, 0.12],
+      "after": {"primary": "charge", "secondary": "backswing", "special": "big_bang_1"}
+    },
+    "backswing": {
+      "ticks": 22, "hits": [5, 9], "follow": 13, "path": ["backhand", 90], "damage": 0.8, "stun": 10, "exhaust": 10, "advance": [2, 5, 0.12],
+      "after": {"primary": "charge", "secondary": "overhead_smash_1", "special": "big_bang_1"}
+    },
+    "side_smash": {
+      "ticks": 22, "hits": [5, 9], "follow": 13, "path": ["level", 90], "damage": 0.8, "stun": 10, "exhaust": 10, "advance": [1, 6, 0.22],
+      "after": {"primary": "charge", "secondary": "overhead_smash_2", "special": "big_bang_1"}
+    },
+    "overhead_smash_1": {
+      "ticks": 26, "hits": [6, 9], "follow": 14, "path": "falling", "damage": 1.0, "stun": 10, "exhaust": 10, "advance": [2, 6, 0.1],
+      "after": {"primary": "charge", "secondary": "overhead_smash_2", "special": "big_bang_1"}
+    },
+    "overhead_smash_2": {
+      "ticks": 24, "hits": [5, 8], "follow": 12, "path": "falling", "damage": 0.7, "stun": 10, "exhaust": 10, "advance": [2, 5, 0.1],
+      "after": {"primary": "charge", "secondary": "upswing", "special": "big_bang_1"}
+    },
+    "upswing": {
+      "ticks": 44, "hits": [10, 14], "follow": 30, "path": "rising", "damage": 2.2, "stun": 40, "exhaust": 20, "lift": 0.55, "push": 0.3,
+      "advance": [6, 11, 0.18],
+      "after": {"primary": "charge", "special": "big_bang_1"}
+    },
+
+    "big_bang_1": {
+      "ticks": 24, "hits": [5, 8], "follow": 13, "path": "falling", "damage": 0.8, "stun": 10, "exhaust": 12, "advance": [2, 5, 0.1],
+      "after": {"primary": {"move": "charge", "landed": false}, "special": {"move": "big_bang_2", "landed": true}}
+    },
+    "big_bang_2": {
+      "ticks": 24, "hits": [5, 8], "follow": 13, "path": "falling", "damage": 1.0, "stun": 12, "exhaust": 14, "advance": [2, 5, 0.1],
+      "after": {"primary": {"move": "charge", "landed": false}, "special": {"move": "big_bang_3", "landed": true}}
+    },
+    "big_bang_3": {
+      "ticks": 24, "hits": [5, 8], "follow": 13, "path": "falling", "damage": 1.2, "stun": 15, "exhaust": 16, "advance": [2, 5, 0.1],
+      "after": {"primary": {"move": "charge", "landed": false}, "special": {"move": "big_bang_4", "landed": true}}
+    },
+    "big_bang_4": {
+      "ticks": 28, "hits": [7, 11], "follow": 16, "path": "rising", "damage": 1.5, "stun": 20, "exhaust": 20, "advance": [3, 7, 0.1],
+      "after": {"primary": {"move": "charge", "landed": false}, "special": {"move": "big_bang_finisher", "landed": true}}
+    },
+    "big_bang_finisher": {
+      "ticks": 48, "hits": [14, 18], "follow": 32, "path": "falling", "damage": 2.8, "stun": 45, "exhaust": 35, "push": 0.5, "advance": [8, 14, 0.15],
+      "after": {"primary": "charge"}
+    },
+
+    "quick_side_blow": {
+      "ticks": 24, "hits": [5, 9], "follow": 14, "path": ["level", 90], "damage": 0.5, "stun": 8, "exhaust": 6, "advance": [1, 5, 0.12],
+      "after": {"primary": "charge", "secondary": "charged_follow_up", "special": "side_smash"}
+    },
+    "charged_side_blow": {
+      "ticks": 24, "hits": [5, 9], "follow": 14, "path": ["level", 90], "damage": 1.0, "stun": 15, "exhaust": 12, "advance": [1, 6, 0.18],
+      "after": {"primary": "charge", "secondary": "charged_follow_up", "special": "side_smash"}
+    },
+    "charged_follow_up": {
+      "ticks": 24, "hits": [5, 9], "follow": 13, "path": ["backhand", 90], "damage": 0.9, "stun": 12, "exhaust": 10, "advance": [2, 5, 0.12],
+      "after": {"secondary": "overhead_smash_1", "special": "big_bang_1"}
+    },
+    "charged_upswing": {
+      "ticks": 34, "hits": [7, 11], "follow": 20, "path": "rising", "damage": 1.6, "stun": 35, "exhaust": 20, "lift": 0.45, "push": 0.2,
+      "advance": [3, 8, 0.18],
+      "after": {"primary": "charge", "secondary": "side_smash", "special": "big_bang_1"}
+    },
+    "charged_brutal_upswing": {
+      "ticks": 36, "hits": [8, 12], "follow": 22, "path": "rising", "damage": 2.0, "stun": 45, "exhaust": 25, "lift": 0.6, "push": 0.3,
+      "advance": [3, 9, 0.2],
+      "after": {"primary": "charge", "secondary": "side_smash", "special": "big_bang_1"}
+    },
+    "charged_big_bang": {
+      "ticks": 46, "hits": [12, 16], "follow": 46, "path": "falling", "damage": 2.5, "stun": 40, "exhaust": 35, "shock": 3, "push": 0.4,
+      "advance": [6, 12, 0.12]
+    },
+    "charged_brutal_big_bang": {
+      "ticks": 50, "hits": [14, 18], "follow": 50, "path": "falling", "damage": 3.0, "stun": 50, "exhaust": 45, "shock": 4, "push": 0.6,
+      "advance": [7, 14, 0.12]
+    },
+
+    "spinning_bludgeon": {
+      "ticks": 42, "hits": [2, 41], "follow": 4, "path": ["turning", 5], "damage": 0.5, "stun": 5, "exhaust": 5, "every": 8, "steer": 6,
+      "advance": [0, 41, 0.18], "then": "spinning_swing",
+      "after": {
+        "secondary": [
+          {"move": "spinning_side_smash", "to": 9},
+          {"move": "spinning_follow_up", "to": 25},
+          "spinning_strong_upswing"
+        ]
+      }
+    },
+    "spinning_swing": {
+      "ticks": 26, "hits": [3, 6], "follow": 26, "path": ["level", 80], "damage": 0.5, "stun": 5, "exhaust": 5
+    },
+    "spinning_side_smash": {
+      "ticks": 24, "hits": [4, 8], "follow": 13, "path": ["level", 90], "damage": 1.0, "stun": 10, "exhaust": 10, "advance": [1, 5, 0.15],
+      "after": {"secondary": "overhead_smash_2", "special": "big_bang_1"}
+    },
+    "spinning_follow_up": {
+      "ticks": 26, "hits": [5, 9], "follow": 14, "path": ["level", 100], "damage": 1.2, "stun": 15, "exhaust": 14, "advance": [1, 6, 0.15],
+      "after": {"secondary": "overhead_smash_1", "special": "big_bang_1"}
+    },
+    "spinning_strong_upswing": {
+      "ticks": 50, "hits": [8, 12], "follow": 50, "path": "rising", "damage": 2.2, "stun": 40, "exhaust": 30, "lift": 0.7, "push": 0.4,
+      "advance": [3, 9, 0.15]
+    },
+
+    "jumping_smash": {
+      "ticks": 26, "hits": [4, 8], "follow": 14, "path": "falling", "damage": 1.0, "stun": 10, "exhaust": 10,
+      "after": {"secondary": "overhead_smash_2"}
+    },
+    "jumping_charge_1": {
+      "ticks": 28, "hits": [4, 8], "follow": 15, "path": "falling", "damage": 1.0, "stun": 12, "exhaust": 12,
+      "after": {"secondary": "charged_follow_up"}
+    },
+    "jumping_charge_2": {
+      "ticks": 30, "hits": [5, 9], "follow": 16, "path": "falling", "damage": 1.5, "stun": 20, "exhaust": 18,
+      "after": {"secondary": "charged_upswing"}
+    },
+    "jumping_charge_3": {
+      "ticks": 36, "hits": [6, 10], "follow": 18, "path": "falling", "damage": 2.2, "stun": 30, "exhaust": 28, "shock": 2, "push": 0.3, "leap": 0.3,
+      "advance": [0, 9, 0.2],
+      "after": {"secondary": "spinning_strong_upswing"}
+    },
+    "midair_spinning_bludgeon": {
+      "ticks": 32, "hits": [2, 25], "follow": 22, "path": ["rolling", 3], "damage": 0.6, "stun": 6, "exhaust": 6, "every": 8, "leap": 0.6, "steer": 4,
+      "advance": [0, 24, 0.26],
+      "after": {"secondary": "overhead_smash_2"}
+    }
+  }
+}

@@ -1022,6 +1022,21 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         return part == GalevoltBody.TAIL ? super.news(part) : Component.translatable("message.wyverncraft.galevolt_broken_" + part.kind());
     }
 
+    @Override
+    protected Daze<GalevoltMove> daze() {
+        return new Daze<>(GalevoltMove.CRASH, 42, 66);
+    }
+
+    /** From the sky, it has to come down first. */
+    @Override
+    protected void fallDazed(GalevoltMove move) {
+        if (!isAirborne()) {
+            super.fallDazed(move);
+        } else if (move() != GalevoltMove.FALL) {
+            begin(GalevoltMove.FALL);
+        }
+    }
+
     /** Whatever it was doing stops, its beam as well. In the sky it falls, and already down it stays there. */
     @Nullable
     @Override

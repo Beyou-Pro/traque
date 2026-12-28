@@ -5,6 +5,8 @@ import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.equipment.Equipment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -40,6 +42,17 @@ public final class SwingEffects {
         family.impact(state.move()).forEach(noise -> play(player, where, noise, state.charge()));
         player.serverLevel().sendParticles(ParticleTypes.CRIT, where.x, where.y, where.z,
                 5 + 5 * state.charge(), 0.2, 0.2, 0.2, 0.3);
+    }
+
+    /** Dust and pieces of the ground, in a ring. */
+    static void shock(ServerPlayer player, Vec3 centre, double reach) {
+        var ground = player.serverLevel().getBlockState(BlockPos.containing(centre.x, centre.y - 0.5, centre.z));
+        if (!ground.isAir()) {
+            player.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), centre.x, centre.y + 0.1, centre.z,
+                    (int) (20 * reach), reach / 2, 0.1, reach / 2, 0.2);
+        }
+        player.serverLevel().sendParticles(ParticleTypes.CLOUD, centre.x, centre.y + 0.2, centre.z, (int) (6 * reach), reach / 3, 0.05, reach / 3, 0.08);
+        player.serverLevel().playSound(null, centre.x, centre.y, centre.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1, 0.8f);
     }
 
     /** A dull shock, or a clear ring over it when the guard is perfect. */

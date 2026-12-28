@@ -46,6 +46,8 @@ public final class Strike extends DamageSource implements HarmSource {
 
     public final BodyPart part;
     public final PhysicalType type;
+    /** Whether the weapon crushes, whatever this blow does. It cuts nothing off. */
+    public final boolean blunt;
     /** Value of the physical zone. */
     public final float zone;
     /** Before what the creature itself changes. */
@@ -56,10 +58,11 @@ public final class Strike extends DamageSource implements HarmSource {
     private final boolean sensitive;
     private final Vec3 at;
 
-    private Strike(ServerPlayer player, BodyPart part, Blow blow, HitZones zones, Damage damage, @Nullable Element element, Vec3 at) {
+    private Strike(ServerPlayer player, BodyPart part, Blow blow, boolean blunt, HitZones zones, Damage damage, @Nullable Element element, Vec3 at) {
         super(player.damageSources().playerAttack(player).typeHolder(), player);
         this.part = part;
         this.type = blow.type();
+        this.blunt = blunt;
         this.zone = zones.of(blow.type());
         this.damage = damage;
         this.element = element;
@@ -77,7 +80,7 @@ public final class Strike extends DamageSource implements HarmSource {
         Damage damage = Damage.of(strengthened, sharpness, blow, zones, Critical.roll(strengthened.affinity(), player.getRandom().nextFloat()),
                 worn.value(SkillParameter.CRITICAL, active), worn.value(SkillParameter.CRITICAL_ELEMENT, active));
         Element element = damage.elemental() > 0 ? weapon.element().map(WeaponStats.Charge::type).orElse(null) : null;
-        return new Strike(player, part, blow, zones, damage, element, at);
+        return new Strike(player, part, blow, weapon.type() == PhysicalType.CRUSHING, zones, damage, element, at);
     }
 
     /** What is true of the player and of this blow. */

@@ -37,6 +37,7 @@ public final class WeaponLook {
     private final Map<String, Motion> moves = new HashMap<>();
     private final Map<String, Integer> lingers = new HashMap<>();
     private final Map<String, Float> shakes = new HashMap<>();
+    private final Map<String, Integer> stops = new HashMap<>();
     @Nullable
     private Place place;
 
@@ -66,6 +67,12 @@ public final class WeaponLook {
         return this;
     }
 
+    /** How many ticks the hunter seems to stop when this attack hits, before catching up: 0 is as usual, 3 is a lot. */
+    public WeaponLook stop(String attack, int ticks) {
+        stops.put(attack, ticks);
+        return this;
+    }
+
     public WeaponLook onBack(float right, float down, float away, float tilt, float middle) {
         place = new Place(right, down, away, tilt, middle);
         return this;
@@ -89,6 +96,10 @@ public final class WeaponLook {
 
     public float shake(String attack) {
         return shakes.getOrDefault(attack, 1f);
+    }
+
+    public int stop(String attack) {
+        return stops.getOrDefault(attack, 0);
     }
 
     @Nullable

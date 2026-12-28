@@ -4,7 +4,6 @@ import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.beast.carving.CarveRequest;
 import dev.wyverncraft.beast.carving.Carving;
 import dev.wyverncraft.beast.carving.CarvingChanged;
-import dev.wyverncraft.client.CameraKick;
 import dev.wyverncraft.client.ClientCarving;
 import dev.wyverncraft.client.ClientCombat;
 import dev.wyverncraft.client.ClientRolls;
@@ -21,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "17";
+    private static final String PROTOCOL = "18";
 
     private WyverncraftNetwork() {}
 
@@ -63,7 +62,7 @@ public final class WyverncraftNetwork {
         registrar.playToClient(AttackAnswer.TYPE, AttackAnswer.CODEC,
                 (message, context) -> ClientSwings.onAnswer(message));
         registrar.playToClient(Impact.TYPE, Impact.CODEC,
-                (message, context) -> CameraKick.onImpact(message));
+                (message, context) -> ClientSwings.onImpact(message));
         registrar.playToClient(ElementImpact.TYPE, ElementImpact.CODEC,
                 (message, context) -> ElementEffects.play(message));
 

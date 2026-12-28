@@ -11,10 +11,17 @@ import org.jetbrains.annotations.Nullable;
  * @param opening  ticks left to answer a perfect guard; only while GUARDING or DRAWN
  * @param fresh    whether the weapon has just been drawn, or this attack is the first one since
  * @param handling how the skills change the current stance
+ * @param landed   whether the current attack has hurt somebody
+ * @param power    whether the hunter carries the {@link Moveset.Power} of the weapon
  */
 public record CombatState(Stance stance, int ticks, Stamina stamina, boolean armed, Moveset moves, String move, int charge, int opening, boolean fresh,
-                          Handling handling) {
+                          Handling handling, boolean landed, boolean power) {
     public static final CombatState INITIAL = new CombatState(Stance.SHEATHED, 0, Stamina.FULL, false, Moveset.NONE, "", 0, 0, false, Handling.NORMAL);
+
+    public CombatState(Stance stance, int ticks, Stamina stamina, boolean armed, Moveset moves, String move, int charge, int opening, boolean fresh,
+                       Handling handling) {
+        this(stance, ticks, stamina, armed, moves, move, charge, opening, fresh, handling, false, false);
+    }
 
     public CombatState {
         if (stance == Stance.ATTACKING ? moves.attack(move) == null : stance == Stance.CHARGING ? moves.charge(move) == null : !move.isEmpty()) {
@@ -60,41 +67,57 @@ public record CombatState(Stance stance, int ticks, Stamina stamina, boolean arm
     }
 
     public CombatState withStamina(Stamina value) {
-        return new CombatState(stance, ticks, value, armed, moves, move, charge, opening, fresh, handling);
+        return new CombatState(stance, ticks, value, armed, moves, move, charge, opening, fresh, handling, landed, power);
     }
 
     /** At another moment of the same stance. */
     public CombatState at(int value) {
-        return new CombatState(stance, value, stamina, armed, moves, move, charge, opening, fresh, handling);
+        return new CombatState(stance, value, stamina, armed, moves, move, charge, opening, fresh, handling, landed, power);
+    }
+
+    /** The current attack has hurt somebody. */
+    public CombatState withLanded() {
+        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, opening, fresh, handling, true, power);
+    }
+
+    public CombatState withPower(boolean value) {
+        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, opening, fresh, handling, landed, value);
+    }
+
+    /** Whether it slides down a slope. */
+    public boolean isSliding() {
+        return isCharging() && held().slide() > 0;
     }
 
     /** Another stance begins. It keeps the stamina and the weapon, and forgets the rest. */
     CombatState enter(Stance next, boolean armed) {
-        return new CombatState(next, 0, stamina, armed, next == Stance.SHEATHED ? Moveset.NONE : moves, "", 0, 0, false, Handling.NORMAL);
+        boolean keeps = power && armed && next != Stance.DOWNED;
+        return new CombatState(next, 0, stamina, armed, next == Stance.SHEATHED ? Moveset.NONE : moves, "", 0, 0, false, Handling.NORMAL, false, keeps);
     }
 
     /** An attack or a charge begins. */
     CombatState begin(String next) {
-        return new CombatState(moves.charge(next) != null ? Stance.CHARGING : Stance.ATTACKING, 0, stamina, true, moves, next, 0, 0, false, Handling.NORMAL);
+        return new CombatState(moves.charge(next) != null ? Stance.CHARGING : Stance.ATTACKING, 0, stamina, true, moves, next, 0, 0, false, Handling.NORMAL,
+                false, power);
     }
 
     CombatState withMoves(Moveset value) {
-        return new CombatState(stance, ticks, stamina, armed, value, move, charge, opening, fresh, handling);
+        return new CombatState(stance, ticks, stamina, armed, value, move, charge, opening, fresh, handling, landed, power);
     }
 
     CombatState withCharge(int value) {
-        return new CombatState(stance, ticks, stamina, armed, moves, move, value, opening, fresh, handling);
+        return new CombatState(stance, ticks, stamina, armed, moves, move, value, opening, fresh, handling, landed, power);
     }
 
     CombatState withHandling(Handling value) {
-        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, opening, fresh, value);
+        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, opening, fresh, value, landed, power);
     }
 
     CombatState withOpening(int value) {
-        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, value, fresh, handling);
+        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, value, fresh, handling, landed, power);
     }
 
     CombatState withFresh(boolean value) {
-        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, opening, value, handling);
+        return new CombatState(stance, ticks, stamina, armed, moves, move, charge, opening, value, handling, landed, power);
     }
 }

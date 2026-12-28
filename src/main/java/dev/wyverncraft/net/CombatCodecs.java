@@ -54,9 +54,11 @@ final class CombatCodecs {
         ByteBufCodecs.VAR_INT.encode(buffer, state.opening());
         buffer.writeBoolean(state.fresh());
         HANDLING.encode(buffer, state.handling());
+        buffer.writeBoolean(state.landed());
+        buffer.writeBoolean(state.power());
     }, buffer -> new CombatState(STANCE.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer), STAMINA.decode(buffer), buffer.readBoolean(),
             MOVES.decode(buffer), ByteBufCodecs.STRING_UTF8.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer),
-            buffer.readBoolean(), HANDLING.decode(buffer)));
+            buffer.readBoolean(), HANDLING.decode(buffer), buffer.readBoolean(), buffer.readBoolean()));
 
     /** Any family that has these moves will do: it is only a way to name them. */
     private static Optional<WeaponFamily> family(Moveset moves) {

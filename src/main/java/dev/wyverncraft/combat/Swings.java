@@ -1,6 +1,7 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.HunterData;
+import dev.wyverncraft.ailment.Ailments;
 import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.armour.Armour;
@@ -14,6 +15,7 @@ import dev.wyverncraft.combat.rules.BladePath.Blade;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Footing;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Weapons;
@@ -31,6 +33,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -51,6 +54,9 @@ import java.util.Map;
 public final class Swings {
     private static final double BLADE_THICKNESS = 0.35;
     private static final double CHEST_HEIGHT = 0.65;
+    private static final double MOVING_SPEED = 0.03;
+    /** Holds a sliding hunter to the ground, step after step. */
+    private static final double SLIDE_FALL = -0.6;
 
     private Swings() {}
 
@@ -61,17 +67,31 @@ public final class Swings {
 
     private static boolean isAttack(CombatAction action) {
         return switch (action) {
-            case PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER -> true;
+            case PRIMARY, RELEASE, SECONDARY, BOTH, SPECIAL, SLIDE, GUARD, LOWER -> true;
             case DRAW, SHEATHE, ROLL -> false;
         };
     }
 
-    /** The state after the attack action, or the current one when it cannot start. Same answer on both sides. */
-    public static CombatState start(Player player, CombatAction action) {
+    /** From how the player moves. In water and on a ladder nobody jumps. */
+    static Footing footing(Player player) {
+        return footing(player, (player.level().isClientSide ? player.getDeltaMovement() : player.getKnownMovement()).horizontalDistance() > MOVING_SPEED);
+    }
+
+    private static Footing footing(Player player, boolean moving) {
+        return !player.onGround() && !player.isInWater() && !player.onClimbable() ? Footing.AIRBORNE : moving ? Footing.MOVING : Footing.STANDING;
+    }
+
+    /**
+     * The state after the attack action, or the current one when it cannot start. Same answer on both sides.
+     *
+     * @param moving whether the player walks
+     */
+    public static CombatState start(Player player, CombatAction action, boolean moving) {
         CombatState state = Combat.get(player);
         boolean able = isAttack(action) && Combat.canFight(player)
-                && (action == CombatAction.RELEASE || action == CombatAction.LOWER || !player.isPassenger() && !player.isSleeping());
-        return able ? CombatRules.tryStart(state, action, Skills.handling(player), state.moves()) : state;
+                && (action == CombatAction.RELEASE || action == CombatAction.LOWER || !player.isPassenger() && !player.isSleeping())
+                && (action != CombatAction.SLIDE || Slopes.canStart(player));
+        return able ? CombatRules.tryStart(state, action, Skills.handling(player), state.moves(), footing(player, moving)) : state;
     }
 
     /** Begins a new swing in that direction. */
@@ -98,9 +118,17 @@ public final class Swings {
     public static void push(Player player) {
         CombatState state = Combat.get(player);
         Attack attack = state.attack();
-        if (attack == null || !Combat.canFight(player) || player.isPassenger() || player.isFallFlying()
+        if (attack == null && !state.isSliding() || !Combat.canFight(player) || player.isPassenger() || player.isFallFlying()
                 || player.getAbilities().flying) {
             return;
+        }
+        if (attack == null) {
+            Vec3 down = Vec3.directionFromRotation(0, player.getYRot()).scale(state.held().slide());
+            player.setDeltaMovement(down.x, player.onGround() ? SLIDE_FALL : player.getDeltaMovement().y, down.z);
+            return;
+        }
+        if (state.ticks() == 0 && attack.flow().leap() > 0) {
+            player.setDeltaMovement(player.getDeltaMovement().x, attack.flow().leap(), player.getDeltaMovement().z);
         }
         Swing swing = player.getData(HunterData.SWING);
         double step = advance(player, swing, attack.advance(state.ticks()), player.position());
@@ -110,6 +138,14 @@ public final class Swings {
             double x = -Math.sin(yaw) * step, z = Math.cos(yaw) * step;
             boolean stopped = step > 0 && isBodyAhead(player, x, z);
             player.setDeltaMovement(stopped ? 0 : x, player.getDeltaMovement().y, stopped ? 0 : z);
+        }
+    }
+
+    /** On both sides, once per tick: some attacks follow the look of the player, slowly. */
+    public static void steer(Player player, CombatState state) {
+        double most = state.attack() == null ? 0 : state.attack().flow().steer();
+        if (most > 0) {
+            correct(player, Mth.approachDegrees(player.getData(HunterData.SWING).yaw(), player.getYRot(), (float) most));
         }
     }
 
@@ -134,7 +170,7 @@ public final class Swings {
     /** Server side. Every request gets exactly one answer, the client counts on it. */
     public static void answer(ServerPlayer player, AttackRequest request) {
         CombatState state = Combat.get(player);
-        CombatState next = Float.isFinite(request.yaw()) ? start(player, request.action()) : state;
+        CombatState next = Float.isFinite(request.yaw()) ? start(player, request.action(), request.moving()) : state;
         boolean accepted = next != state;
         if (accepted) {
             aim(player, next, request.yaw());
@@ -146,14 +182,19 @@ public final class Swings {
 
     /** Server side, once per tick of an active player. */
     static void tick(ServerPlayer player, CombatState before, CombatState now) {
+        steer(player, now);
         if (now.isCharging()) {
             int level = now.chargeLevel(), last = before.chargeLevel();
             if (level != last) {
                 SwingEffects.charge(player, level, level < last);
             }
         } else if (now.isHitting()) {
-            if (!before.isHitting()) {
+            boolean round = now.attack().isRound(now.ticks());
+            if (round || !before.isHitting() || !before.isSameMove(now)) {
                 SwingEffects.swing(player, now);
+            }
+            if (round) {
+                player.getData(HunterData.SWING).again();
             }
             strike(player, now);
         } else if (now.stance() == Stance.DOWNED && now.ticks() == CombatRules.DOWNED_LANDS) {
@@ -173,7 +214,7 @@ public final class Swings {
         List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
         ItemStack weapon = Equipment.weapon(player);
         WeaponStats stats = Weapons.stats(weapon);
-        Blow blow = state.attack().blow(stats.type(), state.charge());
+        Blow blow = empowered(state, state.attack().blow(stats.type(), state.charge()));
         // The weapon may break or fall while it hits.
         WeaponFamily family = WeaponFamilies.of(weapon);
         // The whole swing cuts with the edge it began with.
@@ -204,6 +245,10 @@ public final class Swings {
                 cost = Math.max(cost, blow.usesBlade() ? Edge.cost(strike.zone) : 0);
             }
         }
+        stun(player, state, swing, around, path);
+        if (state.ticks() == state.attack().move().hitsTo() && state.attack().heft().shock() > 0 && player.onGround()) {
+            impact |= shock(player, state, swing, stats, sharpness, blow, path[path.length - 1]);
+        }
         // Whoever dies from thorns no longer holds the weapon.
         if (cost > worn && Equipment.weapon(player) == weapon) {
             boolean first = swing.weapon() != weapon;
@@ -215,8 +260,52 @@ public final class Swings {
             }
         }
         if (impact) {
-            PacketDistributor.sendToPlayer(player, new Impact(state.charge()));
+            Combat.store(player, Combat.get(player).withLanded());
+            PacketDistributor.sendToPlayer(player, new Impact(state.charge(), state.move()));
         }
+    }
+
+    /** Those that this swing hurt, once it reaches their head: it may meet the rest of the body first. */
+    private static void stun(ServerPlayer player, CombatState state, Swing swing, List<Entity> around, Vec3[] path) {
+        if (state.attack().heft().stun() <= 0) {
+            return;
+        }
+        for (Entity found : around) {
+            if (whole(found) instanceof LivingEntity creature && swing.touched().contains(creature.getId()) && !swing.heads().contains(creature.getId())
+                    && Ailments.head(creature).stream().anyMatch(head -> meets(path, head) < path.length)) {
+                swing.heads().add(creature.getId());
+                var power = state.power() ? state.moves().power() : null;
+                Ailments.stun(creature, state.attack().heft().stun() * (power == null ? 1 : power.stun()));
+            }
+        }
+    }
+
+    /** The ground shakes where the blade stopped: half of the blow for those around that it did not touch. */
+    private static boolean shock(ServerPlayer player, CombatState state, Swing swing, WeaponStats stats, Sharpness sharpness, Blow blow, Vec3 tip) {
+        double reach = state.attack().heft().shock();
+        Vec3 centre = new Vec3(tip.x, player.getY(), tip.z);
+        SwingEffects.shock(player, centre, reach);
+        Blow half = blow.scaled(0.5f);
+        Map<Entity, Entity> shaken = new LinkedHashMap<>();
+        for (Entity found : player.level().getEntities(player, new AABB(centre, centre).inflate(reach, 1, reach), e -> canHurt(player, e))) {
+            Vec3 at = nearest(found.getBoundingBox(), centre);
+            if (at.distanceTo(centre) <= reach && !swing.touched().contains(whole(found).getId()) && !isWallBetween(player, centre.add(0, 0.5, 0), at)) {
+                shaken.putIfAbsent(whole(found), found);
+            }
+        }
+        boolean hurt = false;
+        for (var found : shaken.entrySet()) {
+            swing.touched().add(found.getKey().getId());
+            Vec3 at = nearest(found.getValue().getBoundingBox(), centre);
+            hurt |= hurt(player, found.getValue(), found.getKey(), swing.yaw(), state, Strike.of(player, stats, sharpness, half, found.getValue(), at));
+        }
+        return hurt;
+    }
+
+    /** With what the hunter gathered in the weapon. */
+    private static Blow empowered(CombatState state, Blow blow) {
+        var power = state.power() ? state.moves().power() : null;
+        return power == null || !blow.usesBlade() ? blow : blow.scaled(power.damage());
     }
 
     /**
@@ -376,6 +465,11 @@ public final class Swings {
         return !own && !player.isAlliedTo(whole);
     }
 
+    /** What a big upward blow throws into the air. */
+    private static boolean isLight(LivingEntity creature) {
+        return !creature.isMultipartEntity() && creature.getBbWidth() <= 1.5 && creature.getBbHeight() <= 2.2;
+    }
+
     private static boolean hurt(ServerPlayer player, Entity target, Entity whole, float yaw, CombatState state, Strike strike) {
         // Each target is reached once per swing, so what is left here comes from an earlier blow.
         target.invulnerableTime = 0;
@@ -384,12 +478,20 @@ public final class Swings {
             return false;
         }
         player.setLastHurtMob(whole);
+        if (whole instanceof LivingEntity creature) {
+            Ailments.exhaust(creature, state.attack().heft().exhaust());
+        }
         // Thorns, and the enchantments of the weapon.
         EnchantmentHelper.doPostAttackEffects(player.serverLevel(), whole, strike);
         double knockback = state.attack().push(state.charge());
         if (knockback > 0 && whole instanceof LivingEntity living) {
             living.knockback(knockback,
                     Math.sin(yaw * Mth.DEG_TO_RAD), -Math.cos(yaw * Mth.DEG_TO_RAD));
+        }
+        double lift = state.attack().heft().lift();
+        if (lift > 0 && whole instanceof LivingEntity living && !(whole instanceof Player) && isLight(living)) {
+            living.setDeltaMovement(living.getDeltaMovement().add(0, lift * (1 - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0));
+            living.hurtMarked = true;
         }
         return true;
     }
