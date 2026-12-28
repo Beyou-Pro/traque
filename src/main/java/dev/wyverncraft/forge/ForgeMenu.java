@@ -1,5 +1,6 @@
 package dev.wyverncraft.forge;
 
+import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.forge.rules.ForgeOutcome;
@@ -19,6 +20,10 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -30,6 +35,7 @@ import java.util.TreeMap;
  * The forge as one player uses it. It keeps no item: its slots only show those of the player, so that both sides see the same.
  * Orders come as our own packets, one at a time, and the server works each of them out again.
  */
+@EventBusSubscriber(modid = Wyverncraft.ID)
 public final class ForgeMenu extends AbstractContainerMenu {
     private static final List<EquipmentSlot> WORN = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static final int WORN_FROM = Inventory.INVENTORY_SIZE, PLACES_FROM = WORN_FROM + WORN.size();
@@ -39,6 +45,8 @@ public final class ForgeMenu extends AbstractContainerMenu {
     /** Number of the next order. An order with another number is an old one, sent again. */
     private int next;
     private ForgeStatus told;
+    /** Whether the locks may have changed since they were told. Looking at every recipe on each tick would cost more with each addon. */
+    private boolean stale = true;
 
     /** Nobody can take or put anything here. */
     private static final class Shown extends Slot {
@@ -170,9 +178,28 @@ public final class ForgeMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (player instanceof ServerPlayer hunter) {
+        if (stale && player instanceof ServerPlayer hunter) {
+            stale = false;
             tell(hunter);
         }
+    }
+
+    private static void forgetLocks(Player player) {
+        if (player.containerMenu instanceof ForgeMenu menu) {
+            menu.stale = true;
+        }
+    }
+
+    /** Won or taken back. */
+    @SubscribeEvent
+    static void onAdvancement(AdvancementEvent.AdvancementProgressEvent event) {
+        forgetLocks(event.getEntity());
+    }
+
+    /** The recipes and the advancements were read again. */
+    @SubscribeEvent
+    static void onReload(OnDatapackSyncEvent event) {
+        event.getRelevantPlayers().forEach(ForgeMenu::forgetLocks);
     }
 
     /** What the client cannot know by itself. */

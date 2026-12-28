@@ -60,7 +60,10 @@ public final class Forge {
     /** See {@link Wishlist}. Kept through death. The name is that of the saves of 0.20.0, so that what was followed there is a wish now. */
     public static final Supplier<AttachmentType<List<ResourceLocation>>> WISHES = ATTACHMENTS.register("pinned_recipe", Wishlist::type);
 
-    /** What one item is worth to reinforce a piece, in {@code data/<namespace>/data_maps/item/forge_points.json}. */
+    /**
+     * What one item is worth to reinforce a piece, in {@code data/wyverncraft/data_maps/item/forge_points.json}, also in the jar of another mod: the
+     * game puts all of them together.
+     */
     private static final DataMapType<Item, Integer> POINTS = DataMapType.builder(Wyverncraft.id("forge_points"), Registries.ITEM, Codec.intRange(1, 10000))
             .synced(Codec.intRange(1, 10000), true).build();
 

@@ -61,7 +61,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -411,6 +413,35 @@ public final class ForgeGameTests {
         player.containerMenu.broadcastChanges();
         helper.assertTrue(hunter.payloads(ForgeStatus.class).getLast().locked().isEmpty(), "told that it is open");
         helper.assertValueEqual(asks(hunter, probe("locked"), -1, Items.AIR), ForgeOutcome.DONE, "made");
+        hunter.succeed();
+    }
+
+    /** Only something that can change them: looking at every recipe on each tick would cost more with each addon. */
+    @GameTest(template = "room")
+    public static void theLocksAreLookedAtWhenSomethingChanged(GameTestHelper helper) {
+        var hunter = open(helper);
+        var player = hunter.player;
+        var told = new ArrayList<Set<ResourceLocation>>();
+        Runnable tick = () -> {
+            player.containerMenu.broadcastChanges();
+            hunter.payloads(ForgeStatus.class).forEach(status -> told.add(status.locked().keySet()));
+            hunter.packets();
+        };
+        var locked = Set.of(probe("locked"));
+        hunter.command("advancement grant @s only minecraft:story/enter_the_end");
+        tick.run();
+        hunter.command("advancement revoke @s only minecraft:story/enter_the_end");
+        tick.run();
+        helper.assertValueEqual(told.getLast(), locked, "locked again");
+        int before = told.size();
+        // Behind the back of the game, which never does so: it shows when the locks are looked at.
+        var progress = player.getAdvancements().getOrStartProgress(player.server.getAdvancements().get(ResourceLocation.withDefaultNamespace("story/enter_the_end")));
+        progress.getRemainingCriteria().forEach(progress::grantProgress);
+        tick.run();
+        helper.assertValueEqual(told.size(), before, "nothing is looked at while nothing happens");
+        NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(player.server.getPlayerList(), player));
+        tick.run();
+        helper.assertValueEqual(told.getLast(), Set.<ResourceLocation>of(), "after the data were read again");
         hunter.succeed();
     }
 
