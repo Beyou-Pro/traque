@@ -83,6 +83,7 @@ Eaten or drunk with the weapon away, in 1.6 seconds, with an effect at the end o
 | `hunting_ration` | +25 stamina, and +25 cap if a hunt wore it down | bread, carrot, sugar: 2 rations |
 | `hunting_potion` | +35 health | glass bottle, any small flower, apple |
 | `camp_meal` | 150 health and 150 stamina for 50 minutes | ration, any cooked meat, bowl |
+| `fish_soup` | the same for 30 minutes | any cooked fish, potato, bowl |
 | `hearty_meal` | the same for 70 minutes | ration, any cooked meat, any mushroom, sweet berries, bowl |
 
 - The first meal also gives 50 health. Another one during it gives no health: it fills the stamina and keeps the longest of the two times.

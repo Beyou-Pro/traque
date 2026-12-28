@@ -9,6 +9,7 @@ import dev.wyverncraft.client.camera.CameraScreen;
 import dev.wyverncraft.client.camera.HuntingCamera;
 import dev.wyverncraft.client.dummy.DummyClient;
 import dev.wyverncraft.client.forge.ForgeScreen;
+import dev.wyverncraft.client.hub.FolkClient;
 import dev.wyverncraft.client.hunt.ClientHunts;
 import dev.wyverncraft.client.hunt.HuntScreen;
 import dev.wyverncraft.forge.Forge;
@@ -39,6 +40,7 @@ public final class WyverncraftClient {
         ChargeAura.install(modBus);
         DummyClient.install(modBus);
         BeastClient.install(modBus);
+        FolkClient.install(modBus);
     }
 
     @SubscribeEvent

@@ -29,6 +29,7 @@ import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.harm.HarmProfiles;
+import dev.wyverncraft.hub.folk.Folk;
 import dev.wyverncraft.hunt.Board;
 import dev.wyverncraft.hunt.HunterPoints;
 import dev.wyverncraft.net.WyverncraftNetwork;
@@ -190,6 +191,7 @@ public final class Wyverncraft {
         Forge.register(modBus);
         Beasts.register(modBus);
         Board.register(modBus);
+        Folk.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(HarmProfiles::register);

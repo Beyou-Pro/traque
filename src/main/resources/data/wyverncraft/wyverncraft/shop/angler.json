@@ -1,0 +1,9 @@
+{
+  "trades": [
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:fishing_rod", "count": 1}},
+    {"pays": {"id": "minecraft:cod", "count": 20}, "gets": {"id": "minecraft:emerald", "count": 1}},
+    {"pays": {"id": "minecraft:salmon", "count": 16}, "gets": {"id": "minecraft:emerald", "count": 1}},
+    {"pays": {"id": "minecraft:pufferfish", "count": 8}, "gets": {"id": "minecraft:emerald", "count": 1}},
+    {"pays": {"id": "minecraft:tropical_fish", "count": 4}, "gets": {"id": "minecraft:emerald", "count": 1}}
+  ]
+}

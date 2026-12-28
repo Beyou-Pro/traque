@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.wyverncraft.Wyverncraft;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -32,6 +33,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Queue;
 
 /**
  * Takes pictures of what is built, without anybody at the keyboard: {@code tools/hub/photos.sh plan.json}, which says what the plan holds.
@@ -41,6 +44,9 @@ import java.nio.file.Path;
 final class Photos {
     private static final String PLAN = System.getProperty("wyverncraft.photos", "");
     private static JsonObject plan;
+    private static final int STEP = 20;
+    /** What the player still does before the picture, one thing every {@link #STEP} ticks. */
+    private static final Queue<Runnable> STEPS = new ArrayDeque<>();
     private static int wait = 40, shot = -1;
     private static boolean made, ready;
 
@@ -73,6 +79,11 @@ final class Photos {
             wait = plan.has("wait") ? plan.get("wait").getAsInt() : 60;
             return;
         }
+        if (!STEPS.isEmpty()) {
+            STEPS.remove().run();
+            wait = STEPS.isEmpty() ? waitOf(plan.getAsJsonArray("shots").get(shot).getAsJsonObject()) : STEP;
+            return;
+        }
         JsonArray shots = plan.getAsJsonArray("shots");
         if (shot >= 0) {
             save(game, shots.get(shot).getAsJsonObject().get("name").getAsString());
@@ -83,6 +94,9 @@ final class Photos {
             return;
         }
         JsonObject next = shots.get(shot).getAsJsonObject();
+        if (game.screen != null) {
+            game.screen.onClose();
+        }
         game.options.fov().set(next.has("fov") ? next.get("fov").getAsInt() : 70);
         var server = game.getSingleplayerServer();
         server.executeBlocking(() -> {
@@ -92,7 +106,22 @@ final class Photos {
             server.getPlayerList().getPlayers().getFirst().teleportTo(server.overworld(), next.get("x").getAsDouble(), next.get("y").getAsDouble() - 1.62,
                     next.get("z").getAsDouble(), next.get("yaw").getAsFloat(), next.get("pitch").getAsFloat());
         });
-        wait = next.has("wait") ? next.get("wait").getAsInt() : 60;
+        if (next.has("use") && next.get("use").getAsBoolean()) {
+            STEPS.add(() -> KeyMapping.click(game.options.keyUse.getKey()));
+        }
+        if (next.has("click")) {
+            JsonArray at = next.getAsJsonArray("click");
+            STEPS.add(() -> {
+                if (game.screen != null) {
+                    game.screen.mouseClicked(game.screen.width / 2.0 + at.get(0).getAsInt(), game.screen.height / 2.0 + at.get(1).getAsInt(), 0);
+                }
+            });
+        }
+        wait = STEPS.isEmpty() ? waitOf(next) : STEP;
+    }
+
+    private static int waitOf(JsonObject shot) {
+        return shot.has("wait") ? shot.get("wait").getAsInt() : 60;
     }
 
     private static void makeWorld(Minecraft game) {

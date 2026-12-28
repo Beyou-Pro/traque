@@ -6,6 +6,9 @@
 #  "commands": ["time set 13000"], "wait": 60, "gui": false, "spectator": true,
 #  "shots": [{"name": "a", "x": 0, "y": -50, "z": 0, "yaw": 0, "pitch": 20, "fov": 70, "wait": 60, "commands": []}]}
 #
+# A shot may also have "use": true, one right click on what is in the middle of the view (not as a spectator), then "click": [x, y], a left click
+# in the screen that opened, from its middle. "wait" starts after them. The next shot closes the screen.
+#
 # yaw: 0 looks south (+z), 90 west, 180 north, -90 east. A positive pitch looks down. y is that of the eyes. "wait" is in ticks.
 set -e
 plan=$(realpath "$1")

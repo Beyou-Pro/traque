@@ -1,0 +1,13 @@
+{
+  "trades": [
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "wyverncraft:hunting_potion", "count": 2}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "wyverncraft:hunting_ration", "count": 4}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "wyverncraft:whetstone", "count": 1}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:arrow", "count": 16}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:torch", "count": 16}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:bread", "count": 6}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:leather", "count": 4}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:string", "count": 6}},
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:iron_ingot", "count": 3}}
+  ]
+}

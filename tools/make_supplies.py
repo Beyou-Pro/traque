@@ -1,4 +1,4 @@
-"""Draws what hunters eat and drink: the ration, the two meals and the potion. Needs Pillow.
+"""Draws what hunters eat and drink: the ration, the three meals and the potion. Needs Pillow.
 
 Usage: python tools/make_supplies.py [assets/wyverncraft folder]
 """
@@ -8,7 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
-# Dried food pressed in a leaf and tied, a bowl of grilled meat, the same with mushrooms and berries, a squat flask.
+# Dried food pressed in a leaf and tied, a bowl of grilled meat, the same with mushrooms and berries, a pale soup with a
+# fish tail out of it, a squat flask.
 ICONS = {
     "hunting_ration": """
 ................
@@ -64,6 +65,24 @@ ICONS = {
 .....oooooo.....
 ................
 """,
+    "fish_soup": """
+................
+..........oo....
+.........oqtoo..
+........oqtttqo.
+........otttqo..
+.....oooottqo...
+...oohhHottohoo.
+..ohhnhhhttnhhho
+.owhHhhnhhhhHhwo
+.oWwwhhhHhnhwwWo
+.oWWwwwwwwwwwDDo
+..oWWWWWWWWDDDo.
+...oWWWWWWDDDo..
+....oDDDDDDDo...
+.....ooooooo....
+................
+""",
     "hunting_potion": """
 ................
 ......oooo......
@@ -88,6 +107,7 @@ COLOURS = {
     "w": (92, 58, 36), "W": (142, 94, 56), "D": (108, 68, 42), "G": (196, 150, 78),
     "m": (156, 82, 48), "M": (208, 130, 78), "b": (112, 54, 36), "s": (90, 42, 30),
     "p": (214, 190, 158), "P": (188, 78, 58), "c": (228, 210, 176), "C": (164, 128, 92),
+    "h": (232, 206, 150), "H": (250, 234, 196), "n": (104, 150, 74), "t": (112, 148, 168), "q": (176, 204, 214),
     "k": (150, 108, 66), "K": (190, 146, 94),
     "a": (186, 214, 214), "A": (132, 164, 170), ".": None, "e": (74, 176, 104), "E": (150, 226, 150), "f": (46, 136, 92), "F": (30, 100, 78),
 }

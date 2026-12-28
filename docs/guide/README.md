@@ -17,6 +17,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [10. Forge](10-forge.md) | Fabriquer, améliorer, renforcer, sertir ; écrire une recette |
 | [11. Viser et caméra](11-viser-et-camera.md) | La roue, la partie visée, la caméra de chasse et ses réglages |
 | [12. Chasses](12-chasses.md) | Le rang, les groupes, la réservation, les contrats, le territoire, les apparitions |
+| [13. Hub](13-hub.md) | Les habitants du hub : leurs rôles, les échanges, la cuisine |
 
 ## Démarrer
 
@@ -56,6 +57,8 @@ src/main/java/dev/wyverncraft/
     carving/         dépecer un corps, et donner le butin aux joueurs
   hunt/              rang de chasseur, groupes, chasses réservées, contrats
     rules/           leurs règles, sans aucune classe Minecraft
+  hub/folk/          les habitants du hub : rôles, échanges, cuisine
+    rules/           plats, commande, regard, sans aucune classe Minecraft
   dummy/             les deux mannequins
   net/               les messages entre client et serveur
   client/            touches, animations, jauges, effets : jamais chargé par un serveur
