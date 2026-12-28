@@ -41,6 +41,10 @@ All names, motions, sounds and shapes are original to Wyverncraft.
 - A mouse button or R still held when a move can be followed starts the next one: holding is never "too early".
 - With any screen open the keys keep their vanilla meaning. Keys can be rebound (E: "Sheathe", R: "Guard").
 
+With the weapon out, the bottom right corner tells the current move and what each button does next. J hides it.
+
+This table is the greatsword's. The hammer has its own controls and moves, see `guide/17-marteau.md`.
+
 ## Moves
 
 - CHARGE: levels 1, 2, 3 after 12, 24, 36 ticks, back to 2 after 48, forced release at 70. Concentration: level 3 after 35, 33, 31, and

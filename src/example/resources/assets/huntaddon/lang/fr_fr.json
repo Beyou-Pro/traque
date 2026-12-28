@@ -28,5 +28,9 @@
   "biome_tag.huntaddon.spawns_cairnhorn": "Déserts et badlands",
   "role.huntaddon.healer": "Soigneur",
   "item.huntaddon.healer_spawn_egg": "Œuf de soigneur",
-  "message.huntaddon.healed": "« Comme neuf. »"
+  "message.huntaddon.healed": "« Comme neuf. »",
+  "move.huntaddon.maul.swing": "Balancement",
+  "move.huntaddon.maul.slam": "Écrasement",
+  "move.huntaddon.maul.wind_up": "Élan",
+  "move.huntaddon.maul.crush": "Broyage"
 }

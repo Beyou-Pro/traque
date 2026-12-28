@@ -29,9 +29,10 @@ public final class GalevoltMind {
      *
      * @param angle   where its target is, positive to its right
      * @param flanked somebody is beside or behind it
-     * @param mayFly  it has been on the ground for long enough, and the sky is open
+     * @param canFly  nothing keeps it on the ground: the sky is open
+     * @param mayFly  it also has been on the ground for long enough
      */
-    public record Scene(double distance, double angle, Level level, boolean rage, boolean flanked, boolean mayFly) {
+    public record Scene(double distance, double angle, Level level, boolean rage, boolean flanked, boolean canFly, boolean mayFly) {
         boolean isInFront(double within) {
             return Math.abs(angle) <= within;
         }
@@ -55,8 +56,9 @@ public final class GalevoltMind {
      */
     @Nullable
     public GalevoltMove choose(Scene scene, double random) {
-        if (scene.level == Level.OVERCHARGED && scene.distance <= FAR && scene.isInFront(50)) {
-            return ULTIMATE;
+        if (scene.canFly && scene.level == Level.OVERCHARGED && scene.distance <= FAR && scene.isInFront(50)) {
+            // Without waiting: its great beam leaves from the sky, as soon as it is there. Under a roof it keeps it for later.
+            return TAKEOFF;
         }
         return draw(weights(scene), scene.distance > CONTACT && scene.distance <= FAR ? APPROACH : 0, random);
     }
@@ -68,6 +70,9 @@ public final class GalevoltMind {
      */
     @Nullable
     public GalevoltMove chooseInTheAir(double distance, Level level, boolean mayDive, double random) {
+        if (level == Level.OVERCHARGED && distance <= FAR) {
+            return ULTIMATE;
+        }
         Map<GalevoltMove, Double> weights = new EnumMap<>(GalevoltMove.class);
         if (distance <= DIVES) {
             weights.put(SWOOP, 45.0);

@@ -137,7 +137,7 @@ class GalevoltRulesTest {
     // Mind
 
     private static Scene scene(double distance, double angle, Level level) {
-        return new Scene(distance, angle, level, false, false, false);
+        return new Scene(distance, angle, level, false, false, true, false);
     }
 
     /** All that it can choose there. */
@@ -161,8 +161,9 @@ class GalevoltRulesTest {
         assertEquals(Set.of(), choices(scene(25, 0, Level.DISCHARGED)));
         assertEquals(Set.of(), choices(scene(12, 120, Level.CHARGED)), "it turns first");
         assertEquals(Set.of(), choices(scene(40, 0, Level.OVERCHARGED)));
-        assertEquals(EnumSet.of(ULTIMATE), choices(scene(12, 0, Level.OVERCHARGED)));
-        assertTrue(choices(new Scene(12, 0, Level.NORMAL, false, false, true)).contains(TAKEOFF));
+        assertEquals(EnumSet.of(TAKEOFF), choices(scene(12, 0, Level.OVERCHARGED)), "even without the time to fly");
+        assertEquals(EnumSet.of(LEAP, HORN_CHARGE, BEAM), choices(new Scene(12, 0, Level.OVERCHARGED, false, false, false, false)), "not under a roof");
+        assertTrue(choices(new Scene(12, 0, Level.NORMAL, false, false, true, true)).contains(TAKEOFF));
     }
 
     @Test
@@ -187,6 +188,8 @@ class GalevoltRulesTest {
         assertEquals(AIR_BEAM, mind.chooseInTheAir(25, Level.CHARGED, true, 0.5));
         assertNull(mind.chooseInTheAir(25, Level.NORMAL, true, 0.5));
         for (int i = 0; i < 100; i++) assertNotEquals(DIVE, mind.chooseInTheAir(12, Level.CHARGED, false, i / 100.0), "it stays there first");
+        for (int i = 0; i < 100; i++) assertEquals(ULTIMATE, mind.chooseInTheAir(12, Level.OVERCHARGED, true, i / 100.0));
+        assertNull(mind.chooseInTheAir(40, Level.OVERCHARGED, true, 0.5));
         assertEquals(DIVE, mind.comesDown(12, 0.2));
         assertEquals(LANDING, mind.comesDown(12, 0.7));
         assertEquals(LANDING, mind.comesDown(25, 0.2));

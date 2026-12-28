@@ -186,6 +186,11 @@ public final class Corvalith extends GreatBeast<CorvalithMove, CorvalithThought>
         }
     }
 
+    @Override
+    protected Daze<CorvalithMove> daze() {
+        return new Daze<>(CorvalithMove.TOPPLE, 40, 66);
+    }
+
     /** Already on the ground, it stays there. */
     @Nullable
     @Override

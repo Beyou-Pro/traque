@@ -28,6 +28,22 @@ public interface BladePath {
         return progress -> Arm.flat(halfAngle * (2 * progress - 1));
     }
 
+    /** {@link #level}, from left to right. */
+    static BladePath backhand(double halfAngleInDegrees) {
+        BladePath forehand = level(halfAngleInDegrees);
+        return progress -> forehand.at(1 - progress);
+    }
+
+    /** Whole turns at the height of the waist, from the right. */
+    static BladePath turning(int turns) {
+        return progress -> Arm.flat(2 * Math.PI * (turns * progress - 0.25));
+    }
+
+    /** Whole turns like a wheel, from behind the head and down in front. */
+    static BladePath rolling(int turns) {
+        return progress -> Arm.upright(Arm.BEHIND - 2 * Math.PI * turns * progress);
+    }
+
     /** A short bar across the body, pushed forward: a shoulder, a foot. */
     static BladePath pushed(double halfWidth, double height, double from, double to) {
         return progress -> {

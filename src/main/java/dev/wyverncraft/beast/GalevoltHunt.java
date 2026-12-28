@@ -1,5 +1,6 @@
 package dev.wyverncraft.beast;
 
+import dev.wyverncraft.beast.rules.GalevoltCharge;
 import dev.wyverncraft.beast.rules.GalevoltMind;
 import dev.wyverncraft.beast.rules.GalevoltMove;
 import net.minecraft.util.Mth;
@@ -141,7 +142,7 @@ final class GalevoltHunt extends Goal {
         closing = Math.max(0, closing - 1);
         boolean ready = beast.onGround() && sees && Math.abs(target.getY() - beast.getY()) < MOST_CLIMB * beast.getScale();
         if (ready && (closing == 0 || distance <= GalevoltMind.CONTACT)) {
-            GalevoltMove next = beast.mind().choose(new GalevoltMind.Scene(distance, angle, beast.chargeLevel(), beast.isEnraged(), isFlanked(), mayFly()),
+            GalevoltMove next = beast.mind().choose(new GalevoltMind.Scene(distance, angle, beast.chargeLevel(), beast.isEnraged(), isFlanked(), canFly(), mayFly()),
                     beast.getRandom().nextDouble());
             if (next != null) {
                 closing = 0;
@@ -158,8 +159,12 @@ final class GalevoltHunt extends Goal {
         }
     }
 
+    private boolean canFly() {
+        return GalevoltConfig.flies() && beast.hasOpenSky();
+    }
+
     private boolean mayFly() {
-        return GalevoltConfig.flies() && grounded >= GalevoltConfig.groundTicks() * (1 + HURT_WING * beast.brokenWings()) && beast.hasOpenSky();
+        return grounded >= GalevoltConfig.groundTicks() * (1 + HURT_WING * beast.brokenWings()) && canFly();
     }
 
     private void follow(LivingEntity target, double speed) {
@@ -181,12 +186,18 @@ final class GalevoltHunt extends Goal {
     // In the sky
 
     private void fly(@Nullable LivingEntity target) {
+        if (beast.isSpent()) {
+            comeDown(null);
+            return;
+        }
         stuck = beast.horizontalCollision || beast.verticalCollision ? stuck + 1 : 0;
         if (target == null && !beast.isReturning() && stuck <= STUCK_TICKS && airTicks < strolls) {
             stroll();
             return;
         }
-        if (target == null || beast.wantsToRoar() || stuck > STUCK_TICKS || attacks >= planned || airTicks > LONGEST_FLIGHT) {
+        // It does not land with its great beam ready.
+        boolean done = attacks >= planned && beast.chargeLevel() != GalevoltCharge.Level.OVERCHARGED;
+        if (target == null || beast.wantsToRoar() || stuck > STUCK_TICKS || done || airTicks > LONGEST_FLIGHT) {
             comeDown(target);
             return;
         }

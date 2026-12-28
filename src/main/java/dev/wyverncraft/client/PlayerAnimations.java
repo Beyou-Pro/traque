@@ -30,6 +30,7 @@ public final class PlayerAnimations {
     private static final int COMBAT_PRIORITY = 1500;
     private static final int GUARD_FADE_TICKS = 4;
     private static final float WALKING_SPEED = 0.05f;
+    private static final float STOPPED = 0.02f, CATCHING_UP = 1.98f;
 
     private PlayerAnimations() {}
 
@@ -55,12 +56,32 @@ public final class PlayerAnimations {
     static void keepPace(AbstractClientPlayer player, CombatState state) {
         var layer = combatLayer(player);
         if (layer != null) {
+            if (layer.stopped > 0) {
+                layer.stopped--;
+                layer.late++;
+                layer.pace.speed = STOPPED;
+                return;
+            }
+            if (layer.late > 0) {
+                layer.late--;
+                layer.pace.speed = CATCHING_UP;
+                return;
+            }
             layer.pace.speed = switch (state.stance()) {
                 case CHARGING -> 1 / state.handling().chargeTime();
                 case SHEATHING -> (float) CombatRules.SHEATHE_TICKS / state.handling().sheatheTicks();
                 case DOWNED -> state.ticks() < CombatRules.DOWNED_LANDS ? 1 : state.handling().risingPace();
                 default -> 1;
             };
+        }
+    }
+
+    /** The weapon meets something heavy: it seems to stop for a moment, then catches up. Nothing else waits for it. */
+    static void stopFor(AbstractClientPlayer player, int ticks) {
+        var layer = combatLayer(player);
+        if (layer != null && ticks > 0) {
+            layer.stopped = ticks;
+            layer.late = 0;
         }
     }
 
@@ -148,6 +169,8 @@ public final class PlayerAnimations {
         private ResourceLocation playing;
         /** Name of the attack or charge that it shows, null for anything else. */
         private String move;
+        /** Ticks that it still stops, and those it has to make up for. */
+        private int stopped, late;
         /** Our animations are made for the right hand. */
         private final MirrorModifier leftHanded = new MirrorModifier();
         private final SpeedModifier pace = new SpeedModifier(1);
@@ -169,6 +192,8 @@ public final class PlayerAnimations {
 
         private void fadeTo(ResourceLocation animation, int ticks, boolean slowStart) {
             move = null;
+            stopped = 0;
+            late = 0;
             if (PlayerAnimResources.hasAnimation(animation)) {
                 playing = animation;
                 // The fade works on the pose before it is mirrored.

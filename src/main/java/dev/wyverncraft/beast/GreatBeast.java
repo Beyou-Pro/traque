@@ -1,5 +1,6 @@
 package dev.wyverncraft.beast;
 
+import dev.wyverncraft.ailment.Ailments;
 import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -108,6 +109,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private static final EntityDataAccessor<Integer> THOUGHT = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CORPSE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DAZED = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
     private static final int THOUGHT_LENGTH_SHIFT = 8;
 
     /** Then one for each severed part: {@code SeveredTail}. */
@@ -134,6 +136,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private float healthBefore;
     @Nullable
     private M last;
+    /** Ticks left on the ground. Not saved. */
+    private int dazedTicks;
     private int thoughtBefore = BeastThought.CHAIN_TICKS, restTicks;
     private boolean fled;
     private final Reached reached = new Reached();
@@ -226,6 +230,19 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
      * @param held the pose it leaves, for a species that goes softly from one to the next
      */
     protected void leaves(float[] held) {}
+
+    /**
+     * What it does while it is stunned, or null to stand still.
+     *
+     * @param move of its fall
+     * @param from the tick it goes back to, as long as the stun lasts, whenever it comes to {@code to}. It should look the same at both.
+     */
+    protected record Daze<M>(M move, int from, int to) {}
+
+    @Nullable
+    protected Daze<M> daze() {
+        return null;
+    }
 
     /** What is seen and heard of it. {@code at}: where the part is. */
     protected void onBroken(BeastPart part, Vec3 at) {}
@@ -334,7 +351,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(MOVE, 0).define(THOUGHT, 0).define(BROKEN, 0).define(CORPSE, 0);
+        builder.define(MOVE, 0).define(THOUGHT, 0).define(BROKEN, 0).define(CORPSE, 0).define(DAZED, false);
     }
 
     /** Clients count the ticks from the moment they learn about the move. */
@@ -371,6 +388,10 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (Float.isNaN(getHealth())) {
+            // Killed by an older version that did not bound the damage, see hurt.
+            setHealth(0);
+        }
         setHeight(tag.contains(HEIGHT_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(HEIGHT_TAG) : species.size().random(random::nextDouble));
         breaks.load(tag.getCompound(PARTS_TAG));
         entityData.set(BROKEN, breaks.mask());
@@ -393,6 +414,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         if (level().isClientSide) {
             if (move() != null || thought() != null) {
                 stateTicks++;
+                goRound();
             }
             steppingBefore = stepping;
             float turning = isAlive() ? Math.min(1, Math.abs(Mth.wrapDegrees(yBodyRot - yBodyRotO)) / species.turn(false)) : 0;
@@ -402,6 +424,28 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
             BeastWatch.report(this);
         }
         placeParts();
+    }
+
+    /** Heavy blows on the head: it falls, and stays there this long before it gets up. Server side. */
+    public final void stun(int ticks) {
+        dazedTicks = ticks;
+        entityData.set(DAZED, true);
+        hunt.stopFleeing();
+        if (daze() != null) {
+            fallDazed(daze().move());
+        }
+    }
+
+    /** For a species that has further to fall. */
+    protected void fallDazed(M move) {
+        begin(move);
+    }
+
+    private void goRound() {
+        Daze<M> daze = entityData.get(DAZED) ? daze() : null;
+        if (daze != null && move() == daze.move && stateTicks >= daze.to) {
+            stateTicks = daze.from;
+        }
     }
 
     /** Client side. How much it steps to turn on the spot, from 0 to 1. */
@@ -518,6 +562,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
                 : Component.translatable("baton.wyverncraft.now", name(move), stateTicks, move.move().ticks()));
         lines.add(getTarget() == null ? Component.translatable("baton.wyverncraft.no_target")
                 : Component.translatable("baton.wyverncraft.target", getTarget().getDisplayName()));
+        Ailments.report(this).forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.AQUA)));
         for (BeastPart part : species.parts()) {
             if (part.canBreak()) {
                 lines.add(breaks.isBroken(part) ? Component.translatable("baton.wyverncraft.part_broken", title(part)).withStyle(ChatFormatting.YELLOW)
@@ -579,6 +624,14 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     protected void customServerAiStep() {
         super.customServerAiStep();
         stateTicks++;
+        if (dazedTicks > 0) {
+            if (--dazedTicks == 0) {
+                entityData.set(DAZED, false);
+            } else if (daze() != null && move() == null) {
+                begin(daze().move());
+            }
+        }
+        goRound();
         territory.live();
         if (isRemoved()) {
             return;
@@ -701,6 +754,12 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         return body.hurt(part, source, amount, this::hurt);
     }
 
+    /** What a species adds to the greatest damage there is must not make it infinite: the health left would be no number, and the beast neither alive nor dead. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, Math.min(amount, Float.MAX_VALUE));
+    }
+
     @Override
     protected void actuallyHurt(DamageSource source, float amount) {
         healthBefore = getHealth();
@@ -720,7 +779,9 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         territory.stay();
         Hunts.onStruck(this, hit.getSource(), Math.min(hit.getNewDamage(), healthBefore));
         BeastPart struck = body.struck() == null ? null : species.part(body.struck().name());
-        if (struck != null && !isDeadOrDying() && breaks.hurt(struck, hit.getNewDamage() * breaking(hit.getSource()))) {
+        // What comes off has to be cut: a blunt blow does not count.
+        boolean dull = struck != null && struck.severed() != null && hit.getSource() instanceof Strike strike && strike.blunt;
+        if (struck != null && !isDeadOrDying() && !dull && breaks.hurt(struck, hit.getNewDamage() * breaking(hit.getSource()))) {
             breakPart(struck);
         }
     }
@@ -744,7 +805,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         }
         share(part);
         hunt.stopFleeing();
-        M next = whenBroken(part);
+        M next = dazedTicks > 0 ? null : whenBroken(part);
         if (next != null) {
             begin(next);
         }

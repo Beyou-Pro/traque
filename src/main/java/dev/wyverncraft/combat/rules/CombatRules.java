@@ -40,17 +40,21 @@ public final class CombatRules {
     }
 
     /**
-     * The state after the action, or the same instance when the action is refused.
+     * The state after the action of somebody who stands still, or the same instance when the action is refused.
      *
      * @param handling of this player, for the whole move that begins
      * @param weapon   what the weapon to draw can do. One already out keeps the moves it was drawn with.
      */
     public static CombatState tryStart(CombatState state, CombatAction action, Handling handling, Moveset weapon) {
-        CombatState next = start(state, action, handling.rollCost(), weapon);
+        return tryStart(state, action, handling, weapon, Footing.STANDING);
+    }
+
+    public static CombatState tryStart(CombatState state, CombatAction action, Handling handling, Moveset weapon, Footing footing) {
+        CombatState next = start(state, action, handling.rollCost(), weapon, footing);
         return next == state ? state : next.withHandling(handling);
     }
 
-    private static CombatState start(CombatState state, CombatAction action, float rollCost, Moveset weapon) {
+    private static CombatState start(CombatState state, CombatAction action, float rollCost, Moveset weapon, Footing footing) {
         Stance stance = state.stance();
         boolean free = stance == DRAWN || canFollow(state);
         return switch (action) {
@@ -60,32 +64,39 @@ public final class CombatRules {
                     && (free || stance == SHEATHED || stance == SHEATHING || stance == GUARDING || stance == CHARGING)
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
                     ? state.enter(ROLLING, stance != SHEATHED).withStamina(state.stamina().spend(rollCost)) : state;
-            case PRIMARY, SECONDARY, BOTH -> press(state, action, free);
-            case RELEASE -> stance == CHARGING ? strike(state, state.ticks()) : state;
+            case PRIMARY, SECONDARY, BOTH, SPECIAL, SLIDE -> press(state, action, free, footing);
+            case RELEASE -> stance == CHARGING ? strike(state, state.ticks(), footing) : state;
             case GUARD -> free && state.moves().guards() ? state.enter(GUARDING, true).withOpening(state.opening()) : state;
             case LOWER -> stance == GUARDING && state.ticks() >= GUARD_MIN_TICKS ? state.enter(DRAWN, true).withOpening(state.opening()) : state;
         };
     }
 
     /** What a button does from here is up to the weapon. */
-    private static CombatState press(CombatState state, CombatAction button, boolean free) {
+    private static CombatState press(CombatState state, CombatAction button, boolean free, Footing footing) {
         Moveset moves = state.moves();
         Stance stance = state.stance();
+        if (stance == CHARGING && !state.power() && moves.power() != null && moves.power().button() == button) {
+            return state.withPower(true);
+        }
         String next = state.opening() > 0 && (free || stance == GUARDING) ? moves.afterPerfectGuard(button) : null;
         if (next == null) {
-            next = stance == GUARDING ? moves.whileGuarding(button) : stance == CHARGING || free ? moves.after(state.move(), button) : null;
+            next = stance == GUARDING ? moves.whileGuarding(button) : stance == CHARGING || free ? moves.after(button, state, footing) : null;
         }
         if (next != null) {
-            return state.begin(next);
+            // Sliding goes on with the same charge.
+            return button == CombatAction.SLIDE ? state.begin(next).at(state.ticks()) : state.begin(next);
+        }
+        if (stance == ATTACKING && moves.isClosed(state.move())) {
+            return state;
         }
         // The other button followed the first one: still the same press.
         boolean both = button == CombatAction.BOTH && state.ticks() <= BOTH_TICKS && state.charge() == 0 && moves.isSingle(state.move());
-        next = free || both ? moves.start(button) : null;
+        next = free || both ? moves.start(button, state, footing) : null;
         return next == null ? state : state.begin(next).withFresh(isFresh(state));
     }
 
     /** Whether the attack that starts from here is the first one since the weapon was drawn. */
-    private static boolean isFresh(CombatState state) {
+    static boolean isFresh(CombatState state) {
         return state.fresh() && !canFollow(state) && (state.stance() != DRAWN || state.ticks() <= FRESH_TICKS);
     }
 
@@ -96,8 +107,14 @@ public final class CombatRules {
     }
 
     /** The blow that ends a charge. */
-    private static CombatState strike(CombatState state, int chargedTicks) {
-        return state.begin(state.held().releases()).withCharge(state.chargeLevel(chargedTicks)).withFresh(state.fresh());
+    private static CombatState strike(CombatState state, int chargedTicks, Footing footing) {
+        int level = state.chargeLevel(chargedTicks);
+        return state.begin(Moveset.release(state, level, footing)).withCharge(level).withFresh(state.fresh());
+    }
+
+    /** The slope ends: the charge goes on at the same level. */
+    public static CombatState stopSliding(CombatState state) {
+        return state.isSliding() && !state.held().landing().isEmpty() ? state.begin(state.held().landing()).at(state.ticks()) : state;
     }
 
     /** For somebody without skills. */
@@ -111,10 +128,17 @@ public final class CombatRules {
      * @param refill factor of the stamina that comes back
      */
     public static CombatState tick(CombatState state, float refill) {
-        CombatState later = state.withStamina(state.stamina().tick(state.stance() == GUARDING || state.isCharging(), refill));
+        return tick(state, refill, Footing.STANDING);
+    }
+
+    public static CombatState tick(CombatState state, float refill, Footing footing) {
+        float tiring = state.isCharging() ? state.held().stamina() : 0;
+        CombatState later = state.withStamina(tiring > 0 ? state.stamina().spend(tiring)
+                : state.stamina().tick(state.stance() == GUARDING || state.isCharging(), refill));
         int ticks = state.ticks() + 1;
-        if (ticks >= duration(state)) {
-            return state.isCharging() ? strike(later, ticks)
+        if (ticks >= duration(state) || tiring > 0 && later.stamina().current() <= 0) {
+            String then = state.attack() == null ? "" : state.attack().flow().then();
+            return state.isCharging() ? strike(later, ticks, footing) : !then.isEmpty() ? later.begin(then)
                     : later.enter(state.armed() ? DRAWN : SHEATHED, state.armed()).withFresh(state.stance() == DRAWING);
         }
         return later.at(ticks).withOpening(Math.max(0, state.opening() - 1));
@@ -182,11 +206,12 @@ public final class CombatRules {
 
     /** Whether the player can neither walk nor jump. */
     public static boolean isRooted(CombatState state) {
-        return state.stance() == GUARDING || state.stance() == DOWNED || state.stance() == CHARGING || state.stance() == ATTACKING;
+        return state.stance() == GUARDING || state.stance() == DOWNED || state.stance() == ATTACKING
+                || state.isCharging() && state.held().speed() == 0;
     }
 
     public static float speedMultiplier(CombatState state) {
-        return state.stance() == SHEATHED ? 1 : isRooted(state) ? 0 : DRAWN_SPEED;
+        return state.stance() == SHEATHED ? 1 : isRooted(state) ? 0 : state.isCharging() ? state.held().speed() : DRAWN_SPEED;
     }
 
     public static boolean canSprint(CombatState state) {

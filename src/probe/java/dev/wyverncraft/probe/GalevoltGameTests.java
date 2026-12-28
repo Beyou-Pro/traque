@@ -148,10 +148,10 @@ public final class GalevoltGameTests {
                     GalevoltMove.TAIL_SWEEP, GalevoltMove.DISCHARGE)) {
                 helper.assertValueEqual(taken(helper, ground, move, 5, hunt -> {}), move.move().damage(), move.name());
             }
-            for (var move : EnumSet.of(GalevoltMove.HORN_CHARGE, GalevoltMove.LEAP, GalevoltMove.BEAM, GalevoltMove.ULTIMATE)) {
+            for (var move : EnumSet.of(GalevoltMove.HORN_CHARGE, GalevoltMove.LEAP, GalevoltMove.BEAM)) {
                 helper.assertValueEqual(taken(helper, ground, move, 13, hunt -> {}), move.move().damage(), move.name());
             }
-            for (var move : EnumSet.of(GalevoltMove.AIR_BEAM, GalevoltMove.DIVE, GalevoltMove.SWOOP)) {
+            for (var move : EnumSet.of(GalevoltMove.AIR_BEAM, GalevoltMove.ULTIMATE, GalevoltMove.DIVE, GalevoltMove.SWOOP)) {
                 helper.assertValueEqual(taken(helper, ground, move, 12, hunt -> hunt.lift(9)), move.move().damage(), move.name());
             }
             helper.assertValueEqual(taken(helper, ground, GalevoltMove.PIN, 7, hunt -> {}), 60f, "pin, bite and shock");
@@ -211,7 +211,7 @@ public final class GalevoltGameTests {
         at(helper, 6800, ground -> {
             helper.assertValueEqual(taken(helper, ground, GalevoltMove.BEAM, 27, hunt -> {}), 55f, "from far away");
             wall(helper.getLevel(), ground.offset(0, 0, 3), Blocks.STONE.defaultBlockState());
-            float behind = taken(helper, ground, GalevoltMove.BEAM, 20, hunt -> {}), ultimate = taken(helper, ground, GalevoltMove.ULTIMATE, 20, hunt -> {});
+            float behind = taken(helper, ground, GalevoltMove.BEAM, 20, hunt -> {}), ultimate = taken(helper, ground, GalevoltMove.ULTIMATE, 20, hunt -> hunt.lift(9));
             wall(helper.getLevel(), ground.offset(0, 0, 3), Blocks.AIR.defaultBlockState());
             helper.assertValueEqual(behind, 0f, "behind a wall");
             helper.assertValueEqual(ultimate, 0f, "the great one either");
@@ -300,14 +300,29 @@ public final class GalevoltGameTests {
             hunt.until(GalevoltMove.ULTIMATE, 60);
             hunt.ticks(80);
             helper.assertTrue(hunt.beast.charge(0) == 1, "it still holds everything");
-            hunt.until(GalevoltMove.EXHAUSTED, 200);
+            helper.assertTrue(hunt.beast.isAirborne() && hunt.beast.getY() > ground.getY() + 5, "from the sky, " + hunt.beast.position());
+            var there = hunt.beast.position();
+            hunt.ticks(GalevoltMove.ULTIMATE.move().lockFrom() - 80);
+            helper.assertTrue(hunt.beast.position().distanceTo(there) < 0.5, "it does not move, " + there + " then " + hunt.beast.position());
+            hunt.ticks(1);
+            // It aimed at where its target was then, wherever they go now.
+            var aimed = hunt.beast.beamEnds();
+            helper.assertTrue(aimed.distanceTo(hunt.hunter.player.position()) < 3, "at its target, " + aimed);
+            hunt.stand(6);
+            hunt.ticks(30);
+            helper.assertTrue(hunt.beast.beamEnds().distanceTo(aimed) < 0.5, "it does not follow, " + aimed + " then " + hunt.beast.beamEnds());
+            hunt.until(GalevoltMove.LANDING, 60);
+            hunt.until(GalevoltMove.EXHAUSTED, 60);
+            helper.assertTrue(!hunt.beast.isAirborne() && hunt.beast.onGround(), "on the ground");
             helper.assertValueEqual(hunt.beast.chargeLevel(), Level.DISCHARGED, "level");
             helper.assertTrue(hunt.beast.charge(0) == 0, "nothing is left");
             hunt.wound(GalevoltBody.HEAD, 10);
             helper.assertTrue(Math.abs(hunt.beast.getMaxHealth() - hunt.beast.getHealth() - 13) < 0.01, "its head takes more");
             hunt.wound(GalevoltBody.TAIL, 10);
             helper.assertTrue(Math.abs(hunt.beast.getMaxHealth() - hunt.beast.getHealth() - 23) < 0.01, "not its tail");
-            hunt.ticks(141);
+            hunt.ticks(78);
+            helper.assertValueEqual(hunt.beast.move(), GalevoltMove.EXHAUSTED, "four seconds");
+            hunt.ticks(3);
             helper.assertTrue(hunt.beast.move() != GalevoltMove.EXHAUSTED, "it recovers");
             hunt.end();
         });
@@ -471,6 +486,8 @@ public final class GalevoltGameTests {
             BlockPos.betweenClosed(roof.offset(-20, 0, -20), roof.offset(20, 0, 20)).forEach(at -> level.setBlock(at, Blocks.STONE.defaultBlockState(), 2));
             var hunt = new Hunt(helper, ground, 10);
             hunt.hunter.player.setInvulnerable(true);
+            // Even with its great beam ready.
+            hunt.load(tag -> tag.putInt("Charge", 100));
             boolean flew = false;
             for (int i = 0; i < 1500; i++) {
                 hunt.ticks(1);

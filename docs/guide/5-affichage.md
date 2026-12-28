@@ -44,7 +44,7 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [SharpnessBar](../../src/main/java/dev/wyverncraft/client/SharpnessBar.java) | la jauge de tranchant |
 | [SharpnessTooltip](../../src/main/java/dev/wyverncraft/client/SharpnessTooltip.java) | la barre de couleur sous la ligne « Tranchant » |
 | [Sharpening](../../src/main/java/dev/wyverncraft/client/Sharpening.java) | le geste de l'aiguisoir |
-| [CameraKick](../../src/main/java/dev/wyverncraft/client/CameraKick.java) | la secousse d'un coup, l'inclinaison d'une chute |
+| [CameraKick](../../src/main/java/dev/wyverncraft/client/CameraKick.java) | la secousse d'un coup (`camera_shake` dans `wyverncraft-effects.toml`), l'inclinaison d'une chute |
 | [HuntingCamera](../../src/main/java/dev/wyverncraft/client/camera/HuntingCamera.java), [CameraScreen](../../src/main/java/dev/wyverncraft/client/camera/CameraScreen.java) | la [caméra de chasse](11-viser-et-camera.md) et ses réglages |
 | [PartWheel](../../src/main/java/dev/wyverncraft/client/aim/PartWheel.java), [AimMark](../../src/main/java/dev/wyverncraft/client/aim/AimMark.java) | la roue, le cadre jaune et le nom de la partie visée |
 | [ElementEffects](../../src/main/java/dev/wyverncraft/client/ElementEffects.java) | les particules d'élément |
@@ -53,6 +53,16 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 
 Les couleurs sont dans [SharpnessColors](../../src/main/java/dev/wyverncraft/damage/SharpnessColors.java) et
 [ElementColors](../../src/main/java/dev/wyverncraft/damage/ElementColors.java), hors de `client/` : le serveur s'en sert aussi pour ses textes.
+
+## L'aide des combos
+
+En bas à droite, arme en main : le coup en cours, puis ce que chaque touche peut faire ensuite. Une ligne pâle attend que le coup soit assez avancé.
+
+- [ComboStep](../../src/main/java/dev/wyverncraft/combat/rules/ComboStep.java) essaie chaque bouton dans `CombatRules`, sans rien connaître d'une arme : une nouvelle famille
+  n'a rien à faire. Pour une charge, il donne l'attaque de ce niveau et celle du suivant. Tant qu'une attaque n'a pas raté, elle compte comme réussie. Java pur.
+- [ComboHelp](../../src/main/java/dev/wyverncraft/client/ComboHelp.java) le dessine, avec les touches choisies par le joueur. J l'affiche ou le cache (`combo_help` dans
+  `wyverncraft-effects.toml`).
+- Le nom d'un coup est `move.<mod>.<famille>.<coup>` dans les fichiers de langue, et celui de la charge puissante `...power`. Sans traduction, `big_swing` s'affiche « Big swing ».
 
 ## Les mixins
 
@@ -63,6 +73,7 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 
 | Mixin | Effet |
 |---|---|
+| `MobMixin` | une créature étourdie ne réfléchit plus |
 | `PlayerMixin` | la main principale tient l'arme sortie |
 | `InventoryMenuMixin` | ajoute nos emplacements à l'inventaire, et le Maj + clic qui y mène |
 | `InventoryMixin` | la commande `/clear` compte aussi l'arme, la ceinture, le talisman et les pièces en attente |
@@ -97,6 +108,8 @@ python3 tools/make_tide_greatsword.py
 | `make_animations.py` | toutes les animations du joueur |
 | `make_greatsword.py` | l'épée du chasseur, et les fonctions communes aux autres |
 | `make_<nom>_greatsword.py` | une épée : un modèle et une texture |
+| `make_hunters_hammer.py` | le marteau, et le même avec la charge puissante |
+| `make_hammer_animations.py` | les animations du marteau, aux durées de `hammer.json` |
 | `make_empty_slot.py` | les contours affichés dans nos emplacements vides |
 | `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |
 | `make_whetstone.py` | l'aiguisoir |

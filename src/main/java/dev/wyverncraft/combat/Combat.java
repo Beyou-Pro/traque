@@ -24,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -64,7 +65,10 @@ public final class Combat {
 
     /** The state one tick later. Whoever gets up without the weapon, or with one of another family, no longer has it out. */
     public static CombatState next(Player player, CombatState state) {
-        CombatState next = CombatRules.tick(state, Armour.worn(player).value(SkillParameter.STAMINA_REFILL));
+        CombatState next = CombatRules.tick(state, Armour.worn(player).value(SkillParameter.STAMINA_REFILL), Swings.footing(player));
+        if (next.isSliding() && !Slopes.goesOn(player)) {
+            return CombatRules.stopSliding(next);
+        }
         return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN
                 && !(canFight(player) && WeaponFamilies.moves(Equipment.weapon(player)) == next.moves())
                 ? CombatState.INITIAL.withStamina(next.stamina()) : next;
@@ -137,7 +141,7 @@ public final class Combat {
             player.setSprinting(false);
         }
         CombatState next = next(player, state);
-        if (next.stance() == state.stance()) {
+        if (next.isSameMove(state)) {
             store(player, next);
         } else {
             if (next.attack() != null) {
@@ -155,6 +159,15 @@ public final class Combat {
             Equipment.tick(player);
             tick(player);
             Skills.tick(player);
+        }
+    }
+
+    /** Whatever hurts a hunter takes away the power gathered in the weapon. */
+    @SubscribeEvent
+    static void onHurt(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0 && get(player).power()) {
+            store(player, get(player).withPower(false));
+            broadcast(player);
         }
     }
 

@@ -3,6 +3,7 @@
 Ce qui est commun à toutes les armes est dans [CombatRules](../../src/main/java/dev/wyverncraft/combat/rules/CombatRules.java) (postures, endurance, garde). Ce qui est propre
 aux grandes épées (durées, puissance, trajet et suite des attaques) est dans [GreatswordMoves](../../src/main/java/dev/wyverncraft/combat/rules/GreatswordMoves.java). Une autre famille
 d'armes a son propre [Moveset](../../src/main/java/dev/wyverncraft/combat/rules/Moveset.java) : voir [Écrire un addon](15-addons.md#une-famille-darmes).
+Celui du [marteau](17-marteau.md) est écrit dans un fichier.
 
 ## L'arme équipée
 

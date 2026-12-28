@@ -4,6 +4,8 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swings;
@@ -12,6 +14,7 @@ import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.hub.social.ArmWrestling;
 import dev.wyverncraft.net.AttackRequest;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -88,20 +91,26 @@ final class PhotoHunters {
                             BuiltInRegistries.ITEM.get(ResourceLocationArgument.getId(command, "weapon")).getDefaultInstance());
                     return 1;
                 }))))
-                .then(literal("act").then(argument("player", EntityArgument.player()).then(argument("action", StringArgumentType.word()).executes(command -> {
-                    ServerPlayer player = EntityArgument.getPlayer(command, "player");
-                    var action = CombatAction.valueOf(StringArgumentType.getString(command, "action"));
-                    if (!Combat.tryStart(player, action)) {
-                        Swings.answer(player, new AttackRequest(action, player.getYRot()));
-                    }
-                    return 1;
-                }))))
+                .then(literal("act").then(argument("player", EntityArgument.player()).then(argument("action", StringArgumentType.word())
+                        .executes(command -> act(command, false))
+                        .then(literal("moving").executes(command -> act(command, true))))))
                 .then(literal("challenge").then(argument("player", EntityArgument.player()).then(argument("opponent", EntityArgument.entity()).executes(command ->
                         ArmWrestling.challenge(EntityArgument.getPlayer(command, "player"), (LivingEntity) EntityArgument.getEntity(command, "opponent")) ? 1 : 0))))
                 .then(literal("pull").then(argument("player", EntityArgument.player()).then(argument("ticks", IntegerArgumentType.integer(1)).executes(command -> {
                     PULLING.put(EntityArgument.getPlayer(command, "player"), IntegerArgumentType.getInteger(command, "ticks"));
                     return 1;
                 })))));
+    }
+
+    private static int act(CommandContext<CommandSourceStack> command, boolean moving) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(command, "player");
+        var action = CombatAction.valueOf(StringArgumentType.getString(command, "action"));
+        if (action == CombatAction.DRAW || action == CombatAction.SHEATHE) {
+            Combat.tryStart(player, action);
+        } else {
+            Swings.answer(player, new AttackRequest(action, player.getYRot(), moving));
+        }
+        return 1;
     }
 
     @SubscribeEvent

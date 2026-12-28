@@ -29,6 +29,9 @@ public final class CameraKick {
     private CameraKick() {}
 
     public static void onImpact(Impact message) {
+        if (!EffectsConfig.shakes()) {
+            return;
+        }
         strength = DEGREES + DEGREES_PER_CHARGE * message.charge();
         var player = Minecraft.getInstance().player;
         if (player != null) {

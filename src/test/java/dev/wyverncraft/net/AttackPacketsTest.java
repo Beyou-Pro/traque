@@ -25,6 +25,7 @@ class AttackPacketsTest {
     @EnumSource(CombatAction.class)
     void attackRequest(CombatAction action) {
         assertSurvives(AttackRequest.CODEC, new AttackRequest(action, -179.5f));
+        assertSurvives(AttackRequest.CODEC, new AttackRequest(action, 12, true));
     }
 
     @ParameterizedTest
@@ -55,6 +56,12 @@ class AttackPacketsTest {
     }
 
     @Test
+    void whatTheAttackDid() {
+        assertSurvives(CombatCodecs.STATE, state(Stance.ATTACKING, "cleave", 1, 0).withLanded());
+        assertSurvives(CombatCodecs.STATE, state(Stance.ATTACKING, "cleave", 1, 0).withPower(true));
+    }
+
+    @Test
     void whatTheSkillsChange() {
         var handling = new Handling(12.5f, 10, 1.4f, 0.85f, 12, 26);
         assertSurvives(CombatCodecs.STATE, new CombatState(Stance.CHARGING, 7, new Stamina(40), true, GreatswordMoves.MOVES, "last_charge", 0, 0, true, handling));
@@ -66,6 +73,7 @@ class AttackPacketsTest {
     @Test
     void impact() {
         assertSurvives(Impact.CODEC, new Impact(3));
+        assertSurvives(Impact.CODEC, new Impact(0, "big_bang_1"));
     }
 
     @Test

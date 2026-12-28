@@ -680,6 +680,11 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         return part == BloodClawBody.TAIL ? super.news(part) : Component.translatable("message.wyverncraft.bloodclaw_broken_" + part.kind());
     }
 
+    @Override
+    protected Daze<BloodClawMove> daze() {
+        return new Daze<>(BloodClawMove.TOPPLE, 26, 50);
+    }
+
     /** Already on the ground, it stays there. */
     @Nullable
     @Override

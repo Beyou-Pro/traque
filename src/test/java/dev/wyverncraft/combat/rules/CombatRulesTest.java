@@ -56,11 +56,12 @@ class CombatRulesTest {
         "kick,           -,       -,         -,       -,       -,       -,         -,              -,        -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
-        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER),
+        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER, SPECIAL, SLIDE),
                 List.of(CombatAction.values()));
         String from = row.getString(0);
         for (CombatAction action : CombatAction.values()) {
-            check(enter(from), action, row.getString(action.ordinal() + 1));
+            // The last two are not for a greatsword.
+            check(enter(from), action, action == SPECIAL || action == SLIDE ? "-" : row.getString(action.ordinal() + 1));
         }
     }
 
