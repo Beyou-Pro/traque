@@ -1,0 +1,7 @@
+{
+  "family": "armour",
+  "levels": [
+    {"huntaddon:thorns": 3, "huntaddon:warmed": {"seconds": 20, "huntaddon:thorns": 2}},
+    {"huntaddon:thorns": 6, "huntaddon:warmed": {"seconds": 30, "huntaddon:thorns": 4}}
+  ]
+}

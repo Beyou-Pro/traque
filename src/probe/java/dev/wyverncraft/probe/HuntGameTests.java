@@ -1,9 +1,8 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
-import dev.wyverncraft.beast.rules.BeastPart;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.beast.rules.Territory;
 import dev.wyverncraft.hunt.HuntBook;
@@ -54,16 +53,16 @@ public final class HuntGameTests {
     public static void theFirstToTakeFivePercentKeepsIt(GameTestHelper helper) {
         var hunt = new Hunt(helper, 3);
         var other = hunter(helper, 6, "other");
-        hunt.wound(hunt.hunter, BeastPart.BODY, 24);
-        hunt.wound(other, BeastPart.BODY, 20);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 24);
+        hunt.wound(other, CorvalithBody.BODY, 20);
         helper.assertTrue(Hunts.of(hunt.beast) == null, "free: nobody has 5 % alone");
         helper.assertValueEqual(hunt.beast.getHealth(), 456f, "both hurt it");
-        hunt.wound(other, BeastPart.BODY, 5);
+        hunt.wound(other, CorvalithBody.BODY, 5);
         var opened = Hunts.of(hunt.beast);
         helper.assertTrue(opened != null && opened.has(other.player.getUUID()) && !opened.has(hunt.hunter.player.getUUID()), "reserved to the other");
         helper.assertValueEqual(hunt.beast.getHealth(), 451f, "its health does not change");
 
-        hunt.wound(hunt.hunter, BeastPart.BODY, 50);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 50);
         helper.assertValueEqual(hunt.beast.getHealth(), 451f, "the first one cannot hurt it any more");
         // It does not hurt them either, and forgets them.
         hunt.beast.setTarget(hunt.hunter.player);
@@ -82,20 +81,20 @@ public final class HuntGameTests {
         var hunt = new Hunt(helper, 3);
         TestHunter friend = hunter(helper, 6, "friend"), idle = hunter(helper, 2, "idle");
         together(helper, hunt.hunter, friend, idle);
-        hunt.wound(hunt.hunter, BeastPart.BODY, 15);
-        hunt.wound(friend, BeastPart.BODY, 10);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 15);
+        hunt.wound(friend, CorvalithBody.BODY, 10);
         var opened = Hunts.of(hunt.beast);
         helper.assertValueEqual(opened == null ? 0 : opened.hunters().size(), 3, "hunters");
         // Another beast meanwhile: it can be fought, but not reserved.
         var second = new Hunt(helper, 3);
-        second.wound(friend, BeastPart.BODY, 40);
+        second.wound(friend, CorvalithBody.BODY, 40);
         helper.assertValueEqual(second.beast.getHealth(), 460f, "hurt all the same");
         helper.assertTrue(Hunts.of(second.beast) == null, "one hunt at a time");
         // Somebody who joins the party now does not join the hunt.
         var late = hunter(helper, 5, "late");
         together(helper, hunt.hunter, late);
         float before = hunt.beast.getHealth();
-        hunt.wound(late, BeastPart.BODY, 30);
+        hunt.wound(late, CorvalithBody.BODY, 30);
         helper.assertValueEqual(hunt.beast.getHealth(), before, "the hunters do not change any more");
 
         hunt.beast.kill();
@@ -115,7 +114,7 @@ public final class HuntGameTests {
     public static void eachHuntGivesPointsOnce(GameTestHelper helper) {
         var hunt = new Hunt(helper, 3);
         // One blow opens the hunt and ends it.
-        hunt.wound(hunt.hunter, BeastPart.BODY, 600);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 600);
         helper.assertTrue(hunt.beast.isDeadOrDying(), "dead");
         helper.assertValueEqual(points(helper, hunt.hunter), 100L, "first of its species");
         helper.assertValueEqual(book(helper).hunter(hunt.hunter.player.getUUID()).rank(), 2, "rank");
@@ -127,8 +126,8 @@ public final class HuntGameTests {
         helper.assertTrue(told.points() == 100 && told.hunt().isEmpty(), "the client knows: " + told);
 
         var again = new Hunt(helper, 3);
-        again.wound(hunt.hunter, BeastPart.BODY, 30);
-        again.wound(hunt.hunter, BeastPart.BODY, 600);
+        again.wound(hunt.hunter, CorvalithBody.BODY, 30);
+        again.wound(hunt.hunter, CorvalithBody.BODY, 600);
         helper.assertValueEqual(points(helper, hunt.hunter), 180L, "the next ones");
         helper.assertValueEqual(book(helper).hunter(hunt.hunter.player.getUUID()).rank(), 3, "rank");
         again.hunter.leave();
@@ -139,13 +138,13 @@ public final class HuntGameTests {
     @GameTest(template = "room")
     public static void nothingElseFinishesAReservedBeast(GameTestHelper helper) {
         var hunt = new Hunt(helper, 3);
-        hunt.wound(hunt.hunter, BeastPart.BODY, 450);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 450);
         for (int i = 0; i < 3; i++) {
             hunt.beast.invulnerableTime = 0;
             hunt.beast.hurt(hunt.beast.damageSources().lava(), 100);
         }
         helper.assertValueEqual(hunt.beast.getHealth(), 1f, "lava leaves the end to the hunters");
-        hunt.wound(hunt.hunter, BeastPart.BODY, 5);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 5);
         helper.assertTrue(hunt.beast.isDeadOrDying(), "dead");
         helper.assertValueEqual(points(helper, hunt.hunter), 100L, "points");
         hunt.beast.discard();
@@ -164,15 +163,15 @@ public final class HuntGameTests {
     @GameTest(template = "room")
     public static void aHuntGivenUpFreesTheBeast(GameTestHelper helper) {
         var hunt = new Hunt(helper, 3);
-        hunt.wound(hunt.hunter, BeastPart.LEFT_LEG, 200);
+        hunt.wound(hunt.hunter, CorvalithBody.LEFT_LEG, 200);
         hunt.beast.tick();
         hunt.hunter.command("hunt abandon");
         helper.assertTrue(Hunts.of(hunt.beast) == null, "free");
         hunt.beast.tick();
         helper.assertValueEqual(hunt.beast.getHealth(), 500f, "it has its strength back");
-        helper.assertTrue(hunt.beast.isBroken(BeastPart.LEFT_LEG), "what it already gave is not given again");
+        helper.assertTrue(hunt.beast.isBroken(CorvalithBody.LEFT_LEG), "what it already gave is not given again");
         helper.assertFalse(hunt.beast.canBeReserved(), "it rests");
-        hunt.wound(hunt.hunter, BeastPart.BODY, 100);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 100);
         helper.assertTrue(Hunts.of(hunt.beast) == null, "nobody reserves it yet");
         helper.assertValueEqual(points(helper, hunt.hunter), 0L, "no points");
         hunt.end();
@@ -181,7 +180,7 @@ public final class HuntGameTests {
     @GameTest(template = "room")
     public static void aHuntEndsWhenEverybodyLeaves(GameTestHelper helper) {
         var hunt = new Hunt(helper, 3);
-        hunt.wound(hunt.hunter, BeastPart.BODY, 30);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 30);
         var server = helper.getLevel().getServer();
         var opened = Hunts.of(hunt.beast);
         var at = hunt.hunter.player.position();
@@ -197,7 +196,7 @@ public final class HuntGameTests {
 
         // One that disappears takes its hunt with it.
         var second = new Hunt(helper, 3);
-        second.wound(second.hunter, BeastPart.BODY, 30);
+        second.wound(second.hunter, CorvalithBody.BODY, 30);
         helper.assertTrue(Hunts.of(second.beast) != null, "reserved");
         second.beast.discard();
         helper.assertTrue(book(helper).huntBy(second.hunter.player.getUUID()) == null, "no hunt without a beast");
@@ -210,7 +209,7 @@ public final class HuntGameTests {
         var hunt = new Hunt(helper, 3);
         var friend = hunter(helper, 6, "saved-friend");
         together(helper, hunt.hunter, friend);
-        hunt.wound(hunt.hunter, BeastPart.BODY, 30);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 30);
         hunt.beast.tick();
         var access = helper.getLevel().registryAccess();
         HuntBook loaded = HuntBook.load(book(helper).save(new CompoundTag(), access), access);
@@ -248,7 +247,7 @@ public final class HuntGameTests {
         var at = player.position();
         hunt.beast.setTarget(player);
         player.teleportTo(at.x + Territory.LIMIT + 2, at.y, at.z);
-        hunt.wound(hunt.hunter, BeastPart.BODY, 40);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 40);
         helper.assertValueEqual(hunt.beast.getHealth(), 500f, "nothing hurts it from outside");
         helper.assertTrue(Hunts.of(hunt.beast) == null, "nor reserves it");
         hunt.beast.tick();

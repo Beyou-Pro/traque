@@ -1,0 +1,5 @@
+{
+  "values": {
+    "minecraft:pig": {"biomes": "#minecraft:is_ocean"}
+  }
+}

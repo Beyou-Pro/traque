@@ -3,7 +3,7 @@ package dev.wyverncraft.beast.rules;
 /**
  * A part of a creature that a hunter can choose to aim at, and its place on the wheel where it is chosen.
  *
- * @param name  same as its text {@code beast_part.wyverncraft.<name>}
+ * @param name  its text is {@code beast_part.<namespace of the creature>.<name>}, or ours, {@code beast_part.wyverncraft.<name>}
  * @param angle degrees from the top of the wheel, clockwise, or {@link #CENTRE}
  * @param fate  what enough damage does to it
  */

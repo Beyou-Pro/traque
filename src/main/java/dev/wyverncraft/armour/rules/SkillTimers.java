@@ -1,10 +1,10 @@
 package dev.wyverncraft.armour.rules;
 
 import java.util.Collections;
-import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * What a hunter earned by fighting, as long as it lasts. Both sides count it down with the same rules.
@@ -22,7 +22,7 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest, int 
     public static final int REST_TICKS = 60, GRACE_TICKS = 40;
 
     public SkillTimers {
-        left = left.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(left));
+        left = left.isEmpty() ? Map.of() : Collections.unmodifiableMap(new TreeMap<>(left));
     }
 
     /** The condition begins again from the start, if some skill waits for it. */
@@ -85,8 +85,7 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest, int 
 
     /** What is true now. */
     public Set<Condition> active() {
-        Set<Condition> active = EnumSet.noneOf(Condition.class);
-        active.addAll(left.keySet());
+        Set<Condition> active = new HashSet<>(left.keySet());
         if (rest > REST_TICKS) {
             active.add(Condition.RESTED);
         }
@@ -99,8 +98,6 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest, int 
     }
 
     private Map<Condition, Integer> copy() {
-        Map<Condition, Integer> copy = new EnumMap<>(Condition.class);
-        copy.putAll(left);
-        return copy;
+        return new TreeMap<>(left);
     }
 }

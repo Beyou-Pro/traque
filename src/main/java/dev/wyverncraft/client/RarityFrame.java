@@ -1,5 +1,6 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.damage.SharpnessColors;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.equipment.Rarity;
 import net.minecraft.client.gui.Font;

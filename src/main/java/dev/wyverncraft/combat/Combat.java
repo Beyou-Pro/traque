@@ -2,7 +2,10 @@ package dev.wyverncraft.combat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterBusyEvent;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -11,9 +14,7 @@ import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.hub.social.ArmWrestling;
 import dev.wyverncraft.net.StaminaChanged;
 import dev.wyverncraft.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
@@ -45,15 +46,15 @@ public final class Combat {
     private Combat() {}
 
     public static CombatState get(Player player) {
-        return player.getData(Wyverncraft.COMBAT);
+        return player.getData(HunterData.COMBAT);
     }
 
     public static void store(Player player, CombatState state) {
-        player.setData(Wyverncraft.COMBAT, state);
+        player.setData(HunterData.COMBAT, state);
     }
 
     public static boolean canFight(Player player) {
-        return player.isAlive() && !player.isSpectator() && !ArmWrestling.isHeld(player) && Weapons.isGreatsword(Equipment.weapon(player));
+        return player.isAlive() && !player.isSpectator() && !HunterBusyEvent.isBusy(player) && WeaponFamilies.isWeapon(Equipment.weapon(player));
     }
 
     /** Nothing can change by itself in this state, so there is nothing to tick. */
@@ -61,17 +62,18 @@ public final class Combat {
         return state.stance() == Stance.SHEATHED && state.stamina().isFull();
     }
 
-    /** The state one tick later. Whoever gets up without a weapon no longer has it out. */
+    /** The state one tick later. Whoever gets up without the weapon, or with one of another family, no longer has it out. */
     public static CombatState next(Player player, CombatState state) {
         CombatState next = CombatRules.tick(state, Armour.worn(player).value(SkillParameter.STAMINA_REFILL));
-        return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN && !canFight(player)
-                ? new CombatState(Stance.SHEATHED, 0, next.stamina(), false) : next;
+        return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN
+                && !(canFight(player) && WeaponFamilies.moves(Equipment.weapon(player)) == next.moves())
+                ? CombatState.INITIAL.withStamina(next.stamina()) : next;
     }
 
     /** Server side. Draws or sheathes if the player is able to, and tells whether it did. */
     public static boolean tryStart(ServerPlayer player, CombatAction action) {
         CombatState state = get(player);
-        CombatState next = canFight(player) ? CombatRules.tryStart(state, action, Skills.handling(player)) : state;
+        CombatState next = canFight(player) ? CombatRules.tryStart(state, action, Skills.handling(player), WeaponFamilies.moves(Equipment.weapon(player))) : state;
         if (next == state) {
             return false;
         }
@@ -107,7 +109,7 @@ public final class Combat {
     }
 
     static StanceChanged message(ServerPlayer player) {
-        return new StanceChanged(player.getId(), player.getData(Wyverncraft.SWING).yaw(), get(player));
+        return new StanceChanged(player.getId(), player.getData(HunterData.SWING).yaw(), get(player));
     }
 
     static void broadcast(ServerPlayer player) {
@@ -115,7 +117,7 @@ public final class Combat {
     }
 
     private static void putAway(ServerPlayer player) {
-        enter(player, new CombatState(Stance.SHEATHED, 0, get(player).stamina(), false));
+        enter(player, CombatState.INITIAL.withStamina(get(player).stamina()));
         broadcast(player);
     }
 
@@ -138,7 +140,7 @@ public final class Combat {
         if (next.stance() == state.stance()) {
             store(player, next);
         } else {
-            if (Swings.isSwinging(next)) {
+            if (next.attack() != null) {
                 Swings.aim(player, next, player.getYRot());
             }
             enter(player, next);

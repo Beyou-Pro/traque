@@ -7,10 +7,9 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 
 /**
- * What the Corvalith does between two attacks. Its body no longer follows the hunter meanwhile: this is when its flanks and its
- * tail are open. The order is the one sent to clients: add at the end.
+ * What the Corvalith does between two attacks.
  */
-public enum CorvalithThought {
+public enum CorvalithThought implements BeastThought {
     /** Stands still and follows the hunter with its head. */
     WATCH(20, 40),
     /** Turns its head one way, then the other. */
@@ -26,8 +25,6 @@ public enum CorvalithThought {
     public static final int LONG_FROM = 36;
     /** Of going straight on to the next attack after a light one. */
     public static final double CHAIN_CHANCE = 0.25;
-    /** Then it only takes this long. */
-    public static final int CHAIN_TICKS = 12;
     public static final double LIMPING = 1.3;
 
     private static final List<CorvalithThought> LIGHT = Arrays.stream(values()).filter(thought -> thought != CATCH_BREATH).toList();
@@ -39,14 +36,17 @@ public enum CorvalithThought {
         this.longest = longest;
     }
 
-    public record Pause(CorvalithThought thought, int ticks) {}
-
-    /** Whether its head follows the hunter. */
+    @Override
     public boolean isWatching() {
         return this == WATCH || isStepping();
     }
 
-    public boolean isStepping() {
+    @Override
+    public float sidestep() {
+        return this == SIDESTEP_RIGHT ? 1 : this == SIDESTEP_LEFT ? -1 : 0;
+    }
+
+    private boolean isStepping() {
         return this == SIDESTEP_LEFT || this == SIDESTEP_RIGHT;
     }
 
@@ -58,16 +58,16 @@ public enum CorvalithThought {
      * @param random  from 0 to 1 excluded
      */
     @Nullable
-    public static Pause next(CorvalithMove after, boolean limping, int before, DoubleSupplier random) {
+    public static Pause<CorvalithThought> next(CorvalithMove after, boolean limping, int before, DoubleSupplier random) {
         if (after.isFall()) {
             // It has been on the ground long enough.
-            return new Pause(WATCH, WATCH.shortest);
+            return new Pause<>(WATCH, WATCH.shortest);
         }
         if (!after.isGreat() && !limping && before > 0 && random.getAsDouble() < CHAIN_CHANCE) {
             return null;
         }
         CorvalithThought thought = after.isGreat() ? CATCH_BREATH : LIGHT.get((int) (random.getAsDouble() * LIGHT.size()));
         double ticks = (thought.shortest + (thought.longest - thought.shortest) * random.getAsDouble()) * (limping ? LIMPING : 1);
-        return new Pause(thought, (int) Math.round(before >= LONG_FROM ? Math.min(ticks, LONG_FROM - 1) : ticks));
+        return new Pause<>(thought, (int) Math.round(before >= LONG_FROM ? Math.min(ticks, LONG_FROM - 1) : ticks));
     }
 }

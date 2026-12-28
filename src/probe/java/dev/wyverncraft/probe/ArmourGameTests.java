@@ -4,6 +4,8 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.Reinforcement;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.equipment.Equipment;
@@ -16,12 +18,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -61,7 +63,7 @@ public final class ArmourGameTests {
 
     /** The five pieces of the set, then the talisman of the tests. */
     static List<ItemStack> all() {
-        var all = new ArrayList<>(Wyverncraft.ARMOUR.subList(0, 5).stream().map(piece -> piece.toStack()).toList());
+        var all = new ArrayList<>(HunterArmour.ARMOUR.subList(0, 5).stream().map(piece -> piece.toStack()).toList());
         all.add(talisman(Map.of("wyverncraft:attack", 1)));
         return all;
     }
@@ -73,12 +75,12 @@ public final class ArmourGameTests {
     }
 
     static ItemStack piece(int index, int defence, Map<Element, Integer> resistances, Map<String, Integer> skills, String set) {
-        var stack = Wyverncraft.ARMOUR.get(index).toStack();
+        var stack = HunterArmour.ARMOUR.get(index).toStack();
         stack.set(Armour.PIECE, new ArmourPiece(defence, resistances, skills, Optional.ofNullable(set)));
         return stack;
     }
 
-    static void wear(ServerPlayer player, List<ItemStack> stacks) {
+    public static void wear(ServerPlayer player, List<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
             Place place = Place.of(stack);
             if (place == null) {
@@ -89,7 +91,7 @@ public final class ArmourGameTests {
         }
     }
 
-    static void undress(ServerPlayer player) {
+    public static void undress(ServerPlayer player) {
         player.getInventory().armor.clear();
         Equipment.of(player).clearContent();
     }
@@ -146,7 +148,7 @@ public final class ArmourGameTests {
         var hunter = bare(helper);
         var player = hunter.player;
         var all = all();
-        all.add(Wyverncraft.WAYFARER_GLOVES.toStack());
+        all.add(HunterArmour.WAYFARER_GLOVES.toStack());
         helper.assertValueEqual(HunterSlot.in(player.inventoryMenu, Place.WEAPON).index, InventoryMenu.SHIELD_SLOT + 1, "the weapon keeps its number");
         helper.assertValueEqual(all.stream().map(stack -> slot(player, stack)).toList(), List.of(5, 6, 47, 7, 8, 48, 8), "slots of the pieces");
         for (var stack : all) {
@@ -187,7 +189,7 @@ public final class ArmourGameTests {
         var player = hunter.player;
         wear(player, all());
         helper.assertValueEqual(Armour.worn(player).pieces("wyverncraft:wayfarer"), 5, "pieces of the set");
-        for (var other : List.of(new ItemStack(Items.IRON_BOOTS), Wyverncraft.WAYFARER_GLOVES.toStack(), Wyverncraft.WAYFARER_BOOTS.toStack())) {
+        for (var other : List.of(new ItemStack(Items.IRON_BOOTS), HunterArmour.WAYFARER_GLOVES.toStack(), HunterArmour.WAYFARER_BOOTS.toStack())) {
             player.setItemInHand(InteractionHand.MAIN_HAND, other.copy());
             var before = player.getItemBySlot(EquipmentSlot.FEET).copy();
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
@@ -240,7 +242,7 @@ public final class ArmourGameTests {
         var random = new Random(11);
         var types = List.of(ClickType.PICKUP, ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.PICKUP_ALL, ClickType.THROW, ClickType.QUICK_CRAFT);
         var all = all();
-        all.add(Wyverncraft.WAYFARER_GLOVES.toStack());
+        all.add(HunterArmour.WAYFARER_GLOVES.toStack());
         for (int i = 0; i < all.size(); i++) {
             player.getInventory().setItem(8 + i, all.get(i).copy());
             player.getInventory().setItem(20 + i, all.get(i).copy());
@@ -303,7 +305,7 @@ public final class ArmourGameTests {
             helper.assertTrue(ItemStack.matches(worn(player, stack), stack), "put in " + slot);
         }
         player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(-1, ItemStack.EMPTY));
-        player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(49, Wyverncraft.WAYFARER_BELT.toStack()));
+        player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(49, HunterArmour.WAYFARER_BELT.toStack()));
         helper.assertValueEqual(pieces(helper, player), 6, "pieces");
         hunter.succeed();
     }
@@ -336,11 +338,11 @@ public final class ArmourGameTests {
         var hunter = bare(helper);
         var registries = helper.getLevel().registryAccess();
         var old = new CompoundTag();
-        old.put("weapon", Wyverncraft.EMBER_GREATSWORD.toStack().save(registries));
+        old.put("weapon", Greatswords.EMBER_GREATSWORD.toStack().save(registries));
         helper.assertTrue(Equipment.SAVED.write(Equipment.of(hunter.player), registries).getAllKeys().equals(old.getAllKeys()), "the same as without armour now");
         wear(hunter.player, all());
         Equipment.SAVED.read(hunter.player, old, registries);
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.EMBER_GREATSWORD), "the weapon");
+        helper.assertTrue(hunter.weapon().is(Greatswords.EMBER_GREATSWORD), "the weapon");
         helper.assertTrue(Equipment.of(hunter.player).get(Place.BELT).isEmpty() && Equipment.of(hunter.player).get(Place.TALISMAN).isEmpty(), "and nothing else");
         hunter.succeed();
     }
@@ -348,13 +350,13 @@ public final class ArmourGameTests {
     /** The pieces of 0.9.0, each with data of its own, under the names they had then. */
     private static Map<String, ItemStack> oldPieces(GameTestHelper helper) {
         var unbreaking = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.UNBREAKING);
-        var gloves = Wyverncraft.WAYFARER_GLOVES.toStack();
+        var gloves = HunterArmour.WAYFARER_GLOVES.toStack();
         gloves.set(Armour.PIECE, new ArmourPiece(9, Map.of(Element.ICE, 7), Map.of("wyverncraft:attack", 2), Optional.of("wyverncraft:wayfarer")));
         gloves.enchant(unbreaking, 2);
-        var helmet = Wyverncraft.WAYFARER_HELMET.toStack();
+        var helmet = HunterArmour.WAYFARER_HELMET.toStack();
         helmet.set(DataComponents.CUSTOM_NAME, Component.literal("Old hat"));
-        return Map.of("helmet", helmet, "chest", Wyverncraft.WAYFARER_CHESTPLATE.toStack(), "gloves", gloves,
-                "leggings", Wyverncraft.WAYFARER_LEGGINGS.toStack());
+        return Map.of("helmet", helmet, "chest", HunterArmour.WAYFARER_CHESTPLATE.toStack(), "gloves", gloves,
+                "leggings", HunterArmour.WAYFARER_LEGGINGS.toStack());
     }
 
     /** What 0.9.0 wrote of this player, with these pieces in the slots of that time. */
@@ -373,7 +375,7 @@ public final class ArmourGameTests {
     @GameTest(template = "room")
     public static void oldArmourGoesToTheFreeSlots(GameTestHelper helper) {
         var hunter = bare(helper);
-        wear(hunter.player, List.of(Wyverncraft.WAYFARER_BELT.toStack()));
+        wear(hunter.player, List.of(HunterArmour.WAYFARER_BELT.toStack()));
         var old = oldPieces(helper);
         var saved = oldSave(helper, hunter.player, old);
         var back = bare(helper);
@@ -381,7 +383,7 @@ public final class ArmourGameTests {
         for (int i = 0; i < 4; i++) {
             back.player.load(saved);
             old.forEach((key, stack) -> helper.assertTrue(ItemStack.matches(worn(back.player, stack), stack), key + " is worn, with its data"));
-            helper.assertTrue(Equipment.of(back.player).get(Place.BELT).is(Wyverncraft.WAYFARER_BELT), "the belt stays");
+            helper.assertTrue(Equipment.of(back.player).get(Place.BELT).is(HunterArmour.WAYFARER_BELT), "the belt stays");
             helper.assertValueEqual(pieces(helper, back.player), 5, "pieces");
             helper.assertValueEqual(Armour.worn(back.player).defence(), 7 + 10 + 9 + 6 + 8, "defence");
             back.ticks(2);
@@ -399,14 +401,14 @@ public final class ArmourGameTests {
         var hunter = bare(helper);
         var boots = new ItemStack(Items.IRON_BOOTS);
         boots.setDamageValue(12);
-        wear(hunter.player, List.of(Wyverncraft.WAYFARER_BELT.toStack(), boots, new ItemStack(Items.ELYTRA)));
+        wear(hunter.player, List.of(HunterArmour.WAYFARER_BELT.toStack(), boots, new ItemStack(Items.ELYTRA)));
         var old = oldPieces(helper);
         var back = bare(helper);
         back.player.load(oldSave(helper, hunter.player, old));
         for (int i = 0; i < 2; i++) {
             helper.assertTrue(ItemStack.matches(back.player.getItemBySlot(EquipmentSlot.FEET), boots), "the boots stay at the feet");
             helper.assertTrue(back.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA), "the elytra stays on the back");
-            helper.assertTrue(worn(back.player, old.get("helmet")).is(Wyverncraft.WAYFARER_HELMET), "the helmet had room");
+            helper.assertTrue(worn(back.player, old.get("helmet")).is(HunterArmour.WAYFARER_HELMET), "the helmet had room");
             helper.assertTrue(count(back.player, old.get("gloves")) == 1 && count(back.player, old.get("chest")) == 1, "the others are in the inventory");
             helper.assertValueEqual(pieces(helper, back.player), 5, "pieces");
             helper.assertFalse(Equipment.of(back.player).isWaiting(), "nothing waits");
@@ -422,7 +424,7 @@ public final class ArmourGameTests {
         for (var mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
             var hunter = bare(helper);
             hunter.player.setGameMode(mode);
-            wear(hunter.player, List.of(Wyverncraft.WAYFARER_BELT.toStack(), new ItemStack(Items.IRON_BOOTS), new ItemStack(Items.IRON_HELMET)));
+            wear(hunter.player, List.of(HunterArmour.WAYFARER_BELT.toStack(), new ItemStack(Items.IRON_BOOTS), new ItemStack(Items.IRON_HELMET)));
             for (int i = 0; i < 36; i++) hunter.player.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
             var old = oldPieces(helper);
             var back = bare(helper);
@@ -458,7 +460,7 @@ public final class ArmourGameTests {
             wear(hunter.player, all());
             // Waits for room, but shares the fate of the rest.
             for (int i = 0; i < 36; i++) hunter.player.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
-            Equipment.of(hunter.player).setItem(Place.values().length + 1, Wyverncraft.WAYFARER_GLOVES.toStack());
+            Equipment.of(hunter.player).setItem(Place.values().length + 1, HunterArmour.WAYFARER_GLOVES.toStack());
             var rule = helper.getLevel().getGameRules().getRule(GameRules.RULE_KEEPINVENTORY);
             boolean before = rule.get();
             rule.set(keep, null);

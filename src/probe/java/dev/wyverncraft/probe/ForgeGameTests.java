@@ -10,6 +10,10 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.HunterArmour;
+import dev.wyverncraft.content.Jewels;
+import dev.wyverncraft.content.Talismans;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.WeaponStats;
@@ -57,7 +61,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -176,7 +182,7 @@ public final class ForgeGameTests {
         // The armour is only made at the forge.
         var table = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .map(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess())).toList();
-        helper.assertTrue(Wyverncraft.ARMOUR.stream().noneMatch(piece -> table.stream().anyMatch(made -> made.is(piece))), "no armour at the crafting table");
+        helper.assertTrue(HunterArmour.ARMOUR.stream().noneMatch(piece -> table.stream().anyMatch(made -> made.is(piece))), "no armour at the crafting table");
         helper.succeed();
     }
 
@@ -203,7 +209,7 @@ public final class ForgeGameTests {
             helper.assertValueEqual(content(player), Map.of(BuiltInRegistries.ITEM.getKey(expected.getItem()).getPath(), expected.getCount()), "after " + recipe.id());
             made.add(expected.getItem());
         }
-        for (var items : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR.subList(0, 5), Wyverncraft.TRADE_ARMOUR, Wyverncraft.CORVALITH_ARMOUR, Wyverncraft.TALISMANS, Wyverncraft.JEWELS)) {
+        for (var items : List.of(Greatswords.GREATSWORDS, HunterArmour.ARMOUR.subList(0, 5), HunterArmour.TRADE_ARMOUR, HunterArmour.CORVALITH_ARMOUR, Talismans.TALISMANS, Jewels.JEWELS)) {
             items.forEach(item -> helper.assertTrue(made.contains(item.get()), "no recipe makes " + item));
         }
         hunter.succeed();
@@ -291,7 +297,7 @@ public final class ForgeGameTests {
             }
             assertSame(helper, player, before, "for " + order.getKey());
         }
-        player.getInventory().setItem(20, Wyverncraft.WAYFARER_HELMET.toStack());
+        player.getInventory().setItem(20, HunterArmour.WAYFARER_HELMET.toStack());
         before = inventory(player);
         for (var material : List.of(Items.AIR, Items.DIRT, Items.LEATHER, Items.DIAMOND)) {
             helper.assertValueEqual(asks(hunter, ours("reinforce_wayfarer_helmet"), 20, material), ForgeOutcome.MISSING, "paid with " + material);
@@ -323,7 +329,7 @@ public final class ForgeGameTests {
         helper.assertValueEqual(hunter.payloads(ForgeAnswer.class).size(), 1, "answers");
         helper.assertValueEqual(content(player), Map.of("leather", 61, "iron_ingot", 63, "string", 62, "wayfarer_belt", 1), "paid once");
         player.getInventory().setItem(10, TestHunter.jewel("constitution", 3));
-        int belt = player.getInventory().findSlotMatchingItem(Wyverncraft.WAYFARER_BELT.toStack());
+        int belt = player.getInventory().findSlotMatchingItem(HunterArmour.WAYFARER_BELT.toStack());
         var set = new JewelRequest(id, 1, belt, 0, 10);
         ForgeMenu.answer(player, set);
         ForgeMenu.answer(player, set);
@@ -353,9 +359,9 @@ public final class ForgeGameTests {
             // The price itself makes room here.
             player.getInventory().setItem(3, new ItemStack(Items.LEATHER, 2));
             helper.assertValueEqual(asks(hunter, "wayfarer_helmet"), ForgeOutcome.DONE, "once the leather leaves its slot");
-            helper.assertTrue(player.getInventory().getItem(3).is(Wyverncraft.WAYFARER_HELMET), "in its place");
+            helper.assertTrue(player.getInventory().getItem(3).is(HunterArmour.WAYFARER_HELMET), "in its place");
             // A jewel has nowhere to go either.
-            player.getInventory().setItem(3, jewelled(Wyverncraft.WAYFARER_BELT.toStack(), TestHunter.jewel("stamina")));
+            player.getInventory().setItem(3, jewelled(HunterArmour.WAYFARER_BELT.toStack(), TestHunter.jewel("stamina")));
             before = inventory(player);
             helper.assertValueEqual(sets(hunter, 3, 0, JewelRequest.REMOVE), ForgeOutcome.FULL, "taking a jewel out");
             assertSame(helper, player, before, "with the jewel in place");
@@ -410,6 +416,35 @@ public final class ForgeGameTests {
         hunter.succeed();
     }
 
+    /** Only something that can change them: looking at every recipe on each tick would cost more with each addon. */
+    @GameTest(template = "room")
+    public static void theLocksAreLookedAtWhenSomethingChanged(GameTestHelper helper) {
+        var hunter = open(helper);
+        var player = hunter.player;
+        var told = new ArrayList<Set<ResourceLocation>>();
+        Runnable tick = () -> {
+            player.containerMenu.broadcastChanges();
+            hunter.payloads(ForgeStatus.class).forEach(status -> told.add(status.locked().keySet()));
+            hunter.packets();
+        };
+        var locked = Set.of(probe("locked"));
+        hunter.command("advancement grant @s only minecraft:story/enter_the_end");
+        tick.run();
+        hunter.command("advancement revoke @s only minecraft:story/enter_the_end");
+        tick.run();
+        helper.assertValueEqual(told.getLast(), locked, "locked again");
+        int before = told.size();
+        // Behind the back of the game, which never does so: it shows when the locks are looked at.
+        var progress = player.getAdvancements().getOrStartProgress(player.server.getAdvancements().get(ResourceLocation.withDefaultNamespace("story/enter_the_end")));
+        progress.getRemainingCriteria().forEach(progress::grantProgress);
+        tick.run();
+        helper.assertValueEqual(told.size(), before, "nothing is looked at while nothing happens");
+        NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(player.server.getPlayerList(), player));
+        tick.run();
+        helper.assertValueEqual(told.getLast(), Set.<ResourceLocation>of(), "after the data were read again");
+        hunter.succeed();
+    }
+
     // Changing an item
 
     private static ItemStack marked(ItemStack stack) {
@@ -421,8 +456,8 @@ public final class ForgeGameTests {
     public static void reinforcingOneLevelAtATime(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        var belt = jewelled(marked(Wyverncraft.WAYFARER_BELT.toStack()), TestHunter.jewel("constitution"));
-        hold(player, belt, new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.DIAMOND, 5), Wyverncraft.WAYFARER_BELT.toStack());
+        var belt = jewelled(marked(HunterArmour.WAYFARER_BELT.toStack()), TestHunter.jewel("constitution"));
+        hold(player, belt, new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.DIAMOND, 5), HunterArmour.WAYFARER_BELT.toStack());
         var recipe = ours("reinforce_wayfarer_belt");
         helper.assertValueEqual(asks(hunter, recipe, 0, Items.IRON_INGOT), ForgeOutcome.DONE, "first level");
         helper.assertValueEqual(player.getInventory().getItem(1).getCount(), 62, "10 points are 2 iron");
@@ -443,7 +478,7 @@ public final class ForgeGameTests {
         assertSame(helper, player, before, "at the highest level");
         helper.assertTrue(!before.get(3).has(Armour.REINFORCED), "the other belt was never touched");
         // What a diamond gives too much is kept, and pays for a part of the next level.
-        hold(player, Wyverncraft.WAYFARER_GLOVES.toStack(), new ItemStack(Items.DIAMOND), new ItemStack(Items.LEATHER, 64));
+        hold(player, HunterArmour.WAYFARER_GLOVES.toStack(), new ItemStack(Items.DIAMOND), new ItemStack(Items.LEATHER, 64));
         asks(hunter, ours("reinforce_wayfarer_boots"), 0, Items.DIAMOND);
         helper.assertValueEqual(player.getInventory().getItem(0).get(Armour.REINFORCED), new Reinforcement.State(1, 10), "gloves, 20 points for 10");
         asks(hunter, ours("reinforce_wayfarer_boots"), 0, Items.LEATHER);
@@ -455,16 +490,16 @@ public final class ForgeGameTests {
     /** Weapons, armour and talismans, and nothing else. */
     @GameTest(template = "room")
     public static void everyPieceOfEquipmentHasARarity(GameTestHelper helper) {
-        for (var equipment : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR, Wyverncraft.TALISMANS)) for (var item : equipment) {
+        for (var equipment : List.of(Greatswords.GREATSWORDS, HunterArmour.ARMOUR, Talismans.TALISMANS)) for (var item : equipment) {
             int rarity = Rarity.of(item.toStack());
             helper.assertTrue(rarity >= 1 && rarity <= Rarity.HIGHEST, item.getId() + ": R" + rarity);
         }
         var trades = Map.of("edge_surveyor", 1, "flood_warden", 2, "ember_tiler", 2, "spore_watcher", 3);
-        for (var piece : Wyverncraft.TRADE_ARMOUR) {
+        for (var piece : HunterArmour.TRADE_ARMOUR) {
             String name = piece.getId().getPath();
             helper.assertValueEqual(Rarity.of(piece.toStack()), trades.get(name.substring(0, name.lastIndexOf('_'))), name);
         }
-        for (var jewel : Wyverncraft.JEWELS) helper.assertValueEqual(Rarity.of(jewel.toStack()), 0, "jewel " + jewel.getId());
+        for (var jewel : Jewels.JEWELS) helper.assertValueEqual(Rarity.of(jewel.toStack()), 0, "jewel " + jewel.getId());
         helper.assertValueEqual(Rarity.of(new ItemStack(Items.DIAMOND_SWORD)), 0, "an item of the game");
         helper.succeed();
     }
@@ -474,7 +509,7 @@ public final class ForgeGameTests {
     public static void aWeaponBecomesAnother(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        var sword = jewelled(marked(Wyverncraft.HUNTERS_GREATSWORD.toStack()), TestHunter.jewel("keen_eye"));
+        var sword = jewelled(marked(Greatswords.HUNTERS_GREATSWORD.toStack()), TestHunter.jewel("keen_eye"));
         sword.set(Weapons.EDGE_LOST, 40);
         // As a command could write it: the nature of the item is that of its kind.
         sword.set(Weapons.STATS, new WeaponStats(999, PhysicalType.PIERCING, Optional.empty(), 0));
@@ -484,8 +519,8 @@ public final class ForgeGameTests {
         hold(player, price((ForgeRecipe) recipe.value()));
         helper.assertValueEqual(asks(hunter, recipe.id(), WEAPON, Items.AIR), ForgeOutcome.DONE, "on the weapon in its slot");
         var made = hunter.weapon();
-        helper.assertTrue(made.is(Wyverncraft.EMBER_GREATSWORD), "made: " + made);
-        helper.assertValueEqual(Weapons.stats(made), Weapons.stats(Wyverncraft.EMBER_GREATSWORD.toStack()), "stats");
+        helper.assertTrue(made.is(Greatswords.EMBER_GREATSWORD), "made: " + made);
+        helper.assertValueEqual(Weapons.stats(made), Weapons.stats(Greatswords.EMBER_GREATSWORD.toStack()), "stats");
         helper.assertValueEqual(Rarity.of(made), 2, "the rarity of the result");
         helper.assertValueEqual(Weapons.edgeLost(made), 0, "the recipe gives a new edge");
         helper.assertTrue(made.getHoverName().getString().equals("Mine") && Armour.jewels(made).getFirst().is(TestHunter.jewel("keen_eye").getItem()), "name and jewel");
@@ -499,7 +534,7 @@ public final class ForgeGameTests {
         helper.assertValueEqual(asks(hunter, probe("without_sockets"), 0, Items.AIR), ForgeOutcome.DONE, "without the jewel");
         helper.assertValueEqual(content(player), Map.of("iron_sword", 1, "keen_eye_jewel", 1, "dirt", 4), "inventory");
         // An iron sword does not go in the slot of the weapon.
-        hunter.equip(Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hunter.equip(Greatswords.HUNTERS_GREATSWORD.toStack());
         helper.assertValueEqual(asks(hunter, probe("without_sockets"), WEAPON, Items.AIR), ForgeOutcome.NO_TARGET, "worn");
         hunter.succeed();
     }
@@ -510,7 +545,7 @@ public final class ForgeGameTests {
         var player = hunter.player;
         hold(player, new ItemStack(Items.STRING, 2), new ItemStack(Items.GOLD_INGOT, 4), new ItemStack(Items.LEATHER), new ItemStack(Items.AMETHYST_SHARD, 4));
         helper.assertValueEqual(asks(hunter, "hunters_talisman"), ForgeOutcome.DONE, "forged");
-        int slot = player.getInventory().findSlotMatchingItem(Wyverncraft.HUNTERS_TALISMAN.toStack());
+        int slot = player.getInventory().findSlotMatchingItem(Talismans.HUNTERS_TALISMAN.toStack());
         Equipment.of(player).set(Place.TALISMAN, player.getInventory().removeItemNoUpdate(slot));
         helper.assertValueEqual(Armour.worn(player).level(SkillGameTests.CONSTITUTION), 1, "constitution");
         helper.assertValueEqual(asks(hunter, ours("hunters_talisman_ii"), WEAPON + Place.TALISMAN.ordinal(), Items.AIR), ForgeOutcome.DONE, "improved");
@@ -525,7 +560,7 @@ public final class ForgeGameTests {
     public static void jewelsGoInAndOut(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        hold(player, Wyverncraft.HUNTERS_GREATSWORD.toStack(), TestHunter.jewel("keen_eye", 2), TestHunter.jewel("stamina"),
+        hold(player, Greatswords.HUNTERS_GREATSWORD.toStack(), TestHunter.jewel("keen_eye", 2), TestHunter.jewel("stamina"),
                 SkillGameTests.jewel(SkillFamily.WEAPON, 2, SkillGameTests.KEEN_EYE, 3), new ItemStack(Items.DIRT));
         var before = inventory(player);
         for (int wrong : new int[] {2, 3, 4, 20}) {
@@ -546,9 +581,9 @@ public final class ForgeGameTests {
         back.leave();
         helper.assertValueEqual(sets(hunter, WEAPON, 0, JewelRequest.REMOVE), ForgeOutcome.DONE, "out of the weapon in its slot");
         helper.assertValueEqual(player.getInventory().getItem(1).getCount(), 2, "both jewels");
-        helper.assertTrue(ItemStack.matches(hunter.weapon(), Wyverncraft.HUNTERS_GREATSWORD.toStack()), "the weapon is as before: " + hunter.weapon());
+        helper.assertTrue(ItemStack.matches(hunter.weapon(), Greatswords.HUNTERS_GREATSWORD.toStack()), "the weapon is as before: " + hunter.weapon());
         // On the armour that is worn: the slot of the game takes the new stack.
-        ArmourGameTests.wear(player, List.of(Wyverncraft.WAYFARER_BELT.toStack()));
+        ArmourGameTests.wear(player, List.of(HunterArmour.WAYFARER_BELT.toStack()));
         helper.assertValueEqual(sets(hunter, WEAPON + Place.BELT.ordinal(), 0, 2), ForgeOutcome.DONE, "in the belt");
         helper.assertValueEqual(Armour.worn(player).level(SkillGameTests.REGENERATION), 1, "stamina regeneration");
         hunter.succeed();
@@ -569,12 +604,12 @@ public final class ForgeGameTests {
     public static void nothingIsMadeOrLostByChance(GameTestHelper helper) {
         var hunter = open(helper);
         var player = hunter.player;
-        hold(player, Wyverncraft.HUNTERS_GREATSWORD.toStack(), Wyverncraft.WAYFARER_BELT.toStack(), TestHunter.jewel("keen_eye", 3),
-                TestHunter.jewel("stamina", 2), TestHunter.jewel("lasting_edge"), Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hold(player, Greatswords.HUNTERS_GREATSWORD.toStack(), HunterArmour.WAYFARER_BELT.toStack(), TestHunter.jewel("keen_eye", 3),
+                TestHunter.jewel("stamina", 2), TestHunter.jewel("lasting_edge"), Greatswords.HUNTERS_GREATSWORD.toStack());
         for (int i = 6; i < HELD; i++) {
             player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
         }
-        ArmourGameTests.wear(player, List.of(Wyverncraft.WAYFARER_CHESTPLATE.toStack(), Wyverncraft.WAYFARER_BELT.toStack()));
+        ArmourGameTests.wear(player, List.of(HunterArmour.WAYFARER_CHESTPLATE.toStack(), HunterArmour.WAYFARER_BELT.toStack()));
         var random = new Random(3);
         var types = ClickType.values();
         int carriedOut = 0;
@@ -592,7 +627,7 @@ public final class ForgeGameTests {
             helper.assertValueEqual(content(player).get("dirt"), 64 * 30, "the rest of the inventory after " + i);
         }
         helper.assertTrue(carriedOut > 300, "carried out: " + carriedOut);
-        helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(Wyverncraft.WAYFARER_CHESTPLATE), "still worn");
+        helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(HunterArmour.WAYFARER_CHESTPLATE), "still worn");
         hunter.succeed();
     }
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-# Texture corner (u, v) and box size (w, h, d). The first ones are those of a player. The others must match TownsfolkModel.
+# Texture corner (u, v) and box size (w, h, d). The first ones are those of a player. The others must match OwnLooks.
 HEAD, HAT, BODY, ARM, LEG = ((0, 0), (8, 8, 8)), ((32, 0), (8, 8, 8)), ((16, 16), (8, 12, 4)), ((40, 16), (4, 12, 4)), ((0, 16), (4, 12, 4))
 APRON, BEARD, HAMMER_HANDLE, HAMMER = ((0, 32), (9, 14, 1)), ((20, 32), (6, 5, 1)), ((20, 38), (1, 1, 11)), ((44, 32), (3, 6, 3))
 HOOD_TIP, CAPE, SATCHEL = ((44, 32), (6, 6, 3)), ((0, 48), (10, 5, 6)), ((32, 48), (3, 6, 7))

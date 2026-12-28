@@ -11,6 +11,7 @@ import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.Jewel;
+import dev.wyverncraft.armour.rules.Named;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.Skill;
 import dev.wyverncraft.armour.rules.SkillFamily;
@@ -23,14 +24,16 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -92,16 +95,17 @@ final class ArmourData {
     static final StreamCodec<ByteBuf, Reinforcement.State> REINFORCED_STREAM = StreamCodec.composite(ByteBufCodecs.VAR_INT,
             Reinforcement.State::level, ByteBufCodecs.VAR_INT, Reinforcement.State::credit, Reinforcement.State::new);
 
+    /** Asked at each reading: other mods add some while the game loads. */
+    private static final Codec<SkillParameter> PARAMETER = called(SkillParameter::of, SkillParameter::all);
     /** What a level can say: the parameters that always count, and under each condition those that only count then. */
-    private static final Enum<?>[] LEVEL_KEYS = Stream.concat(Arrays.stream(SkillParameter.values()),
-            Arrays.stream(Condition.values()).filter(condition -> condition != Condition.ALWAYS)).toArray(Enum<?>[]::new);
-    private static final Codec<Enum<?>> LEVEL_KEY = Codec.STRING.comapFlatMap(name -> Arrays.stream(LEVEL_KEYS)
-            .filter(key -> Names.of(key).equals(name)).findFirst().<DataResult<Enum<?>>>map(DataResult::success)
-            .orElseGet(() -> Names.unknown(name, LEVEL_KEYS)), Names::of);
-    private static final Codec<Map<SkillParameter, Float>> CHANGES = Codec.dispatchedMap(Names.codec(SkillParameter.values()), ArmourData::change);
+    private static final Codec<Named<?>> LEVEL_KEY = called(id -> {
+        SkillParameter parameter = SkillParameter.of(id);
+        return parameter != null ? parameter : Condition.of(id) == Condition.ALWAYS ? null : Condition.of(id);
+    }, () -> Stream.<Named<?>>concat(SkillParameter.all().stream(), conditions().stream()).toList());
+    private static final Codec<Map<SkillParameter, Float>> CHANGES = Codec.dispatchedMap(PARAMETER, ArmourData::change);
     /** Flat, like the first files: {@code {"raw": 3, "full_health": {"raw": 5}}}. */
-    private static final Codec<Map<Condition, Map<SkillParameter, Float>>> LEVEL = Codec.<Enum<?>, Object>dispatchedMap(LEVEL_KEY,
-            key -> key instanceof SkillParameter parameter ? change(parameter) : named(Names.of(key), CHANGES))
+    private static final Codec<Map<Condition, Map<SkillParameter, Float>>> LEVEL = Codec.<Named<?>, Object>dispatchedMap(LEVEL_KEY,
+            key -> key instanceof SkillParameter parameter ? change(parameter) : named(key.id, CHANGES))
             .xmap(ArmourData::readLevel, ArmourData::writeLevel).validate(ArmourData::timed);
 
     private static final Codec<Skill> SKILL_NOW = RecordCodecBuilder.create(fields -> fields.group(
@@ -138,17 +142,27 @@ final class ArmourData {
                 : DataResult.error(() -> "two of them need the same number of pieces");
     }
 
+    private static List<Condition> conditions() {
+        return Condition.all().stream().filter(condition -> condition != Condition.ALWAYS).toList();
+    }
+
+    /** @param known for the error, all that {@code of} can find */
+    private static <T extends Named<?>> Codec<T> called(Function<String, T> of, Supplier<List<T>> known) {
+        return Codec.STRING.comapFlatMap(id -> Optional.ofNullable(of.apply(id)).map(DataResult::success)
+                .orElseGet(() -> DataResult.error(() -> "Unknown name \"" + id + "\", expected one of " + known.get())), value -> value.id);
+    }
+
     private static Codec<Float> change(SkillParameter parameter) {
         return Codec.FLOAT.validate(value -> value >= parameter.least && value <= parameter.most ? DataResult.success(value)
-                : DataResult.error(() -> Names.of(parameter) + " must be from " + parameter.least + " to " + parameter.most + ": " + value));
+                : DataResult.error(() -> parameter + " must be from " + parameter.least + " to " + parameter.most + ": " + value));
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<Condition, Map<SkillParameter, Float>> readLevel(Map<Enum<?>, Object> written) {
-        Map<Condition, Map<SkillParameter, Float>> level = new EnumMap<>(Condition.class);
+    private static Map<Condition, Map<SkillParameter, Float>> readLevel(Map<Named<?>, Object> written) {
+        Map<Condition, Map<SkillParameter, Float>> level = new TreeMap<>();
         written.forEach((key, value) -> {
             if (key instanceof SkillParameter parameter) {
-                level.computeIfAbsent(Condition.ALWAYS, any -> new EnumMap<>(SkillParameter.class)).put(parameter, (Float) value);
+                level.computeIfAbsent(Condition.ALWAYS, any -> new TreeMap<>()).put(parameter, (Float) value);
             } else {
                 level.put((Condition) key, (Map<SkillParameter, Float>) value);
             }
@@ -156,8 +170,8 @@ final class ArmourData {
         return level;
     }
 
-    private static Map<Enum<?>, Object> writeLevel(Map<Condition, Map<SkillParameter, Float>> level) {
-        Map<Enum<?>, Object> written = new LinkedHashMap<>();
+    private static Map<Named<?>, Object> writeLevel(Map<Condition, Map<SkillParameter, Float>> level) {
+        Map<Named<?>, Object> written = new LinkedHashMap<>();
         level.forEach((condition, changes) -> {
             if (condition == Condition.ALWAYS) {
                 written.putAll(changes);
@@ -171,8 +185,8 @@ final class ArmourData {
     private static DataResult<Map<Condition, Map<SkillParameter, Float>>> timed(Map<Condition, Map<SkillParameter, Float>> level) {
         for (var part : level.entrySet()) {
             if (part.getKey().isTimed() != part.getValue().getOrDefault(SkillParameter.SECONDS, 0f) > 0) {
-                return DataResult.error(() -> part.getKey().isTimed() ? Names.of(part.getKey()) + " needs its seconds"
-                        : "seconds only go with what ends by itself, not with " + Names.of(part.getKey()));
+                return DataResult.error(() -> part.getKey().isTimed() ? part.getKey() + " needs its seconds"
+                        : "seconds only go with what ends by itself, not with " + part.getKey());
             }
         }
         return DataResult.success(level);

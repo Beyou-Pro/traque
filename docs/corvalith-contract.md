@@ -2,7 +2,7 @@
 
 A tall raven on two legs, dark blue, with a crest and a tail of violet crystal. Its name, shape, textures, motions and texts are
 original to Wyverncraft. `beast/rules` holds every number: `CorvalithMove` its attacks, `CorvalithThought` its pauses,
-`CorvalithSize` its sizes, `CorvalithBreaks` the strength of its parts.
+`CorvalithBody` its sizes and the strength of its parts.
 Damage counts out of the 100 health of a hunter, before armour. Distances are those of an ordinary one, 5.8 blocks high.
 
 ## Life
@@ -13,7 +13,7 @@ Damage counts out of the 100 health of a hunter, before armour. Distances are th
 
 ## Size
 
-- From 5 blocks (`SMALLEST`) to 6.6 (`LARGEST`) at rest, crest included. Middling ones, near 5.8, are the most common. An ordinary one is
+- From 5 to 6.6 blocks (`CorvalithBody`) at rest, crest included. Middling ones, near 5.8, are the most common. An ordinary one is
   about 9 blocks long.
 - Everything follows the size: what is drawn, the shadow, the parts, the collisions, the reach of the attacks and the distances at which it
   chooses them. Health and damage do not.
@@ -46,8 +46,7 @@ Damage counts out of the 100 health of a hunter, before armour. Distances are th
 
 ## Parts
 
-- Five parts can be hit: `BeastPart` HEAD, BODY, LEFT_LEG, RIGHT_LEG, TAIL. Their order is sent to clients, and `Corvalith.position(part)`
-  tells where the middle of each one is.
+- Five parts can be hit: head, body, left_leg, right_leg, tail, in the order of `CorvalithBody`, which both sides share.
 - Each can be aimed at with the wheel, see `aim-and-camera-contract.md`.
 - They follow the pose: a blow that touches a part on screen touches it on the server. From the ground, the first vertical cleave and the
   level 1 charged one reach all five on every size.
@@ -69,7 +68,7 @@ It has the size of its beast, falls, and lies on the ground. It stays for 5 minu
 
 ## Body
 
-- Dead, it falls on its side and stays for 60 seconds (`Corvalith.CORPSE_TICKS`), then fades in 2. It gives 40 experience at once and drops
+- Dead, it falls on its side and stays for 60 seconds (`CorvalithBody`), then fades in 2. It gives 40 experience at once and drops
   nothing by itself.
 - Nothing hurts it, targets it or bumps into it, and blades go through. Saved with what each player has already carved.
 - `/kill` leaves a body like any death; on a body, it removes it. Peaceful removes a living beast, not a body.
@@ -90,4 +89,4 @@ It has the size of its beast, falls, and lies on the ground. It stays for 5 minu
 | `corvalith_head` | crest shard 1–2, amethyst shards 1–2 |
 | `corvalith_leg` | talon 1–2, plume 1 |
 
-Materials: `corvalith_feather`, `corvalith_talon`, `corvalith_crest_shard`, `corvalith_tail_crystal`. No recipe uses them yet.
+Materials: `corvalith_feather`, `corvalith_talon`, `corvalith_crest_shard`, `corvalith_tail_crystal`. They make its armour at the Forge.

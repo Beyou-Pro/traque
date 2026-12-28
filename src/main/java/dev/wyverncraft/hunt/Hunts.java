@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.neoforged.bus.api.EventPriority;
@@ -196,12 +197,12 @@ public final class Hunts {
 
     /** The beast is gone for good without dying: nobody gets anything. */
     public static void onLost(Entity beast) {
-        cancel(beast.getServer(), beast.getUUID(), Component.translatable("message.wyverncraft.hunt_lost"));
+        cancel(beast.getServer(), HuntBook.of(beast.getServer()), beast.getUUID(), Component.translatable("message.wyverncraft.hunt_lost"));
     }
 
     /** The beast finds out by itself that nobody hunts it any more, now or when it loads. */
-    private static void cancel(MinecraftServer server, UUID beast, Component why) {
-        Hunt hunt = HuntBook.of(server).close(beast);
+    private static void cancel(MinecraftServer server, HuntBook book, UUID beast, Component why) {
+        Hunt hunt = book.close(beast);
         if (hunt != null) {
             hunt.hunters().keySet().forEach(id -> message(server.getPlayerList().getPlayer(id), why));
             tell(server, hunt.hunters().keySet());
@@ -236,6 +237,10 @@ public final class Hunts {
 
     /** One tick of one hunt. */
     public static void tick(MinecraftServer server, HuntBook book, Hunt hunt) {
+        if (species(hunt).isEmpty()) {
+            cancel(server, book, hunt.beast(), Component.translatable("message.wyverncraft.hunt_lost"));
+            return;
+        }
         Set<UUID> present = new HashSet<>();
         for (UUID id : hunt.hunters().keySet()) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
@@ -247,12 +252,17 @@ public final class Hunts {
         Hunt.Outcome outcome = hunt.tick(present);
         book.setDirty();
         if (outcome != Hunt.Outcome.GOES_ON) {
-            cancel(server, hunt.beast(), Component.translatable(switch (outcome) {
+            cancel(server, book, hunt.beast(), Component.translatable(switch (outcome) {
                 case OUT_OF_TIME -> "message.wyverncraft.hunt_out_of_time";
                 case TOO_MANY_FAINTS -> "message.wyverncraft.hunt_faints";
                 default -> "message.wyverncraft.hunt_left";
             }));
         }
+    }
+
+    /** Nothing when the mod of the beast was taken away. */
+    private static Optional<EntityType<?>> species(Hunt hunt) {
+        return Optional.ofNullable(ResourceLocation.tryParse(hunt.species())).flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional);
     }
 
     // What the players know
@@ -293,9 +303,9 @@ public final class Hunts {
         Party party = book.party(player.getUUID());
         List<HuntBookChanged.Member> members = party == null ? List.of() : party.members().stream().map(id ->
                 new HuntBookChanged.Member(id, book.hunter(id).name(), book.hunter(id).rank(), player.server.getPlayerList().getPlayer(id) != null)).toList();
-        Optional<HuntBookChanged.Current> current = Optional.ofNullable(book.huntBy(player.getUUID())).map(hunt ->
-                new HuntBookChanged.Current(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(hunt.species())), hunt.ticksLeft(),
-                        hunt.hunters().size(), true, hunt.terms().isContract() ? Optional.of(site(hunt.place())) : Optional.empty()));
+        Optional<HuntBookChanged.Current> current = Optional.ofNullable(book.huntBy(player.getUUID())).flatMap(hunt -> species(hunt).map(species ->
+                new HuntBookChanged.Current(species, hunt.ticksLeft(), hunt.hunters().size(), true,
+                        hunt.terms().isContract() ? Optional.of(site(hunt.place())) : Optional.empty())));
         Order order = book.orderBy(player.getUUID());
         Contract contract = order == null ? null : Contract.of(player.registryAccess(), order.contract());
         if (contract != null) {

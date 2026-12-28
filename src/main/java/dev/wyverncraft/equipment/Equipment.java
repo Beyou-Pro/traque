@@ -1,11 +1,12 @@
 package dev.wyverncraft.equipment;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.net.EquipmentChanged;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -69,7 +70,7 @@ public final class Equipment extends SimpleContainer {
     }
 
     public static Equipment of(Player player) {
-        return player.getData(Wyverncraft.EQUIPMENT);
+        return player.getData(HunterData.EQUIPMENT);
     }
 
     /** The weapon of this player, in the hand or on the back. Empty without one, never null. */
@@ -106,7 +107,7 @@ public final class Equipment extends SimpleContainer {
 
     /** Whether the weapon is out: it is what the main hand holds then, and the hotbar item is put aside. */
     public static boolean isHotbarLocked(Player player) {
-        return CombatRules.isWeaponOut(Combat.get(player)) && Weapons.isGreatsword(weapon(player));
+        return CombatRules.isWeaponOut(Combat.get(player)) && WeaponFamilies.isWeapon(weapon(player));
     }
 
     /** To call after any change made to the items themselves, like the wear of the weapon. */
@@ -262,7 +263,7 @@ public final class Equipment extends SimpleContainer {
         /** Fills the one the player already has: the slots of its inventory show that one. */
         @Override
         public Equipment read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider registries) {
-            Equipment equipment = holder.getData(Wyverncraft.EQUIPMENT);
+            Equipment equipment = holder.getData(HunterData.EQUIPMENT);
             for (Place place : Place.values()) {
                 equipment.set(place, ItemStack.parseOptional(registries, tag.getCompound(place.key)));
             }

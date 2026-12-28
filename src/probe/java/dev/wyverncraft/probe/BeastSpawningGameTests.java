@@ -30,7 +30,7 @@ public final class BeastSpawningGameTests {
     private static final int LOADED = 2;
 
     /** Loads the land around this place, plays the test there, and lets it go. */
-    static void at(GameTestHelper helper, int x, int z, Consumer<BlockPos> test) {
+    public static void at(GameTestHelper helper, int x, int z, Consumer<BlockPos> test) {
         ServerLevel level = helper.getLevel();
         hold(level, x, z, true);
         helper.runAfterDelay(20, () -> {

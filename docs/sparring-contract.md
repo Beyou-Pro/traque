@@ -53,7 +53,7 @@
 - Works for every player, armed or not, whatever is in the hand. Changing item does not cancel it.
 - The throw covers about 3 blocks, low, stopped by walls. In water or while riding: damage only, no throw.
 - Chests and the inventory close. Buttons held through the fall start nothing at its end, except the guard key.
-- The body faces the blow (`Wyverncraft.SWING` yaw), the camera does not turn.
+- The body faces the blow (`HunterData.SWING` yaw), the camera does not turn.
 
 ## Programs (`SparringProgram`)
 

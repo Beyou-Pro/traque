@@ -1,17 +1,15 @@
 package dev.wyverncraft.hub.folk;
 
-import dev.wyverncraft.damage.Names;
-import dev.wyverncraft.forge.Forge;
+import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.hub.folk.rules.Gaze;
 import dev.wyverncraft.hub.folk.rules.Order;
-import dev.wyverncraft.hub.folk.rules.Role;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -20,7 +18,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -42,21 +39,20 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
-
 /**
  * Somebody who works at the hub. They stay where they were put, turned the way they were put: only the head follows who comes close. What they do for
- * a hunter depends on their role.
+ * a hunter depends on their {@link TownRole role}.
  */
+@AddonApi
 public final class Townsfolk extends Mob implements Merchant {
-    private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(Townsfolk.class, EntityDataSerializers.INT);
-    private static final String ROLE_TAG = "Role";
+    private static final EntityDataAccessor<String> ROLE = SynchedEntityData.defineId(Townsfolk.class, EntityDataSerializers.STRING);
+    static final String ROLE_TAG = "Role";
     /** Beyond the reach of the hunter, like the chests of the game. */
-    private static final double LEEWAY = 4;
-    private static final int FORGE_WITHIN = 6, STIR_TICKS = 10, STEAM_TICKS = 6;
+    static final double LEEWAY = 4;
+    private static final int STIR_TICKS = 10, STEAM_TICKS = 6;
 
-    private static Challenge challenge = (hunter, champion) -> {};
-
+    /** By name: when the mod it comes from is taken away, they keep it and do nothing until it is back. */
+    private ResourceLocation role = Roles.SMITH.getId();
     /** Ticks left to the dish that is being made. Not saved: the order is with the hunter. */
     private int cooking;
     @Nullable
@@ -74,48 +70,51 @@ public final class Townsfolk extends Mob implements Merchant {
         };
     }
 
-    /** The only thing to call for the arm wrestling to begin with a right click on the champion. */
-    public static void onChallenge(Challenge begin) {
-        challenge = begin;
-    }
-
     // The role
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ROLE, 0);
+        builder.define(ROLE, Roles.SMITH.getId().toString());
     }
 
-    public Role role() {
-        return Role.values()[Math.floorMod(entityData.get(ROLE), Role.values().length)];
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> changed) {
+        super.onSyncedDataUpdated(changed);
+        if (ROLE.equals(changed)) {
+            role = ResourceLocation.parse(entityData.get(ROLE));
+            offers = null;
+        }
     }
 
-    public void setRole(Role role) {
-        entityData.set(ROLE, role.ordinal());
-        offers = null;
+    /** The name of their {@link TownRole}, which may not exist any more. */
+    public ResourceLocation role() {
+        return role;
+    }
+
+    public void setRole(ResourceLocation role) {
+        entityData.set(ROLE, role.toString());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putString(ROLE_TAG, Names.of(role()));
+        tag.putString(ROLE_TAG, role.toString());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        for (Role role : Role.values()) {
-            if (Names.of(role).equals(tag.getString(ROLE_TAG))) {
-                setRole(role);
-            }
+        ResourceLocation read = tag.contains(ROLE_TAG) ? OwnNames.read(tag.getString(ROLE_TAG)) : null;
+        if (read != null) {
+            setRole(read);
         }
     }
 
     /** Also what floats above the head. */
     @Override
     protected Component getTypeName() {
-        return Component.translatable("role.wyverncraft." + Names.of(role()));
+        return Roles.ALL.containsKey(role) ? Component.translatable(role.toLanguageKey("role")) : super.getTypeName();
     }
 
     @Override
@@ -125,7 +124,7 @@ public final class Townsfolk extends Mob implements Merchant {
 
     @Override
     public ItemStack getPickResult() {
-        return Folk.EGGS.get(role()).toStack();
+        return TownsfolkEgg.all().filter(egg -> egg.role.equals(role)).findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
     /** Without the rest of the game: nobody here is left-handed. An egg is meant for who stands in front. */
@@ -147,35 +146,16 @@ public final class Townsfolk extends Mob implements Merchant {
         if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || !player.isAlive() || !isAlive()) {
             return InteractionResult.PASS;
         }
-        if (player instanceof ServerPlayer hunter) {
-            serve(hunter);
+        TownRole known = Roles.ALL.get(role);
+        if (known != null && player instanceof ServerPlayer hunter) {
+            known.service().serve(hunter, this);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    private void serve(ServerPlayer hunter) {
-        switch (role()) {
-            case SMITH -> openForge(hunter);
-            case MERCHANT, ANGLER -> ShopMenu.open(hunter, this);
-            case COOK -> hunter.openMenu(new SimpleMenuProvider((id, inventory, player) -> new CookMenu(id, inventory, this), getDisplayName()));
-            case CHAMPION -> challenge.begin(hunter, this);
-        }
-    }
-
     /** Whether a menu opened by this player stays open. */
-    boolean canServe(Player player) {
+    public boolean canServe(Player player) {
         return isAlive() && player.level() == level() && player.canInteractWithEntity(this, LEEWAY);
-    }
-
-    /** Only one that the hunter reaches too, or else its menu would close at once. */
-    private void openForge(ServerPlayer hunter) {
-        BlockPos here = blockPosition();
-        BlockPos.betweenClosedStream(here.offset(-FORGE_WITHIN, -FORGE_WITHIN, -FORGE_WITHIN), here.offset(FORGE_WITHIN, FORGE_WITHIN, FORGE_WITHIN))
-                .filter(pos -> pos.distSqr(here) <= FORGE_WITHIN * FORGE_WITHIN && level().getBlockState(pos).is(Forge.BLOCK.get())
-                        && hunter.canInteractWithBlock(pos, LEEWAY))
-                .map(BlockPos::immutable).min(Comparator.comparingDouble(pos -> pos.distSqr(here)))
-                .ifPresentOrElse(pos -> hunter.openMenu(level().getBlockState(pos).getMenuProvider(level(), pos)),
-                        () -> hunter.displayClientMessage(Component.translatable("message.wyverncraft.no_forge"), true));
     }
 
     public boolean isCooking() {
@@ -208,7 +188,7 @@ public final class Townsfolk extends Mob implements Merchant {
     @Override
     public MerchantOffers getOffers() {
         if (offers == null) {
-            offers = Shop.offers(registryAccess(), role());
+            offers = Shop.offers(registryAccess(), role);
         }
         return offers;
     }

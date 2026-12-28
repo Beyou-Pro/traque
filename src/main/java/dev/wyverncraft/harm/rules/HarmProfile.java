@@ -1,9 +1,11 @@
 package dev.wyverncraft.harm.rules;
 
+import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.damage.rules.Element;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -17,6 +19,7 @@ import java.util.Map;
  * @param firm           even a perfect guard is pushed back by a medium reaction
  * @param recoverable    part of the loss becomes red health
  */
+@AddonApi
 public record HarmProfile(float scale, Map<Element, Float> elements, float fixed, boolean fixedBlockable, Blocking blocking,
                           float impact, boolean firm, boolean recoverable) {
     /** Players have 100 health instead of 20. */
@@ -42,9 +45,11 @@ public record HarmProfile(float scale, Map<Element, Float> elements, float fixed
         return new HarmProfile(1, Map.of(), 0, false, Blocking.ORDINARY, impact, false, true);
     }
 
-    /** The same with this share made of an element. */
+    /** The same with this share made of an element, next to those it already has. */
     public HarmProfile with(Element element, float share) {
-        return new HarmProfile(scale, Map.of(element, share), fixed, fixedBlockable, blocking, impact, firm, recoverable);
+        Map<Element, Float> all = new HashMap<>(elements);
+        all.put(element, share);
+        return new HarmProfile(scale, all, fixed, fixedBlockable, blocking, impact, firm, recoverable);
     }
 
     public HarmProfile scaled(float scale) {

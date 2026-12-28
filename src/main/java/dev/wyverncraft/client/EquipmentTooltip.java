@@ -1,5 +1,8 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.api.WeaponFamilies;
+import dev.wyverncraft.damage.SharpnessColors;
+import dev.wyverncraft.damage.ElementColors;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
@@ -74,7 +77,7 @@ public final class EquipmentTooltip {
         if (rarity > 0) {
             lines.add(Component.translatable("tooltip.wyverncraft.rarity", Rarity.label(rarity)).withStyle(ChatFormatting.GRAY));
         }
-        if (Weapons.isGreatsword(stack)) {
+        if (WeaponFamilies.isWeapon(stack)) {
             weapon(lines, stack);
         }
         ArmourPiece piece = player == null ? null : Armour.piece(stack, player.getEquipmentSlotForItem(stack));

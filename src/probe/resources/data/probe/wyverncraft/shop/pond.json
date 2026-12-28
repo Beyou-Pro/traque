@@ -1,0 +1,6 @@
+{
+  "role": "angler",
+  "trades": [
+    {"pays": {"id": "minecraft:emerald", "count": 1}, "gets": {"id": "minecraft:lily_pad", "count": 2}}
+  ]
+}

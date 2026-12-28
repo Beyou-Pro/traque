@@ -1,10 +1,13 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.beast.rules.SparringProgram;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.dummy.TrainingDummies;
@@ -45,12 +48,12 @@ final class ProbeServer {
             player.teleportTo(player.serverLevel(), hunter ? 2 : 0.5, -60, hunter ? 0.5 : 5.5, hunter ? 90 : 180, hunter ? 0 : 10);
             if (hunter) {
                 player.setGameMode(GameType.SURVIVAL);
-                player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(Wyverncraft.HUNTERS_GREATSWORD));
+                player.setItemInHand(InteractionHand.MAIN_HAND, TestHunter.yellow(Greatswords.HUNTERS_GREATSWORD));
                 player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
-                player.getInventory().setItem(1, Wyverncraft.WHETSTONE.toStack());
+                player.getInventory().setItem(1, Supplies.WHETSTONE.toStack());
                 player.getInventory().setItem(2, new ItemStack(Items.SNOWBALL, 16));
             } else {
-                player.getInventory().setItem(0, Wyverncraft.TIDE_GREATSWORD.toStack());
+                player.getInventory().setItem(0, Greatswords.TIDE_GREATSWORD.toStack());
             }
         }
     }
@@ -81,8 +84,8 @@ final class ProbeServer {
             level.addFreshEntity(golem);
             for (var other : level.players()) {
                 if (other != player) {
-                    long swords = other.inventoryMenu.slots.stream().filter(slot -> Weapons.isGreatsword(slot.getItem())).count();
-                    check(swords == 1 && Equipment.weapon(other).is(Wyverncraft.TIDE_GREATSWORD), "the creative player has one weapon, equipped: " + swords);
+                    long swords = other.inventoryMenu.slots.stream().filter(slot -> WeaponFamilies.isWeapon(slot.getItem())).count();
+                    check(swords == 1 && Equipment.weapon(other).is(Greatswords.TIDE_GREATSWORD), "the creative player has one weapon, equipped: " + swords);
                 }
             }
         } else if (golem != null && ++golemTicks == 735) {
@@ -92,8 +95,8 @@ final class ProbeServer {
         }
         if (dummy == null && golemTicks > 800 && state.stance() == Stance.SHEATHED) {
             // A worn weapon first. The dummy comes once it is sharpened.
-            if (!Equipment.weapon(player).is(Wyverncraft.EMBER_GREATSWORD)) {
-                Equipment.setWeapon(player, EdgeGameTests.worn(Wyverncraft.EMBER_GREATSWORD, 100));
+            if (!Equipment.weapon(player).is(Greatswords.EMBER_GREATSWORD)) {
+                Equipment.setWeapon(player, EdgeGameTests.worn(Greatswords.EMBER_GREATSWORD, 100));
             }
             if (Weapons.edgeLost(Equipment.weapon(player)) > 0) {
                 return;
@@ -109,7 +112,7 @@ final class ProbeServer {
         if (Equipment.isHotbarLocked(player) && player.getInventory().selected != 0) {
             check(false, "selected slot " + player.getInventory().selected);
         }
-        kicked |= state.stance() == Stance.KICKING;
+        kicked |= state.move().equals("kick");
         // The guard after the kick starts anew, so wait for the one after it.
         lowered |= kicked && state.stance() == Stance.DRAWN;
         if (lowered && !struck && state.stance() == Stance.GUARDING && state.ticks() >= 2) {

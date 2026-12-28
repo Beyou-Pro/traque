@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "tiers": [
+    {
+      "pieces": 3,
+      "skills": {
+        "huntaddon:bramble": 1
+      }
+    }
+  ]
+}

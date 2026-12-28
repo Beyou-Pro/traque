@@ -1,10 +1,10 @@
 package dev.wyverncraft.beast.carving;
 
-import dev.wyverncraft.Wyverncraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,9 +22,9 @@ import java.util.List;
 public final class Rewards {
     private Rewards() {}
 
-    /** A loot table of {@code data/wyverncraft/loot_table/beast}. */
-    public static ResourceKey<LootTable> table(String name) {
-        return ResourceKey.create(Registries.LOOT_TABLE, Wyverncraft.id("beast/" + name));
+    /** The loot table {@code data/<namespace>/loot_table/beast/<path>.json}. */
+    public static ResourceKey<LootTable> table(ResourceLocation name) {
+        return ResourceKey.create(Registries.LOOT_TABLE, name.withPrefix("beast/"));
     }
 
     /**

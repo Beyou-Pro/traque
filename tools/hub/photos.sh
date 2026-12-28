@@ -10,6 +10,7 @@
 # in the screen that opened, from its middle. "wait" starts after them. The next shot closes the screen.
 #
 # With "hub": true, a shot counts x, y, z from the lowest corner of the hub of the world. Without x, the player stays where they are.
+# EXTRA=-PphotosExample adds the example addon.
 # yaw: 0 looks south (+z), 90 west, 180 north, -90 east. A positive pitch looks down. y is that of the eyes. "wait" is in ticks.
 set -e
 plan=$(realpath "$1")
@@ -17,6 +18,6 @@ cd "$(dirname "$0")/../.."
 size=${SIZE:-1280x720}
 mkdir -p run/photos
 [ -f run/photos/options.txt ] || printf 'renderDistance:10\nsimulationDistance:5\nmaxFps:260\nonboardAccessibility:false\ntutorialStep:none\nsoundCategory_master:0.0\nguiScale:2\nskipMultiplayerWarning:true\njoinedFirstServer:true\n' > run/photos/options.txt
-LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 ${size}x24" ./gradlew runPhotos -Pphotos="$plan" -PphotosWidth="${size%x*}" -PphotosHeight="${size#*x}" > run/photos/log.txt 2>&1 || true
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 ${size}x24" ./gradlew runPhotos $EXTRA -Pphotos="$plan" -PphotosWidth="${size%x*}" -PphotosHeight="${size#*x}" > run/photos/log.txt 2>&1 || true
 grep -E "PHOTOS|FAILED|error:|IllegalState|Unknown|No key" run/photos/log.txt | grep -v -E "UnknownHost|OpenAL" | head -40
 grep -q "PHOTOS done" run/photos/log.txt

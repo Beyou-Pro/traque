@@ -1,13 +1,16 @@
 package dev.wyverncraft.combat;
 
-import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.HunterData;
+import dev.wyverncraft.api.WeaponFamilies;
+import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.combat.rules.Aiming;
-import dev.wyverncraft.combat.rules.Attacks;
+import dev.wyverncraft.combat.rules.Attack;
+import dev.wyverncraft.combat.rules.BladePath.Blade;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -48,23 +51,12 @@ import java.util.Map;
 public final class Swings {
     private static final double BLADE_THICKNESS = 0.35;
     private static final double CHEST_HEIGHT = 0.65;
-    /** Added to the push the game gives to any hurt entity. */
-    private static final double KNOCKBACK_PER_CHARGE = 0.25, MOUNTAINFALL_KNOCKBACK = 0.5, KICK_KNOCKBACK = 0.4;
 
     private Swings() {}
 
-    /** Whether the player is making an attack. */
-    public static boolean isSwinging(CombatState state) {
-        return Attacks.move(state) != null;
-    }
-
-    /** Whether the body keeps facing the same way, kept in {@link Wyverncraft#SWING}, wherever the player looks. */
+    /** Whether the body keeps facing the same way, kept in {@link HunterData#SWING}, wherever the player looks. */
     public static boolean isTurned(CombatState state) {
-        return isSwinging(state) || state.stance() == Stance.DOWNED;
-    }
-
-    public static boolean isMountainfall(CombatState state) {
-        return state.stance() == Stance.CLEAVING && state.combo() == Attacks.LAST_COMBO;
+        return state.stance() == Stance.ATTACKING || state.stance() == Stance.DOWNED;
     }
 
     private static boolean isAttack(CombatAction action) {
@@ -79,12 +71,12 @@ public final class Swings {
         CombatState state = Combat.get(player);
         boolean able = isAttack(action) && Combat.canFight(player)
                 && (action == CombatAction.RELEASE || action == CombatAction.LOWER || !player.isPassenger() && !player.isSleeping());
-        return able ? CombatRules.tryStart(state, action, Skills.handling(player)) : state;
+        return able ? CombatRules.tryStart(state, action, Skills.handling(player), state.moves()) : state;
     }
 
     /** Begins a new swing in that direction. */
     public static void face(Player player, float yaw) {
-        player.setData(Wyverncraft.SWING, new Swing(Mth.wrapDegrees(yaw)));
+        player.setData(HunterData.SWING, new Swing(Mth.wrapDegrees(yaw)));
     }
 
     /**
@@ -93,26 +85,27 @@ public final class Swings {
      * @param next the state that begins
      */
     public static void aim(Player player, CombatState next, float look) {
-        boolean aimed = isSwinging(next);
-        player.setData(Wyverncraft.SWING, new Swing(Mth.wrapDegrees(aimed ? Aims.yaw(player, look) : look), aimed ? Aims.get(player) : Aim.NONE));
+        boolean aimed = next.attack() != null;
+        player.setData(HunterData.SWING, new Swing(Mth.wrapDegrees(aimed ? Aims.yaw(player, look) : look), aimed ? Aims.get(player) : Aim.NONE));
     }
 
     /** The same swing, a little to the side: the server knows better where the target is. */
     public static void correct(Player player, float yaw) {
-        player.setData(Wyverncraft.SWING, player.getData(Wyverncraft.SWING).withYaw(Mth.wrapDegrees(yaw)));
+        player.setData(HunterData.SWING, player.getData(HunterData.SWING).withYaw(Mth.wrapDegrees(yaw)));
     }
 
     /** Carries an attacking player forward for one tick. Collisions and gravity stay the game's own. */
     public static void push(Player player) {
         CombatState state = Combat.get(player);
-        if (!isSwinging(state) || !Combat.canFight(player) || player.isPassenger() || player.isFallFlying()
+        Attack attack = state.attack();
+        if (attack == null || !Combat.canFight(player) || player.isPassenger() || player.isFallFlying()
                 || player.getAbilities().flying) {
             return;
         }
-        Swing swing = player.getData(Wyverncraft.SWING);
-        double step = advance(player, swing, state, player.position());
+        Swing swing = player.getData(HunterData.SWING);
+        double step = advance(player, swing, attack.advance(state.ticks()), player.position());
         // One more push of zero at the end, or the player would slide on, and fly off a ledge.
-        if (Attacks.advance(state) > 0 || state.ticks() > 0 && Attacks.advance(state.at(state.ticks() - 1)) > 0) {
+        if (attack.advance(state.ticks()) > 0 || attack.advance(state.ticks() - 1) > 0) {
             float yaw = swing.yaw() * Mth.DEG_TO_RAD;
             double x = -Math.sin(yaw) * step, z = Math.cos(yaw) * step;
             boolean stopped = step > 0 && isBodyAhead(player, x, z);
@@ -120,9 +113,8 @@ public final class Swings {
         }
     }
 
-    /** How far the attack carries the player during this tick, from there. It never goes past the part aimed at. */
-    private static double advance(Player player, Swing swing, CombatState state, Vec3 from) {
-        double step = Attacks.advance(state);
+    /** What is left of this step of the attack, from there. It never goes past the part aimed at. */
+    private static double advance(Player player, Swing swing, double step, Vec3 from) {
         Aims.Target target = step > 0 ? Aims.find(player, swing.aim()) : null;
         return target == null ? step : Aiming.step(step, target.nearestTo(player).position().subtract(from).horizontalDistance());
     }
@@ -135,7 +127,7 @@ public final class Swings {
     }
 
     private static boolean isBody(Entity entity) {
-        return entity instanceof CreaturePart<?> part ? part.kind() == BodyPart.BODY && part.isPickable()
+        return entity instanceof CreaturePart<?> part ? part.kind().equals(BodyPart.BODY) && part.isPickable()
                 : entity instanceof LivingEntity && entity.isPickable();
     }
 
@@ -149,18 +141,18 @@ public final class Swings {
             Combat.enter(player, next);
             PacketDistributor.sendToPlayersTrackingEntity(player, Combat.message(player));
         }
-        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next, player.getData(Wyverncraft.SWING).yaw()));
+        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next, player.getData(HunterData.SWING).yaw()));
     }
 
     /** Server side, once per tick of an active player. */
     static void tick(ServerPlayer player, CombatState before, CombatState now) {
-        if (Attacks.isCharging(now)) {
-            int level = Attacks.chargeLevel(now), last = Attacks.chargeLevel(before);
+        if (now.isCharging()) {
+            int level = now.chargeLevel(), last = before.chargeLevel();
             if (level != last) {
                 SwingEffects.charge(player, level, level < last);
             }
-        } else if (Attacks.isHitting(now)) {
-            if (!Attacks.isHitting(before)) {
+        } else if (now.isHitting()) {
+            if (!before.isHitting()) {
                 SwingEffects.swing(player, now);
             }
             strike(player, now);
@@ -171,8 +163,8 @@ public final class Swings {
 
     /** Hurts what the blade meets between the previous tick and this one. */
     private static void strike(ServerPlayer player, CombatState state) {
-        Swing swing = player.getData(Wyverncraft.SWING);
-        Vec3[] path = path(player.position(), swing.yaw(), state);
+        Swing swing = player.getData(HunterData.SWING);
+        Vec3[] path = path(player.position(), swing.yaw(), state.attack(), state.ticks());
         AABB reach = new AABB(path[0], path[1]);
         for (int i = 2; i < path.length; i += 2) {
             reach = reach.minmax(new AABB(path[i], path[i + 1]));
@@ -181,7 +173,9 @@ public final class Swings {
         List<Entity> around = player.level().getEntities(player, reach.inflate(BLADE_THICKNESS / 2), e -> canHurt(player, e));
         ItemStack weapon = Equipment.weapon(player);
         WeaponStats stats = Weapons.stats(weapon);
-        Blow blow = Attacks.blow(state, stats.type());
+        Blow blow = state.attack().blow(stats.type(), state.charge());
+        // The weapon may break or fall while it hits.
+        WeaponFamily family = WeaponFamilies.of(weapon);
         // The whole swing cuts with the edge it began with.
         int worn = swing.weapon() == weapon ? swing.worn() : 0;
         Sharpness sharpness = Weapons.edge(player).level(Weapons.edgeLost(player) - worn);
@@ -205,7 +199,7 @@ public final class Swings {
             swing.touched().add(whole.getId());
             Strike strike = Strike.of(player, stats, sharpness, blow, target, contact);
             if (hurt(player, target, whole, swing.yaw(), state, strike)) {
-                SwingEffects.impact(player, contact, state);
+                SwingEffects.impact(player, contact, family, state);
                 impact = true;
                 cost = Math.max(cost, blow.usesBlade() ? Edge.cost(strike.zone) : 0);
             }
@@ -215,7 +209,7 @@ public final class Swings {
             boolean first = swing.weapon() != weapon;
             boolean spared = first ? Armour.worn(player).happens(SkillParameter.EDGE_KEPT, Skills.now(player), player.getRandom().nextFloat())
                     : swing.spared();
-            player.setData(Wyverncraft.SWING, player.getData(Wyverncraft.SWING).withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
+            player.setData(HunterData.SWING, player.getData(HunterData.SWING).withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
             if (first) {
                 Skills.landed(player);
             }
@@ -255,7 +249,7 @@ public final class Swings {
         }
         if (willReach(player, state, swing, aimed)) {
             targets.remove(creature);
-            player.setData(Wyverncraft.SWING, swing.withPassed(met.getId()));
+            player.setData(HunterData.SWING, swing.withPassed(met.getId()));
         } else {
             targets.put(creature, met);
         }
@@ -264,11 +258,11 @@ public final class Swings {
     /** Whether the rest of the swing meets this part, if nothing moves but the player with the attack. */
     private static boolean willReach(ServerPlayer player, CombatState state, Swing swing, Aims.Target aimed) {
         Vec3 ahead = Vec3.directionFromRotation(0, swing.yaw()), feet = player.position();
-        for (int ticks = state.ticks() + 1; Attacks.isHitting(state.at(ticks)); ticks++) {
+        for (int ticks = state.ticks() + 1; state.at(ticks).isHitting(); ticks++) {
             CombatState then = state.at(ticks);
-            feet = feet.add(ahead.scale(advance(player, swing, then, feet)));
+            feet = feet.add(ahead.scale(advance(player, swing, then.attack().advance(ticks), feet)));
             for (Vec3 from : List.of(player.position(), feet)) {
-                Vec3[] path = path(from, swing.yaw(), then);
+                Vec3[] path = path(from, swing.yaw(), then.attack(), ticks);
                 Vec3 chest = chest(player, from);
                 if (aimed.boxes().stream().anyMatch(box -> canHurt(player, box) && isReached(player, box, path, chest))) {
                     return true;
@@ -321,17 +315,17 @@ public final class Swings {
     }
 
     /** Hilt and tip of the blade, in pairs, close enough together that nothing fits in between. */
-    private static Vec3[] path(Vec3 feet, float yaw, CombatState state) {
-        double from = state.ticks() - 1;
-        Attacks.Blade first = Attacks.blade(state, from);
-        Attacks.Blade last = Attacks.blade(state, from + 1);
+    private static Vec3[] path(Vec3 feet, float yaw, Attack attack, int ticks) {
+        double from = ticks - 1;
+        Blade first = attack.blade(from);
+        Blade last = attack.blade(from + 1);
         double travel = new Vec3(first.tipX(), first.tipY(), first.tipZ())
                 .distanceTo(new Vec3(last.tipX(), last.tipY(), last.tipZ()));
         int steps = 1 + Mth.ceil(travel / BLADE_THICKNESS);
         double sin = Math.sin(yaw * Mth.DEG_TO_RAD), cos = Math.cos(yaw * Mth.DEG_TO_RAD);
         Vec3[] path = new Vec3[2 * (steps + 1)];
         for (int i = 0; i <= steps; i++) {
-            Attacks.Blade blade = Attacks.blade(state, from + (double) i / steps);
+            Blade blade = attack.blade(from + (double) i / steps);
             path[2 * i] = toWorld(feet, sin, cos, blade.hiltX(), blade.hiltY(), blade.hiltZ());
             path[2 * i + 1] = toWorld(feet, sin, cos, blade.tipX(), blade.tipY(), blade.tipZ());
         }
@@ -392,16 +386,11 @@ public final class Swings {
         player.setLastHurtMob(whole);
         // Thorns, and the enchantments of the weapon.
         EnchantmentHelper.doPostAttackEffects(player.serverLevel(), whole, strike);
-        double knockback = knockback(state);
+        double knockback = state.attack().push(state.charge());
         if (knockback > 0 && whole instanceof LivingEntity living) {
             living.knockback(knockback,
                     Math.sin(yaw * Mth.DEG_TO_RAD), -Math.cos(yaw * Mth.DEG_TO_RAD));
         }
         return true;
-    }
-
-    private static double knockback(CombatState state) {
-        return state.stance() == Stance.KICKING ? KICK_KNOCKBACK
-                : KNOCKBACK_PER_CHARGE * state.charge() + (isMountainfall(state) ? MOUNTAINFALL_KNOCKBACK : 0);
     }
 }

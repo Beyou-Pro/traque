@@ -1,11 +1,10 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.client.rules.Ease;
 import dev.wyverncraft.combat.Aims;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
@@ -63,11 +62,11 @@ final class RollFacing {
         Player player = event.getEntity();
         CombatState state = Combat.get(player);
         float yaw;
-        if (Swings.isSwinging(state)) {
-            yaw = player.getData(Wyverncraft.SWING).yaw();
+        if (state.attack() != null) {
+            yaw = player.getData(HunterData.SWING).yaw();
             yaw += late(player, Facing.BLOW, yaw);
         } else if (state.stance() == Stance.ROLLING) {
-            Vec3 direction = player.getData(Wyverncraft.ROLL_DIRECTION);
+            Vec3 direction = player.getData(HunterData.ROLL_DIRECTION);
             if (direction == Vec3.ZERO) {
                 return;
             }
@@ -75,14 +74,14 @@ final class RollFacing {
         } else if (state.stance() == Stance.DOWNED) {
             float ticks = state.handling().fall(state.ticks() + event.getPartialTick());
             float back = (ticks - TURN_BACK_FROM) / (CombatRules.DOWNED_TICKS - TURN_BACK_FROM);
-            float locked = player.getData(Wyverncraft.SWING).yaw();
+            float locked = player.getData(HunterData.SWING).yaw();
             float look = Mth.rotLerp(event.getPartialTick(), player.yHeadRotO, player.yHeadRot);
             keepOutOfWall(event, locked, ticks);
             yaw = Mth.rotLerp((float) Mth.smoothstep(Mth.clamp(back, 0, 1)), locked, look);
-        } else if (Attacks.isCharging(state) || state.stance() == Stance.GUARDING) {
+        } else if (state.isCharging() || state.stance() == Stance.GUARDING) {
             float look = Mth.rotLerp(event.getPartialTick(), player.yHeadRotO, player.yHeadRot);
             // Our own charge already faces the part it will go to. Nobody else knows it before the blow.
-            yaw = player instanceof LocalPlayer && Attacks.isCharging(state) ? Aims.yaw(player, look) : look;
+            yaw = player instanceof LocalPlayer && state.isCharging() ? Aims.yaw(player, look) : look;
             yaw += late(player, yaw == look ? Facing.LOOK : Facing.PART, yaw);
         } else {
             // From an attack to a side, back to the look.

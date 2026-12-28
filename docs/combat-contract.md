@@ -46,9 +46,9 @@ All names, motions, sounds and shapes are original to Wyverncraft.
 - CHARGE: levels 1, 2, 3 after 12, 24, 36 ticks, back to 2 after 48, forced release at 70. Concentration: level 3 after 35, 33, 31, and
   always 12 ticks to use it.
   The player cannot walk nor jump; the body turns with the view.
-- Upswing charge (stance COILING): same levels, times, aura and chimes as the cleave. Damage 12, 19, 28, 42.
+- Upswing charge (`upswing_charge`): same levels, times, aura and chimes as the cleave. Damage 12, 19, 28, 42.
   Only the release and the roll leave it.
-- Main combo: cleave, heavy cleave, mountainfall (`combo` 0, 1, 2). Each can be charged. Then it starts over.
+- Main combo: `cleave`, `heavy_cleave`, `mountainfall`. Each can be charged. Then it starts over.
 - Running combo: sweep, tackle, bounding sweep. Three right clicks.
 - Tackle out of a charge: the next charge is one combo step further. Half damage and no push while the shoulder is forward.
 - Guard: 120 degrees in front, no walking, no stamina refill. A blow costs 10, 25 or 40 stamina and lets 0, 10 or 20 % through,
@@ -67,7 +67,7 @@ It replaces the charge particles; the chimes stay. In first person, a few motes 
 
 ## Animation ids (`wyverncraft:`)
 
-`great_sword_charge` (12 ticks then holds), `great_sword_charge_heavy`, `great_sword_charge_fall` (same, combo 1 and 2),
+`great_sword_charge` (12 ticks then holds), `great_sword_charge_heavy`, `great_sword_charge_fall` (same, for the heavy cleave and the mountainfall),
 `great_sword_cleave` (26), `great_sword_cleave_heavy` (30), `great_sword_cleave_fall` (48), `great_sword_sweep` (18),
 `great_sword_tackle` (18), `great_sword_bound` (26), `great_sword_charge_upswing` (12 then holds), `great_sword_upswing` (24), `great_sword_guard` (4 then holds),
 `great_sword_guard_hit` (8, back to the guard pose), `great_sword_kick` (14, starts and ends in the guard pose).

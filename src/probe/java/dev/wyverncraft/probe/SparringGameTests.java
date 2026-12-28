@@ -291,7 +291,7 @@ public final class SparringGameTests {
         helper.assertTrue(Combat.get(fight.hunter.player).opening() > 0, "must open");
         helper.assertValueEqual(fight.hunter.stamina(), 90f, "stamina");
         helper.assertTrue(fight.hunter.asks(CombatAction.PRIMARY), "must charge");
-        helper.assertValueEqual(Combat.get(fight.hunter.player).combo(), 2, "step");
+        helper.assertValueEqual(fight.hunter.move(), "last_charge", "step");
         // The blow was stopped: leaving the guard at once does not make it hurt.
         helper.assertValueEqual(fight.loss(SparringMove.SLAM), 0f, "health lost");
         fight.end();
@@ -353,7 +353,7 @@ public final class SparringGameTests {
             fight.place(4.5, 2.8);
             fight.hunter.asks(CombatAction.PRIMARY);
             fight.hunter.asks(CombatAction.SECONDARY);
-            helper.assertValueEqual(fight.hunter.stance(), Stance.TACKLING, "stance");
+            helper.assertValueEqual(fight.hunter.move(), "tackle", "stance");
             float expected = move.move().damage() * CombatRules.BRACED_DAMAGE;
             helper.assertValueEqual(fight.loss(move), expected, "health lost to " + move);
             fight.end();
@@ -558,10 +558,10 @@ public final class SparringGameTests {
             player.resetAttackStrengthTicker();
             fight.hunter.ticks(20);
             player.attack(part(fight.dummy, part -> part.kind() == kind));
-            total += 7 * switch (kind) {
-                case HEAD -> 1.5;
-                case BODY -> 1;
-                case ARM -> 0.6;
+            total += 7 * switch (kind.name()) {
+                case "head" -> 1.5;
+                case "body" -> 1;
+                case "arm" -> 0.6;
                 default -> throw new IllegalStateException("no such part");
             };
             helper.assertTrue(Math.abs(fight.dummy.series().total() - total) < 0.01, "total " + fight.dummy.series().total() + " after " + kind);

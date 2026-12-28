@@ -4,9 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
-import dev.wyverncraft.beast.rules.BeastPart;
+import dev.wyverncraft.beast.BeastPart;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.equipment.Place;
-import dev.wyverncraft.hub.folk.rules.Role;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -59,11 +59,11 @@ class AssetsTest {
             requireOurs("wyverncraft:gui/skill/" + skill, "textures/", ".png");
             assertTrue(words.has("skill.wyverncraft." + skill), skill);
         }
-        for (var parameter : SkillParameter.values()) {
-            assertTrue(words.has("skill_effect.wyverncraft." + parameter.name().toLowerCase(Locale.ROOT)), parameter.name());
+        for (var parameter : SkillParameter.all()) if (!parameter.id.contains(":")) {
+            assertTrue(words.has(parameter.textKey("skill_effect")), parameter.id);
         }
-        for (var condition : Condition.values()) {
-            assertTrue(condition == Condition.ALWAYS || words.has("condition.wyverncraft." + condition.name().toLowerCase(Locale.ROOT)), condition.name());
+        for (var condition : Condition.all()) if (!condition.id.contains(":")) {
+            assertTrue(condition == Condition.ALWAYS || words.has(condition.textKey("condition")), condition.id);
         }
     }
 
@@ -110,9 +110,8 @@ class AssetsTest {
     }
 
     @ParameterizedTest
-    @EnumSource(Role.class)
-    void theHubKnowsEachRole(Role role) throws IOException {
-        String name = role.name().toLowerCase(Locale.ROOT);
+    @ValueSource(strings = {"smith", "merchant", "cook", "angler", "champion"})
+    void theHubKnowsEachRole(String name) throws IOException {
         requireOurs("wyverncraft:entity/townsfolk/" + name, "textures/", ".png");
         itemModelsOnlyUseFilesThatExist(name + "_spawn_egg");
         assertTrue(json("lang/en_us.json").has("role.wyverncraft." + name));
@@ -140,10 +139,11 @@ class AssetsTest {
         assertEquals(english.keySet(), json("lang/fr_fr.json").keySet());
     }
 
-    @ParameterizedTest
-    @EnumSource(BeastPart.class)
-    void everyPartOfABeastHasItsName(BeastPart part) throws IOException {
-        assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name().toLowerCase(Locale.ROOT)));
+    @Test
+    void everyPartOfABeastHasItsName() throws IOException {
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
+            assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name()));
+        }
     }
 
     private static void requireOurs(String id, String folder, String extension) {

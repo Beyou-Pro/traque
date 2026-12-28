@@ -16,11 +16,6 @@ public record Handling(float rollCost, int rollSafe, float rollDistance, float c
     public static final Handling NORMAL = new Handling(CombatRules.ROLL_COST, CombatRules.ROLL_SAFE_TICKS, 1, 1,
             CombatRules.SHEATHE_TICKS, CombatRules.DOWNED_TICKS);
 
-    /** Charging tick at which this level is reached. */
-    public int chargedAt(int level) {
-        return (int) Math.ceil(level * Attacks.CHARGE_LEVEL_TICKS * chargeTime - 1e-3);
-    }
-
     /** Moment of the usual fall that this one has reached. The fall itself keeps its pace, only what comes after it is shorter. */
     public float fall(float ticks) {
         return ticks <= CombatRules.DOWNED_LANDS ? ticks : CombatRules.DOWNED_LANDS + (ticks - CombatRules.DOWNED_LANDS) * risingPace();

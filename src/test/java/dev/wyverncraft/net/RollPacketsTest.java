@@ -1,6 +1,8 @@
 package dev.wyverncraft.net;
 
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.GreatswordMoves;
+import dev.wyverncraft.combat.rules.Handling;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import org.junit.jupiter.api.Test;
@@ -8,7 +10,8 @@ import org.junit.jupiter.api.Test;
 import static dev.wyverncraft.net.Codecs.assertSurvives;
 
 class RollPacketsTest {
-    private static final CombatState ROLLING = new CombatState(Stance.ROLLING, 0, new Stamina(75), true);
+    private static final CombatState ROLLING = new CombatState(Stance.ROLLING, 0, new Stamina(75), true, GreatswordMoves.MOVES, "", 0, 0,
+            false, Handling.NORMAL);
 
     @Test
     void rollRequest() {

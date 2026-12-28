@@ -1,9 +1,7 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stance;
@@ -23,16 +21,17 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ComboGameTests {
     private static final BlockPos CENTER = new BlockPos(4, 2, 4);
+    private static final String[] CHARGES = {"charge", "heavy_charge", "last_charge"}, CLEAVES = {"cleave", "heavy_cleave", "mountainfall"};
 
     private static void assertLost(GameTestHelper helper, LivingEntity target, float expected, String what) {
         helper.assertValueEqual(target.getMaxHealth() - target.getHealth(), expected, "health lost, " + what);
     }
 
     /** Starts the attack and stops at the first tick that can be followed. */
-    private static void attack(GameTestHelper helper, TestHunter hunter, CombatAction action, Stance expected) {
+    private static void attack(GameTestHelper helper, TestHunter hunter, CombatAction action, String expected) {
         helper.assertTrue(hunter.asks(action), "must start " + expected);
-        helper.assertValueEqual(hunter.stance(), expected, "stance");
-        hunter.fight(TestHunter.move(expected, Combat.get(hunter.player).combo()).cancelFrom());
+        helper.assertValueEqual(hunter.move(), expected, "move");
+        hunter.fight(TestHunter.move(expected).cancelFrom());
     }
 
     @GameTest(template = "room")
@@ -43,13 +42,13 @@ public final class ComboGameTests {
         for (int combo = 0; combo < 3; combo++) {
             golem.setHealth(golem.getMaxHealth());
             helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must charge");
-            helper.assertValueEqual(Combat.get(hunter.player).combo(), combo, "step");
+            helper.assertValueEqual(hunter.move(), CHARGES[combo], "step");
             hunter.ticks(12 * combo);
-            attack(helper, hunter, CombatAction.RELEASE, Stance.CLEAVING);
+            attack(helper, hunter, CombatAction.RELEASE, CLEAVES[combo]);
             assertLost(helper, golem, damage[combo], "step " + combo + " at level " + combo);
         }
         hunter.asks(CombatAction.PRIMARY);
-        helper.assertValueEqual(Combat.get(hunter.player).combo(), 0, "the combo starts over");
+        helper.assertValueEqual(hunter.move(), CHARGES[0], "the combo starts over");
         hunter.succeed();
     }
 
@@ -58,13 +57,13 @@ public final class ComboGameTests {
         var hunter = TestHunter.drawn(helper, CENTER);
         var golem = hunter.golem(4.5, 6.7);
         helper.assertTrue(hunter.asks(CombatAction.SECONDARY), "must sweep");
-        hunter.fight(TestHunter.move(Stance.SWEEPING, 0).cancelFrom() - 1);
+        hunter.fight(TestHunter.move("sweep").cancelFrom() - 1);
         helper.assertFalse(hunter.asks(CombatAction.SECONDARY), "too early for the tackle");
         hunter.fight(1);
         assertLost(helper, golem, 7, "sweep");
-        attack(helper, hunter, CombatAction.SECONDARY, Stance.TACKLING);
+        attack(helper, hunter, CombatAction.SECONDARY, "tackle");
         assertLost(helper, golem, 7 + 5, "tackle");
-        attack(helper, hunter, CombatAction.SECONDARY, Stance.LEAPING);
+        attack(helper, hunter, CombatAction.SECONDARY, "bound");
         assertLost(helper, golem, 7 + 5 + 15, "bounding sweep");
         helper.assertTrue(hunter.player.getZ() + 0.3 <= golem.getBoundingBox().minZ, "went through the golem");
         Rolls.answer(hunter.player, new RollRequest(1, 0));
@@ -75,11 +74,10 @@ public final class ComboGameTests {
     @GameTest(template = "room")
     public static void tackleOutOfAChargeSkipsAStep(GameTestHelper helper) {
         var hunter = TestHunter.drawn(helper, CENTER);
-        for (int step : new int[] {1, 2, 2}) {
+        for (String tackle : new String[] {"tackle", "late_tackle", "late_tackle"}) {
             helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must charge");
             hunter.ticks(6);
-            attack(helper, hunter, CombatAction.SECONDARY, Stance.TACKLING);
-            helper.assertValueEqual(Combat.get(hunter.player).combo(), step, "next step");
+            attack(helper, hunter, CombatAction.SECONDARY, tackle);
         }
         hunter.succeed();
     }
@@ -92,8 +90,8 @@ public final class ComboGameTests {
             helper.assertTrue(hunter.asks(first), "must start");
             hunter.ticks(CombatRules.BOTH_TICKS);
             helper.assertTrue(hunter.asks(CombatAction.BOTH), "must coil after " + first);
-            helper.assertValueEqual(hunter.stance(), Stance.COILING, "stance");
-            attack(helper, hunter, CombatAction.RELEASE, Stance.RISING);
+            helper.assertValueEqual(hunter.move(), "upswing_charge", "stance");
+            attack(helper, hunter, CombatAction.RELEASE, "upswing");
             assertLost(helper, golem, 12, "upswing after " + first);
             hunter.ticks(30);
             hunter.asks(first);
@@ -115,13 +113,13 @@ public final class ComboGameTests {
         hunter.ticks(36);
         helper.assertFalse(hunter.asks(CombatAction.PRIMARY) || hunter.asks(CombatAction.SECONDARY)
                 || hunter.asks(CombatAction.GUARD), "only the release and the roll leave it");
-        attack(helper, hunter, CombatAction.RELEASE, Stance.RISING);
+        attack(helper, hunter, CombatAction.RELEASE, "upswing");
         assertLost(helper, golem, 42, "fully charged");
         golem.setHealth(golem.getMaxHealth());
         hunter.asks(CombatAction.BOTH);
-        hunter.ticks(Attacks.FORCED_RELEASE_TICKS);
-        helper.assertValueEqual(hunter.stance(), Stance.RISING, "stance after holding too long");
-        hunter.ticks(TestHunter.move(Stance.RISING, 0).cancelFrom());
+        hunter.ticks(TestHunter.FORCED_RELEASE_TICKS);
+        helper.assertValueEqual(hunter.move(), "upswing", "stance after holding too long");
+        hunter.ticks(TestHunter.move("upswing").cancelFrom());
         assertLost(helper, golem, 28, "held too long");
         hunter.asks(CombatAction.BOTH);
         hunter.ticks(5);
@@ -139,14 +137,14 @@ public final class ComboGameTests {
                 helper.setBlock(start.below(2), Blocks.STONE);
             }
             var hunter = TestHunter.drawn(helper, start);
-            attack(helper, hunter, CombatAction.SECONDARY, Stance.SWEEPING);
+            attack(helper, hunter, CombatAction.SECONDARY, "sweep");
             hunter.asks(CombatAction.SECONDARY);
-            hunter.ticks(TestHunter.move(Stance.TACKLING, 0).cancelFrom());
+            hunter.ticks(TestHunter.move("tackle").cancelFrom());
             double from = hunter.player.getZ();
             helper.assertTrue(hunter.asks(CombatAction.SECONDARY), "must leap");
             // The view turns away, the leap does not.
             hunter.player.setYRot(90);
-            hunter.fight(TestHunter.move(Stance.LEAPING, 0).ticks());
+            hunter.fight(TestHunter.move("bound").ticks());
             double distance = hunter.player.getZ() - from;
             helper.assertTrue(Math.abs(distance - 7 * 0.36) < 0.1, "leapt " + distance + " blocks, ledge: " + ledge);
             hunter.leave();
@@ -166,7 +164,7 @@ public final class ComboGameTests {
                 hunter.asks(CombatAction.PRIMARY);
                 hunter.asks(CombatAction.RELEASE);
                 // Without the steps forward, to compare from the same place.
-                hunter.ticks(TestHunter.move(Stance.CLEAVING, step).cancelFrom());
+                hunter.ticks(TestHunter.move(CLEAVES[step]).cancelFrom());
             }
             pushed[combo] = zombie.getDeltaMovement().z;
             zombie.discard();

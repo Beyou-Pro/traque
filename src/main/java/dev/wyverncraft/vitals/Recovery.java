@@ -2,6 +2,7 @@ package dev.wyverncraft.vitals;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -37,7 +38,7 @@ public final class Recovery {
     private Recovery() {}
 
     public static Vitals get(Player player) {
-        return player.getData(Wyverncraft.VITALS);
+        return player.getData(HunterData.VITALS);
     }
 
     private static float missing(ServerPlayer player) {
@@ -97,7 +98,7 @@ public final class Recovery {
     }
 
     private static void store(Player player, Vitals vitals) {
-        player.setData(Wyverncraft.VITALS, vitals);
+        player.setData(HunterData.VITALS, vitals);
     }
 
     // The client

@@ -2,7 +2,7 @@ package dev.wyverncraft.armour.rules;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class SkillTimersTest {
     private static Worn awaiting(Condition... conditions) {
-        var values = new EnumMap<Condition, Map<SkillParameter, Float>>(Condition.class);
+        var values = new HashMap<Condition, Map<SkillParameter, Float>>();
         for (var condition : conditions) {
             values.put(condition, condition.isTimed() ? Map.of(SkillParameter.SECONDS, 5f) : Map.of());
         }

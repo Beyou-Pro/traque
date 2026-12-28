@@ -1,5 +1,6 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.damage.SharpnessColors;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
 import dev.wyverncraft.equipment.Equipment;

@@ -7,6 +7,7 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.Zones;
@@ -50,7 +51,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -94,7 +95,7 @@ public final class DamageGameTests {
     }
 
     private static Map<BodyPart, CreaturePart<?>> parts(SparringDummy dummy) {
-        Map<BodyPart, CreaturePart<?>> parts = new EnumMap<>(BodyPart.class);
+        Map<BodyPart, CreaturePart<?>> parts = new HashMap<>();
         for (var part : dummy.getParts()) {
             if (part instanceof CreaturePart<?> ours) parts.put(ours.kind(), ours);
         }
@@ -168,7 +169,7 @@ public final class DamageGameTests {
     /** Sweep of the ember greatsword: 90 x 14 % on 50, and 30 x 0.54 on 15. */
     @GameTest(template = "room")
     public static void unknownCreaturesAreOrdinary(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         near(helper, loss(hunter, hunter.golem(4.5, 4.5), CombatAction.SECONDARY), 6.3 + 2.4, "health of the golem");
         var impacts = hunter.payloads(ElementImpact.class);
         helper.assertTrue(impacts.size() == 1 && impacts.getFirst().element() == Element.FIRE && !impacts.getFirst().strong(), "seen: " + impacts);
@@ -177,7 +178,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void fireproofCreaturesTakeNoFire(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         var blaze = helper.spawnWithNoFreeWill(EntityType.BLAZE, new Vec3(4.5, 2, 4.5));
         blaze.setNoGravity(true);
         near(helper, loss(hunter, blaze, CombatAction.SECONDARY), 6.3, "fire on a blaze");
@@ -192,7 +193,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void shoulderAndFootCarryNoElement(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         var golem = hunter.golem(4.5, 4.2);
         near(helper, loss(hunter, golem, CombatAction.PRIMARY, CombatAction.SECONDARY), 4.5, "tackle");
         near(helper, loss(hunter, golem, CombatAction.GUARD, CombatAction.PRIMARY), 1.8, "kick");
@@ -204,7 +205,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void affinityChangesThePhysicalPart(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.KEEN_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.KEEN_GREATSWORD);
         helper.assertValueEqual(Weapons.stats(hunter.weapon()).affinity(), 40f, "affinity of the keen greatsword");
         var golem = hunter.golem(4.5, 4.5);
         var fire = Optional.of(new WeaponStats.Charge(Element.FIRE, 400));
@@ -220,7 +221,7 @@ public final class DamageGameTests {
     /** Heads or tails for two golems hit by the same sweeps: sooner or later they differ. */
     @GameTest(template = "room")
     public static void eachTargetHasItsOwnLuck(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.KEEN_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.KEEN_GREATSWORD);
         change(hunter, new WeaponStats(100, PhysicalType.SEVERING, Optional.empty(), 50));
         var left = hunter.golem(5.6, 4.2);
         var right = hunter.golem(3.4, 4.2);
@@ -239,7 +240,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void everyGreatswordFights(GameTestHelper helper) {
-        for (var weapon : Wyverncraft.GREATSWORDS) {
+        for (var weapon : Greatswords.GREATSWORDS) {
             var hunter = drawn(helper, weapon);
             String who = weapon.getId().getPath();
             helper.assertTrue(hunter.asks(CombatAction.GUARD), "guard, " + who);
@@ -260,20 +261,20 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void anotherGreatswordIsNotDrawn(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD);
-        hold(hunter, Wyverncraft.HUNTERS_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD);
+        hold(hunter, Greatswords.HUNTERS_GREATSWORD);
         helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "the same weapon");
         hunter.asks(CombatAction.PRIMARY);
-        hold(hunter, Wyverncraft.EMBER_GREATSWORD);
+        hold(hunter, Greatswords.EMBER_GREATSWORD);
         helper.assertValueEqual(hunter.stance(), Stance.SHEATHED, "another one in the middle of a charge");
         helper.assertFalse(hunter.asks(CombatAction.RELEASE), "the charge is lost");
         var golem = hunter.golem(4.5, 4.5);
-        hold(hunter, Wyverncraft.HUNTERS_GREATSWORD);
+        hold(hunter, Greatswords.HUNTERS_GREATSWORD);
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(10);
         hunter.asks(CombatAction.SECONDARY);
         hunter.ticks(2);
-        hold(hunter, Wyverncraft.EMBER_GREATSWORD);
+        hold(hunter, Greatswords.EMBER_GREATSWORD);
         hunter.ticks(20);
         helper.assertValueEqual(golem.getHealth(), 100f, "health after a blow that changed weapon");
         hunter.succeed();
@@ -281,7 +282,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void commandsCanChangeTheStats(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD);
         var golem = hunter.golem(4.5, 4.5);
         String replace = "item replace entity @s weapon.mainhand with wyverncraft:hunters_greatsword";
         hunter.command(replace + "[wyverncraft:weapon_stats={raw:200,type:\"piercing\",affinity:-500},wyverncraft:edge=[0,0,99],!wyverncraft:armour]");
@@ -304,7 +305,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void dummiesTellTheDetails(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         // The server only talks about the entities of chunks it has already sent.
         helper.getLevel().getChunkSource().move(hunter.player);
         hunter.player.connection.chunkSender.onChunkBatchReceivedByClient(64);
@@ -334,7 +335,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void attackersReadTheirLuck(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         var dummy = dummy(helper);
         for (int affinity : new int[] {100, -100}) {
             hunter.weapon().set(Weapons.STATS.get(), new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), affinity));
@@ -352,7 +353,7 @@ public final class DamageGameTests {
 
     @GameTest(template = "room")
     public static void attackersReadTheirBlow(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         var dummy = dummy(helper);
         hunter.actionBar();
         hunter.asks(CombatAction.PRIMARY);
@@ -371,7 +372,7 @@ public final class DamageGameTests {
     /** For the rest of the game, it is an ordinary attack of the player. */
     @GameTest(template = "room")
     public static void killsBelongToTheHunter(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         var pig = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(4.5, 2, 4));
         var kills = Stats.CUSTOM.get(Stats.MOB_KILLS);
         int before = hunter.player.getStats().getValue(kills);
@@ -387,7 +388,7 @@ public final class DamageGameTests {
     /** Armour counts once, on both kinds of damage: 8.7 against 10 points. */
     @GameTest(template = "room")
     public static void armourAndThornsAnswer(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD);
+        var hunter = drawn(helper, Greatswords.EMBER_GREATSWORD);
         var golem = hunter.golem(4.5, 4.5);
         golem.getAttribute(Attributes.ARMOR).setBaseValue(10);
         var spikes = new ItemStack(Items.LEATHER_CHESTPLATE);

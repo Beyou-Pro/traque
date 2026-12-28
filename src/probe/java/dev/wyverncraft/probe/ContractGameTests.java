@@ -16,10 +16,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -173,6 +178,74 @@ public final class ContractGameTests {
             Contracts.tick(server, book(helper), order);
             helper.assertFalse(order.site().equals(before), "elsewhere");
             helper.assertValueEqual(beasts(helper, ground).size(), 0, "nothing appeared");
+            hunter.command("hunt abandon");
+            hunter.leave();
+        });
+    }
+
+    /** This book as a save that somebody or something changed: the entry of this kind that this hunter is in has another value there. */
+    private static HuntBook changed(GameTestHelper helper, String list, String entry, String field, String value) {
+        var access = helper.getLevel().registryAccess();
+        CompoundTag saved = book(helper).save(new CompoundTag(), access);
+        saved.getCompound("book").getList(list, Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast)
+                .filter(one -> one.toString().contains(entry)).forEach(one -> one.putString(field, value));
+        return HuntBook.load(saved, access);
+    }
+
+    private static boolean wasTold(TestHunter hunter, String key) {
+        return hunter.all(ClientboundSystemChatPacket.class).stream()
+                .anyMatch(line -> line.content().getContents() instanceof TranslatableContents text && text.getKey().equals(key));
+    }
+
+    @GameTest(template = "room")
+    public static void onlyWhatCanBeHuntedIsOffered(GameTestHelper helper) {
+        var hunter = hunter(helper, "careful");
+        for (String contract : List.of("pig", "homeless")) {
+            helper.assertTrue(Contracts.take(hunter.player, ResourceLocation.fromNamespaceAndPath("probe", contract)).isPresent(), contract + " is refused");
+        }
+        helper.assertTrue(book(helper).orderBy(hunter.player.getUUID()) == null, "nothing was taken");
+        hunter.succeed();
+    }
+
+    /** A pig is no quarry, the cow has no habitat, and the others are not contracts. */
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void anImpossibleContractEndsCleanly(GameTestHelper helper) {
+        int far = far(helper, 10400);
+        BeastSpawningGameTests.at(helper, far, far, ground -> {
+            var hunter = hunter(helper, "unlucky");
+            helper.assertTrue(BeastSpawning.habitat(EntityType.PIG) != null && BeastSpawning.habitat(EntityType.COW) == null, "habitats of the probe");
+            Order real = take(helper, hunter, ground);
+            near(helper, hunter, ground, 80);
+            var around = new AABB(ground).inflate(100);
+            int before = helper.getLevel().getEntitiesOfClass(Mob.class, around).size();
+            for (String contract : List.of("probe:pig", "probe:homeless", "probe:gone", "Not An Id!")) {
+                HuntBook book = changed(helper, "orders", NbtUtils.createUUID(real.id()).toString(), "contract", contract);
+                Order order = book.orderBy(hunter.player.getUUID());
+                helper.assertValueEqual(order.contract(), contract, "contract of the save");
+                hunter.packets();
+                Contracts.tick(helper.getLevel().getServer(), book, order);
+                helper.assertTrue(book.orderBy(hunter.player.getUUID()) == null, contract + " is over");
+                helper.assertTrue(wasTold(hunter, contract.equals("probe:pig") || contract.equals("probe:homeless") ? "message.wyverncraft.contract_cancelled"
+                        : "message.wyverncraft.contract_expired"), "told about " + contract);
+                helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(Mob.class, around).size(), before, "creatures after " + contract);
+            }
+            hunter.command("hunt abandon");
+            hunter.leave();
+        });
+    }
+
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void aHuntWhoseBeastIsUnknownEnds(GameTestHelper helper) {
+        int far = far(helper, 10500);
+        BeastSpawningGameTests.at(helper, far, far, ground -> {
+            var hunter = hunter(helper, "puzzled");
+            var beast = begin(helper, hunter, ground);
+            for (String species : List.of("gone:beast", "Not An Id!")) {
+                HuntBook book = changed(helper, "hunts", NbtUtils.createUUID(beast.getUUID()).toString(), "species", species);
+                hunter.packets();
+                Hunts.tick(helper.getLevel().getServer(), book, book.huntOf(beast.getUUID()));
+                helper.assertTrue(book.huntOf(beast.getUUID()) == null && wasTold(hunter, "message.wyverncraft.hunt_lost"), "over for " + species);
+            }
             hunter.command("hunt abandon");
             hunter.leave();
         });

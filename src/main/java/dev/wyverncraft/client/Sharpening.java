@@ -3,6 +3,7 @@ package dev.wyverncraft.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.equipment.Equipment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -45,12 +46,12 @@ final class Sharpening {
                 pose.mulPose(Axis.ZP.rotationDegrees(side * near * 60));
                 return true;
             }
-        }, Wyverncraft.WHETSTONE);
+        }, Supplies.WHETSTONE);
     }
 
     /** The equipped weapon leaves the back for the hand without the stone. */
     static boolean isSharpening(AbstractClientPlayer player) {
-        return player.isUsingItem() && player.getUseItem().is(Wyverncraft.WHETSTONE);
+        return player.isUsingItem() && player.getUseItem().is(Supplies.WHETSTONE);
     }
 
     @SubscribeEvent

@@ -1,12 +1,12 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
-import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.net.GuardHit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -89,7 +89,7 @@ public final class GuardGameTests {
         helper.assertValueEqual(hunter.stamina(), 90f, "stamina after ten ticks");
         blow(hunter, 0, 4);
         helper.assertValueEqual(hunter.stamina(), 80f, "stamina after the next blow");
-        blow(hunter, 0, 9, SparringDummy.CRUSHING);
+        blow(hunter, 0, 9, BeastBlows.CRUSHING);
         helper.assertValueEqual(hunter.stamina(), 50f, "a stronger blow costs the difference");
         hunter.succeed();
     }
@@ -118,10 +118,10 @@ public final class GuardGameTests {
             }
             helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must charge");
             helper.assertValueEqual(hunter.stance(), Stance.CHARGING, "stance");
-            helper.assertValueEqual(Combat.get(hunter.player).combo(), 2, "step");
+            helper.assertValueEqual(hunter.move(), "last_charge", "step");
             var golem = hunter.golem(4.5, 6.7);
             hunter.asks(CombatAction.RELEASE);
-            hunter.ticks(TestHunter.move(Stance.CLEAVING, 2).hitsTo());
+            hunter.ticks(TestHunter.move("mountainfall").hitsTo());
             helper.assertValueEqual(golem.getHealth(), golem.getMaxHealth() - 18, "health of the golem");
             golem.discard();
             hunter.leave();
@@ -135,7 +135,7 @@ public final class GuardGameTests {
         blow(hunter, 0, 5);
         hunter.ticks(CombatRules.OPENING_TICKS);
         hunter.asks(CombatAction.PRIMARY);
-        helper.assertValueEqual(hunter.stance(), Stance.KICKING, "stance once the opening is over");
+        helper.assertValueEqual(hunter.move(), "kick", "stance once the opening is over");
         hunter.succeed();
     }
 
@@ -158,9 +158,9 @@ public final class GuardGameTests {
     public static void kickPushesAndReturnsToTheGuard(GameTestHelper helper) {
         var hunter = guarding(helper, 3);
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(4.5, 2, 5.6));
-        var move = TestHunter.move(Stance.KICKING, 0);
+        var move = TestHunter.move("kick");
         helper.assertTrue(hunter.asks(CombatAction.PRIMARY), "must kick");
-        helper.assertValueEqual(hunter.stance(), Stance.KICKING, "stance");
+        helper.assertValueEqual(hunter.move(), "kick", "stance");
         hunter.fight(move.cancelFrom() - 1);
         helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "the kick must hurt");
         double push = zombie.getDeltaMovement().z;

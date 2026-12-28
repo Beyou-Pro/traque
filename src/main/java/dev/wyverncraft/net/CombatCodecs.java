@@ -1,14 +1,19 @@
 package dev.wyverncraft.net;
 
+import dev.wyverncraft.api.WeaponFamilies;
+import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Handling;
+import dev.wyverncraft.combat.rules.Moveset;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
+
+import java.util.Optional;
 
 final class CombatCodecs {
     private static final StreamCodec<ByteBuf, Stance> STANCE = ByteBufCodecs.idMapper(
@@ -34,16 +39,30 @@ final class CombatCodecs {
             ByteBufCodecs.VAR_INT, Handling::downedTicks,
             Handling::new);
 
-    static final StreamCodec<ByteBuf, CombatState> STATE = StreamCodec.composite(
-            STANCE, CombatState::stance,
-            ByteBufCodecs.VAR_INT, CombatState::ticks,
-            STAMINA, CombatState::stamina,
-            // One number for these: composite() takes six fields at most.
-            ByteBufCodecs.VAR_INT, state -> (state.armed() ? 1 : 0) + (state.fresh() ? 2 : 0) + 4 * state.charge() + 16 * state.combo(),
-            ByteBufCodecs.VAR_INT, CombatState::opening,
-            HANDLING, CombatState::handling,
-            (stance, ticks, stamina, steps, opening, handling) -> new CombatState(stance, ticks, stamina, (steps & 1) != 0, steps >> 2 & 3,
-                    steps >> 4, opening, (steps & 2) != 0, handling));
+    /** Which weapon this is, by the number of its family in the registry, the same on both sides. Nothing while no weapon is out. */
+    private static final StreamCodec<ByteBuf, Moveset> MOVES = ByteBufCodecs.optional(ByteBufCodecs.idMapper(WeaponFamilies.REGISTRY)).map(
+            family -> family.map(WeaponFamily::moves).orElse(Moveset.NONE), CombatCodecs::family);
+
+    static final StreamCodec<ByteBuf, CombatState> STATE = StreamCodec.of((buffer, state) -> {
+        STANCE.encode(buffer, state.stance());
+        ByteBufCodecs.VAR_INT.encode(buffer, state.ticks());
+        STAMINA.encode(buffer, state.stamina());
+        buffer.writeBoolean(state.armed());
+        MOVES.encode(buffer, state.moves());
+        ByteBufCodecs.STRING_UTF8.encode(buffer, state.move());
+        ByteBufCodecs.VAR_INT.encode(buffer, state.charge());
+        ByteBufCodecs.VAR_INT.encode(buffer, state.opening());
+        buffer.writeBoolean(state.fresh());
+        HANDLING.encode(buffer, state.handling());
+    }, buffer -> new CombatState(STANCE.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer), STAMINA.decode(buffer), buffer.readBoolean(),
+            MOVES.decode(buffer), ByteBufCodecs.STRING_UTF8.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer),
+            buffer.readBoolean(), HANDLING.decode(buffer)));
+
+    /** Any family that has these moves will do: it is only a way to name them. */
+    private static Optional<WeaponFamily> family(Moveset moves) {
+        return moves == Moveset.NONE ? Optional.empty()
+                : Optional.of(WeaponFamilies.REGISTRY.stream().filter(family -> family.moves() == moves).findFirst().orElseThrow());
+    }
 
     private CombatCodecs() {}
 }

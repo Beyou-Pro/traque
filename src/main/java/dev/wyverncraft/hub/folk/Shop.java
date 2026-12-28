@@ -3,11 +3,11 @@ package dev.wyverncraft.hub.folk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.damage.Names;
-import dev.wyverncraft.hub.folk.rules.Role;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.ItemCost;
@@ -15,11 +15,16 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/** What a role trades, in {@code data/wyverncraft/wyverncraft/shop/<role>.json}. Read when the world opens. The stock never ends. */
-public record Shop(List<Trade> trades) {
+/**
+ * What a role trades, in {@code data/<namespace>/wyverncraft/shop/<name>.json}, as many files as wanted. Read when the world opens. The stock never ends.
+ *
+ * @param role whose trades these are. Without it, the role that has the name of the file.
+ */
+public record Shop(Optional<ResourceLocation> role, List<Trade> trades) {
     static final ResourceKey<Registry<Shop>> SHOPS = ResourceKey.createRegistryKey(Wyverncraft.id("shop"));
 
     /** @param pays what the hunter hands over, for {@code gets} */
@@ -33,19 +38,20 @@ public record Shop(List<Trade> trades) {
         }
     }
 
-    public static final Codec<Shop> CODEC = ExtraCodecs.nonEmptyList(Trade.CODEC.listOf()).fieldOf("trades").xmap(Shop::new, Shop::trades).codec();
+    public static final Codec<Shop> CODEC = RecordCodecBuilder.create(fields -> fields.group(
+            OwnNames.CODEC.optionalFieldOf("role").forGetter(Shop::role),
+            ExtraCodecs.nonEmptyList(Trade.CODEC.listOf()).fieldOf("trades").forGetter(Shop::trades)).apply(fields, Shop::new));
 
     static void register(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(SHOPS, CODEC);
     }
 
-    /** Empty when a data pack took it away. */
-    static MerchantOffers offers(RegistryAccess registries, Role role) {
+    /** From the file of the role itself, then from the others by name. */
+    static MerchantOffers offers(RegistryAccess registries, ResourceLocation role) {
         var offers = new MerchantOffers();
-        Shop shop = registries.registryOrThrow(SHOPS).get(Wyverncraft.id(Names.of(role)));
-        if (shop != null) {
-            shop.trades.forEach(trade -> offers.add(trade.offer()));
-        }
+        registries.registryOrThrow(SHOPS).holders().filter(shop -> shop.value().role.orElse(shop.key().location()).equals(role))
+                .sorted(Comparator.<Holder.Reference<Shop>, Boolean>comparing(shop -> !shop.key().location().equals(role)).thenComparing(shop -> shop.key().location()))
+                .forEach(shop -> shop.value().trades.forEach(trade -> offers.add(trade.offer())));
         return offers;
     }
 }

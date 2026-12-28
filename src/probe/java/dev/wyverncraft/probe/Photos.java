@@ -57,7 +57,7 @@ final class Photos {
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) throws IOException {
         var game = Minecraft.getInstance();
-        if (PLAN.isEmpty() || game.getOverlay() != null || --wait > 0) {
+        if (PLAN.isEmpty() || plan != null && shot == plan.getAsJsonArray("shots").size() || game.getOverlay() != null || --wait > 0) {
             return;
         }
         if (!made) {

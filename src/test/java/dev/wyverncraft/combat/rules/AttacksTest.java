@@ -1,11 +1,12 @@
 package dev.wyverncraft.combat.rules;
 
+import static dev.wyverncraft.combat.rules.States.state;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.wyverncraft.combat.rules.Attacks.Blade;
+import dev.wyverncraft.combat.rules.BladePath.Blade;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.Damage;
 import dev.wyverncraft.damage.rules.HitZones;
@@ -15,11 +16,12 @@ import dev.wyverncraft.damage.rules.WeaponStats;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
 import java.util.Optional;
 
-/** Expected numbers are written out here, never read from the constants in Attacks. */
+/** Expected numbers are written out here, never read from {@link GreatswordMoves}. */
 class AttacksTest {
     private static final double STEP = 0.01;
 
@@ -28,71 +30,71 @@ class AttacksTest {
         "0, 0", "1, 0", "11, 0", "12, 1", "23, 1", "24, 2", "35, 2", "36, 3", "47, 3", "48, 3", "49, 2", "69, 2", "70, 2",
     })
     void chargeLevels(int ticks, int level) {
-        assertEquals(level, Attacks.chargeLevel(ticks, Handling.NORMAL));
+        for (String charge : States.CHARGES) {
+            assertEquals(level, state(charge, ticks).chargeLevel());
+        }
     }
 
     @ParameterizedTest
     @CsvSource({
-        "CLEAVING, 0, 26, 5, 8", "CLEAVING, 1, 30, 7, 10", "CLEAVING, 2, 48, 17, 20", "SWEEPING, 0, 18, 4, 8",
-        "TACKLING, 1, 18, 3, 7", "LEAPING, 0, 26, 7, 11", "RISING, 0, 24, 6, 10", "KICKING, 0, 14, 4, 6",
+        "cleave, 26, 5, 8", "heavy_cleave, 30, 7, 10", "mountainfall, 48, 17, 20", "sweep, 18, 4, 8",
+        "tackle, 18, 3, 7", "bound, 26, 7, 11", "upswing, 24, 6, 10", "kick, 14, 4, 6",
     })
-    void hitsOnlyInsideTheWindow(Stance attack, int combo, int duration, int from, int to) {
-        assertEquals(duration, Attacks.move(state(attack, 0, 0, combo)).ticks());
+    void hitsOnlyInsideTheWindow(String attack, int duration, int from, int to) {
+        assertEquals(duration, attack(attack).move().ticks());
         for (int tick = 0; tick < duration; tick++) {
-            assertEquals(tick >= from && tick <= to, Attacks.isHitting(state(attack, tick, 0, combo)),
+            assertEquals(tick >= from && tick <= to, state(attack, tick).isHitting(),
                     attack + " tick " + tick);
         }
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SHEATHED", "DRAWING", "DRAWN", "SHEATHING", "ROLLING", "CHARGING", "GUARDING"})
-    void otherStancesNeverHurt(Stance stance) {
+    @ValueSource(strings = {"SHEATHED", "DRAWING", "DRAWN", "SHEATHING", "ROLLING", "charge", "GUARDING"})
+    void otherStancesNeverHurt(String stance) {
         for (int tick = 0; tick < 70; tick++) {
-            CombatState state = state(stance, tick, 0, 0);
-            assertNull(Attacks.move(state));
-            assertFalse(Attacks.isHitting(state));
-            assertNull(Attacks.blow(state, PhysicalType.SEVERING));
-            assertEquals(0, Attacks.advance(state));
+            CombatState state = state(stance, tick);
+            assertNull(state.attack());
+            assertFalse(state.isHitting());
         }
     }
 
     /** With an ordinary weapon and a yellow edge on an ordinary body. */
     @ParameterizedTest
     @CsvSource({
-        "CLEAVING, 0, 0, 10", "CLEAVING, 0, 1, 16", "CLEAVING, 0, 2, 24", "CLEAVING, 0, 3, 36",
-        "CLEAVING, 1, 0, 12", "CLEAVING, 1, 1, 20", "CLEAVING, 1, 2, 30", "CLEAVING, 1, 3, 44",
-        "CLEAVING, 2, 0, 18", "CLEAVING, 2, 1, 32", "CLEAVING, 2, 2, 50", "CLEAVING, 2, 3, 75",
-        "SWEEPING, 0, 0, 7", "TACKLING, 1, 0, 5", "LEAPING, 0, 0, 15", "RISING, 0, 0, 12", "KICKING, 0, 0, 2",
+        "cleave, 0, 10", "cleave, 1, 16", "cleave, 2, 24", "cleave, 3, 36",
+        "heavy_cleave, 0, 12", "heavy_cleave, 1, 20", "heavy_cleave, 2, 30", "heavy_cleave, 3, 44",
+        "mountainfall, 0, 18", "mountainfall, 1, 32", "mountainfall, 2, 50", "mountainfall, 3, 75",
+        "sweep, 0, 7", "tackle, 0, 5", "bound, 0, 15", "upswing, 0, 12", "kick, 0, 2",
     })
-    void damageTable(Stance attack, int combo, int charge, float damage) {
+    void damageTable(String attack, int charge, float damage) {
         var weapon = new WeaponStats(100, PhysicalType.SEVERING, Optional.empty(), 0);
-        var blow = Attacks.blow(state(attack, 6, charge, combo), weapon.type());
+        var blow = attack(attack).blow(weapon.type(), charge);
         assertEquals(damage, Damage.of(weapon, Sharpness.YELLOW, blow, HitZones.DEFAULT, Critical.NONE).total());
     }
 
     @ParameterizedTest
     @CsvSource({
-        "CLEAVING, 0, 0", "CLEAVING, 1, 0.6", "CLEAVING, 2, 1.2", "SWEEPING, 0, 0", "TACKLING, 1, 1.5",
-        "LEAPING, 0, 2.52", "RISING, 0, 0", "KICKING, 0, 0",
+        "cleave, 0", "heavy_cleave, 0.6", "mountainfall, 1.2", "sweep, 0", "tackle, 1.5",
+        "bound, 2.52", "upswing, 0", "kick, 0",
     })
-    void blocksCarriedForward(Stance attack, int combo, double blocks) {
+    void blocksCarriedForward(String attack, double blocks) {
         double total = 0;
         for (int tick = 0; tick < 48; tick++) {
-            total += Attacks.advance(state(attack, tick, 0, combo));
+            total += attack(attack).advance(tick);
         }
         assertEquals(blocks, total, 1e-9);
     }
 
     @ParameterizedTest
     @CsvSource({
-        "CLEAVING, 0, 26", "CLEAVING, 1, 30", "CLEAVING, 2, 48", "SWEEPING, 0, 18", "LEAPING, 0, 26", "RISING, 0, 24",
+        "cleave, 26", "heavy_cleave, 30", "mountainfall, 48", "sweep, 18", "bound, 26", "upswing, 24",
     })
-    void bladeIsContinuousAndStaysInReach(Stance attack, int combo, int duration) {
-        CombatState state = state(attack, 0, 0, combo);
-        Blade last = Attacks.blade(state, 0);
+    void bladeIsContinuousAndStaysInReach(String name, int duration) {
+        Attack attack = attack(name);
+        Blade last = attack.blade(0);
         for (double ticks = 0; ticks <= duration; ticks += STEP) {
-            Blade blade = Attacks.blade(state, ticks);
-            String where = attack + " at " + ticks + ": " + blade;
+            Blade blade = attack.blade(ticks);
+            String where = name + " at " + ticks + ": " + blade;
             assertTrue(Math.hypot(blade.tipX(), blade.tipZ()) <= 2.65, where);
             assertTrue(Math.hypot(blade.hiltX(), blade.hiltZ()) <= 0.8, where);
             assertTrue(blade.hiltY() >= 0.8 && blade.hiltY() <= 2.1, where);
@@ -105,14 +107,14 @@ class AttacksTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"TACKLING, 3, 7, 1, 0, 1.2", "KICKING, 4, 6, 0.6, 0.4, 1.5"})
-    void shoulderAndFootArePushedForward(Stance attack, int from, int to, double width, double near, double far) {
-        CombatState state = state(attack, 0, 0, 0);
-        assertEquals(near, Attacks.blade(state, from).tipZ(), 1e-9);
-        assertEquals(far, Attacks.blade(state, to).tipZ(), 1e-9);
+    @CsvSource({"tackle, 3, 7, 1, 0, 1.2", "kick, 4, 6, 0.6, 0.4, 1.5"})
+    void shoulderAndFootArePushedForward(String name, int from, int to, double width, double near, double far) {
+        Attack attack = attack(name);
+        assertEquals(near, attack.blade(from).tipZ(), 1e-9);
+        assertEquals(far, attack.blade(to).tipZ(), 1e-9);
         double last = near;
         for (double ticks = from; ticks <= to; ticks += STEP) {
-            Blade bar = Attacks.blade(state, ticks);
+            Blade bar = attack.blade(ticks);
             assertEquals(width, bar.tipX() - bar.hiltX(), 1e-9);
             assertEquals(bar.hiltZ(), bar.tipZ());
             assertTrue(bar.tipZ() >= last, "never comes back");
@@ -122,22 +124,22 @@ class AttacksTest {
 
     @Test
     void upswingGoesFromTheGroundToBehindTheHead() {
-        CombatState rising = state(Stance.RISING, 0, 0, 0);
-        Blade first = Attacks.blade(rising, 6), last = Attacks.blade(rising, 10);
+        Attack rising = attack("upswing");
+        Blade first = rising.blade(6), last = rising.blade(10);
         assertTrue(first.tipZ() > 2.1 && first.tipY() < 0.2, first.toString());
         assertTrue(last.tipZ() < -1 && last.tipY() > 1.8, last.toString());
     }
 
     @Test
     void cleaveGoesFromBehindTheHeadToTheGroundInFront() {
-        Blade first = Attacks.blade(state(Stance.CLEAVING, 0, 0, 0), 5);
+        Blade first = attack("cleave").blade(5);
         assertTrue(first.tipZ() < -1 && first.tipY() > 1.8, first.toString());
-        Blade last = Attacks.blade(state(Stance.CLEAVING, 0, 0, 0), 8);
+        Blade last = attack("cleave").blade(8);
         assertTrue(last.tipZ() > 2.1 && last.tipY() < 0.2, last.toString());
 
         double furthest = 0;
         for (double ticks = 5; ticks <= 8; ticks += STEP) {
-            Blade blade = Attacks.blade(state(Stance.CLEAVING, 0, 0, 0), ticks);
+            Blade blade = attack("cleave").blade(ticks);
             assertEquals(0, blade.tipX(), 1e-9);
             assertTrue(pitch(blade) <= pitch(first) + 1e-9, "never swings back up");
             first = blade;
@@ -147,15 +149,15 @@ class AttacksTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"SWEEPING, 4, 8, 80", "LEAPING, 7, 11, 100"})
-    void sweepsGoFromRightToLeft(Stance attack, int from, int to, double halfAngle) {
-        CombatState state = state(attack, 0, 0, 0);
-        Blade first = Attacks.blade(state, from), last = Attacks.blade(state, to);
+    @CsvSource({"sweep, 4, 8, 80", "bound, 7, 11, 100"})
+    void sweepsGoFromRightToLeft(String name, int from, int to, double halfAngle) {
+        Attack attack = attack(name);
+        Blade first = attack.blade(from), last = attack.blade(to);
         assertEquals(-halfAngle, bearing(first), 0.001);
         assertEquals(halfAngle, bearing(last), 0.001);
 
         for (double ticks = from; ticks <= to; ticks += STEP) {
-            Blade blade = Attacks.blade(state, ticks);
+            Blade blade = attack.blade(ticks);
             assertTrue(bearing(blade) >= bearing(first), "never swings back");
             assertTrue(blade.tipY() >= 0.8 && blade.tipY() <= 1.2, "waist height");
             assertEquals(blade.hiltY(), blade.tipY(), "level");
@@ -164,8 +166,8 @@ class AttacksTest {
         }
     }
 
-    private static CombatState state(Stance stance, int ticks, int charge, int combo) {
-        return new CombatState(stance, ticks, new Stamina(100), true, charge, combo, 0);
+    private static Attack attack(String name) {
+        return GreatswordMoves.MOVES.attack(name);
     }
 
     /** Degrees above the horizon in front, past 90 when the blade points backwards. */
@@ -186,13 +188,13 @@ class AttacksTest {
     @Test
     void onlyTheBladeCarriesTheElement() {
         for (PhysicalType blade : PhysicalType.values()) {
-            for (Stance stance : new Stance[] {Stance.CLEAVING, Stance.SWEEPING, Stance.LEAPING, Stance.RISING}) {
-                var blow = Attacks.blow(state(stance, 6, 1, 0), blade);
+            for (String attack : List.of("cleave", "sweep", "bound", "upswing")) {
+                var blow = attack(attack).blow(blade, 1);
                 assertEquals(blade, blow.type());
                 assertEquals(0.4f + blow.motion(), blow.element(), 1e-6f);
             }
-            for (Stance stance : new Stance[] {Stance.TACKLING, Stance.KICKING}) {
-                var blow = Attacks.blow(state(stance, 6, 0, 0), blade);
+            for (String attack : List.of("tackle", "late_tackle", "kick")) {
+                var blow = attack(attack).blow(blade, 0);
                 assertEquals(PhysicalType.CRUSHING, blow.type());
                 assertEquals(0, blow.element());
             }

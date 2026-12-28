@@ -1,5 +1,6 @@
 package dev.wyverncraft.combat;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
@@ -65,7 +66,7 @@ public final class Guards {
     }
 
     private static float guard(ServerPlayer player, CombatState state, DamageSource source, HarmProfile harm) {
-        Swing guard = player.getData(Wyverncraft.SWING);
+        Swing guard = player.getData(HunterData.SWING);
         Worn worn = Armour.worn(player);
         GuardReaction reaction = Weapons.guard(Equipment.weapon(player)).with(worn.value(SkillParameter.GUARD)).against(harm.impact());
         GuardReaction paid = guard.blocked() != null && state.ticks() - guard.blockedAt() < PAID_TICKS ? guard.blocked() : null;
@@ -80,7 +81,7 @@ public final class Guards {
             SwingEffects.guardBroken(player);
             return 1;
         }
-        player.setData(Wyverncraft.SWING, guard.withBlock(state.ticks(), reaction));
+        player.setData(HunterData.SWING, guard.withBlock(state.ticks(), reaction));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new GuardHit(player.getId(), block.state()));
         SwingEffects.guard(player, block.perfect());
         if (block.perfect()) {

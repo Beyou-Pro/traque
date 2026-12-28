@@ -42,6 +42,14 @@ class HarmProfilesTest {
     }
 
     @Test
+    void aBlowCanHaveSeveralElements() {
+        HarmProfile blow = HarmProfile.blow(20).with(Element.FIRE, 0.5f).with(Element.VOID, 0.25f);
+        assertEquals(Map.of(Element.FIRE, 0.5f, Element.VOID, 0.25f), blow.elements());
+        assertEquals(0.25f, blow.physical());
+        assertEquals(0.125f, blow.with(Element.FIRE, 0.125f).elements().get(Element.FIRE), "said again, it replaces");
+    }
+
+    @Test
     void oursAreAllRight() throws IOException {
         try (var stream = HarmProfilesTest.class.getResourceAsStream("/data/wyverncraft/data_maps/damage_type/harm.json")) {
             assertNotNull(stream);

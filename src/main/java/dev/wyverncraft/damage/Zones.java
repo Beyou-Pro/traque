@@ -27,7 +27,10 @@ public final class Zones {
     /** All the zones of a part side by side: {@code {"severing": 75, "fire": 30}}. */
     private static final Codec<HitZones> PART = Codec.unboundedMap(Codec.STRING, Codec.floatRange(0, 100))
             .comapFlatMap(Zones::read, Zones::write);
-    static final Codec<Map<BodyPart, HitZones>> CODEC = Codec.unboundedMap(Names.codec(BodyPart.values()), PART);
+    /** Any name: a species may have horns or wings. */
+    private static final Codec<BodyPart> KIND = Codec.STRING.comapFlatMap(name -> BodyPart.isName(name) ? DataResult.success(new BodyPart(name))
+            : DataResult.error(() -> "Not a name for a part, only a-z, 0-9 and _: " + name), BodyPart::name);
+    static final Codec<Map<BodyPart, HitZones>> CODEC = Codec.unboundedMap(KIND, PART);
     private static final DataMapType<EntityType<?>, Map<BodyPart, HitZones>> MAP =
             DataMapType.builder(Wyverncraft.id("hit_zones"), Registries.ENTITY_TYPE, CODEC).synced(CODEC, false).build();
     private static final HitZones FIREPROOF = withoutFire(HitZones.DEFAULT);

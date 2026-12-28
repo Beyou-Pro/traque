@@ -1,6 +1,7 @@
 package dev.wyverncraft.armour;
 
 import com.mojang.serialization.Codec;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.rules.ArmourGroup;
 import dev.wyverncraft.armour.rules.ArmourPiece;
@@ -17,6 +18,7 @@ import dev.wyverncraft.equipment.Rarity;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -32,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -46,10 +49,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 /** What an item is worth as armour, what is in its sockets, and the skills, sets and groups that data packs define. */
 public final class Armour {
     private static final List<EquipmentSlot> SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+    private static final int ALL_SLOTS = SLOTS.size() + Place.values().length;
 
     /** In {@code data/<namespace>/wyverncraft/skill/<name>.json}. The name of a skill is the text {@code skill.<namespace>.<name>}. */
     public static final ResourceKey<Registry<Skill>> SKILLS = ResourceKey.createRegistryKey(Wyverncraft.id("skill"));
@@ -78,9 +83,29 @@ public final class Armour {
     static final DeferredHolder<ArmorMaterial, ArmorMaterial> MATERIAL = MATERIALS.register("hunting", () -> new ArmorMaterial(Map.of(), 0,
             SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.EMPTY, List.of(new ArmorMaterial.Layer(Wyverncraft.id("hunting"))), 0, 0));
 
-    /** The last total of a player, and what it was made of: it is added up again only when that changes. */
-    public record Known(List<Worn.Source> sources, Worn worn) {
+    /**
+     * The last total of a player, and what was in each slot then: it is added up again only when that changes. Two looks at an item that nobody
+     * touched share the same map of components, and any change to it makes another map: comparing them costs next to nothing, and misses nothing.
+     */
+    public record Known(List<Seen> slots, Worn worn) {
         public static final Known NOTHING = new Known(List.of(), Worn.NOTHING);
+
+        private boolean isStill(Player player) {
+            for (int i = 0; i < slots.size(); i++) {
+                if (!slots.get(i).equals(Seen.of(player, i))) {
+                    return false;
+                }
+            }
+            return !slots.isEmpty();
+        }
+    }
+
+    /** @param carrier it depends on the tags, which a data pack may change at any time */
+    private record Seen(Item item, DataComponentPatch components, Carrier carrier) {
+        private static Seen of(Player player, int slot) {
+            ItemStack stack = stack(player, slot);
+            return new Seen(stack.getItem(), stack.getComponentsPatch(), Armour.carrier(player, slot));
+        }
     }
 
     private Armour() {}
@@ -171,27 +196,32 @@ public final class Armour {
         }
     }
 
+    /** What is in one of the {@link #SLOTS}, or in one of our own {@link Place places} after them. */
+    private static ItemStack stack(Player player, int slot) {
+        return slot < SLOTS.size() ? player.getItemBySlot(SLOTS.get(slot)) : Equipment.of(player).getItem(slot - SLOTS.size());
+    }
+
+    private static Carrier carrier(Player player, int slot) {
+        return slot < SLOTS.size() ? Carrier.ARMOUR : carrier(stack(player, slot));
+    }
+
     /** From head to foot, then the weapon, the belt and the talisman. */
     public static List<Equipped> equipped(Player player) {
         List<Equipped> equipped = new ArrayList<>();
-        for (EquipmentSlot slot : SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
-            add(equipped, Carrier.ARMOUR, stack, piece(stack, slot));
-        }
-        for (Place place : Place.values()) {
-            ItemStack stack = Equipment.of(player).get(place);
-            add(equipped, carrier(stack), stack, piece(stack));
+        for (int i = 0; i < ALL_SLOTS; i++) {
+            ItemStack stack = stack(player, i);
+            add(equipped, carrier(player, i), stack, i < SLOTS.size() ? piece(stack, SLOTS.get(i)) : piece(stack));
         }
         return equipped;
     }
 
-    /** All that this player wears, both on the server and on the clients that see the player. */
+    /** All that this player wears, both on the server and on the clients that see the player. Asked several times per tick. */
     public static Worn worn(Player player) {
-        List<Worn.Source> sources = equipped(player).stream().map(Equipped::source).toList();
-        Known known = player.getData(Wyverncraft.WORN);
-        if (!known.sources().equals(sources)) {
-            known = new Known(sources, Worn.of(sources, catalogue(player.registryAccess())));
-            player.setData(Wyverncraft.WORN, known);
+        Known known = player.getData(HunterData.WORN);
+        if (!known.isStill(player)) {
+            var slots = IntStream.range(0, ALL_SLOTS).mapToObj(i -> Seen.of(player, i)).toList();
+            known = new Known(slots, Worn.of(equipped(player).stream().map(Equipped::source).toList(), catalogue(player.registryAccess())));
+            player.setData(HunterData.WORN, known);
         }
         return known.worn();
     }

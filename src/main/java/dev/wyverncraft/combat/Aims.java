@@ -1,6 +1,6 @@
 package dev.wyverncraft.combat;
 
-import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.WheelPart;
 import dev.wyverncraft.combat.rules.Aiming;
@@ -28,11 +28,11 @@ public final class Aims {
     private Aims() {}
 
     public static Aim get(Player player) {
-        return player.getData(Wyverncraft.AIM);
+        return player.getData(HunterData.AIM);
     }
 
     public static void store(Player player, Aim aim) {
-        player.setData(Wyverncraft.AIM, aim);
+        player.setData(HunterData.AIM, aim);
     }
 
     /** What the player aims at now, or null. */

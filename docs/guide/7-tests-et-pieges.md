@@ -17,6 +17,9 @@ monde plat. Chaque client écrit des lignes `PROBE ... ok` puis `PROBE PASS`.
 ([tests.yml](../../.github/workflows/tests.yml)). En cas d'échec, les rapports sont gardés 7 jours, en bas de la page de l'exécution.
 L'essai à deux joueurs reste à faire à la main.
 
+L'[addon d'exemple](15-addons.md) a ses tests en jeu dans `src/exampleProbe`, lancés avec les autres. `ExampleAddonTest` vérifie qu'il n'utilise que ce qui est
+promis aux addons : `dev.wyverncraft.api` et les classes marquées `@AddonApi`. Chaque `runGameTestServer` commence dans un monde neuf.
+
 ## Écrire un test en jeu
 
 [TestHunter](../../src/probe/java/dev/wyverncraft/probe/TestHunter.java) crée un vrai joueur de serveur avec une fausse connexion.
@@ -47,7 +50,7 @@ action acceptée.
 **Répondre à toutes les demandes.** `Swings.answer` et `Rolls.answer` doivent toujours envoyer une réponse, même un refus.
 
 **L'ordre des enums passe sur le réseau.** `Stance`, `CombatAction`, `Element`, etc. sont envoyés par leur position. Ajoute à la fin et
-augmente `PROTOCOL`.
+augmente `PROTOCOL`. Les attaques, elles, voyagent par leur nom.
 
 **Tous les `switch` ne sont pas vérifiés.** Le compilateur exige tous les cas d'un `switch` qui renvoie une valeur, pas d'un `switch`
 fait d'instructions. Après l'ajout d'une valeur, cherche ses voisines dans tout le projet.
@@ -63,7 +66,7 @@ ailleurs.
 **Les textes à trous.** Si une traduction attend deux valeurs (`%s`) et qu'on lui en donne une, le jeu affiche le texte brut avec ses
 `%s`, sans erreur.
 
-**Les animations et les durées sont séparées.** Changer une durée dans `Attacks` ne change pas l'animation.
+**Les animations et les durées sont séparées.** Changer une durée dans `GreatswordMoves` ne change pas l'animation.
 
 **Un fichier de `src/probe/resources` cache celui du jeu qui a le même chemin.** Le tag des talismans des tests doit donc aussi citer les vrais,
 sinon ils ne vont plus dans leur case dans `runClient`. Le jar n'est pas touché.
@@ -80,7 +83,7 @@ l'ancienne valeur.
 **Un paquet n'est pas une promesse.** La Forge refait tout le calcul sur le serveur, sur des copies, et n'écrit qu'à la fin : c'est ce qui empêche une
 copie ou une perte. `ForgeGameTests` lui envoie des demandes fausses, rejouées et tirées au hasard ; tout nouvel ordre doit y passer.
 
-**Les composants des objets se lisent tard.** Dans `Wyverncraft.java`, un composant n'existe pas encore quand la ligne est lue : le donner dans la
+**Les composants des objets se lisent tard.** Dans les classes de `content/`, un composant n'existe pas encore quand la ligne est lue : le donner dans la
 fonction passée à `registerItem`, pas avant.
 
 **`invulnerableTime` ne baisse pas dans les tests.** `TestHunter` ne fait avancer que `doTick()`. Deux coups de suite sur le même joueur
@@ -94,7 +97,7 @@ demandent de le remettre à 0.
 **Une salle de test a des murs et un plafond invisibles.** Un grand monstre s'y cogne, et ils cachent sa cible. `skyAccess = true` dans
 `@GameTest` enlève le plafond ; pour un long combat, remets le monstre à sa place à chaque tick, ou place-le bien au-dessus de la salle.
 
-**Un corps est une entité morte, mais présente.** `isAlive()` est faux et le jeu l'enlève après 20 ticks : `Corvalith.tickDeath` remplace ce compte.
+**Un corps est une entité morte, mais présente.** `isAlive()` est faux et le jeu l'enlève après 20 ticks : `GreatBeast.tickDeath` remplace ce compte.
 Tout ce qui cherche des ennemis doit demander `isAlive()`.
 
 **Une créature et un joueur se poussent.** Dans un test, un chasseur placé contre un monstre est déplacé avant la fin de son coup :

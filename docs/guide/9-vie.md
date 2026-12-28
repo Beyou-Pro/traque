@@ -32,7 +32,7 @@ Ce que le joueur doit constater est dans [base-contract.md](../base-contract.md)
 - **Ne change pas la vie maximum ailleurs que dans `Health`** : les autres modificateurs sont enlevés à chaque tick.
 - Pour soigner un joueur : `player.heal`, en points sur 100. Le talent Récupération s'y ajoute seul, dans `Remedies`.
 - Pour changer l'endurance hors d'une action : `Combat.changeStamina`, qui prévient le client.
-- Un futur monstre appelle `Recovery.engage(joueur)` à chaque tick où il le chasse, comme le Corvalith.
+- Un monstre appelle `Recovery.engage(joueur)` à chaque tick où il le chasse. `GreatBeast` le fait pour tous.
 
 ## Les tests
 
