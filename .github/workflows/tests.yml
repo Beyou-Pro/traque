@@ -8,19 +8,36 @@ on:
 permissions:
   contents: read
 
-# A new push makes the run of the previous one useless.
+# A new push makes the run of the previous one useless. Not on main, where a run may be publishing a release.
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      mod_version: ${{ steps.version.outputs.mod_version }}
+      minecraft_version: ${{ steps.version.outputs.minecraft_version }}
+      neo_version: ${{ steps.version.outputs.neo_version }}
+      pal_version: ${{ steps.version.outputs.pal_version }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      # On main, a mod_version without its tag is a new version.
+      - name: Read the version
+        id: version
+        run: |
+          grep -E '^(mod_version|minecraft_version|neo_version|pal_version)=' gradle.properties | tr -d '\r' >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+            tag=$(git ls-remote --tags origin "refs/tags/v$version")
+            [ -n "$tag" ] || echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-java@v6
         with:
@@ -35,12 +52,22 @@ jobs:
             gradle/wrapper/gradle-wrapper.properties
 
       - name: Build and unit tests
-        run: ./gradlew build --console=plain
+        run: ./gradlew build exampleJar --console=plain
 
       # Also when a unit test failed, so that one run shows everything that is broken.
       - name: In-game tests
         if: ${{ !cancelled() }}
         run: ./gradlew runGameTestServer --console=plain
+
+      # To try a pull request in Prism, and for the release below: nothing is built twice.
+      - name: Keep the jars
+        if: github.event_name == 'pull_request' || steps.version.outputs.release == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Keep the reports
         if: failure()
@@ -53,3 +80,35 @@ jobs:
             run/gametest/crash-reports/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Increase mod_version in gradle.properties, merge: once the tests have passed, the version is published.
+  release:
+    needs: tests
+    if: needs.tests.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: jars
+          path: jars
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.tests.outputs.mod_version }}
+          MINECRAFT: ${{ needs.tests.outputs.minecraft_version }}
+          NEOFORGE: ${{ needs.tests.outputs.neo_version }}
+          PAL: ${{ needs.tests.outputs.pal_version }}
+        run: |
+          cat > notes.md <<EOF
+          Minecraft $MINECRAFT, NeoForge $NEOFORGE. Requires [Player Animation Library](https://modrinth.com/mod/player-animation-library) $PAL.
+
+          - \`wyverncraft-$VERSION.jar\`: the mod, for the \`mods\` folder.
+          - \`wyverncraft-$VERSION-sources.jar\`: for the authors of addons, not for the game.
+          - \`huntaddon-*.jar\`: the example addon, optional.
+          EOF
+          gh release create "v$VERSION" jars/*.jar --target "$GITHUB_SHA" --title "Wyverncraft $VERSION" --notes-file notes.md --generate-notes
