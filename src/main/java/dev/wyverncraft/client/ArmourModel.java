@@ -5,9 +5,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.Look;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -24,14 +26,18 @@ import java.util.Map;
 
 /**
  * One piece of our armour, posed and drawn by the game as it does its own, on whoever wears it. What hangs from the waist, in the bones
- * {@code <shape>_<front|back>_<right|left>}, is pushed by the legs. {@code <shape>_glow}, on the head, shines in the dark.
+ * {@code <shape>_<front|back>_<right|left>}, is pushed by the legs. A cloak, in {@code <shape>_cloak} from the neck and {@code <shape>_cloak_low} on it
+ * from the waist, trails behind whoever runs. {@code <shape>_glow}, on the head, shines in the dark.
  */
-final class ArmourModel extends HumanoidModel<LivingEntity> {
+public final class ArmourModel extends HumanoidModel<LivingEntity> {
     static final List<String> PARTS = List.of("head", "hat", "body", "right_arm", "left_arm", "right_leg", "left_leg");
+
+    /** How far a cloak rises at full speed, its top and then its bottom, and how much the legs lift it. In radians. */
+    private static final float CLOAK_TOP = 0.3f, CLOAK_BOTTOM = 0.6f, CLOAK_KICK = 0.3f;
 
     private final List<Hanging> hanging = new ArrayList<>();
     @Nullable
-    private final ModelPart glow;
+    private final ModelPart glow, cloak, cloakLow;
 
     private ArmourModel(ModelPart root, String shape) {
         super(root);
@@ -44,6 +50,8 @@ final class ArmourModel extends HumanoidModel<LivingEntity> {
             }
         }
         glow = head.hasChild(shape + "_glow") ? head.getChild(shape + "_glow") : null;
+        cloak = body.hasChild(shape + "_cloak") ? body.getChild(shape + "_cloak") : null;
+        cloakLow = cloak == null ? null : cloak.getChild(shape + "_cloak_low");
     }
 
     private record Hanging(ModelPart part, ModelPart leg, boolean front) {}
@@ -60,7 +68,7 @@ final class ArmourModel extends HumanoidModel<LivingEntity> {
     }
 
     /** Takes the pose of the wearer. */
-    void follow(HumanoidModel<? extends LivingEntity> wearer) {
+    void follow(HumanoidModel<? extends LivingEntity> wearer, LivingEntity entity) {
         @SuppressWarnings("unchecked") var same = (HumanoidModel<LivingEntity>) wearer;
         same.copyPropertiesTo(this);
         for (var each : hanging) {
@@ -73,6 +81,25 @@ final class ArmourModel extends HumanoidModel<LivingEntity> {
             each.part.y = (rest.y + down * Mth.cos(body.xRot) + behind * Mth.sin(body.xRot)) / 2;
             each.part.z = behind * Mth.cos(body.xRot) - down * Mth.sin(body.xRot);
         }
+        if (cloak != null) {
+            trail(entity);
+        }
+    }
+
+    /** Whether this chestplate puts a cloak on the back, under the weapon and in place of any other cape. */
+    public static boolean hasCloak(ItemStack chest) {
+        return IClientItemExtensions.of(chest) instanceof Worn worn && worn.model.cloak != null;
+    }
+
+    private void trail(LivingEntity entity) {
+        float speed = entity.walkAnimation.speed(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
+        // The weapon on the back holds it against the body.
+        boolean held = entity instanceof AbstractClientPlayer player && ShownHands.isWeaponOnBack(player);
+        float top = held ? 0 : CLOAK_TOP * speed;
+        float bottom = held ? 0 : CLOAK_BOTTOM * speed + CLOAK_KICK * Math.max(0, Math.max(rightLeg.xRot, leftLeg.xRot)) + cloakLow.getInitialPose().xRot;
+        cloak.xRot = held ? 0 : cloak.getInitialPose().xRot + top;
+        // Its bottom hangs straight down when the back is bent.
+        cloakLow.xRot = Mth.clamp(bottom - top - body.xRot, -0.8f, 1.2f);
     }
 
     @Override
@@ -104,7 +131,7 @@ final class ArmourModel extends HumanoidModel<LivingEntity> {
         /** Not {@code getHumanoidArmorModel}: it would hide the gloves of old, which are worn at the feet. */
         @Override
         public Model getGenericArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-            model.follow(original);
+            model.follow(original, wearer);
             return model;
         }
     }

@@ -5,6 +5,10 @@
     "minecraft:iron_ingot": 5,
     "minecraft:gold_ingot": 5,
     "minecraft:amethyst_shard": 5,
-    "minecraft:diamond": 20
+    "minecraft:diamond": 20,
+    "wyverncraft:corvalith_feather": 8,
+    "wyverncraft:corvalith_talon": 10,
+    "wyverncraft:corvalith_crest_shard": 20,
+    "wyverncraft:corvalith_tail_crystal": 20
   }
 }

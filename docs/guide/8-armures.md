@@ -7,10 +7,10 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 
 | En place | Pas encore |
 |---|---|
-| casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres | des ensembles de monstres |
+| casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres, un ensemble de monstre : le Corvalith | les ensembles des autres monstres |
 | défense et résistances, positives ou négatives | des coups élémentaires chez les monstres |
-| talents d'arme et d'armure, conditions, ensembles à paliers, groupes | un ensemble ou un groupe livré qui donne un bonus |
-| 49 talents, tous faisables à la Forge | ceux qui attendent un système : voir [talents.md](../talents.md) |
+| talents d'arme et d'armure, conditions, ensembles à paliers, groupes | un groupe livré qui donne un bonus |
+| 50 talents, tous faisables à la Forge : 49 en joyaux, Sillage avec l'ensemble du Corvalith | ceux qui attendent un système : voir [talents.md](../talents.md) |
 | emplacements et joyaux de rang I et II, huit talismans, renforcement | des joyaux et des emplacements de rang III |
 
 ## Qui fait quoi
@@ -103,6 +103,16 @@ Quatre ensembles ont leurs propres formes : `edge_surveyor` (Arpenteur des lisi�
 - Les valeurs, dans `Wyverncraft.trade`, valent pour les quatre ; seules la rareté et les résistances changent, dans `TRADE_ARMOUR`.
 
 Un cinquième : copier un fichier `armour_*.py`, l'ajouter à `SETS` dans [make_trade_armours.py](../../tools/make_trade_armours.py), ajouter une ligne à `TRADE_ARMOUR`, puis les étapes 2 à 6 ci-dessous.
+
+## L'armure du Corvalith
+
+Même atelier que les armures de métier : `tools/armour_corvalith.py`. Les valeurs sont dans `CORVALITH_ARMOUR`, faites par `Wyverncraft.hunted` : c'est le modèle pour l'armure d'un autre
+monstre.
+
+- **La cape** est dans deux os, `chest_cloak` (du cou) et `chest_cloak_low` (de la taille). `ArmourModel.trail` les soulève avec la vitesse ; une épée dans le dos les plaque.
+- `ArmourModel.hasCloak` écarte un peu plus l'épée du dos, et cache la cape du compte (`CapeLayerMixin`).
+- **Sillage** attend la condition `dodge`. Un coup évité arrive par `Rolls.avoided` : depuis `BeastBlows` pour les bêtes, qui note dans [Reached](../../src/main/java/dev/wyverncraft/beast/Reached.java)
+  qui l'a déjà évité, et depuis les dégâts annulés pour le reste.
 
 ## Ajouter une pièce
 

@@ -44,7 +44,7 @@ final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         var stack = Equipment.of(player).get(Place.BELT);
         if (stack.getItem() instanceof BeltItem item) {
             var model = models.computeIfAbsent(item.look, look -> ArmourModel.of(look, "belt"));
-            model.follow(getParentModel());
+            model.follow(getParentModel(), player);
             model.body.render(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(item.look.texture())), light, OverlayTexture.NO_OVERLAY);
             if (stack.hasFoil()) {
                 model.body.render(pose, buffers.getBuffer(RenderType.armorEntityGlint()), light, OverlayTexture.NO_OVERLAY);

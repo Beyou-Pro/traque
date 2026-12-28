@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "tiers": [
+    {
+      "pieces": 2,
+      "skills": {
+        "wyverncraft:slipstream": 1
+      }
+    },
+    {
+      "pieces": 4,
+      "skills": {
+        "wyverncraft:slipstream": 2
+      }
+    }
+  ]
+}

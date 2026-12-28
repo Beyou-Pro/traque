@@ -23,6 +23,8 @@ public enum Condition {
     COUNTER,
     /** After having sharpened the weapon. */
     POLISHED,
+    /** After having rolled through a blow. */
+    DODGE,
 
     // What the blow is. Only the server knows
     /** The first attack after having drawn the weapon. */
@@ -42,7 +44,7 @@ public enum Condition {
 
     /** Whether it ends by itself after the seconds that the skill gives. */
     public boolean isTimed() {
-        return this == CHAIN || this == LONG_CHAIN || this == RIPOSTE || this == COUNTER || this == POLISHED;
+        return this == CHAIN || this == LONG_CHAIN || this == RIPOSTE || this == COUNTER || this == POLISHED || this == DODGE;
     }
 
     /** Whether it comes from {@link SkillTimers}. */

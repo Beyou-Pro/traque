@@ -53,7 +53,7 @@ class AttackPacketsTest {
         var handling = new Handling(12.5f, 10, 1.4f, 0.85f, 12, 26);
         assertSurvives(CombatCodecs.STATE, new CombatState(Stance.CHARGING, 7, new Stamina(40), true, 0, 2, 0, true, handling));
         assertSurvives(CombatCodecs.STATE, new CombatState(Stance.ROLLING, 7, new Stamina(40), false, 0, 0, 0, false, handling));
-        assertSurvives(SkillTimersChanged.CODEC, new SkillTimersChanged(new SkillTimers(Map.of(Condition.COUNTER, 600, Condition.LONG_CHAIN, 100), 5, 80)));
+        assertSurvives(SkillTimersChanged.CODEC, new SkillTimersChanged(new SkillTimers(Map.of(Condition.COUNTER, 600, Condition.LONG_CHAIN, 100, Condition.DODGE, 90), 5, 80, 40)));
         assertSurvives(SkillTimersChanged.CODEC, new SkillTimersChanged(SkillTimers.NONE));
     }
 

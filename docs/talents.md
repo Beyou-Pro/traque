@@ -1,6 +1,6 @@
 # Talents
 
-**49 talents fonctionnent dans la 0.17.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
+**50 talents fonctionnent dans la 0.23.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
 pas encore : voir [Plus tard](#plus-tard).
 
 Un talent a des niveaux. Ceux de l'arme, des pièces, des joyaux, du talisman et des bonus de set s'additionnent, jusqu'au maximum du talent.
@@ -73,6 +73,7 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 | Esquive | 5 | invulnérable 6 / 7 / 8 / 9 / 10 ticks pendant la roulade, au lieu de 5 (sur 12) | joyau II |
 | Longue roulade | 3 | distance de la roulade +10 / 25 / 40 % | joyau I |
 | Résistance à la faim | 3 | la chasse use l'endurance toutes les 7 min 30 / 10 min / jamais, au lieu de 5 min | joyau I |
+| Sillage | 2 | éviter une attaque en roulant rend 10 d'endurance, une fois toutes les 5 secondes. Niveau 2 : en plus, affinité +15 % pendant 8 secondes | ensemble du Corvalith, 2 puis 4 pièces ; aucun joyau |
 
 ### Confort
 
@@ -115,7 +116,7 @@ pour un groupe.
 | Ensemble | 2 pièces | 4 pièces | État |
 |---|---|---|---|
 | Arpenteur (existe) | rien | rien | voulu : ses talents sont sur ses pièces |
-| Corvalith | éviter un coup en roulant rend 10 d'endurance | en plus, affinité +15 % pendant 8 secondes | Petit ajout |
+| Corvalith (existe) | éviter un coup en roulant rend 10 d'endurance | en plus, affinité +15 % pendant 8 secondes | Fait dans la 0.23.0 : Sillage |
 | Forge (feu) | dégâts de feu reçus -10 % | en plus, 15 % de chances qu'un coup enflamme la cible 3 secondes | Petit ajout |
 | Rempart (garde) | une garde parfaite rend 5 points de vie, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout : Riposte montre comment |
 | Marée (endurance) | sous 30 % d'endurance, elle remonte 25 % plus vite | en plus, puissance +5 % quand elle est pleine | Petit ajout |

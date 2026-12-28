@@ -154,7 +154,16 @@ public record Worn(int defence, Map<Element, Integer> resistances, Map<String, I
 
     /** How long this lasts once it begins, 0 when no skill waits for it. */
     public int ticks(Condition condition) {
-        return Math.round(TICKS_PER_SECOND * values.getOrDefault(condition, Map.of()).getOrDefault(SkillParameter.SECONDS, 0f));
+        return ticks(condition, SkillParameter.SECONDS);
+    }
+
+    /** How long before it can be earned again. */
+    public int recharge(Condition condition) {
+        return ticks(condition, SkillParameter.RECHARGE);
+    }
+
+    private int ticks(Condition condition, SkillParameter seconds) {
+        return Math.round(TICKS_PER_SECOND * values.getOrDefault(condition, Map.of()).getOrDefault(seconds, 0f));
     }
 
     /** With what the skills add to it. */

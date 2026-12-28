@@ -102,7 +102,7 @@ public final class HunterStatus {
 
     /** What the defence leaves of a blow. */
     private static Component damage(float defence) {
-        return Component.literal(Math.round(100 * (Protection.defence(defence) - 1)) + " %");
+        return Component.literal(-Math.round(100 * (1 - Protection.defence(defence))) + " %");
     }
 
     private static void element(List<PanelLine> lines, WeaponStats before, WeaponStats after) {

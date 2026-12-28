@@ -65,7 +65,7 @@ Every weapon, piece of armour and talisman of the mod has a rarity, R1 to R12: h
 | Rarity | Colour | Equipment |
 |---|---|---|
 | R1 | `969696` | hunter's great sword, Wayfarer, `edge_surveyor`, talismans I |
-| R2 | `DEDEDE` | every other great sword, `flood_warden`, `ember_tiler`, talismans II |
+| R2 | `DEDEDE` | every other great sword, `flood_warden`, `ember_tiler`, `corvalith`, talismans II |
 | R3 | `A4C43B` | `spore_watcher` |
 | R4, R5, R6 | `47A33F`, `5CAEBB`, `575FD9` | |
 | R7, R8, R9 | `9272E3`, `C76D46`, `B3436A` | |
@@ -123,7 +123,7 @@ What only counts at some moments is written under the name of its condition, whi
 - Only the weapon in its slot counts, never one in the inventory.
 - All the levels add up, then stop at the highest one of the skill. An unknown skill does nothing and is called so.
 - The client reads the same total as the server, so the moves and the stamina it foresees are right.
-- `talents.md` lists the 49 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
+- `talents.md` lists the 50 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
 
 A file of 0.8.0 (`{"max_level": 7}`) still loads, as an armour skill without effect.
 
@@ -138,13 +138,18 @@ A file of 0.8.0 (`{"max_level": 7}`) still loads, as an armour skill without eff
 | `riposte` | after a perfect guard |
 | `counter` | after having been thrown to the ground |
 | `polished` | after having sharpened the weapon, until another one takes its place |
+| `dodge` | after an attack that would have hit without the safe part of a roll |
 | `draw_attack` | the first attack since the weapon was drawn, begun within 10 ticks |
 | `weak_zone` | the part that is struck has a physical zone of 45 or more. On screen, "weak" still means 60 |
 | `hard_zone` | the blade on a part below 40 |
 | `fire`, `water`, `thunder`, `ice`, `void` | element of the weapon |
 
-`chain`, `long_chain`, `riposte`, `counter` and `polished` last for the `seconds` written with them, and begin again from the start each time.
+`chain`, `long_chain`, `riposte`, `counter`, `polished` and `dodge` last for the `seconds` written with them, and begin again from the start each time.
 They are lost at death, when the player leaves, and as soon as no skill waits for them.
+
+**Dodge.** One attack counts once, however long the hunter stays in its way, also when it still hits them afterwards. The way up from the ground does not
+count, nor a fall, fire, or anything that nobody did. After one that counts, another only does once `recharge` is over, even if the pieces were taken off
+in between. A breath of wind and a small cloud show it.
 
 ### What a level can change
 
@@ -169,6 +174,8 @@ They are lost at death, when the player leaves, and as soon as no skill waits fo
 | `healing`, `red_healing` | factor of all care received; factor of the pace of the red health |
 | `poison_time`, `effect_time`, `eating_time`, `leftovers` | how long poison lasts, 0 for never; how long the good effects of food and drink last; time to eat; chance in percent to keep what is eaten |
 | `seconds` | how long the condition lasts |
+| `stamina_back` | under `dodge`: stamina that comes back at once. The pause before the rest comes back goes on |
+| `recharge` | under `dodge`: seconds before another one counts |
 
 - Values of several skills add up, and factors multiply. The formula is read once, in `Worn.value`: no effect counts twice.
 - `fixed_cost` never touches the guard, nor `guard_cost` the roll.
@@ -241,12 +248,34 @@ Four sets with a look of their own, one for each trade: `edge_surveyor`, `flood_
   sneaking.
 - The lamp of the watcher's hood shines in the dark, but lights nothing around.
 
+### The Corvalith armour
+
+`corvalith_helmet`, `_chestplate`, `_belt`, `_leggings` and `_boots`, R2, made from the materials of the beast. A hood with its beak over the brow, a coat
+under feathers, a long cloak of them. The numbers are provisional.
+
+| Piece | Defence | Skill | Socket |
+|---|---|---|---|
+| Hood (`_helmet`) | 9 | `weak_point` 1 | armour I |
+| Cloak (`_chestplate`) | 13 | `stamina_regeneration` 1 | armour II |
+| Belt | 8 | `constitution` 1 | armour I |
+| Leggings | 10 | `evasion` 1 | armour I |
+| Boots | 8 | `longer_roll` 1 | armour I |
+| Whole set | 48 | | |
+
+- Each piece: FIRE -1, WATER +1, THUNDER -3, ICE +1, VOID +3. The whole set: FIRE -5, WATER +5, THUNDER -15, ICE +5, VOID +15.
+- **2 pieces**, `slipstream` 1: a dodge gives back 10 stamina, once in 5 seconds. **4 pieces**, `slipstream` 2: the same, and affinity +15 for 8 seconds.
+- Reinforcing adds 1 of defence three times to each piece: 63 at most.
+- The cloak trails behind whoever runs, more at its bottom, and hangs straight when sneaking. The weapon on the back lies over it and holds it still; the legs
+  can then come through it at full speed.
+- It takes the place of the cape of the account, which is not drawn.
+- The eyes of the hood shine in the dark, but light nothing around.
+
 The jewels of tier II are attack, masters_blow, swift_draw, concentration and longer_edge for the weapon; weak_point, full_health,
 last_breath, quiet_strength, chain, grudge, payback, lucky_star and evasion for the armour. The others are of tier I.
 
 Items of 0.10.0 keep what they are: the sockets come with the item, not with each stack, so an old sword or piece has them too.
 
-**The strongest that can be made**, on average over the Corvalith: keen great sword, attack II and keen eye I, chain II in the chestplate, serene
+**The strongest that can be made** without the Corvalith armour, on average over that beast: keen great sword, attack II and keen eye I, chain II in the chestplate, serene
 talisman II. Once five swings have landed and the stamina is full, a hit does 18 % more than the best of 0.10.0; 26 % after a
 perfect guard with two ripostes; 5 % without any condition. For defence, six levels of `defence`: 54 instead of 37, or 40 % less physical damage.
 

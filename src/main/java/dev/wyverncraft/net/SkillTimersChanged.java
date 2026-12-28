@@ -18,6 +18,7 @@ public record SkillTimersChanged(SkillTimers timers) implements CustomPacketPayl
             ByteBufCodecs.map(HashMap::new, Names.streamCodec(Condition.values()), ByteBufCodecs.VAR_INT), SkillTimers::left,
             ByteBufCodecs.VAR_INT, SkillTimers::hits,
             ByteBufCodecs.VAR_INT, SkillTimers::rest,
+            ByteBufCodecs.VAR_INT, SkillTimers::recharge,
             SkillTimers::new).map(SkillTimersChanged::new, SkillTimersChanged::timers);
 
     @Override

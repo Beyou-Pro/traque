@@ -2,13 +2,14 @@ package dev.wyverncraft.beast;
 
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.combat.Combat;
+import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.harm.HarmSource;
 import dev.wyverncraft.harm.rules.HarmProfile;
 import dev.wyverncraft.hunt.Hunts;
 import dev.wyverncraft.hunt.rules.Hunt;
-import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -44,20 +45,24 @@ public final class BeastBlows {
      *
      * @param shoulder height the blows come from: a lower wall does not stop them
      * @param type     what the game knows about the blows: their death message, and whether they are heavy
-     * @param touched  ids of the players already hurt by this attack, which gets the new ones
+     * @param reached  by this attack until now, which gets the new ones
      */
-    public static void strike(LivingEntity creature, BeastMove move, int ticks, double shoulder, IntSet touched, Holder<DamageType> type) {
+    public static void strike(LivingEntity creature, BeastMove move, int ticks, double shoulder, Reached reached, Holder<DamageType> type) {
         DamageSource blow = new Blow(type, creature, move.harm());
         double sin = Math.sin(creature.getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(creature.getYRot() * Mth.DEG_TO_RAD);
         Hunt hunt = Hunts.of(creature);
         for (Player player : creature.level().players()) {
             double x = player.getX() - creature.getX(), z = player.getZ() - creature.getZ(), bottom = player.getY() - creature.getY();
-            // A roll only avoids the blow while it is safe: this one can still hit a moment later.
-            if (!touched.contains(player.getId()) && player.isAlive() && isHunter(hunt, player) && !CombatRules.isInvulnerable(Combat.get(player))
+            if (!reached.hurt().contains(player.getId()) && player.isAlive() && isHunter(hunt, player)
                     && move.hurts(ticks, x * cos + z * sin, z * cos - x * sin, player.getBbWidth() / 2,
                     bottom, bottom + player.getBbHeight()) && !isWallBefore(creature, shoulder, player)) {
-                touched.add(player.getId());
-                player.hurt(blow, move.damage());
+                // A roll only avoids the blow while it is safe: this one can still hit a moment later.
+                if (!CombatRules.isInvulnerable(Combat.get(player))) {
+                    reached.hurt().add(player.getId());
+                    player.hurt(blow, move.damage());
+                } else if (player instanceof ServerPlayer hunter && reached.avoided().add(player.getId())) {
+                    Rolls.avoided(hunter);
+                }
             }
         }
     }

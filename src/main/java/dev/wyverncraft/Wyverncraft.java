@@ -50,11 +50,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.Logger;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 @Mod(Wyverncraft.ID)
 public final class Wyverncraft {
@@ -67,7 +70,8 @@ public final class Wyverncraft {
 
     /** The skills of our own items. What they do is in {@code data/wyverncraft/wyverncraft/skill}. */
     private static final String ATTACK = ID + ":attack", KEEN_EYE = ID + ":keen_eye", LASTING_EDGE = ID + ":lasting_edge", CONSTITUTION = ID + ":constitution",
-            STAMINA_REGENERATION = ID + ":stamina_regeneration", WEAK_POINT = ID + ":weak_point", GUARD = ID + ":guard",
+            STAMINA_REGENERATION = ID + ":stamina_regeneration", EVASION = ID + ":evasion", LONGER_ROLL = ID + ":longer_roll",
+            WEAK_POINT = ID + ":weak_point", GUARD = ID + ":guard",
             QUIET_STRENGTH = ID + ":quiet_strength";
 
     /** Edge of the weapons that give up some strength for an element. */
@@ -122,9 +126,13 @@ public final class Wyverncraft {
             trade("flood_warden", 2, Map.of(Element.WATER, 4, Element.ICE, 1, Element.THUNDER, -3)),
             trade("ember_tiler", 2, Map.of(Element.FIRE, 4, Element.WATER, -2)),
             trade("spore_watcher", 3, Map.of(Element.VOID, 2, Element.WATER, 2, Element.FIRE, -2))).flatMap(List::stream).toList();
-    public static final List<DeferredItem<Item>> ARMOUR = Stream.concat(
-            Stream.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES),
-            TRADE_ARMOUR.stream()).toList();
+    /** What the materials of a beast make: more defence, a skill on each piece, and a bonus for those who wear several. */
+    public static final List<DeferredItem<Item>> CORVALITH_ARMOUR = hunted("corvalith", 2,
+            Map.of(Element.FIRE, -1, Element.WATER, 1, Element.THUNDER, -3, Element.ICE, 1, Element.VOID, 3),
+            new int[] {9, 13, 8, 10, 8}, List.of(WEAK_POINT, STAMINA_REGENERATION, CONSTITUTION, EVASION, LONGER_ROLL));
+    public static final List<DeferredItem<Item>> ARMOUR = Stream.of(
+            List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES),
+            TRADE_ARMOUR, CORVALITH_ARMOUR).flatMap(List::stream).toList();
 
     public static final DeferredItem<Item> HUNTERS_TALISMAN = talisman("hunters_talisman", 1, Map.of(CONSTITUTION, 1));
     public static final DeferredItem<Item> HUNTERS_TALISMAN_II = talisman("hunters_talisman_ii", 2, Map.of(CONSTITUTION, 2));
@@ -222,15 +230,29 @@ public final class Wyverncraft {
         return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK, wayfarer(properties, defence, skills, socket)));
     }
 
-    /** @param resistances of each piece */
     private static List<DeferredItem<Item>> trade(String set, int rarity, Map<Element, Integer> resistances) {
+        return whole(set, rarity, resistances, new int[] {7, 10, 6, 8, 6}, Collections.nCopies(5, Map.of()));
+    }
+
+    /** @param skills of which each piece gives one level */
+    private static List<DeferredItem<Item>> hunted(String set, int rarity, Map<Element, Integer> resistances, int[] defence, List<String> skills) {
+        return whole(set, rarity, resistances, defence, skills.stream().map(skill -> Map.of(skill, 1)).toList());
+    }
+
+    /**
+     * A helmet, a chestplate, a belt, leggings and boots, with a look of their own. {@code defence} and {@code skills} follow that order.
+     *
+     * @param resistances of each piece
+     */
+    private static List<DeferredItem<Item>> whole(String set, int rarity, Map<Element, Integer> resistances, int[] defence, List<Map<String, Integer>> skills) {
         var look = Look.of("armour/" + set, set);
+        IntFunction<UnaryOperator<Item.Properties>> worth = i -> p -> piece(p, set, rarity, resistances, defence[i], skills.get(i), i == 1 ? 2 : 1);
         return List.of(
-                ITEMS.registerItem(set + "_helmet", p -> new ArmourItem(ArmorItem.Type.HELMET, "helmet", look, piece(p, set, rarity, resistances, 7, Map.of(), 1))),
-                ITEMS.registerItem(set + "_chestplate", p -> new ArmourItem(ArmorItem.Type.CHESTPLATE, "chest", look, piece(p, set, rarity, resistances, 10, Map.of(), 2))),
-                ITEMS.registerItem(set + "_belt", p -> new BeltItem(look, piece(p, set, rarity, resistances, 6, Map.of(), 1))),
-                ITEMS.registerItem(set + "_leggings", p -> new ArmourItem(ArmorItem.Type.LEGGINGS, "leggings", look, piece(p, set, rarity, resistances, 8, Map.of(), 1))),
-                ITEMS.registerItem(set + "_boots", p -> new ArmourItem(ArmorItem.Type.BOOTS, "boots", look, piece(p, set, rarity, resistances, 6, Map.of(), 1))));
+                ITEMS.registerItem(set + "_helmet", p -> new ArmourItem(ArmorItem.Type.HELMET, "helmet", look, worth.apply(0).apply(p))),
+                ITEMS.registerItem(set + "_chestplate", p -> new ArmourItem(ArmorItem.Type.CHESTPLATE, "chest", look, worth.apply(1).apply(p))),
+                ITEMS.registerItem(set + "_belt", p -> new BeltItem(look, worth.apply(2).apply(p))),
+                ITEMS.registerItem(set + "_leggings", p -> new ArmourItem(ArmorItem.Type.LEGGINGS, "leggings", look, worth.apply(3).apply(p))),
+                ITEMS.registerItem(set + "_boots", p -> new ArmourItem(ArmorItem.Type.BOOTS, "boots", look, worth.apply(4).apply(p))));
     }
 
     private static DeferredItem<Item> talisman(String name, int rarity, Map<String, Integer> skills) {

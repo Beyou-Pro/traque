@@ -6,6 +6,7 @@ import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.net.RollRefused;
 import dev.wyverncraft.net.RollRequest;
 import dev.wyverncraft.net.RollStarted;
@@ -63,11 +64,22 @@ public final class Rolls {
         }
     }
 
+    /** To call once for each attack of a hunt that would have hit this player without the safe part of a roll. Not of the way up from the ground. */
+    public static void avoided(ServerPlayer player) {
+        if (Combat.get(player).stance() == Stance.ROLLING) {
+            Skills.dodged(player);
+        }
+    }
+
     @SubscribeEvent
     static void onDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && CombatRules.isInvulnerable(Combat.get(player))
                 && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setCanceled(true);
+            // The attacks of the beasts do not come this far, see BeastBlows.
+            if (event.getSource().getEntity() != null && event.getSource().getEntity() != player && HarmProfiles.of(event.getSource()).recoverable()) {
+                avoided(player);
+            }
         }
     }
 }

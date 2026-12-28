@@ -95,4 +95,10 @@ class StaminaTest {
         assertEquals(GuardReaction.WEAK, ordinary.perfected(false));
         assertEquals(firm, ordinary.perfected(true));
     }
+
+    @Test
+    void whatComesBackAtOnceDoesNotEndThePause() {
+        assertEquals(new Stamina(60, 100, 100, 12), new Stamina(50, 100, 100, 12).restore(10));
+        assertEquals(new Stamina(75, 75, 100, 0), new Stamina(70, 75, 100, 0).restore(10), "never above the cap");
+    }
 }

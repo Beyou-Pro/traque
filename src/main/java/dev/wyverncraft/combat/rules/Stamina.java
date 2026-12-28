@@ -53,6 +53,11 @@ public record Stamina(float current, float cap, float nominal, int pause) {
         return held || current >= cap ? this : new Stamina(current + REFILL_PER_TICK * refill, cap, nominal, 0);
     }
 
+    /** Some of it at once. The pause goes on. */
+    public Stamina restore(float amount) {
+        return new Stamina(current + amount, cap, nominal, pause);
+    }
+
     /** A long hunt. */
     public Stamina tire() {
         return new Stamina(current, cap - STEP, nominal, pause);
