@@ -52,7 +52,7 @@ From 0 to 100. It grows during the fight; faster under a storm, when it drags it
 | NORMAL | 0 | nothing glows, the organs of its neck are hidden |
 | CHARGING | 25 | small blue arcs, its horns begin to glow |
 | CHARGED | 60 | fulgurite on its wings and tail; its strongest attacks |
-| OVERCHARGED | 100 | the organs of its neck are out: the ULTIMATE is next: from the ground it takes off for it at once. It spends everything, then it lands and EXHAUSTED follows |
+| OVERCHARGED | 100 | the organs of its neck are out: the ULTIMATE is next: from the ground it takes off for it at once, except under a roof, where it keeps it. It spends everything, then it lands and EXHAUSTED follows |
 
 **Rage** at 60 % and at 25 % of its health: preparations 20 % shorter, 15 % more damage, shorter pauses, up to three attacks in a row.
 

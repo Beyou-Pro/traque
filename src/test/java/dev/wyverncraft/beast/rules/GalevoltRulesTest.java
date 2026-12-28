@@ -137,7 +137,7 @@ class GalevoltRulesTest {
     // Mind
 
     private static Scene scene(double distance, double angle, Level level) {
-        return new Scene(distance, angle, level, false, false, false);
+        return new Scene(distance, angle, level, false, false, true, false);
     }
 
     /** All that it can choose there. */
@@ -162,7 +162,8 @@ class GalevoltRulesTest {
         assertEquals(Set.of(), choices(scene(12, 120, Level.CHARGED)), "it turns first");
         assertEquals(Set.of(), choices(scene(40, 0, Level.OVERCHARGED)));
         assertEquals(EnumSet.of(TAKEOFF), choices(scene(12, 0, Level.OVERCHARGED)), "even without the time to fly");
-        assertTrue(choices(new Scene(12, 0, Level.NORMAL, false, false, true)).contains(TAKEOFF));
+        assertEquals(EnumSet.of(LEAP, HORN_CHARGE, BEAM), choices(new Scene(12, 0, Level.OVERCHARGED, false, false, false, false)), "not under a roof");
+        assertTrue(choices(new Scene(12, 0, Level.NORMAL, false, false, true, true)).contains(TAKEOFF));
     }
 
     @Test
