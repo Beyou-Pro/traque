@@ -419,7 +419,7 @@ final class ProbeClient {
                 mc.getWindow().getWindow(), button, down ? 1 : 0, 0);
     }
 
-    private static void call(Class<?> owner, Object target, String name, Class<?>[] types, Object... values) {
+    static void call(Class<?> owner, Object target, String name, Class<?>[] types, Object... values) {
         try {
             var method = owner.getDeclaredMethod(name, types);
             method.setAccessible(true);

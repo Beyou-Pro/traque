@@ -7,7 +7,8 @@
 #  "shots": [{"name": "a", "x": 0, "y": -50, "z": 0, "yaw": 0, "pitch": 20, "fov": 70, "wait": 60, "commands": []}]}
 #
 # A shot may also have "use": true, one right click on what is in the middle of the view (not as a spectator), then "click": [x, y], a left click
-# in the screen that opened, from its middle. "wait" starts after them. The next shot closes the screen.
+# in the screen that opened, from its middle. "wait" starts after them. The next shot closes the screen. "hold": true keeps the right button down
+# until the next shot, to look through the binoculars. "hover": [x, y] puts the mouse there, like "click".
 #
 # With "hub": true, a shot counts x, y, z from the lowest corner of the hub of the world. Without x, the player stays where they are.
 # EXTRA=-PphotosExample adds the example addon.
