@@ -4,12 +4,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.control.MoveControl;
 
 /** Walks where it is told, but turns no faster than such a body can: hunters who run around it stay behind it for a while. */
-final class CorvalithSteering extends MoveControl {
+final class BeastSteering extends MoveControl {
     /** Past this angle from its way it hardly moves forward: it turns first. */
     private static final float ASIDE = 35, SLOWEST = 0.12f;
     private static final double SIDESTEP = 0.4;
 
-    CorvalithSteering(Corvalith beast) {
+    BeastSteering(GreatBeast<?, ?> beast) {
         super(beast);
     }
 
@@ -26,7 +26,7 @@ final class CorvalithSteering extends MoveControl {
         super.tick();
         if (walks) {
             float aside = Math.abs(Mth.wrapDegrees(mob.getYRot() - before));
-            mob.setYRot(Mth.approachDegrees(before, mob.getYRot(), ((Corvalith) mob).turnPerTick()));
+            mob.setYRot(Mth.approachDegrees(before, mob.getYRot(), ((GreatBeast<?, ?>) mob).turnPerTick()));
             if (aside > ASIDE) {
                 mob.setSpeed(mob.getSpeed() * Math.max(SLOWEST, Mth.cos(aside * Mth.DEG_TO_RAD)));
             }

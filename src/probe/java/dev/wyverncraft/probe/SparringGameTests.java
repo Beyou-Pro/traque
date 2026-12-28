@@ -558,10 +558,10 @@ public final class SparringGameTests {
             player.resetAttackStrengthTicker();
             fight.hunter.ticks(20);
             player.attack(part(fight.dummy, part -> part.kind() == kind));
-            total += 7 * switch (kind) {
-                case HEAD -> 1.5;
-                case BODY -> 1;
-                case ARM -> 0.6;
+            total += 7 * switch (kind.name()) {
+                case "head" -> 1.5;
+                case "body" -> 1;
+                case "arm" -> 0.6;
                 default -> throw new IllegalStateException("no such part");
             };
             helper.assertTrue(Math.abs(fight.dummy.series().total() - total) < 0.01, "total " + fight.dummy.series().total() + " after " + kind);

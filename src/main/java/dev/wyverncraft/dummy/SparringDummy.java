@@ -3,6 +3,7 @@ package dev.wyverncraft.dummy;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.MultipartBody;
 import dev.wyverncraft.beast.Reached;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BodyPart;
@@ -41,7 +42,6 @@ import java.util.Locale;
 /** A training dummy that hits back, as it has been told to. Asleep until a player hits it. */
 public final class SparringDummy extends TrainingDummy implements CreaturePart.Owner {
     public static final ResourceKey<DamageType> BLOW = ResourceKey.create(Registries.DAMAGE_TYPE, Wyverncraft.id("sparring"));
-    public static final ResourceKey<DamageType> CRUSHING = ResourceKey.create(Registries.DAMAGE_TYPE, Wyverncraft.id("crushing"));
 
     private static final EntityDataAccessor<Integer> PROGRAM =
             SynchedEntityData.defineId(SparringDummy.class, EntityDataSerializers.INT);
@@ -62,15 +62,11 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
             new WheelPart("body", BodyPart.BODY, WheelPart.CENTRE, WheelPart.Fate.NONE), new WheelPart("head", BodyPart.HEAD, 0, WheelPart.Fate.NONE),
             new WheelPart("right_arm", BodyPart.ARM, 90, WheelPart.Fate.NONE), new WheelPart("left_arm", BodyPart.ARM, 270, WheelPart.Fate.NONE));
 
-    private final CreaturePart<SparringDummy> head = new CreaturePart<>(this, "head", BodyPart.HEAD, 0.7f, 0.7f);
-    private final CreaturePart<SparringDummy> body = new CreaturePart<>(this, "body", BodyPart.BODY, 1.2f, 1.9f);
-    private final CreaturePart<SparringDummy> rightWeight = new CreaturePart<>(this, "right_arm", BodyPart.ARM, 0.7f, 0.7f);
-    private final CreaturePart<SparringDummy> leftWeight = new CreaturePart<>(this, "left_arm", BodyPart.ARM, 0.6f, 0.6f);
-    private final CreaturePart<?>[] parts = {head, body, rightWeight, leftWeight};
+    private final MultipartBody body = new MultipartBody(new CreaturePart<>(this, "head", BodyPart.HEAD, 0.7f, 0.7f),
+            new CreaturePart<>(this, "body", BodyPart.BODY, 1.2f, 1.9f), new CreaturePart<>(this, "right_arm", BodyPart.ARM, 0.7f, 0.7f),
+            new CreaturePart<>(this, "left_arm", BodyPart.ARM, 0.6f, 0.6f));
     private Vec3 partsAt;
     private float partsYaw;
-    /** The part being hurt right now. */
-    private BodyPart struck = BodyPart.BODY;
 
     private boolean awake;
     @Nullable
@@ -85,8 +81,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
 
     public SparringDummy(EntityType<? extends SparringDummy> type, Level level) {
         super(type, level);
-        // Both sides must give the parts the same ids, so they follow the one of the dummy.
-        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
+        setId(ENTITY_COUNTER.getAndAdd(body.size() + 1) + 1);
     }
 
     /** The current attack, or null at rest or asleep. */
@@ -281,7 +276,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     }
 
     private void strike(BeastMove rules) {
-        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, reached, damageSources().source(rules.heavy() ? CRUSHING : BLOW).typeHolder());
+        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, reached, damageSources().source(rules.heavy() ? BeastBlows.CRUSHING : BLOW).typeHolder());
     }
 
     /** Training never kills. Called once armour and effects have been counted, absorption comes next. */
@@ -328,12 +323,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
 
     @Override
     public boolean hurt(CreaturePart<?> part, DamageSource source, float amount) {
-        struck = part.kind();
-        try {
-            return hurt(source, amount);
-        } finally {
-            struck = BodyPart.BODY;
-        }
+        return body.hurt(part, source, amount, this::hurt);
     }
 
     @Override
@@ -343,7 +333,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
 
     @Override
     protected BodyPart struck() {
-        return struck;
+        return body.struck() == null ? BodyPart.BODY : body.struck().kind();
     }
 
     @Override
@@ -359,17 +349,11 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
         partsAt = position();
         partsYaw = getYRot();
         SparringPose pose = !awake ? SparringPose.ASLEEP : move == null ? SparringPose.READY : SparringPose.at(move, moveTicks);
-        place(head, pose.head());
-        place(body, BODY_CENTRE);
-        place(rightWeight, pose.right());
-        place(leftWeight, pose.left());
-    }
-
-    /** @param centre blocks to the left of the dummy, up, forward */
-    private void place(CreaturePart<?> part, Vec3 centre) {
-        double sin = Math.sin(getYRot() * Mth.DEG_TO_RAD), cos = Math.cos(getYRot() * Mth.DEG_TO_RAD);
-        part.setOldPosAndRot();
-        part.setPos(getX() + centre.x * cos - centre.z * sin, getY() + centre.y - part.getBbHeight() / 2, getZ() + centre.x * sin + centre.z * cos);
+        List<Vec3> middles = List.of(pose.head(), BODY_CENTRE, pose.right(), pose.left());
+        for (int i = 0; i < middles.size(); i++) {
+            Vec3 middle = middles.get(i);
+            body.place(i, MultipartBody.toWorld(this, middle.x, middle.y, middle.z));
+        }
     }
 
     @Override
@@ -381,9 +365,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     @Override
     public void setId(int id) {
         super.setId(id);
-        for (int i = 0; i < parts.length; i++) {
-            parts[i].setId(id + i + 1);
-        }
+        body.follow(id);
     }
 
     @Override
@@ -393,7 +375,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
 
     @Override
     public PartEntity<?>[] getParts() {
-        return parts;
+        return body.boxes();
     }
 
     /** Players aim at the parts. */

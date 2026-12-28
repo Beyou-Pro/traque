@@ -3,16 +3,11 @@ package dev.wyverncraft.beast.rules;
 import dev.wyverncraft.beast.rules.BeastMove.Zone;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.harm.rules.HarmProfile;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Arrays;
-import java.util.List;
 
 /**
- * What the Corvalith does in a fight. Distances are those of one of the {@link CorvalithSize#ORDINARY} height, and grow with it.
- * The order is the one sent to clients: add at the end.
+ * What the Corvalith does in a fight. Distances are those of one of the ordinary height, and grow with it.
  */
-public enum CorvalithMove {
+public enum CorvalithMove implements BeastAction {
     /** One leg strikes in front. Short, made for the guard. */
     KICK(new BeastMove(26, 7, 11, 13, 30, HarmProfile.blow(20), false, new Zone(4.6, 3, 28, 0, 0))),
     /** The whole body turns once and the crystals mow everything around. Made for the roll. */
@@ -44,6 +39,7 @@ public enum CorvalithMove {
         this.move = move;
     }
 
+    @Override
     public BeastMove move() {
         return move;
     }
@@ -63,12 +59,19 @@ public enum CorvalithMove {
     }
 
     /** How far the body has turned, in degrees, positive to the left. The tail is where the zone is. */
+    @Override
     public double turn(double ticks) {
         return isSweep() && ticks >= move.hitsFrom() && ticks <= move.hitsTo() + 1 ? move.angle(ticks) - 180 : 0;
     }
 
-    /** Whether the attack makes sense against a target there. */
-    private boolean suits(double distance, double angle, boolean tailBroken, boolean turnsFirst) {
+    /**
+     * Whether the attack makes sense against a target there.
+     *
+     * @param distance   on the ground, in blocks of an ordinary one
+     * @param angle      direction of the target, 0 in front
+     * @param turnsFirst it would rather turn towards somebody behind it than sweep at once
+     */
+    public boolean suits(double distance, double angle, boolean tailBroken, boolean turnsFirst) {
         double away = Math.abs(angle);
         boolean swept = away <= IN_FRONT || !turnsFirst;
         return switch (this) {
@@ -79,23 +82,6 @@ public enum CorvalithMove {
             case SHARDS -> !tailBroken && distance >= 3.5 && distance <= 8.5 && away <= 20;
             case STAGGER, TOPPLE -> false;
         };
-    }
-
-    /**
-     * The next attack, or null when it has to turn or to come closer first. It never does the same thing twice while it has a choice.
-     *
-     * @param distance   on the ground, in blocks of an ordinary one
-     * @param angle      direction of the target, 0 in front
-     * @param turnsFirst it would rather turn towards somebody behind it than sweep at once
-     * @param roll       random, from 0 to 1 excluded
-     */
-    @Nullable
-    public static CorvalithMove choose(double distance, double angle, boolean tailBroken, @Nullable CorvalithMove last, boolean turnsFirst,
-                                       double roll) {
-        List<CorvalithMove> suitable = Arrays.stream(values()).filter(move -> move.suits(distance, angle, tailBroken, turnsFirst)).toList();
-        List<CorvalithMove> fresh = suitable.stream().filter(move -> move != last).toList();
-        List<CorvalithMove> choice = fresh.isEmpty() ? suitable : fresh;
-        return choice.isEmpty() ? null : choice.get((int) (roll * choice.size()));
     }
 
     /** How much of the leap is done in one tick, to land just before a target at this distance. */

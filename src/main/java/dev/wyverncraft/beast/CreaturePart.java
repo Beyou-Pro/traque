@@ -1,9 +1,7 @@
 package dev.wyverncraft.beast;
 
-import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.WheelPart;
-import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.damage.rules.HitZones;
@@ -20,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.neoforged.neoforge.entity.PartEntity;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,33 +50,21 @@ public final class CreaturePart<T extends LivingEntity & CreaturePart.Owner> ext
 
     private final String name;
     private final BodyPart kind;
-    @Nullable
-    private final BeastPart target;
     private final EntityDimensions ordinary;
     private EntityDimensions size;
 
     /** @param name of the {@link WheelPart} that it belongs to */
     public CreaturePart(T creature, String name, BodyPart kind, float width, float height) {
-        this(creature, name, kind, null, width, height);
-    }
-
-    public CreaturePart(T creature, BeastPart target, float width, float height) {
-        this(creature, Names.of(target), target.kind(), target, width, height);
-    }
-
-    private CreaturePart(T creature, String name, BodyPart kind, @Nullable BeastPart target, float width, float height) {
         super(creature);
         this.name = name;
         this.kind = kind;
-        this.target = target;
         this.ordinary = this.size = EntityDimensions.scalable(width, height);
         refreshDimensions();
     }
 
-    /** Which part of the beast it belongs to: the same on both sides. Null for what is not a beast. */
-    @Nullable
-    public BeastPart target() {
-        return target;
+    /** Of the {@link WheelPart} that it belongs to: the same on both sides. */
+    public String name() {
+        return name;
     }
 
     /** This many times the size it was made with. */

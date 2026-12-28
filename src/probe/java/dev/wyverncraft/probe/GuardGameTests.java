@@ -1,12 +1,12 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
-import dev.wyverncraft.dummy.SparringDummy;
 import dev.wyverncraft.net.GuardHit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -89,7 +89,7 @@ public final class GuardGameTests {
         helper.assertValueEqual(hunter.stamina(), 90f, "stamina after ten ticks");
         blow(hunter, 0, 4);
         helper.assertValueEqual(hunter.stamina(), 80f, "stamina after the next blow");
-        blow(hunter, 0, 9, SparringDummy.CRUSHING);
+        blow(hunter, 0, 9, BeastBlows.CRUSHING);
         helper.assertValueEqual(hunter.stamina(), 50f, "a stronger blow costs the difference");
         hunter.succeed();
     }

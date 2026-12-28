@@ -1,16 +1,16 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.CorvalithPoses;
 import dev.wyverncraft.beast.CorvalithTail;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.carving.CarveRequest;
 import dev.wyverncraft.beast.carving.Carving;
 import dev.wyverncraft.beast.carving.CarvingChanged;
-import dev.wyverncraft.beast.rules.BeastPart;
-import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
@@ -66,24 +66,24 @@ public final class CarvingGameTests {
 
     @GameTest(template = "room")
     public static void aBrokenPartPaysEveryHunterWhoHurtIt(GameTestHelper helper) {
-        for (BeastPart part : new BeastPart[] {BeastPart.HEAD, BeastPart.LEFT_LEG, BeastPart.RIGHT_LEG}) {
+        for (BeastPart part : new BeastPart[] {CorvalithBody.HEAD, CorvalithBody.LEFT_LEG, CorvalithBody.RIGHT_LEG}) {
             var hunt = new Hunt(helper, 4);
             TestHunter friend = another(helper, 2, 2), idle = another(helper, 6, 2), stranger = another(helper, 5, 2);
             HuntGameTests.together(helper, hunt.hunter, friend, idle);
-            hunt.wound(stranger, BeastPart.BODY, 5);
-            hunt.wound(friend, BeastPart.BODY, 5);
-            hunt.wound(hunt.hunter, part, CorvalithBreaks.strength(part) - 1);
+            hunt.wound(stranger, CorvalithBody.BODY, 5);
+            hunt.wound(friend, CorvalithBody.BODY, 5);
+            hunt.wound(hunt.hunter, part, part.strength() - 1);
             helper.assertValueEqual(count(hunt.hunter), 0, "nothing yet");
             helper.assertFalse(hunt.beast.isBroken(part), "not yet");
             hunt.wound(hunt.hunter, part, 5);
             helper.assertTrue(hunt.beast.isBroken(part), part + " must be broken");
-            helper.assertValueEqual(hunt.beast.move(), part == BeastPart.HEAD ? CorvalithMove.STAGGER : CorvalithMove.TOPPLE, "move");
+            helper.assertValueEqual(hunt.beast.move(), part == CorvalithBody.HEAD ? CorvalithMove.STAGGER : CorvalithMove.TOPPLE, "move");
             helper.assertTrue(count(hunt.hunter) > 0, "the one who broke it");
             helper.assertTrue(count(friend) > 0, "whoever hurt it, even elsewhere");
             helper.assertValueEqual(count(idle), 0, "whoever only looked");
             helper.assertValueEqual(count(stranger), 0, "whoever does not take part in the hunt");
             helper.assertTrue(around(hunt, ItemEntity.class).isEmpty(), "nothing on the ground");
-            for (BeastPart other : BeastPart.values()) {
+            for (BeastPart other : CorvalithBody.SPECIES.parts()) {
                 helper.assertTrue(other == part || !hunt.beast.isBroken(other), "only " + part + ", not " + other);
             }
             int had = count(hunt.hunter);
@@ -105,7 +105,7 @@ public final class CarvingGameTests {
         var hunt = new Hunt(helper, 4);
         var items = hunt.hunter.player.getInventory().items;
         for (int i = 0; i < items.size(); i++) items.set(i, new ItemStack(Items.DIRT, 64));
-        hunt.wound(hunt.hunter, BeastPart.HEAD, CorvalithBreaks.strength(BeastPart.HEAD) + 1);
+        hunt.wound(hunt.hunter, CorvalithBody.HEAD, CorvalithBody.HEAD.strength() + 1);
         helper.assertValueEqual(count(hunt.hunter), 0, "no room");
         var fallen = helper.getLevel().getEntitiesOfClass(ItemEntity.class, hunt.hunter.player.getBoundingBox().inflate(1.5));
         helper.assertTrue(fallen.stream().anyMatch(item -> item.getItem().is(Beasts.CREST_SHARD.get())), "at their feet");
@@ -116,11 +116,11 @@ public final class CarvingGameTests {
     @GameTest(template = "room")
     public static void aBrokenLegThrowsItDownForAWhile(GameTestHelper helper) {
         var hunt = new Hunt(helper, 4);
-        double up = hunt.beast.position(BeastPart.HEAD).y;
-        hunt.wound(hunt.hunter, BeastPart.LEFT_LEG, CorvalithBreaks.strength(BeastPart.LEFT_LEG));
+        double up = hunt.beast.position(CorvalithBody.HEAD).y;
+        hunt.wound(hunt.hunter, CorvalithBody.LEFT_LEG, CorvalithBody.LEFT_LEG.strength());
         hunt.ticks(40);
-        helper.assertTrue(hunt.beast.position(BeastPart.HEAD).y < up - 1.5, "its head is on the ground: " + hunt.beast.position(BeastPart.HEAD).y);
-        hunt.wound(hunt.hunter, BeastPart.HEAD, CorvalithBreaks.strength(BeastPart.HEAD));
+        helper.assertTrue(hunt.beast.position(CorvalithBody.HEAD).y < up - 1.5, "its head is on the ground: " + hunt.beast.position(CorvalithBody.HEAD).y);
+        hunt.wound(hunt.hunter, CorvalithBody.HEAD, CorvalithBody.HEAD.strength());
         helper.assertValueEqual(hunt.beast.move(), CorvalithMove.TOPPLE, "it does not get up to stagger");
         helper.assertValueEqual(hunt.loss(), 0f, "it hurts nobody meanwhile");
         hunt.ticks(CorvalithMove.TOPPLE.move().ticks() - 40);
@@ -137,7 +137,7 @@ public final class CarvingGameTests {
         hunt.beast.setHeight(6.5f);
         TestHunter friend = another(helper, 3, 2), stranger = another(helper, 5, 2);
         HuntGameTests.together(helper, hunt.hunter, friend);
-        hunt.wound(hunt.hunter, BeastPart.TAIL, CorvalithBreaks.strength(BeastPart.TAIL));
+        hunt.wound(hunt.hunter, CorvalithBody.TAIL, CorvalithBody.TAIL.strength());
         helper.assertTrue(hunt.beast.isTailBroken(), "severed");
         helper.assertValueEqual(count(hunt.hunter), 0, "what it gives is on the tail");
         var tails = around(hunt, CorvalithTail.class);
@@ -171,7 +171,7 @@ public final class CarvingGameTests {
     public static void theTailStaysAsLongAsItMust(GameTestHelper helper) {
         for (boolean dies : new boolean[] {false, true}) {
             var hunt = new Hunt(helper, 4);
-            hunt.wound(hunt.hunter, BeastPart.TAIL, CorvalithBreaks.strength(BeastPart.TAIL));
+            hunt.wound(hunt.hunter, CorvalithBody.TAIL, CorvalithBody.TAIL.strength());
             var tail = around(hunt, CorvalithTail.class).getFirst();
             if (dies) hunt.beast.kill();
             int stays = 0;
@@ -179,7 +179,7 @@ public final class CarvingGameTests {
                 tail.tick();
                 stays++;
             }
-            helper.assertValueEqual(stays, dies ? CorvalithPoses.DEATH_TICKS + Corvalith.CORPSE_TICKS + Corvalith.FADE_TICKS : 6000,
+            helper.assertValueEqual(stays, dies ? CorvalithPoses.POSES.deathTicks() + CorvalithBody.SPECIES.corpseTicks() + Corvalith.FADE_TICKS : 6000,
                     "ticks, owner " + (dies ? "dead" : "alive"));
             hunt.beast.discard();
             hunt.hunter.leave();
@@ -192,9 +192,9 @@ public final class CarvingGameTests {
     private static Hunt killed(GameTestHelper helper, double distance) {
         var hunt = new Hunt(helper, distance);
         hunt.beast.setHealth(1);
-        hunt.wound(hunt.hunter, BeastPart.BODY, 10);
+        hunt.wound(hunt.hunter, CorvalithBody.BODY, 10);
         helper.assertTrue(hunt.beast.isDeadOrDying(), "must be dead");
-        for (int i = 0; i < CorvalithPoses.DEATH_TICKS + 1; i++) hunt.beast.tick();
+        for (int i = 0; i < CorvalithPoses.POSES.deathTicks() + 1; i++) hunt.beast.tick();
         sheathe(hunt.hunter);
         return hunt;
     }
@@ -217,12 +217,12 @@ public final class CarvingGameTests {
         helper.assertTrue(around(hunt, ItemEntity.class).isEmpty(), "nothing on the ground");
         helper.assertFalse(around(hunt, ExperienceOrb.class).isEmpty(), "experience at its death");
         around(hunt, ExperienceOrb.class).forEach(Entity::discard);
-        for (int i = 1; i <= Corvalith.CARVINGS; i++) {
+        for (int i = 1; i <= CorvalithBody.SPECIES.carvings(); i++) {
             int before = count(hunt.hunter);
             carve(helper, hunt.hunter, hunt.beast);
             helper.assertTrue(count(hunt.hunter) > before, "carving " + i);
             var told = hunt.hunter.payloads(CarvingChanged.class);
-            helper.assertValueEqual(told.getLast(), new CarvingChanged(hunt.beast.getId(), Corvalith.CARVINGS - i, false), "told");
+            helper.assertValueEqual(told.getLast(), new CarvingChanged(hunt.beast.getId(), CorvalithBody.SPECIES.carvings() - i, false), "told");
         }
         int all = count(hunt.hunter);
         hunt.beast = reloaded(hunt, hunt.beast);
@@ -232,7 +232,7 @@ public final class CarvingGameTests {
         helper.assertValueEqual(count(hunt.hunter), all, "nothing left, even once loaded");
         var friend = another(helper, 3, 2);
         for (int i = 0; i < 5; i++) carve(helper, friend, hunt.beast);
-        helper.assertTrue(count(friend) >= Corvalith.CARVINGS, "the other one has their own");
+        helper.assertTrue(count(friend) >= CorvalithBody.SPECIES.carvings(), "the other one has their own");
         helper.assertValueEqual(hunt.beast.carvings().left(friend.player.getUUID()), 0, "left to the other one");
         helper.assertTrue(around(hunt, ItemEntity.class).isEmpty() && around(hunt, ExperienceOrb.class).isEmpty(), "loading gives nothing again");
         friend.leave();
@@ -323,7 +323,7 @@ public final class CarvingGameTests {
     @GameTest(template = "room")
     public static void theBodyFadesAwayInItsTime(GameTestHelper helper) {
         var hunt = killed(helper, 3.2);
-        for (int i = CorvalithPoses.DEATH_TICKS + 1; i < CorvalithPoses.DEATH_TICKS + Corvalith.CORPSE_TICKS; i++) {
+        for (int i = CorvalithPoses.POSES.deathTicks() + 1; i < CorvalithPoses.POSES.deathTicks() + CorvalithBody.SPECIES.corpseTicks(); i++) {
             helper.assertTrue(hunt.beast.isCarvable(), "carved until its end");
             hunt.beast.tick();
         }

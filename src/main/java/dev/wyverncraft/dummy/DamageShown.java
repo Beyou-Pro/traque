@@ -8,6 +8,7 @@ import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.VarInt;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public record DamageShown(int dummyId, BodyPart part, PhysicalType physicalType, float zone, float physical,
                           @Nullable Element element, float elemental, Critical critical) implements CustomPacketPayload {
     public static final Type<DamageShown> TYPE = new Type<>(Wyverncraft.id("damage_shown"));
-    private static final StreamCodec<ByteBuf, BodyPart> PART = Names.streamCodec(BodyPart.values());
+    private static final StreamCodec<ByteBuf, BodyPart> PART = ByteBufCodecs.STRING_UTF8.map(BodyPart::new, BodyPart::name);
     private static final StreamCodec<ByteBuf, PhysicalType> PHYSICAL_TYPE = Names.streamCodec(PhysicalType.values());
     private static final StreamCodec<ByteBuf, Element> ELEMENT = Names.streamCodec(Element.values());
     private static final StreamCodec<ByteBuf, Critical> CRITICAL = Names.streamCodec(Critical.values());

@@ -4,7 +4,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
-import dev.wyverncraft.beast.rules.BeastPart;
+import dev.wyverncraft.beast.BeastPart;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.hub.folk.rules.Role;
 import org.junit.jupiter.api.Test;
@@ -140,10 +141,11 @@ class AssetsTest {
         assertEquals(english.keySet(), json("lang/fr_fr.json").keySet());
     }
 
-    @ParameterizedTest
-    @EnumSource(BeastPart.class)
-    void everyPartOfABeastHasItsName(BeastPart part) throws IOException {
-        assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name().toLowerCase(Locale.ROOT)));
+    @Test
+    void everyPartOfABeastHasItsName() throws IOException {
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
+            assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name()));
+        }
     }
 
     private static void requireOurs(String id, String folder, String extension) {

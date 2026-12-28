@@ -3,52 +3,26 @@ package dev.wyverncraft.client.beast;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.Corvalith;
-import dev.wyverncraft.beast.CorvalithSkeleton;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
 
-final class CorvalithRenderer extends MobRenderer<Corvalith, CorvalithModel> {
+final class CorvalithRenderer extends BeastRenderer<Corvalith, CorvalithModel> {
     static final ResourceLocation TEXTURE = Wyverncraft.id("textures/entity/corvalith.png");
     static final RenderType LIGHT = RenderType.eyes(Wyverncraft.id("textures/entity/corvalith_glow.png"));
-    /** Of an ordinary one: the scale of each comes on top of it. */
     private static final float SHADOW = 1.5f;
 
     CorvalithRenderer(EntityRendererProvider.Context context) {
-        super(context, new CorvalithModel(context.bakeLayer(CorvalithModel.LAYER)), SHADOW);
+        super(context, new CorvalithModel(context.bakeLayer(CorvalithModel.LAYER)), TEXTURE, SHADOW);
         addLayer(new Glow(this));
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(Corvalith beast) {
-        return TEXTURE;
-    }
-
-    @Override
-    protected void scale(Corvalith beast, PoseStack pose, float partialTick) {
-        pose.scale(CorvalithSkeleton.DRAWN, CorvalithSkeleton.DRAWN, CorvalithSkeleton.DRAWN);
-    }
-
-    @Override
-    public void render(Corvalith beast, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        super.render(beast, yaw, partialTick, pose, buffers, light);
-        shadowStrength = beast.opacity(partialTick);
-    }
-
-    @Nullable
-    @Override
-    protected RenderType getRenderType(Corvalith beast, boolean visible, boolean translucent, boolean glowing) {
-        return visible && beast.opacity(1) < 1 ? RenderType.entityTranslucent(TEXTURE) : super.getRenderType(beast, visible, translucent, glowing);
     }
 
     /** Eyes and crystals. They flare up before the crystals burst, and turn red before the heavy blow. */

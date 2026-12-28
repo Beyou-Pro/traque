@@ -1,5 +1,6 @@
 package dev.wyverncraft.beast.rules;
 
+import dev.wyverncraft.beast.rules.BeastThought.Pause;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -22,7 +23,7 @@ class CorvalithThoughtTest {
         int before = CHAIN_TICKS, chained = 0, longest = 0;
         double total = 0;
         for (int i = 0; i < FIGHTS; i++) {
-            Pause pause = next(move, limping, before, random::nextDouble);
+            Pause<CorvalithThought> pause = next(move, limping, before, random::nextDouble);
             int ticks = pause == null ? 0 : pause.ticks();
             assertTrue(pause != null || before > 0, "never twice without a pause");
             assertTrue(before < LONG_FROM || ticks < LONG_FROM, "never two long ones in a row");
@@ -63,7 +64,7 @@ class CorvalithThoughtTest {
     void itDoesALittleOfEverything() {
         Set<CorvalithThought> seen = EnumSet.noneOf(CorvalithThought.class);
         for (int i = 0; i < 200; i++) {
-            Pause pause = next(CorvalithMove.SWEEP, true, 20, random::nextDouble);
+            Pause<CorvalithThought> pause = next(CorvalithMove.SWEEP, true, 20, random::nextDouble);
             assertNotNull(pause);
             seen.add(pause.thought());
         }
@@ -72,6 +73,6 @@ class CorvalithThoughtTest {
 
     @Test
     void afterAFallItIsSoonBack() {
-        assertEquals(new Pause(WATCH, 20), next(CorvalithMove.TOPPLE, true, 0, random::nextDouble));
+        assertEquals(new Pause<>(WATCH, 20), next(CorvalithMove.TOPPLE, true, 0, random::nextDouble));
     }
 }

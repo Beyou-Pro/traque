@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DamageShownTest {
     @ParameterizedTest
-    @CsvSource({"0, BODY, SEVERING, 50, 0.5, , 0, NONE", "123456, HEAD, CRUSHING, 75, 36, FIRE, 17.1, CRITICAL",
-            "2147483647, ARM, PIERCING, 0, 3.4028235E38, VOID, 0.1, FEEBLE"})
+    @CsvSource({"0, body, SEVERING, 50, 0.5, , 0, NONE", "123456, head, CRUSHING, 75, 36, FIRE, 17.1, CRITICAL",
+            "2147483647, arm, PIERCING, 0, 3.4028235E38, VOID, 0.1, FEEBLE"})
     void survivesTheNetwork(int dummyId, BodyPart part, PhysicalType type, float zone, float physical, Element element, float elemental, Critical critical) {
         var sent = new DamageShown(dummyId, part, type, zone, physical, element, elemental, critical);
         var buffer = Unpooled.buffer();
