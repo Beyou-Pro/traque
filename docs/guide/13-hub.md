@@ -1,6 +1,6 @@
 # 13. Hub
 
-Ce que le joueur doit constater est dans [hub-contract.md](../hub-contract.md). Cette page ne parle que des habitants.
+Ce que le joueur doit constater est dans [hub-contract.md](../hub-contract.md). Cette page parle des habitants, puis du bâti.
 
 ## Qui fait quoi
 
@@ -59,3 +59,12 @@ Townsfolk.onChallenge((hunter, champion) -> ...); // côté serveur
 ## Les tests
 
 `FolkRulesTest` pour les règles, `FolkGameTests` en jeu.
+
+## Le bâti
+
+`python3 tools/hub/make_hub.py` écrit `data/wyverncraft/structure/hub.nbt` (56 x 40 x 56, sol à y = 6), puis lance `check_hub.py` : blocs flottants, fuites, trajets à
+pied, lumière. Une ligne `WRONG` dit quoi et où.
+
+- **Déplacer un lieu** : `PLAN` et `PAVING`, en haut du script.
+- **Changer de style** : une autre classe avec les méthodes de `Bones`, donnée à `build`.
+- **Voir le résultat** : `tools/hub/photos.sh`. Commencer par une vue très loin du hub : en revenant, le jeu renvoie la lumière, sinon la nuit paraît noire.
