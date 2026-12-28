@@ -38,24 +38,19 @@ import java.util.Set;
 
 /** What the right side says about what is chosen, and the order it would send. */
 final class ForgeSheet {
-    private static final int WIDTH = 160, SCROLL_BAR = 4, ICON = 18, LINE = 10;
+    private static final int WIDTH = 160, ICON = 18;
     /** While several items can pay for the same line, each one is shown this long, in milliseconds. */
     private static final long SHOWN_FOR = 1200;
 
-    /** @param click null for a line that only says something */
-    record Line(ItemStack icon, List<FormattedCharSequence> text, int indent, int color, boolean chosen, Runnable click) {
-        int height() {
-            return icon.isEmpty() ? LINE * text.size() : Math.max(18, 6 + LINE * text.size());
-        }
-    }
-
     private final ForgeScreen screen;
-    private final List<Line> lines = new ArrayList<>();
+    private final List<ForgeLine> lines = new ArrayList<>();
     private ItemStack titleIcon = ItemStack.EMPTY;
     private Component title = Component.empty();
     private String verb = "craft";
     /** What the order would give, or null while there is none to make. */
     private ForgeOutcome outcome;
+    /** The item as it would be, for whoever wants to try it on. */
+    private ItemStack made = ItemStack.EMPTY;
 
     /** What the player chose among the possible ones. Another one takes over when it is gone. */
     private int target = -1, socket, jewel = -1;
@@ -65,12 +60,8 @@ final class ForgeSheet {
         this.screen = screen;
     }
 
-    List<Line> lines() {
+    List<ForgeLine> lines() {
         return lines;
-    }
-
-    int height() {
-        return lines.stream().mapToInt(Line::height).sum();
     }
 
     ItemStack titleIcon() {
@@ -89,26 +80,12 @@ final class ForgeSheet {
         return outcome;
     }
 
+    ItemStack made() {
+        return made;
+    }
+
     boolean canWork() {
         return outcome == ForgeOutcome.DONE;
-    }
-
-    private Line at(int y) {
-        for (Line line : lines) {
-            if (y >= 0 && y < line.height()) {
-                return line;
-            }
-            y -= line.height();
-        }
-        return null;
-    }
-
-    ItemStack icon(int y) {
-        return at(y) == null ? ItemStack.EMPTY : at(y).icon();
-    }
-
-    Runnable click(int y) {
-        return at(y) == null ? null : at(y).click();
     }
 
     /** One of the items that this ingredient accepts, each in turn. */
@@ -123,6 +100,7 @@ final class ForgeSheet {
         title = Component.empty();
         verb = "craft";
         outcome = null;
+        made = ItemStack.EMPTY;
         RecipeHolder<ForgeRecipe> recipe = screen.catalogue.recipe();
         if (recipe != null) {
             recipe(recipe);
@@ -188,17 +166,13 @@ final class ForgeSheet {
         }
         if (recipe.operation() == ForgeOperation.REINFORCE) {
             points(before);
-            if (before.isEmpty()) {
-                heading("result");
-                facts(recipe.icon());
-            } else {
-                comparison(before, afterReinforcing(before));
-            }
-        } else if (recipe.operation() == ForgeOperation.TRANSFORM && !before.isEmpty()) {
-            comparison(before, ForgeWork.transformed(recipe, before));
-        } else {
+        }
+        made = before.isEmpty() ? recipe.icon() : recipe.operation() == ForgeOperation.REINFORCE ? afterReinforcing(before) : ForgeWork.transformed(recipe, before);
+        if (before.isEmpty()) {
             heading("result");
-            facts(recipe.result());
+            facts(made);
+        } else {
+            comparison(before, made);
         }
     }
 
@@ -241,7 +215,7 @@ final class ForgeSheet {
     private void sockets(int slot) {
         ForgeMenu menu = screen.getMenu();
         ItemStack piece = menu.target(slot);
-        titleIcon = piece;
+        titleIcon = made = piece;
         title = owned(menu, slot);
         var sockets = Armour.piece(piece) == null ? List.<Socket>of() : Armour.piece(piece).sockets();
         var jewels = Armour.jewels(piece);
@@ -283,7 +257,8 @@ final class ForgeSheet {
             if (!fitting.isEmpty()) {
                 ForgeWork work = ForgeWork.insert(menu, slot, socket, jewel);
                 outcome = work.outcome();
-                comparison(piece, work.target());
+                made = work.target();
+                comparison(piece, made);
                 return;
             }
         }
@@ -309,16 +284,16 @@ final class ForgeSheet {
     }
 
     private void text(Component text, int color) {
-        lines.add(new Line(ItemStack.EMPTY, split(text, 2), 2, color, false, null));
+        lines.add(new ForgeLine.Text(ItemStack.EMPTY, split(text, 2), 2, color, false, null));
     }
 
     private void item(ItemStack icon, Component text, int color, boolean chosen, Runnable click) {
-        lines.add(new Line(icon, split(text, ICON + 2), ICON + 2, color, chosen, click));
+        lines.add(new ForgeLine.Text(icon, split(text, ICON + 2), ICON + 2, color, chosen, click));
     }
 
     private static List<FormattedCharSequence> split(Component text, int indent) {
         Font font = Minecraft.getInstance().font;
-        return font.split(text, WIDTH - SCROLL_BAR - indent);
+        return font.split(text, WIDTH - ForgeLine.MARGIN - indent);
     }
 
     /** Where it is worn, then what its tooltip says. */

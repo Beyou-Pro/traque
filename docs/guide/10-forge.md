@@ -11,9 +11,13 @@ Ce que le joueur doit constater, et tous les coûts, sont dans [forge-contract.m
 | [Reservation](../../src/main/java/dev/wyverncraft/forge/rules/Reservation.java) | quel objet paie quelle ligne du prix ; Java pur |
 | [ForgeWork](../../src/main/java/dev/wyverncraft/forge/ForgeWork.java) | **un ordre calculé en entier, sur des copies** ; le client s'en sert pour montrer l'avant et l'après |
 | [ForgeMenu](../../src/main/java/dev/wyverncraft/forge/ForgeMenu.java) | le menu ouvert : reçoit les ordres et y répond |
-| [ForgeCatalogue](../../src/main/java/dev/wyverncraft/client/forge/ForgeCatalogue.java) | la liste de gauche : onglets, recherche, « Fabricables » |
+| [ForgeCatalogue](../../src/main/java/dev/wyverncraft/client/forge/ForgeCatalogue.java) | la liste de gauche : onglets, recherche, « Fabricables », ensembles |
+| [SetGrid](../../src/main/java/dev/wyverncraft/client/rules/SetGrid.java) | une ligne par ensemble, une colonne par emplacement ; Java pur |
 | [ForgeSheet](../../src/main/java/dev/wyverncraft/client/forge/ForgeSheet.java) | la fiche de droite |
-| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | dessine les deux, la recette épinglée et les boutons |
+| [ForgeEffects](../../src/main/java/dev/wyverncraft/client/forge/ForgeEffects.java) | les pages « Talents » et « Statut » : avant et après |
+| [Mannequin](../../src/main/java/dev/wyverncraft/client/forge/Mannequin.java) | **le chasseur qui essaie** : un joueur que seul cet écran connaît, habillé autrement |
+| [ForgeLine](../../src/main/java/dev/wyverncraft/client/forge/ForgeLine.java) | une ligne de la partie droite, et comment elle se dessine |
+| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | dessine le tout, la recette épinglée et les boutons |
 
 ## Le trajet d'un ordre
 
@@ -27,6 +31,14 @@ Ce que le joueur doit constater, et tous les coûts, sont dans [forge-contract.m
 
 Le menu a ses propres cases, invisibles et bloquées : elles ne servent qu'à tenir le client au courant de l'inventaire et de ce qui est porté. Les
 numéros des objets choisis sont ceux de ces cases : 0 à 35 l'inventaire, puis casque, plastron, jambières, bottes, arme, ceinture, talisman.
+
+## Essayer avant de forger
+
+Le `Mannequin` copie ce que porte le joueur, puis met l'objet choisi à sa place. Comme c'est un joueur comme un autre, `Armour.worn(mannequin)` donne ses
+talents et sa défense avec les règles du jeu : rien n'est recalculé à part pour l'écran. Il n'est dans aucun monde, et le serveur ne le connaît pas.
+
+Une nouvelle pièce apparaît seule dans la grille, à la ligne de son ensemble (`set`) et à la colonne de son emplacement, dès que sa recette existe.
+Une ligne de plus dans « Statut » s'ajoute dans `ForgeEffects.status`.
 
 ## Écrire une recette
 

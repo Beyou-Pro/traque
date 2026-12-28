@@ -13,13 +13,20 @@ original; the way of working is inspired by the smithy of Monster Hunter Wilds.
 
 - Six tabs: weapons, armour, talismans, jewels, upgrades, and setting jewels in what the player owns.
 - Every recipe is listed, also those that cannot be made yet. Search by name; "craftable" only leaves those that can be made now.
+- Armour and upgrades are not a list of names but a grid: one line for each set, under its name, one column for each place (head, chest, belt, legs, feet). A set
+  with two pieces for one place gets another line. Talismans, then pieces of no set, have lines of their own. The search also finds the name of a set.
+  A dark icon cannot be made yet, a tick is for what the player already owns, a lock for what is locked.
+- The right side has pages: the sheet, the skills and the status. The last two add up all that the hunter wears, now and with what is chosen in its place:
+  what gets better is green, what gets worse is red. They use the same rules as a fight, at this moment, and change nothing.
+- The hunter tries on what is chosen, weapon and talisman included, and can be turned with the mouse. For a piece of a set, a button tries on the whole set, new,
+  with the chosen piece as it would be. Other players see nothing of it, and the server is not told.
 - The sheet: price with what is held and needed, what is missing in red, what the recipe requires, then everything the item is
   and gives. For an item that changes: which one, and what goes, comes and stays.
 - What has a rarity shows it in the list, the sheet and the pinned recipe: a frame of its colour and `R<n>`. An item that changes shows both rarities
   when they differ. See [Rarity](armour-contract.md#rarity).
 - One recipe can be pinned: its materials stay in sight in every tab, and it is remembered with the player, also after death. One that a
   data pack took away is no longer pinned.
-- It fits in 320 x 240, so in every scale the game allows.
+- It fits in 320 x 240, so in every scale the game allows. There, the hunter is on a fourth page. A larger window has room for them on the left, and longer lists.
 
 ## Orders
 

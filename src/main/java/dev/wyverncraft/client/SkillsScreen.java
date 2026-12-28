@@ -128,7 +128,7 @@ public final class SkillsScreen extends Screen {
         }
     }
 
-    static void icon(GuiGraphics graphics, String skill, int x, int y) {
+    public static void icon(GuiGraphics graphics, String skill, int x, int y) {
         graphics.blit(SkillText.icon(skill), x, y, 0, 0, ICON, ICON, ICON, ICON);
     }
 
