@@ -33,7 +33,7 @@ public final class Geometry {
         }
     }
 
-    private static LayerDefinition read(JsonObject file) {
+    static LayerDefinition read(JsonObject file) {
         var mesh = new MeshDefinition();
         Map<String, PartDefinition> parts = new HashMap<>();
         // A bone always comes after the one it hangs on.

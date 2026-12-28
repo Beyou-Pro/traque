@@ -80,7 +80,7 @@ public final class ArmourGameTests {
         return stack;
     }
 
-    static void wear(ServerPlayer player, List<ItemStack> stacks) {
+    public static void wear(ServerPlayer player, List<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
             Place place = Place.of(stack);
             if (place == null) {
@@ -91,7 +91,7 @@ public final class ArmourGameTests {
         }
     }
 
-    static void undress(ServerPlayer player) {
+    public static void undress(ServerPlayer player) {
         player.getInventory().armor.clear();
         Equipment.of(player).clearContent();
     }

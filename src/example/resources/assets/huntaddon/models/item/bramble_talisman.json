@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "huntaddon:item/bramble_talisman"
+  }
+}

@@ -10,6 +10,7 @@ public final class HuntAddon {
     public static final String ID = "huntaddon";
 
     public HuntAddon(IEventBus modBus) {
+        ExampleArmour.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

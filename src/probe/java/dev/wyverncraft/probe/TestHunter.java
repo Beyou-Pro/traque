@@ -48,14 +48,14 @@ import java.util.UUID;
  * A real server player with a fake connection. The test ticks it, and reads what the server sent.
  * The floor of the room is at y = 1, so players stand at y = 2.
  */
-final class TestHunter {
+public final class TestHunter {
     private static final int SPAWN_PROTECTION_TICKS = 60;
 
-    final ServerPlayer player;
+    public final ServerPlayer player;
     private final GameTestHelper helper;
     private final EmbeddedChannel channel;
 
-    TestHunter(GameTestHelper helper, BlockPos where) {
+    public TestHunter(GameTestHelper helper, BlockPos where) {
         this(helper, where, "test-hunter");
     }
 
@@ -143,13 +143,13 @@ final class TestHunter {
     }
 
     /** A golem has 100 health, no armour, and does not move. */
-    IronGolem golem(double x, double z) {
+    public IronGolem golem(double x, double z) {
         var golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new Vec3(x, 2, z));
         golem.setNoGravity(true);
         return golem;
     }
 
-    void ticks(int count) {
+    public void ticks(int count) {
         for (int i = 0; i < count; i++) {
             player.doTick();
         }
@@ -209,7 +209,7 @@ final class TestHunter {
         return all;
     }
 
-    void succeed() {
+    public void succeed() {
         leave();
         helper.succeed();
     }

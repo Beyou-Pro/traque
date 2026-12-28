@@ -1,1 +1,17 @@
-{}
+{
+  "item.huntaddon.bramble_helmet": "Casque de ronces",
+  "item.huntaddon.bramble_chestplate": "Plastron de ronces",
+  "item.huntaddon.bramble_belt": "Ceinture de ronces",
+  "item.huntaddon.bramble_leggings": "Jambières de ronces",
+  "item.huntaddon.bramble_boots": "Bottes de ronces",
+  "item.huntaddon.bramble_talisman": "Talisman de ronces",
+  "item.huntaddon.bramble_jewel": "Joyau de ronces",
+  "item.huntaddon.nettle_tea": "Tisane d'ortie",
+  "tooltip.huntaddon.nettle_tea": "Réveille les talents qui l'attendent",
+  "armour_set.huntaddon.bramble": "Ensemble de ronces",
+  "skill.huntaddon.bramble": "Ronces",
+  "skill_effect.huntaddon.thorns": "%s dégâts à qui vous frappe",
+  "condition.huntaddon.warmed": "Après une tisane d'ortie",
+  "menu.huntaddon.advancements": "Progrès",
+  "menu.huntaddon.advancements.help": "Ce que vous avez déjà accompli"
+}

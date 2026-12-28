@@ -1,5 +1,6 @@
 package dev.wyverncraft.client;
 
+import com.google.gson.JsonParser;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Look;
 import net.minecraft.world.item.Items;
@@ -7,10 +8,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,5 +50,17 @@ class ArmourModelTest {
     @ValueSource(strings = {"edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith"})
     void everySetOfOursIsRight(String set) {
         List.of("helmet", "chest", "belt", "leggings", "boots").forEach(shape -> ArmourModel.read(Look.of(Wyverncraft.id(set)), shape));
+    }
+
+    /** The unit tests run without the example addon: only its file is read here. */
+    @Test
+    void theShapeOfTheExampleBecomesAModel() throws IOException {
+        var file = Path.of(System.getProperty("wyverncraft.example"), "../resources/assets/huntaddon/geometry/armour/bramble.json");
+        var boxes = Geometry.read(JsonParser.parseString(Files.readString(file)).getAsJsonObject()).bakeRoot();
+        COVERED.forEach((shape, covered) -> {
+            if (!shape.equals("gloves")) {
+                covered.forEach(part -> assertFalse(boxes.getChild(shape + "_" + part).isEmpty(), shape + "_" + part));
+            }
+        });
     }
 }
