@@ -122,7 +122,7 @@ public final class ClientWrestling {
         }
         float lead = lead(bout, body);
         // From the shoulder to the fist, in the pixels of the model: x to the left, y down, z behind.
-        float x = 5 + 6 * lead, y = -1 + 3 * lead * lead, z = -12;
+        float x = 5 + 6 * lead, y = 1 + 3 * lead * lead, z = -12;
         model.rightArm.z -= 3;
         model.rightArm.xRot = -(float) Math.acos(y / Mth.sqrt(x * x + y * y + z * z));
         model.rightArm.yRot = (float) Math.atan2(-x, -z);

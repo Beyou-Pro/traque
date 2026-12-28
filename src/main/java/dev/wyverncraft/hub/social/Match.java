@@ -189,8 +189,8 @@ final class Match {
         announce(Component.translatable("message.wyverncraft.wrestling_won", (firstWins ? a : b).getDisplayName(), (firstWins ? b : a).getDisplayName()));
         sound(SoundEvents.BARREL_CLOSE, 1, 0.8f);
         sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, 0.7f);
-        particles(ParticleTypes.CRIT, top(), 16, 0.3);
-        particles(ParticleTypes.HAPPY_VILLAGER, (firstWins ? a : b).getEyePosition().add(0, 0.4, 0), 8, 0.3);
+        particles(ParticleTypes.CRIT, top(), 16, 0.3, 0.05);
+        particles(ParticleTypes.HAPPY_VILLAGER, (firstWins ? a : b).getEyePosition().add(0, 0.4, 0), 8, 0.3, 0);
     }
 
     /** The next opponent of the computer is as strong as the wins in a row deserve. */
@@ -217,17 +217,17 @@ final class Match {
         float strain = (float) Math.abs(bout.balance()) / Bout.FULL_TILT;
         sound(SoundEvents.WOOD_HIT, 0.5f, 0.6f + 0.3f * strain);
         for (Arm arm : new Arm[] {first, second}) {
-            particles(ParticleTypes.SPLASH, arm.body().getEyePosition().add(0, 0.2, 0), 3, 0.15);
+            particles(ParticleTypes.SPLASH, arm.body().getEyePosition().add(0, 0.1, 0), 3, 0.15, 0);
         }
-        particles(ParticleTypes.CRIT, top(), 2, 0.1);
+        particles(ParticleTypes.CRIT, top(), 2, 0.1, 0.05);
     }
 
     private void sound(SoundEvent sound, float volume, float pitch) {
         level.playSound(null, barrel, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
-    private void particles(ParticleOptions kind, Vec3 at, int count, double spread) {
-        level.sendParticles(kind, at.x, at.y, at.z, count, spread, spread / 2, spread, 0.05);
+    private void particles(ParticleOptions kind, Vec3 at, int count, double spread, double speed) {
+        level.sendParticles(kind, at.x, at.y, at.z, count, spread, spread / 2, spread, speed);
     }
 
     /** To the two of them wherever they are now, and to whoever is around. */

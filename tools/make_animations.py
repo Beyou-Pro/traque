@@ -650,17 +650,17 @@ def whet(t):
 # the world: over the middle of the barrel, moving to the left of whoever wins and down to the wood.
 WRESTLING_STEPS = 6  # on each side of the balance, must match WrestlingPoses
 WRESTLING_TREMBLE = 10
-FIST_AHEAD, FIST_HIGH, FIST_ASIDE, FIST_DROPS = .9 * 16 / SCALE, GROUND - 21.5 / SCALE, 6.5, 2.9
+FIST_AHEAD, FIST_HIGH, FIST_ASIDE, FIST_DROPS = .9 * 16 / SCALE + .4, GROUND - 21.5 / SCALE, 5.5, 2.9
 
 
 def wrestling(lead):
     """@param lead from -1, the hand of this hunter pinned, to 1"""
     def source(t):
         effort = .5 * wave(t, WRESTLING_TREMBLE, 1) + .3 * wave(t, WRESTLING_TREMBLE, 3, .3)
-        turn = 7 - 13 * lead
+        turn = -30 - 8 * lead  # the right shoulder goes first, and keeps the heads apart
         fist = np.array([FIST_ASIDE * lead + .25 * effort, FIST_HIGH + FIST_DROPS * abs(lead) ** 2, -FIST_AHEAD])
-        p = pose(lean=27 + 3 * lead, twist=turn, tilt=7 * lead, gaze=.75, plant=1., head=6 + 5 * abs(lead),
-                 right_foot=np.array([-3.5, 6.5]), left_foot=np.array([3.2, -3.]), left_hand=(2.5, 8.5, -5))
+        p = pose(lean=20 + 2 * lead, twist=turn, tilt=6 * lead, gaze=.8, plant=1., head=4,
+                 right_foot=np.array([-3., 1.]), left_foot=np.array([3.2, 7.]), left_hand=(-1, 6.5, -6.5))
         # The hand is given from the shoulder of a body that leans, so it takes a few rounds to be on the spot.
         for _ in range(12):
             bones = solve(p)
