@@ -19,9 +19,9 @@ public enum CorvalithMove implements BeastAction {
     /** The sweep, once the crystals are gone: shorter and weaker. */
     STUMP_SWEEP(new BeastMove(44, 16, 20, 28, 15, HarmProfile.blow(15), false, new Zone(3.9, 2.4, 18, 180, -180))),
     /** Its tail or its crest has just broken. Hurts nobody. */
-    STAGGER(new BeastMove(70, 0, 1, 0, 0, HarmProfile.blow(0), false, new Zone(0, 0, 0, 0, 0))),
+    STAGGER(BeastMove.harmless(70)),
     /** One of its legs has just broken: it falls on its side and struggles before it gets up. Hurts nobody. */
-    TOPPLE(new BeastMove(100, 0, 1, 0, 0, HarmProfile.blow(0), false, new Zone(0, 0, 0, 0, 0)));
+    TOPPLE(BeastMove.harmless(100));
 
     /** The tail pushes at this tick of the pounce, and this many ticks carry the beast forward. */
     public static final int LEAP_TICK = 20, LEAP_TICKS = 15;

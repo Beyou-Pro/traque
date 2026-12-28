@@ -25,6 +25,11 @@ public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float
      */
     public record Zone(double reach, double height, double halfWidth, double from, double to) {}
 
+    /** One that hurts nobody: a fall, a stagger. */
+    public static BeastMove harmless(int ticks) {
+        return new BeastMove(ticks, 0, 1, 0, 0, HarmProfile.blow(0), false, new Zone(0, 0, 0, 0, 0));
+    }
+
     /** The same attack from a creature this many times bigger. It hurts further, not more. */
     public BeastMove scaled(double scale) {
         return new BeastMove(ticks, lockFrom, hitsFrom, hitsTo, damage, harm, heavy,

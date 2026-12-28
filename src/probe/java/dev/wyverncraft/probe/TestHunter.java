@@ -48,18 +48,18 @@ import java.util.UUID;
  * A real server player with a fake connection. The test ticks it, and reads what the server sent.
  * The floor of the room is at y = 1, so players stand at y = 2.
  */
-final class TestHunter {
+public final class TestHunter {
     private static final int SPAWN_PROTECTION_TICKS = 60;
 
-    final ServerPlayer player;
+    public final ServerPlayer player;
     private final GameTestHelper helper;
     private final EmbeddedChannel channel;
 
-    TestHunter(GameTestHelper helper, BlockPos where) {
+    public TestHunter(GameTestHelper helper, BlockPos where) {
         this(helper, where, "test-hunter");
     }
 
-    TestHunter(GameTestHelper helper, BlockPos where, String name) {
+    public TestHunter(GameTestHelper helper, BlockPos where, String name) {
         this.helper = helper;
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         var server = helper.getLevel().getServer();
@@ -114,7 +114,7 @@ final class TestHunter {
                 player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
     }
 
-    static TestHunter drawn(GameTestHelper helper, BlockPos where) {
+    public static TestHunter drawn(GameTestHelper helper, BlockPos where) {
         var hunter = new TestHunter(helper, where);
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(CombatRules.DRAW_TICKS);
@@ -123,7 +123,7 @@ final class TestHunter {
         return hunter;
     }
 
-    Stance stance() {
+    public Stance stance() {
         return Combat.get(player).stance();
     }
 
@@ -136,7 +136,7 @@ final class TestHunter {
     }
 
     /** Sends the request of a client, and tells whether the server accepted it. */
-    boolean asks(CombatAction action) {
+    public boolean asks(CombatAction action) {
         var before = Combat.get(player);
         Swings.answer(player, new AttackRequest(action, player.getYRot()));
         return Combat.get(player) != before;
@@ -149,14 +149,14 @@ final class TestHunter {
         return golem;
     }
 
-    void ticks(int count) {
+    public void ticks(int count) {
         for (int i = 0; i < count; i++) {
             player.doTick();
         }
     }
 
     /** What the attacking client does on each tick, with the real physics. */
-    void fight(int count) {
+    public void fight(int count) {
         for (int i = 0; i < count; i++) {
             Swings.push(player);
             Knockdowns.push(player);
@@ -209,12 +209,12 @@ final class TestHunter {
         return all;
     }
 
-    void succeed() {
+    public void succeed() {
         leave();
         helper.succeed();
     }
 
-    void leave() {
+    public void leave() {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 }

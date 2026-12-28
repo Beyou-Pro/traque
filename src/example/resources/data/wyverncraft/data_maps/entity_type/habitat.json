@@ -1,0 +1,5 @@
+{
+  "values": {
+    "huntaddon:cairnhorn": {"biomes": "#huntaddon:spawns_cairnhorn", "clear_day": 8, "clear_night": 3}
+  }
+}

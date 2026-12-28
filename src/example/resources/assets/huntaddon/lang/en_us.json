@@ -1,1 +1,12 @@
-{}
+{
+  "entity.huntaddon.cairnhorn": "Cairnhorn",
+  "entity.huntaddon.cairnhorn_tail": "Cairnhorn tail",
+  "item.huntaddon.cairnhorn_spawn_egg": "Cairnhorn Spawn Egg",
+  "item.huntaddon.cairnhorn_shard": "Cairnhorn Shard",
+  "beast_part.huntaddon.horn": "Horn",
+  "message.huntaddon.broken_horn": "Horn broken",
+  "message.huntaddon.broken_tail": "Tail severed: carve it on the ground",
+  "contract.huntaddon.cairnhorn": "Hunt a Cairnhorn",
+  "contract.huntaddon.cairnhorn.reward": "And 2 shards",
+  "biome_tag.huntaddon.spawns_cairnhorn": "Deserts and badlands"
+}
