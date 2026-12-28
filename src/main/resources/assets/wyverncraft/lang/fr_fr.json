@@ -614,5 +614,9 @@
   "message.wyverncraft.seat_too_far": "Approche-toi pour t'asseoir",
   "hud.wyverncraft.wrestling_ready": "Prépare-toi à marteler %s ou %s",
   "hud.wyverncraft.wrestling_pull": "Martèle %s ou %s !",
-  "hud.wyverncraft.wrestling_leave": "%s pour abandonner"
+  "hud.wyverncraft.wrestling_leave": "%s pour abandonner",
+  "message.wyverncraft.hub_peace": "On ne se bat pas au hub",
+  "command.wyverncraft.hub_warning": "Le hub va être construit autour de toi et remplacera tout sur %s x %s blocs. Le monde commencera ici. Pour continuer : /hub build confirm",
+  "command.wyverncraft.hub_overworld": "Le hub ne peut être que dans l'Overworld",
+  "command.wyverncraft.hub_built": "Le hub est construit autour de %s, %s, %s"
 }

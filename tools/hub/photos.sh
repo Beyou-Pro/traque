@@ -9,6 +9,7 @@
 # A shot may also have "use": true, one right click on what is in the middle of the view (not as a spectator), then "click": [x, y], a left click
 # in the screen that opened, from its middle. "wait" starts after them. The next shot closes the screen.
 #
+# With "hub": true, a shot counts x, y, z from the lowest corner of the hub of the world. Without x, the player stays where they are.
 # yaw: 0 looks south (+z), 90 west, 180 north, -90 east. A positive pitch looks down. y is that of the eyes. "wait" is in ticks.
 set -e
 plan=$(realpath "$1")

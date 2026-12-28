@@ -18,6 +18,7 @@ import dev.wyverncraft.beast.rules.WheelPart;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.dummy.SparringDummy;
+import dev.wyverncraft.hub.Hub;
 import dev.wyverncraft.hunt.Hunts;
 import dev.wyverncraft.hunt.Quarry;
 import dev.wyverncraft.hunt.rules.Engagement;
@@ -752,7 +753,8 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
                 moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
                 returnTicks = 0;
             }
-        } else if (!Territory.isWithin(x, z, Territory.LIMIT) || target instanceof Player player && !Hunts.isOnTerritory(this, player)) {
+        } else if (!Territory.isWithin(x, z, Territory.LIMIT) || Hub.isInside(this) && !Hub.isInside((ServerLevel) level(), home.getX(), home.getZ())
+                || target instanceof Player player && !Hunts.isOnTerritory(this, player)) {
             goHome();
         } else if (target != null && !Hunts.mayFight(this, target)) {
             setTarget(null);

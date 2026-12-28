@@ -1,6 +1,6 @@
 # 13. Hub
 
-Ce que le joueur doit constater est dans [hub-contract.md](../hub-contract.md). Cette page parle des habitants, puis du bâti.
+Ce que le joueur doit constater est dans [hub-contract.md](../hub-contract.md). Cette page parle des habitants, du bâti, puis de sa place dans le monde.
 
 ## Qui fait quoi
 
@@ -50,11 +50,8 @@ Le cuisinier ne fait que l'animation. S'il disparaît, le plat est servi.
 
 ## Le champion
 
-Son clic droit appelle un `Challenge`, vide pour l'instant. Le bras de fer donne le sien une fois, au chargement du mod :
-
-```java
-Townsfolk.onChallenge((hunter, champion) -> ...); // côté serveur
-```
+Son clic droit lance `ArmWrestling.challenge` au tonneau le plus proche de lui, à 2 blocs au plus : voir [Activités](14-activites.md). Le lien se fait
+une fois, dans `Wyverncraft.java`.
 
 ## Les tests
 
@@ -68,3 +65,18 @@ pied, lumière. Une ligne `WRONG` dit quoi et où.
 - **Déplacer un lieu** : `PLAN` et `PAVING`, en haut du script.
 - **Changer de style** : une autre classe avec les méthodes de `Bones`, donnée à `build`.
 - **Voir le résultat** : `tools/hub/photos.sh`. Commencer par une vue très loin du hub : en revenant, le jeu renvoie la lumière, sinon la nuit paraît noire.
+
+## Sa place dans le monde
+
+| Fichier | Rôle |
+|---|---|
+| [Hub](../../src/main/java/dev/wyverncraft/hub/Hub.java) | où est le hub, enregistré avec le monde ; construit au premier démarrage d'un nouveau monde |
+| [HubSite](../../src/main/java/dev/wyverncraft/hub/HubSite.java) | cherche un terrain sec, presque plat et sans village, sans rien charger |
+| [HubBuilder](../../src/main/java/dev/wyverncraft/hub/HubBuilder.java) | aplanit, coupe les arbres, pose la structure et raccorde le terrain sur 14 blocs |
+| [HubPeace](../../src/main/java/dev/wyverncraft/hub/HubPeace.java) | **la paix** : ni monstre, ni combat entre joueurs, à moins de 100 blocs |
+| [Grounds](../../src/main/java/dev/wyverncraft/hub/rules/Grounds.java) | tous les nombres ; Java pur |
+
+- Un nouveau monde a son hub, sauf si « Générer des structures » est désactivé. Dans un ancien monde : `/hub build`, puis `/hub build confirm`.
+- Les biomes refusés sont dans le tag `worldgen/biome/too_wild_for_a_hub`.
+- Un Corvalith n'est jamais effacé : s'il entre au hub, il rentre chez lui.
+- `HubGameTests` construit le hub très loin des autres tests, car sa paix les gênerait.

@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.rules.Appearing;
 import dev.wyverncraft.beast.rules.Appearing.Moment;
+import dev.wyverncraft.hub.Hub;
 import dev.wyverncraft.hunt.Contracts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -176,9 +177,11 @@ public final class BeastSpawning {
         return Dwellers.of(level).isAlone(level, at);
     }
 
-    /** From the beginning of the world, and from the beds of those who are connected. */
+    /** From the beginning of the world, from the hub, and from the beds of those who are connected. */
     public static boolean isFarFromHomes(ServerLevel level, BlockPos at) {
-        return !Dwellers.isWithin(level.getSharedSpawnPos(), at, Appearing.FROM_SPAWN) && level.getServer().getPlayerList().getPlayers().stream()
+        BlockPos hub = Hub.middle(level);
+        return !Dwellers.isWithin(level.getSharedSpawnPos(), at, Appearing.FROM_SPAWN) && (hub == null || !Dwellers.isWithin(hub, at, Appearing.FROM_SPAWN))
+                && level.getServer().getPlayerList().getPlayers().stream()
                 .noneMatch(player -> player.getRespawnPosition() != null && player.getRespawnDimension() == level.dimension()
                         && Dwellers.isWithin(player.getRespawnPosition(), at, Appearing.FROM_BED));
     }

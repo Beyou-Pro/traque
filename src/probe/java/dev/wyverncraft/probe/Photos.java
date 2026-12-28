@@ -6,6 +6,8 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.wyverncraft.Wyverncraft;
 import net.minecraft.client.KeyMapping;
+import dev.wyverncraft.hub.Hub;
+import dev.wyverncraft.hub.rules.Grounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -103,8 +105,13 @@ final class Photos {
             if (next.has("commands")) {
                 next.getAsJsonArray("commands").forEach(command -> run(server.overworld(), command.getAsString()));
             }
-            server.getPlayerList().getPlayers().getFirst().teleportTo(server.overworld(), next.get("x").getAsDouble(), next.get("y").getAsDouble() - 1.62,
-                    next.get("z").getAsDouble(), next.get("yaw").getAsFloat(), next.get("pitch").getAsFloat());
+            if (!next.has("x")) {
+                return;
+            }
+            BlockPos hub = next.has("hub") && next.get("hub").getAsBoolean() ? Hub.middle(server.overworld()) : null;
+            BlockPos from = hub == null ? BlockPos.ZERO : hub.offset(-Grounds.SIZE / 2, -Grounds.GROUND, -Grounds.SIZE / 2);
+            server.getPlayerList().getPlayers().getFirst().teleportTo(server.overworld(), from.getX() + next.get("x").getAsDouble(),
+                    from.getY() + next.get("y").getAsDouble() - 1.62, from.getZ() + next.get("z").getAsDouble(), next.get("yaw").getAsFloat(), next.get("pitch").getAsFloat());
         });
         if (next.has("use") && next.get("use").getAsBoolean()) {
             STEPS.add(() -> KeyMapping.click(game.options.keyUse.getKey()));

@@ -614,5 +614,9 @@
   "message.wyverncraft.seat_too_far": "Come closer to sit down",
   "hud.wyverncraft.wrestling_ready": "Get ready to hammer %s or %s",
   "hud.wyverncraft.wrestling_pull": "Hammer %s or %s!",
-  "hud.wyverncraft.wrestling_leave": "%s to give up"
+  "hud.wyverncraft.wrestling_leave": "%s to give up",
+  "message.wyverncraft.hub_peace": "No fighting at the hub",
+  "command.wyverncraft.hub_warning": "This builds the hub around you and replaces everything on %s x %s blocks. The world will begin there. To go on: /hub build confirm",
+  "command.wyverncraft.hub_overworld": "The hub can only be in the Overworld",
+  "command.wyverncraft.hub_built": "The hub is built around %s, %s, %s"
 }

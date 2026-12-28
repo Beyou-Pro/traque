@@ -5,9 +5,9 @@ What the hunters get. `hub/rules` holds every number.
 ## The place
 
 - A new world begins at the hub: it is built around the world spawn, once, on dry land. Nobody has to look for it. An older world does not change by itself;
-  an operator builds one with `/hub build`.
-- **100 blocks** around its middle, at every height (flat distance): no monster appears, whatever the reason, except by command, spawn egg or for a contract.
-  One that walks in from outside goes away. No player can hurt another one there, neither with a weapon, an arrow, nor a pet.
+  an operator builds one with `/hub build`. A world made without structures has none.
+- **100 blocks** around its middle, at every height (flat distance): no monster appears, whatever the reason, except by command or spawn egg. The sites of the contracts are further than that.
+  One that walks in from outside goes away, unless it has a name; a Corvalith walks home. No player can hurt another one there, neither with a weapon, an arrow, nor a pet.
 - Everything that matters is on one level, around one square: Forge, shop, canteen, hunting board. No door and no loading between them.
 
 ## The people
