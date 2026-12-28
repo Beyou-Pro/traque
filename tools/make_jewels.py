@@ -82,6 +82,8 @@ ARMOUR_I = ["constitution", "stamina_regeneration", "part_breaker", "quick_sheat
             "longer_roll", "hunger_resistance", "hearty_appetite", "leftovers", "long_potion", "steel_shoulder", "quick_rise"]
 ARMOUR_II = ["weak_point", "full_health", "last_breath", "quiet_strength", "chain", "grudge", "payback", "lucky_star", "evasion",
              "defence", "constitution"]
+# Given by a set only: an icon in the screens, no jewel.
+SET_ONLY = ["slipstream"]
 TALISMANS = {"hunters": ((84, 66, 52), (168, 140, 108), (78, 40, 128), (196, 144, 246)),
              "lookouts": (*COLORS["weak_point"], *COLORS["weak_point"]), "bulwark": (*COLORS["guard"], *COLORS["guard"]),
              "serene": (*COLORS["quiet_strength"], *COLORS["quiet_strength"])}
@@ -139,10 +141,10 @@ def main():
             items[item_name(skill, 1, small)] = jewel(skill, kind, IRON)
         for skill in large:
             items[item_name(skill, 2, small)] = jewel(skill, kind, GOLD)
-        for skill in dict.fromkeys(small + large):
+        for skill in dict.fromkeys(small + large + (SET_ONLY if kind == "armour" else [])):
             (assets / "textures/gui/skill").mkdir(parents=True, exist_ok=True)
             skill_icon(skill, kind).save(assets / f"textures/gui/skill/{skill}.png")
-    assert set(GLYPHS) == set(COLORS) == set(WEAPON_I + WEAPON_II + ARMOUR_I + ARMOUR_II)
+    assert set(GLYPHS) == set(COLORS) == set(WEAPON_I + WEAPON_II + ARMOUR_I + ARMOUR_II + SET_ONLY)
     for name, (dark, light, dark_ii, light_ii) in TALISMANS.items():
         items[f"{name}_talisman"] = drawn(TALISMAN, IRON | STRAPS | gem(dark, light))
         items[f"{name}_talisman_ii"] = drawn(TALISMAN, GOLD | STRAPS | gem(dark_ii, light_ii))
