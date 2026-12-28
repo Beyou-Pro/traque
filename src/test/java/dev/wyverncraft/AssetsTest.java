@@ -6,7 +6,6 @@ import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.equipment.Place;
-import dev.wyverncraft.hub.folk.rules.Role;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -110,9 +109,8 @@ class AssetsTest {
     }
 
     @ParameterizedTest
-    @EnumSource(Role.class)
-    void theHubKnowsEachRole(Role role) throws IOException {
-        String name = role.name().toLowerCase(Locale.ROOT);
+    @ValueSource(strings = {"smith", "merchant", "cook", "angler", "champion"})
+    void theHubKnowsEachRole(String name) throws IOException {
         requireOurs("wyverncraft:entity/townsfolk/" + name, "textures/", ".png");
         itemModelsOnlyUseFilesThatExist(name + "_spawn_egg");
         assertTrue(json("lang/en_us.json").has("role.wyverncraft." + name));

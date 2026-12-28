@@ -39,8 +39,9 @@ final class HubBuilder {
             return null;
         }
         BlockPos corner = middle.offset(-Grounds.SIZE / 2, 0, -Grounds.SIZE / 2);
-        // Those of a hub that was here before.
-        level.getEntitiesOfClass(Townsfolk.class, new AABB(corner).expandTowards(Grounds.SIZE, Grounds.HEIGHT, Grounds.SIZE)).forEach(Townsfolk::discard);
+        // Those of a hub that was here before. Whoever another mod added is not in the structure, so nobody would put them back.
+        level.getEntitiesOfClass(Townsfolk.class, new AABB(corner).expandTowards(Grounds.SIZE, Grounds.HEIGHT, Grounds.SIZE),
+                one -> one.role().getNamespace().equals(Wyverncraft.ID)).forEach(Townsfolk::discard);
         List<BlockPos> stumps = new ArrayList<>();
         BlockState usual = usualSurface(level, middle);
         for (int x = -Grounds.SLOPE; x < Grounds.SIZE + Grounds.SLOPE; x++) {

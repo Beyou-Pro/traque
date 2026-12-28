@@ -3,7 +3,7 @@ package dev.wyverncraft.hub.folk.rules;
 import dev.wyverncraft.hub.folk.rules.Order.Answer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,30 +11,28 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FolkRulesTest {
     @ParameterizedTest
-    @EnumSource(Dish.class)
-    void aDishNeedsItsWholePrice(Dish dish) {
-        assertEquals(Answer.TOO_POOR, Order.answer(dish, false, false, dish.price - 1));
-        assertEquals(Answer.ACCEPTED, Order.answer(dish, false, false, dish.price));
-        // What a contract gives at most.
-        assertTrue(dish.price >= 1 && dish.price <= 3);
+    @ValueSource(ints = {1, 2, 3})
+    void aDishNeedsItsWholePrice(int price) {
+        assertEquals(Answer.TOO_POOR, Order.answer(price, false, false, price - 1));
+        assertEquals(Answer.ACCEPTED, Order.answer(price, false, false, price));
     }
 
     @Test
     void oneOrderAtATime() {
-        assertEquals(Answer.ALREADY_ORDERED, Order.answer(Dish.CAMP_MEAL, true, false, 64));
-        assertEquals(Answer.ALREADY_ORDERED, Order.answer(Dish.CAMP_MEAL, true, true, 64));
-        assertEquals(Answer.COOK_BUSY, Order.answer(Dish.CAMP_MEAL, false, true, 64));
+        assertEquals(Answer.ALREADY_ORDERED, Order.answer(2, true, false, 64));
+        assertEquals(Answer.ALREADY_ORDERED, Order.answer(2, true, true, 64));
+        assertEquals(Answer.COOK_BUSY, Order.answer(2, false, true, 64));
     }
 
     @Test
     void cookingTakesThreeSeconds() {
-        Order order = Order.of(Dish.FISH_SOUP);
+        Order order = Order.of("wyverncraft:fish_soup");
         for (int i = 0; i < 60; i++) {
             assertFalse(order.isReady(), "tick " + i);
             order = order.tick();
         }
         assertTrue(order.isReady());
-        assertEquals(Dish.FISH_SOUP, order.dish());
+        assertEquals("wyverncraft:fish_soup", order.dish());
     }
 
     /** South is 0, west 90, as everywhere in the game. */
