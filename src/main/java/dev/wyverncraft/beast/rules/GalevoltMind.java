@@ -134,7 +134,7 @@ public final class GalevoltMind {
                 weights.put(LEAP, 34.0);
             }
             if (distance <= MIDDLE + 4 && scene.isInFront(30)) {
-                weights.put(HORN_CHARGE, 34.0);
+                weights.put(HORN_CHARGE, 70.0);
             }
             if (shoots && scene.isInFront(45)) {
                 weights.put(BEAM, charged ? 60.0 : 36);

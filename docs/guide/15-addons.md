@@ -1,7 +1,7 @@
 # 15. Écrire un addon
 
 Un addon est un autre mod, dans un autre projet, qui ajoute des choses à Wyverncraft sans toucher à son code. Cette page dit comment, sujet par sujet.
-Tous les exemples viennent d'un addon complet que tu peux copier : [src/example](../../src/example) (mod `huntaddon`, version 0.27.0 de Wyverncraft).
+Tous les exemples viennent d'un addon complet que tu peux copier : [src/example](../../src/example) (mod `huntaddon`, version 0.28.0 de Wyverncraft).
 
 | Je veux ajouter | Il faut |
 |---|---|
@@ -20,9 +20,9 @@ Avant de commencer un gros projet, lis [ce qui n'est pas possible](#ce-qui-nest-
 ## Préparer le projet
 
 1. Pars d'un projet NeoForge vide pour Minecraft 1.21.1 (le modèle « MDK » de NeoForge, avec ModDevGradle) : **Java 21**, NeoForge **21.1.268** ou plus récent.
-2. Prends `wyverncraft-0.27.0.jar` dans les [releases](https://github.com/Beyou-Pro/traque/releases) (ou lance `./gradlew build` dans Wyverncraft :
+2. Prends `wyverncraft-0.28.0.jar` dans les [releases](https://github.com/Beyou-Pro/traque/releases) (ou lance `./gradlew build` dans Wyverncraft :
    il est dans `build/libs/`). Copie-le dans un dossier `libs/` de ton projet. Le fichier
-   `wyverncraft-0.27.0-sources.jar`, à côté, permet à ton éditeur de montrer le code et ses commentaires ; il ne se met pas dans le jeu.
+   `wyverncraft-0.28.0-sources.jar`, à côté, permet à ton éditeur de montrer le code et ses commentaires ; il ne se met pas dans le jeu.
 3. Dans ton `build.gradle` :
 
    ```gradle
@@ -34,14 +34,14 @@ Avant de commencer un gros projet, lis [ce qui n'est pas possible](#ce-qui-nest-
    }
 
    dependencies {
-       implementation files('libs/wyverncraft-0.27.0.jar')
+       implementation files('libs/wyverncraft-0.28.0.jar')
        // Player Animation Library 1.1.7 : Wyverncraft ne démarre pas sans elle.
        runtimeOnly 'maven.modrinth:player-animation-library:ohz9nn2P'
    }
    ```
 
    Au lieu de copier le jar, `./gradlew publishToMavenLocal` dans Wyverncraft le dépose dans le Maven de ton ordinateur. Ajoute alors `mavenLocal()` aux
-   `repositories`, et dépends de `dev.wyverncraft:wyverncraft:0.27.0`.
+   `repositories`, et dépends de `dev.wyverncraft:wyverncraft:0.28.0`.
 4. Dans ton `neoforge.mods.toml`, pour que le jeu réclame Wyverncraft et le charge avant toi :
 
    ```toml
