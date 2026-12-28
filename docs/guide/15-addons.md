@@ -20,7 +20,8 @@ Avant de commencer un gros projet, lis [ce qui n'est pas possible](#ce-qui-nest-
 ## Préparer le projet
 
 1. Pars d'un projet NeoForge vide pour Minecraft 1.21.1 (le modèle « MDK » de NeoForge, avec ModDevGradle) : **Java 21**, NeoForge **21.1.268** ou plus récent.
-2. Dans Wyverncraft, lance `./gradlew build`. Copie `build/libs/wyverncraft-0.25.0.jar` dans un dossier `libs/` de ton projet. Le fichier
+2. Prends `wyverncraft-0.25.0.jar` dans les [releases](https://github.com/Beyou-Pro/traque/releases) (ou lance `./gradlew build` dans Wyverncraft :
+   il est dans `build/libs/`). Copie-le dans un dossier `libs/` de ton projet. Le fichier
    `wyverncraft-0.25.0-sources.jar`, à côté, permet à ton éditeur de montrer le code et ses commentaires ; il ne se met pas dans le jeu.
 3. Dans ton `build.gradle` :
 

@@ -17,6 +17,11 @@ monde plat. Chaque client écrit des lignes `PROBE ... ok` puis `PROBE PASS`.
 ([tests.yml](../../.github/workflows/tests.yml)). En cas d'échec, les rapports sont gardés 7 jours, en bas de la page de l'exécution.
 L'essai à deux joueurs reste à faire à la main.
 
+- Les jars d'une pull request sont au même endroit pendant 7 jours (`jars`), pour l'essayer dans Prism sans rien compiler.
+- Quand `main` reçoit une `mod_version` qui n'a pas encore son tag, et que les tests passent, la release `vX.Y.Z` est publiée avec ses jars.
+- Si `tools/`, les assets ou le hub changent, [assets.yml](../../.github/workflows/assets.yml) lance `python tools/check_assets.py` : ce que
+  dessinent les scripts doit être ce qui est dans le dépôt. Il ne modifie aucun fichier, lance-le aussi chez toi.
+
 L'[addon d'exemple](15-addons.md) a ses tests en jeu dans `src/exampleProbe`, lancés avec les autres. `ExampleAddonTest` vérifie qu'il n'utilise que ce qui est
 promis aux addons : `dev.wyverncraft.api` et les classes marquées `@AddonApi`. Chaque `runGameTestServer` commence dans un monde neuf.
 
@@ -114,6 +119,6 @@ perdre un objet, jamais en créer deux.
 ## Avant de livrer
 
 1. `./gradlew build` et `./gradlew runGameTestServer`.
-2. Augmenter `mod_version` dans `gradle.properties`.
+2. Augmenter `mod_version` dans `gradle.properties` : une fois sur `main`, la release se publie seule.
 3. Essayer dans Prism, avec le jar de Wyverncraft et celui de Player Animation Library.
 4. Un commit par fonctionnalité, après l'essai en jeu.
