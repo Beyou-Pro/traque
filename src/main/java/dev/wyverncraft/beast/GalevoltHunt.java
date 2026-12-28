@@ -142,7 +142,7 @@ final class GalevoltHunt extends Goal {
         closing = Math.max(0, closing - 1);
         boolean ready = beast.onGround() && sees && Math.abs(target.getY() - beast.getY()) < MOST_CLIMB * beast.getScale();
         if (ready && (closing == 0 || distance <= GalevoltMind.CONTACT)) {
-            GalevoltMove next = beast.mind().choose(new GalevoltMind.Scene(distance, angle, beast.chargeLevel(), beast.isEnraged(), isFlanked(), mayFly()),
+            GalevoltMove next = beast.mind().choose(new GalevoltMind.Scene(distance, angle, beast.chargeLevel(), beast.isEnraged(), isFlanked(), canFly(), mayFly()),
                     beast.getRandom().nextDouble());
             if (next != null) {
                 closing = 0;
@@ -159,8 +159,12 @@ final class GalevoltHunt extends Goal {
         }
     }
 
+    private boolean canFly() {
+        return GalevoltConfig.flies() && beast.hasOpenSky();
+    }
+
     private boolean mayFly() {
-        return GalevoltConfig.flies() && grounded >= GalevoltConfig.groundTicks() * (1 + HURT_WING * beast.brokenWings()) && beast.hasOpenSky();
+        return grounded >= GalevoltConfig.groundTicks() * (1 + HURT_WING * beast.brokenWings()) && canFly();
     }
 
     private void follow(LivingEntity target, double speed) {

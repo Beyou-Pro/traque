@@ -486,6 +486,8 @@ public final class GalevoltGameTests {
             BlockPos.betweenClosed(roof.offset(-20, 0, -20), roof.offset(20, 0, 20)).forEach(at -> level.setBlock(at, Blocks.STONE.defaultBlockState(), 2));
             var hunt = new Hunt(helper, ground, 10);
             hunt.hunter.player.setInvulnerable(true);
+            // Even with its great beam ready.
+            hunt.load(tag -> tag.putInt("Charge", 100));
             boolean flew = false;
             for (int i = 0; i < 1500; i++) {
                 hunt.ticks(1);
