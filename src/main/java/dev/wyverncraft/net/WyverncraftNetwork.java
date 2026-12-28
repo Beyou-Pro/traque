@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class WyverncraftNetwork {
-    private static final String PROTOCOL = "16";
+    private static final String PROTOCOL = "17";
 
     private WyverncraftNetwork() {}
 

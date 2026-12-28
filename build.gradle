@@ -183,7 +183,7 @@ neoForge.unitTest {
 tasks.named('test', Test) {
     useJUnitPlatform()
     systemProperty 'wyverncraft.example', file('src/example/java').absolutePath
-    inputs.dir 'src/example/java'
+    inputs.dir 'src/example'
 }
 
 // Each run of the in-game tests begins in a new world: people and players left by the last one would be counted again.
