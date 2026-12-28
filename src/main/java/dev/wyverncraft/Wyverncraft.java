@@ -1,6 +1,7 @@
 package dev.wyverncraft;
 
 import com.mojang.logging.LogUtils;
+import dev.wyverncraft.admin.AdminSword;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.baton.BeastBaton;
@@ -47,6 +48,7 @@ public final class Wyverncraft {
         Forge.register(modBus);
         Beasts.register(modBus);
         BeastBaton.register(modBus);
+        AdminSword.register(modBus);
         GalevoltConfig.install(mod);
         Bleeding.register(modBus);
         Board.register(modBus);

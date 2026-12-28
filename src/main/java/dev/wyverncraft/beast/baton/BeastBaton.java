@@ -71,7 +71,7 @@ public final class BeastBaton extends Item {
             if (beast != null) {
                 PacketDistributor.sendToPlayer(admin, new BatonOpened(beast.getId(), beast.isHeld(), beast.repeats()));
             } else {
-                admin.displayClientMessage(Component.translatable("message.wyverncraft.baton_" + (mayDirect(admin) ? "nobody" : "refused")), true);
+                admin.displayClientMessage(Component.translatable("message.wyverncraft." + (mayDirect(admin) ? "baton_nobody" : "operators_only")), true);
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

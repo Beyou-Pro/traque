@@ -214,6 +214,12 @@ Pour voir au ralenti : `/tick rate 5`.
 
 Un monstre d'addon marche sans rien faire. Le nom d'un mouvement est le texte `beast_move.<mod>.<espèce>.<mouvement>`, ou son nom dans le code.
 
+## L'épée d'admin
+
+`wyverncraft:admin_sword`, dans l'onglet des œufs : une épée du jeu, qui tue en un coup n'importe quel mob, monstres compris. Il faut être opérateur, comme
+pour le bâton. Le joueur compte comme le tueur : le butin, le dépeçage et le contrat se testent donc sans se battre. Les joueurs, les mannequins et les
+habitants du hub ne reçoivent qu'un coup d'épée ordinaire. Tout est dans [AdminSword](../../src/main/java/dev/wyverncraft/admin/AdminSword.java).
+
 ## Ce qu'il reste à construire
 
 Meute, fatigue et colère. Les chiffres de dégâts ne
