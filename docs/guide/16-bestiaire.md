@@ -10,12 +10,16 @@ Ce que le joueur doit obtenir est dans [bestiary-contract.md](../bestiary-contra
 | [Weakness](../../src/main/java/dev/wyverncraft/bestiary/rules/Weakness.java) | combien de marques vaut une faiblesse ; Java pur |
 | [Sight](../../src/main/java/dev/wyverncraft/beast/Sight.java) | le monstre au milieu de la vue ; le bâton de dressage s'en sert aussi |
 | [BinocularsView](../../src/main/java/dev/wyverncraft/client/bestiary/BinocularsView.java) | le zoom, les deux lentilles et l'anneau |
-| [BestiaryScreen](../../src/main/java/dev/wyverncraft/client/bestiary/BestiaryScreen.java) | le livre ouvert : sommaire, puis deux pages par espèce |
+| [BestiaryScreen](../../src/main/java/dev/wyverncraft/client/bestiary/BestiaryScreen.java) | le livre ouvert : sommaire, puis quatre pages par espèce |
+| [FieldNotes](../../src/main/java/dev/wyverncraft/client/bestiary/FieldNotes.java) | les deux dernières : attaques, matériaux, chasses du joueur |
+| [BeastPage](../../src/main/java/dev/wyverncraft/bestiary/BeastPage.java) | ce que seul le serveur sait d'une espèce : son butin et les chasses du joueur |
+| [Materials](../../src/main/java/dev/wyverncraft/bestiary/Materials.java) | les chances de chaque matériau, en essayant les tables de butin |
+| [Tally](../../src/main/java/dev/wyverncraft/hunt/rules/Tally.java) | nombre de chasses et plus grand monstre, gardés dans le [HuntBook](12-chasses.md) ; Java pur |
 | [Subject](../../src/main/java/dev/wyverncraft/client/bestiary/Subject.java) | ce que le livre dit d'une espèce, et son dessin |
 | [make_bestiary.py](../../tools/make_bestiary.py) | toutes les images |
 
 Le client et le serveur comptent chacun les ticks, avec le même code. Le client s'en sert pour l'anneau ; seul le serveur écrit dans le bestiaire, puis envoie
-`BestiaryChanged`.
+`BestiaryChanged`. Ce message repart aussi à la connexion, après une chasse gagnée et après `/reload`.
 
 ## Ajouter un monstre
 
@@ -24,7 +28,11 @@ chasseur et ses contrats.
 
 `left_x` et `right_x` tiennent sur une seule ligne si les deux se ressemblent et si le texte `beast_part.<mod>.<x>s` existe (`beast_part.wyverncraft.wings`).
 
+Les conseils des attaques sont les textes `beast_move.<mod>.<espèce>.<mouvement>.advice`, trois lignes de 23 lettres au plus. Dès qu'une espèce en a un, seules
+ses attaques qui en ont un sont montrées. `left_x` et `right_x` n'en font qu'une si le texte `beast_move.<mod>.<espèce>.<x>` existe. Une attaque en plusieurs
+coups, ou dont les dégâts ne sont pas dans `move()`, surcharge `BeastAction.strikes`.
+
 ## Ajouter une information
 
-Les pages de gauche et de droite sont dessinées par `portrait`, `elements` et `parts` dans `BestiaryScreen`. Les tables de butin ne sont connues que du serveur :
-montrer les matériaux demanderait de les envoyer.
+Les pages de gauche et de droite sont dessinées par `portrait`, `elements` et `parts` dans `BestiaryScreen`, les suivantes par `FieldNotes`. Ce que le client
+ne connaît pas s'ajoute à `BeastPage`.

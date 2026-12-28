@@ -4,6 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.BeastSpawning;
 import dev.wyverncraft.beast.GreatBeast;
+import dev.wyverncraft.beast.rules.BeastAction;
+import dev.wyverncraft.beast.rules.BeastMove;
+import dev.wyverncraft.bestiary.BeastPage;
 import dev.wyverncraft.client.aim.PartWheel;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.damage.rules.HitZones;
@@ -20,17 +23,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /** One species in the bestiary: what the book says of it, and one of its kind to draw, that is in no world. */
 final class Subject {
-    private static final String LEFT = "left_", RIGHT = "right_";
+    private static final String LEFT = "left_", RIGHT = "right_", ADVICE = ".advice";
     /** The boxes that can be hit stop a little before the horns and the claws. */
     private static final float ROOM = 1.12f;
 
@@ -41,11 +48,28 @@ final class Subject {
      */
     record Row(Component name, BeastPart part, HitZones zones) {}
 
+    /**
+     * Something to be afraid of.
+     *
+     * @param strikes every blow that one hunter can take from it
+     * @param advice  how it shows and how to avoid it, or null when nobody has written it
+     */
+    record Attack(Component name, List<BeastMove> strikes, @Nullable Component advice) {
+        float damage() {
+            return (float) strikes.stream().mapToDouble(BeastMove::damage).sum();
+        }
+    }
+
     final EntityType<?> species;
+    /** What the server tells of it, or null when it was never observed. */
+    @Nullable
+    final BeastPage page;
     final boolean known;
     /** Of its easiest contract, 0 without one. */
     final int stars;
     final List<Row> rows;
+    /** The most dangerous first. */
+    final List<Attack> attacks;
     private final GreatBeast<?, ?> beast;
     /** On the ground, from its feet to the middle of all of it: a long tail does not push it aside. */
     private final Vec3 middle;
@@ -55,9 +79,11 @@ final class Subject {
     private Subject(GreatBeast<?, ?> beast) {
         this.beast = beast;
         species = beast.getType();
-        known = ClientBestiary.knows(species);
+        page = ClientBestiary.page(species);
+        known = page != null;
         stars = Contract.all(beast.registryAccess()).stream().filter(contract -> contract.species() == species).mapToInt(Contract::stars).min().orElse(0);
         rows = rows(beast);
+        attacks = attacks(beast);
         beast.setHeight(beast.species().size().ordinary());
         AABB all = Arrays.stream(beast.getParts()).map(Entity::getBoundingBox).reduce(AABB::minmax).orElseGet(beast::getBoundingBox).move(beast.position().reverse());
         middle = new Vec3(all.getCenter().x, 0, all.getCenter().z);
@@ -92,6 +118,24 @@ final class Subject {
             rows.add(new Row(name, part, Zones.of(beast, part.kind())));
         }
         return rows;
+    }
+
+    /** Those with an advice, or else all of them. The left and the right are a single one when there is a word for both. */
+    private static List<Attack> attacks(GreatBeast<?, ?> beast) {
+        String species = BuiltInRegistries.ENTITY_TYPE.getKey(beast.getType()).toLanguageKey("beast_move") + ".";
+        Map<String, Attack> attacks = new LinkedHashMap<>();
+        for (BeastAction move : beast.species().moves()) {
+            if (move.strikes().isEmpty()) {
+                continue;
+            }
+            String name = move.toString().toLowerCase(Locale.ROOT), both = name.startsWith(LEFT) || name.startsWith(RIGHT) ? name.substring(name.indexOf('_') + 1) : name;
+            String key = Language.getInstance().has(species + both) ? both : name;
+            attacks.putIfAbsent(key, new Attack(Component.translatableWithFallback(species + key, key.replace('_', ' ')), move.strikes(),
+                    Language.getInstance().has(species + key + ADVICE) ? Component.translatable(species + key + ADVICE) : null));
+        }
+        boolean advised = attacks.values().stream().anyMatch(attack -> attack.advice() != null);
+        return attacks.values().stream().filter(attack -> !advised || attack.advice() != null)
+                .sorted(Comparator.comparingDouble(Attack::damage).reversed()).toList();
     }
 
     GreatBeast<?, ?> beast() {

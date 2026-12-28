@@ -8,6 +8,7 @@ import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.BloodClawBody;
 import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.GalevoltBody;
+import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -152,6 +153,22 @@ class AssetsTest {
             for (var move : species.getValue().moves()) {
                 String key = "beast_move.wyverncraft." + species.getKey() + "." + move.toString().toLowerCase(Locale.ROOT);
                 assertTrue(words.has(key), key);
+            }
+        }
+    }
+
+    /** Without one the bestiary would not show the attack: at least the strongest of each beast need it. */
+    @Test
+    void theBestiaryTellsHowToAvoidTheWorstAttacks() throws IOException {
+        JsonObject words = json("lang/en_us.json");
+        for (var species : Map.of("corvalith", CorvalithBody.SPECIES, "bloodclaw", BloodClawBody.SPECIES, "galevolt", GalevoltBody.SPECIES).entrySet()) {
+            String prefix = "beast_move.wyverncraft." + species.getKey() + ".";
+            for (var move : species.getValue().moves()) {
+                String name = move.toString().toLowerCase(Locale.ROOT), both = name.replaceFirst("^(left|right)_", "");
+                double damage = move.strikes().stream().mapToDouble(BeastMove::damage).sum();
+                if (damage >= 50) {
+                    assertTrue(words.has(prefix + both + ".advice"), prefix + both);
+                }
             }
         }
     }

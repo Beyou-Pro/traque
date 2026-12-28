@@ -11,6 +11,9 @@ public interface Quarry {
     /** The middle of its territory. */
     BlockPos home();
 
+    /** From the ground to its top at rest, in blocks. */
+    float getHeight();
+
     /** What each party took off it while it is free. */
     Engagement engagement();
 

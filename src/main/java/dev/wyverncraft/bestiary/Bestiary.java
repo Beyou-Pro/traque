@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.bestiary.rules.Observation;
 import dev.wyverncraft.client.bestiary.ClientBestiary;
+import dev.wyverncraft.hunt.HuntBook;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -86,7 +88,21 @@ public final class Bestiary {
         }
     }
 
-    private static void tell(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new BestiaryChanged(player.getData(KNOWN)));
+    /** After {@code /reload}: the materials may be others. */
+    @SubscribeEvent
+    static void onReload(OnDatapackSyncEvent event) {
+        if (event.getPlayer() == null) {
+            event.getPlayerList().getPlayers().forEach(Bestiary::tell);
+        }
+    }
+
+    /** Sends all that the player knows. To be called when something of it changes, like the number of their hunts. */
+    public static void tell(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new BestiaryChanged(player.getData(KNOWN).stream().map(species -> page(player, species)).toList()));
+    }
+
+    private static BeastPage page(ServerPlayer player, ResourceLocation species) {
+        return new BeastPage(species, HuntBook.of(player.server).hunter(player.getUUID()).tally(species.toString()),
+                BuiltInRegistries.ENTITY_TYPE.getOptional(species).map(type -> Materials.of(player, type)).orElse(List.of()));
     }
 }

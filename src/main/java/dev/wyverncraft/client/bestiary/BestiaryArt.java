@@ -54,6 +54,17 @@ final class BestiaryArt {
         pose.popPose();
     }
 
+    /** On one line, a little smaller when it is wider than this. */
+    static void fitted(GuiGraphics graphics, Font font, Component text, int x, int y, int width, int color) {
+        float scale = Math.min(1, (float) width / font.width(text));
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(x, y + font.lineHeight * (1 - scale) / 2, 0);
+        pose.scale(scale, scale, 1);
+        graphics.drawString(font, text, 0, 0, color, false);
+        pose.popPose();
+    }
+
     /** A word above a line. */
     static void heading(GuiGraphics graphics, Font font, Component text, int x, int y, int width) {
         graphics.drawString(font, text, x, y, HEADING, false);

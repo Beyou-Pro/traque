@@ -2,7 +2,9 @@ package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.bestiary.BeastPage.Source;
 import dev.wyverncraft.bestiary.Bestiary;
+import dev.wyverncraft.bestiary.Materials;
 import dev.wyverncraft.bestiary.rules.Observation;
 import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
@@ -94,6 +96,21 @@ public final class BestiaryGameTests {
         back.player.load(saved);
         helper.assertTrue(Bestiary.knows(back.player, Beasts.GALEVOLT.get()) && !Bestiary.knows(back.player, Beasts.CORVALITH.get()), "what was written");
         back.leave();
+        helper.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void theMaterialsComeFromTheLootTables(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, new BlockPos(4, 2, 1));
+        var found = Materials.of(hunter.player, Beasts.CORVALITH.get());
+        var shard = found.stream().filter(material -> material.item() == Beasts.CREST_SHARD.get()).findFirst().orElseThrow();
+        helper.assertValueEqual(shard.sources(), List.of(new Source("head", 100, 1, 2), new Source(Source.CARVING, 10, 1, 1)), "the head first, then the body");
+        helper.assertValueEqual(found.getFirst().item(), Beasts.FEATHER.get(), "the most common first");
+        helper.assertValueEqual(found.getLast().sources().getLast().percent(), 100, "the feathers of the game last");
+        for (EntityType<?> type : List.of(Beasts.BLOODCLAW.get(), Beasts.GALEVOLT.get())) {
+            helper.assertValueEqual(Materials.of(hunter.player, type).size(), 6, "materials of " + type);
+        }
+        hunter.leave();
         helper.succeed();
     }
 }

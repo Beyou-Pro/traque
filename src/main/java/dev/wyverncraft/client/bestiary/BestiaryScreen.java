@@ -12,6 +12,7 @@ import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.hunt.HunterPoints;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -32,14 +33,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The open bestiary. First its contents, where what was never observed is only a shadow, then two pages for each species that was: the beast and
- * its numbers on the left, what it fears and its parts on the right. The game goes on behind. It fits in the smallest window, 320 by 240.
+ * The open bestiary. First its contents, where what was never observed is only a shadow, then four pages for each species that was: the beast and
+ * its numbers, what it fears and its parts, then its {@link FieldNotes}. The game goes on behind. It fits in the smallest window, 320 by 240.
  */
 public final class BestiaryScreen extends Screen {
     /** Between the borders of a page. */
-    private static final int PAGE = 130, LEFT_PAGE = 16, RIGHT_PAGE = 162, PAGE_TOP = 17, FOOT = 178;
+    static final int PAGE = 130, LEFT_PAGE = 16, RIGHT_PAGE = 162, PAGE_TOP = 17, FOOT = 178;
     private static final int TILES = 6, TILE_WIDTH = 63, TILE_HEIGHT = 50, TILE_GAP = 4;
-    private static final int FRAME_TOP = 34, STATS_TOP = 131, STAT = 12;
+    /** For each species, two pages at a time. */
+    private static final int SPREADS = 2;
+    private static final int FRAME_TOP = 34, STATS_TOP = 131;
+    static final int STAT = 12;
     private static final int ELEMENTS_TOP = 32, ELEMENT = PAGE / Element.values().length, PIP = 5;
     private static final int PARTS_TOP = 57, ROWS_TOP = 71, ROW = 12, ROWS = (FOOT - ROWS_TOP) / ROW, TYPE = 15;
     private static final int MOST_STARS = 5;
@@ -48,7 +52,10 @@ public final class BestiaryScreen extends Screen {
     /** The species it was left at, or null for its contents. Kept until the game stops. */
     @Nullable
     private static EntityType<?> open;
+    /** Its last two pages rather than the first ones. */
+    private static boolean notes;
 
+    private final FieldNotes fieldNotes = new FieldNotes();
     private List<Subject> subjects = List.of();
     private int left, top, contents, scroll;
     private float turn = FIRST_TURN;
@@ -110,12 +117,12 @@ public final class BestiaryScreen extends Screen {
     }
 
     private int pages() {
-        return contentPages() + known().size();
+        return contentPages() + SPREADS * known().size();
     }
 
     private int page() {
         Subject shown = shown();
-        return shown == null ? contents : contentPages() + known().indexOf(shown);
+        return shown == null ? contents : contentPages() + SPREADS * known().indexOf(shown) + (notes ? 1 : 0);
     }
 
     private void show(int page) {
@@ -125,17 +132,20 @@ public final class BestiaryScreen extends Screen {
         }
         if (to < contentPages()) {
             contents = to;
-            open(null);
+            open(null, false);
         } else {
-            open(known().get(to - contentPages()));
+            int spread = to - contentPages();
+            open(known().get(spread / SPREADS), spread % SPREADS > 0);
         }
     }
 
-    private void open(@Nullable Subject subject) {
+    private void open(@Nullable Subject subject, boolean itsNotes) {
         open = subject == null ? null : subject.species;
+        notes = itsNotes;
         turn = FIRST_TURN;
         turned = dragging = false;
         scroll = 0;
+        fieldNotes.fromTheTop();
         fill();
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
     }
@@ -196,7 +206,7 @@ public final class BestiaryScreen extends Screen {
 
         @Override
         public void onPress() {
-            open(subject);
+            open(subject, false);
         }
 
         @Override
@@ -215,8 +225,8 @@ public final class BestiaryScreen extends Screen {
 
     @Override
     public void tick() {
-        // Something was just added, by an operator or by another mod.
-        if (subjects.stream().anyMatch(subject -> subject.known != ClientBestiary.knows(subject.species))) {
+        // Something has just changed: a hunt was won, an operator added a species.
+        if (subjects.stream().anyMatch(subject -> subject.page != ClientBestiary.page(subject.species))) {
             init();
         }
         subjects.forEach(Subject::tick);
@@ -245,6 +255,8 @@ public final class BestiaryScreen extends Screen {
                     help.add(Component.translatable("bestiary.wyverncraft.unknown.help"));
                 }
             }
+        } else if (notes) {
+            fieldNotes.draw(graphics, font, shown, left, top, mouseX, mouseY, help);
         } else {
             portrait(graphics, shown, partialTick);
             elements(graphics, shown, mouseX, mouseY, help);
@@ -255,7 +267,7 @@ public final class BestiaryScreen extends Screen {
         }
     }
 
-    private static boolean inside(int mouseX, int mouseY, int x, int y, int width, int height) {
+    static boolean inside(int mouseX, int mouseY, int x, int y, int width, int height) {
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 
@@ -286,14 +298,13 @@ public final class BestiaryScreen extends Screen {
                 turned ? turn : turn + partialTick * DEGREES_PER_TICK);
 
         int y = top + STATS_TOP;
-        stat(graphics, "health", String.valueOf(Math.round(shown.beast().getAttributeBaseValue(Attributes.MAX_HEALTH))), y);
+        stat(graphics, font, x, y, "health", String.valueOf(Math.round(shown.beast().getAttributeBaseValue(Attributes.MAX_HEALTH))));
         BeastSize size = shown.beast().species().size();
-        var number = new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(minecraft.getLanguageManager().getJavaLocale()));
-        stat(graphics, "height", Component.translatable("bestiary.wyverncraft.blocks", number.format(size.smallest()), number.format(size.largest())).getString(), y + STAT);
+        stat(graphics, font, x, y + STAT, "height", Component.translatable("bestiary.wyverncraft.blocks", decimal(size.smallest()), decimal(size.largest())).getString());
         HunterPoints points = HunterPoints.of(shown.species);
-        stat(graphics, "points", Component.translatable("bestiary.wyverncraft.then", points.first(), points.again()).getString(), y + 2 * STAT);
+        stat(graphics, font, x, y + 2 * STAT, "points", Component.translatable("bestiary.wyverncraft.then", points.first(), points.again()).getString());
         if (shown.stars > 0) {
-            stat(graphics, "danger", "", y + 3 * STAT);
+            stat(graphics, font, x, y + 3 * STAT, "danger", "");
             int all = Math.max(MOST_STARS, shown.stars);
             for (int i = 0; i < all; i++) {
                 BestiaryArt.mark(graphics, i < shown.stars ? Mark.STAR : Mark.NO_STAR, x + PAGE - (all - i) * (BestiaryArt.MARK + 1) + 1, y + 3 * STAT - 1);
@@ -301,8 +312,13 @@ public final class BestiaryScreen extends Screen {
         }
     }
 
-    private void stat(GuiGraphics graphics, String name, String value, int y) {
-        int x = left + LEFT_PAGE;
+    /** At most one digit after the comma, that of the language of the reader. */
+    static String decimal(double number) {
+        return new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Minecraft.getInstance().getLanguageManager().getJavaLocale())).format(number);
+    }
+
+    /** Its name on the left of the page and its value on the right. */
+    static void stat(GuiGraphics graphics, Font font, int x, int y, String name, String value) {
         graphics.drawString(font, Component.translatable("bestiary.wyverncraft." + name), x, y, BestiaryArt.FAINT, false);
         graphics.drawString(font, value, x + PAGE - font.width(value), y, BestiaryArt.INK, false);
         graphics.fill(x, y + 9, x + PAGE, y + 10, 0x30000000 | BestiaryArt.LINE & 0xFFFFFF);
@@ -394,7 +410,7 @@ public final class BestiaryScreen extends Screen {
     // What it answers to
 
     private boolean isOnPortrait(double mouseX, double mouseY) {
-        return shown() != null && inside((int) mouseX, (int) mouseY, left + LEFT_PAGE, top + FRAME_TOP, BestiaryArt.FRAME_WIDTH, BestiaryArt.FRAME_HEIGHT);
+        return shown() != null && !notes && inside((int) mouseX, (int) mouseY, left + LEFT_PAGE, top + FRAME_TOP, BestiaryArt.FRAME_WIDTH, BestiaryArt.FRAME_HEIGHT);
     }
 
     @Override
@@ -419,11 +435,17 @@ public final class BestiaryScreen extends Screen {
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
-    /** Over a list of parts that is too long it moves it, or else it turns the pages. */
+    /** Over a list that is too long it moves it, or else it turns the pages. */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int by = -(int) Math.signum(scrollY);
         Subject shown = shown();
+        if (shown != null && notes) {
+            if (!fieldNotes.scrolled(shown, mouseX >= left + BestiaryArt.BOOK_WIDTH / 2.0, by)) {
+                show(page() + by);
+            }
+            return true;
+        }
         int more = shown == null ? 0 : shown.rows.size() - ROWS;
         if (more > 0 && inside((int) mouseX, (int) mouseY, left + RIGHT_PAGE, top + PARTS_TOP, PAGE, FOOT - PARTS_TOP)) {
             scroll = Mth.clamp(scroll + by, 0, more);

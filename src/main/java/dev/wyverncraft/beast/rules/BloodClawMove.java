@@ -116,6 +116,11 @@ public enum BloodClawMove implements BeastAction {
         return blows;
     }
 
+    @Override
+    public List<BeastMove> strikes() {
+        return blows.stream().filter(Blow::fresh).map(blow -> blow.rules(1, 1, 1)).toList();
+    }
+
     /** The first tick when it no longer follows its target. */
     public int strikesFrom() {
         return prepares;
