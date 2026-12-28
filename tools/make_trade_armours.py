@@ -10,7 +10,7 @@ from pathlib import Path
 
 from trade_armour import icon
 
-SETS = "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith"
+SETS = "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith", "bloodclaw"
 ASSETS = Path("src/main/resources/assets/wyverncraft")
 
 

@@ -1,0 +1,7 @@
+{
+  "species": "wyverncraft:bloodclaw",
+  "stars": 3,
+  "ticks": 30000,
+  "faints": 2,
+  "reward": "wyverncraft:contract/bloodclaw"
+}

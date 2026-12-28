@@ -12,6 +12,7 @@ import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.forge.Forge;
+import dev.wyverncraft.harm.Bleeding;
 import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.hub.folk.Folk;
 import dev.wyverncraft.hub.social.Social;
@@ -42,6 +43,7 @@ public final class Wyverncraft {
         TrainingDummies.register(modBus);
         Forge.register(modBus);
         Beasts.register(modBus);
+        Bleeding.register(modBus);
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);

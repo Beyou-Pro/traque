@@ -9,6 +9,10 @@
     "wyverncraft:corvalith_feather": 8,
     "wyverncraft:corvalith_talon": 10,
     "wyverncraft:corvalith_crest_shard": 20,
-    "wyverncraft:corvalith_tail_crystal": 20
+    "wyverncraft:corvalith_tail_crystal": 20,
+    "wyverncraft:bloodclaw_hide": 8,
+    "wyverncraft:bloodclaw_claw": 10,
+    "wyverncraft:bloodclaw_fang": 20,
+    "wyverncraft:bloodclaw_tail_spur": 20
   }
 }

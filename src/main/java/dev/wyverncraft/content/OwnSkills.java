@@ -4,7 +4,7 @@ import dev.wyverncraft.Wyverncraft;
 
 /** The skills of our own weapons. What they do is in {@code data/wyverncraft/wyverncraft/skill}. */
 final class OwnSkills {
-    static final String ATTACK = own("attack"), LASTING_EDGE = own("lasting_edge");
+    static final String ATTACK = own("attack"), LASTING_EDGE = own("lasting_edge"), MASTERS_BLOW = own("masters_blow");
 
     private OwnSkills() {}
 

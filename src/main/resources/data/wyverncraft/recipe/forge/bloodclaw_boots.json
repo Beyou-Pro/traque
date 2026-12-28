@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:bloodclaw_hide",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:bloodclaw_claw",
+      "count": 3
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:bloodclaw_boots"
+  }
+}

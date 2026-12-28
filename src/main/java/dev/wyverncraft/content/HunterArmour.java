@@ -57,7 +57,13 @@ public final class HunterArmour {
             .skill(Piece.HELMET, Wyverncraft.id("weak_point"), 1).skill(Piece.CHESTPLATE, Wyverncraft.id("stamina_regeneration"), 1)
             .skill(Piece.BELT, Wyverncraft.id("constitution"), 1).skill(Piece.LEGGINGS, Wyverncraft.id("evasion"), 1)
             .skill(Piece.BOOTS, Wyverncraft.id("longer_roll"), 1).register().all();
-    public static final List<DeferredItem<Item>> ARMOUR = Stream.of(WAYFARER.all(), List.of(WAYFARER_GLOVES), TRADE_ARMOUR, CORVALITH_ARMOUR)
+    /** For those who keep striking although they are hurt. */
+    public static final List<DeferredItem<Item>> BLOODCLAW_ARMOUR =
+            set("bloodclaw", 3, Map.of(Element.FIRE, 3, Element.WATER, -1, Element.ICE, -3, Element.VOID, 1)).defence(10, 14, 9, 11, 9)
+            .skill(Piece.HELMET, Wyverncraft.id("chain"), 1).skill(Piece.CHESTPLATE, Wyverncraft.id("grudge"), 1)
+            .skill(Piece.BELT, Wyverncraft.id("constitution"), 1).skill(Piece.LEGGINGS, Wyverncraft.id("evasion"), 1)
+            .skill(Piece.BOOTS, Wyverncraft.id("payback"), 1).register().all();
+    public static final List<DeferredItem<Item>> ARMOUR = Stream.of(WAYFARER.all(), List.of(WAYFARER_GLOVES), TRADE_ARMOUR, CORVALITH_ARMOUR, BLOODCLAW_ARMOUR)
             .flatMap(List::stream).toList();
 
     private HunterArmour() {}

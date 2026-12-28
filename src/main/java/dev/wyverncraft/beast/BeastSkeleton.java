@@ -21,7 +21,8 @@ public final class BeastSkeleton implements BeastPoses.Bones {
     /** The ground, down from the origin of the model. */
     private static final float GROUND = 24;
 
-    private record Bone(String parent, Vector3f at, Vector3f turn) {}
+    /** The angles are in radians. */
+    record Bone(String parent, Vector3f at, Vector3f turn) {}
 
     /** The bones at rest, the same for the whole species. */
     record Shape(Map<String, Bone> bones) {
@@ -55,8 +56,8 @@ public final class BeastSkeleton implements BeastPoses.Bones {
     }
 
     @Override
-    public void move(String bone, float x, float y) {
-        moved.put(bone, new Vector3f(x, y, 0));
+    public void move(String bone, float x, float y, float z) {
+        moved.put(bone, new Vector3f(x, y, z));
     }
 
     @Override

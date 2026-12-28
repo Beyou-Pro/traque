@@ -44,6 +44,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -148,6 +149,12 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         goalSelector.addGoal(2, new BeastReturn(this));
     }
 
+    /** For a species that does something else than coming closer and attacking. Called once, by its constructor. It never flees by itself then. */
+    protected final void huntWith(Goal own) {
+        goalSelector.removeGoal(hunt);
+        goalSelector.addGoal(1, own);
+    }
+
     /** Those of a great beast: it stands firm, climbs a block and sees far. */
     public static AttributeSupplier.Builder attributes(double health, double speed) {
         return createMonsterAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, speed)
@@ -196,6 +203,13 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     protected M whenBroken(BeastPart part) {
         return null;
     }
+
+    /**
+     * A move or a thought has just begun or ended, on both sides.
+     *
+     * @param held the pose it leaves, for a species that goes softly from one to the next
+     */
+    protected void leaves(float[] held) {}
 
     /** What is seen and heard of it. {@code at}: where the part is. */
     protected void onBroken(BeastPart part, Vec3 at) {}
@@ -265,7 +279,13 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         return move() == null ? 0 : stateTicks + partialTick;
     }
 
-    int stateTicks() {
+    private void restart() {
+        stateTicks = 0;
+        leaves(pose);
+    }
+
+    /** Since the move or the thought began. */
+    protected final int stateTicks() {
         return stateTicks;
     }
 
@@ -290,7 +310,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     }
 
     /** Its hunters are gone. */
-    void recover() {
+    protected void recover() {
         setHealth(getMaxHealth());
         fled = false;
     }
@@ -307,7 +327,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         super.onSyncedDataUpdated(key);
         if (level().isClientSide) {
             if (MOVE.equals(key) || THOUGHT.equals(key)) {
-                stateTicks = 0;
+                restart();
             } else if (CORPSE.equals(key)) {
                 corpseTicks = entityData.get(CORPSE);
             }
@@ -381,8 +401,9 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     /** Starts this move at once. Server side. */
     public void begin(M next) {
         entityData.set(THOUGHT, 0);
-        entityData.set(MOVE, species.moves().indexOf(next) + 1);
-        stateTicks = 0;
+        // Sent even when it is the same one again.
+        entityData.set(MOVE, species.moves().indexOf(next) + 1, true);
+        restart();
         reached.clear();
         getNavigation().stop();
         act(next, 0, getTarget());
@@ -391,7 +412,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     /** Takes a pause of this many ticks, or ends the current one with null. Server side. */
     public void think(@Nullable T thought, int ticks) {
         entityData.set(THOUGHT, thought == null ? 0 : species.thoughts().indexOf(thought) + 1 | ticks << THOUGHT_LENGTH_SHIFT);
-        stateTicks = 0;
+        restart();
         restTicks = 0;
     }
 
@@ -401,7 +422,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         return BeastAction.choose(species.moves().stream().filter(move -> suits(move, distance, angle, turnsFirst)).toList(), last, random.nextDouble());
     }
 
-    private void rest() {
+    /** Ends the current move. */
+    protected final void rest() {
         last = move();
         entityData.set(MOVE, 0);
         BeastThought.Pause<T> pause = last == null || getTarget() == null ? null : pauseAfter(last, thoughtBefore);
@@ -430,9 +452,13 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
             think(null, 0);
         }
         M move = move();
-        if (move == null) {
-            return;
+        if (move != null) {
+            perform(move, target);
         }
+    }
+
+    /** One tick of a move, up to its {@link #rest}. Only for a species whose moves do not always last as long, or that strike several times. */
+    protected void perform(M move, @Nullable LivingEntity target) {
         BeastMove rules = move.move();
         if (stateTicks >= rules.ticks()) {
             rest();
@@ -449,15 +475,19 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     }
 
     /** Turns its whole body towards somebody, no faster than it can. */
-    void face(LivingEntity target) {
-        double x = target.getX() - getX(), z = target.getZ() - getZ();
+    protected final void face(Entity target) {
+        turnTowards(target.getX() - getX(), target.getZ() - getZ(), turnPerTick());
+    }
+
+    /** Turns its whole body this way, by {@code most} degrees at once. */
+    protected final void turnTowards(double x, double z, float most) {
         if (x * x + z * z > 1e-4) {
-            setYRot(Mth.approachDegrees(getYRot(), direction(x, z), turnPerTick()));
+            setYRot(Mth.approachDegrees(getYRot(), direction(x, z), most));
             yBodyRot = getYRot();
         }
     }
 
-    float turnPerTick() {
+    protected float turnPerTick() {
         return species.turn(isFleeing());
     }
 
@@ -524,7 +554,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     }
 
     private void breakPart(BeastPart part) {
-        Vec3 at = part.severed() == null ? position(part) : toWorld(skeleton.find(part.severed().middle()));
+        Vec3 at = part.severed() == null ? position(part) : find(part.severed().middle());
         entityData.set(BROKEN, breaks.mask());
         onBroken(part, at);
         if (part.severed() != null) {
@@ -545,7 +575,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
 
     /** Every hunter who hurt it, takes part in its hunt and is still there has their own part of it. What a severed part gives is on that part. */
     private void share(BeastPart part) {
-        Component news = Component.translatable("message." + EntityType.getKey(getType()).getNamespace() + ".broken_" + part.kind());
+        Component news = news(part);
         Hunt reservedTo = Hunts.of(this);
         for (ServerPlayer hunter : ((ServerLevel) level()).players()) {
             if (wasStruckBy(hunter.getUUID()) && (reservedTo == null || reservedTo.has(hunter.getUUID())) && hunter.isAlive()
@@ -568,6 +598,11 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private SeveredPart fallen(BeastPart part) {
         UUID id = severed.get(part);
         return id != null && level() instanceof ServerLevel level && level.getEntity(id) instanceof SeveredPart fallen ? fallen : null;
+    }
+
+    /** What its hunters read when this part gives in. */
+    protected Component news(BeastPart part) {
+        return Component.translatable("message." + EntityType.getKey(getType()).getNamespace() + ".broken_" + part.kind());
     }
 
     /** The game would only look at the distance. See {@link #checkDespawn}. */
@@ -829,6 +864,11 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
                 body.place(next++, toWorld(skeleton.middle(box, broken)));
             }
         }
+    }
+
+    /** Where this place of a bone is in the world, in the pose of this tick. */
+    protected final Vec3 find(BeastPart.Point at) {
+        return toWorld(skeleton.find(at));
     }
 
     /** @param at from its feet, in blocks of the ordinary one: to the left, up, forward */

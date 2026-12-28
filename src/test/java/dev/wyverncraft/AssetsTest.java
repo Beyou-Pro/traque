@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.BeastPart;
+import dev.wyverncraft.beast.BloodClawBody;
 import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
@@ -30,11 +31,12 @@ class AssetsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
+            "hunters_greatsword", "bloodclaw_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
             "hunters_talisman", "hunters_talisman_ii",
-            "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal"
+            "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal",
+            "bloodclaw_spawn_egg", "bloodclaw_hide", "bloodclaw_claw", "bloodclaw_fang", "bloodclaw_tail_spur"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
@@ -54,7 +56,7 @@ class AssetsTest {
     void eachSkillHasItsPictureAndItsWords() throws Exception {
         JsonObject words = json("lang/en_us.json");
         var skills = files("/data/wyverncraft/wyverncraft/skill");
-        assertEquals(50, skills.size());
+        assertEquals(51, skills.size());
         for (String skill : skills) {
             requireOurs("wyverncraft:gui/skill/" + skill, "textures/", ".png");
             assertTrue(words.has("skill.wyverncraft." + skill), skill);
@@ -86,7 +88,7 @@ class AssetsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"wayfarer", "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith"})
+    @ValueSource(strings = {"wayfarer", "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith", "bloodclaw"})
     void everySetHasItsLookAndItsName(String set) throws IOException {
         requireOurs("wyverncraft:entity/armour/" + set, "textures/", ".png");
         assertTrue(json("lang/en_us.json").has("armour_set.wyverncraft." + set));
@@ -141,8 +143,10 @@ class AssetsTest {
 
     @Test
     void everyPartOfABeastHasItsName() throws IOException {
-        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
-            assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name()));
+        for (var species : List.of(CorvalithBody.SPECIES, BloodClawBody.SPECIES)) {
+            for (BeastPart part : species.parts()) {
+                assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name()));
+            }
         }
     }
 

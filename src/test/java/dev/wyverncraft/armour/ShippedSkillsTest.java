@@ -206,7 +206,11 @@ class ShippedSkillsTest {
             "slipstream, 2, dodge, stamina_back, 10",
             "slipstream, 2, dodge, recharge, 5",
             "slipstream, 2, dodge, affinity, 15",
-            "slipstream, 2, dodge, seconds, 8"
+            "slipstream, 2, dodge, seconds, 8",
+            "scarlet_fury, 1, red_health, affinity, 10",
+            "scarlet_fury, 1, red_health, raw, 0",
+            "scarlet_fury, 2, red_health, affinity, 20",
+            "scarlet_fury, 2, red_health, raw, 8"
     })
     void eachSkillChangesThisWhenItsConditionIsMet(String skill, int level, String condition, String parameter, float value) {
         var when = Condition.of(condition);

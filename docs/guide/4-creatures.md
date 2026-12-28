@@ -131,6 +131,32 @@ montre ou cache des os (`crest` / `crest_broken`, `right_thigh` / `right_bare`..
 
 Pour voir une partie cassée sans combattre : `/summon wyverncraft:corvalith ~ ~ ~ {PartDamage:{head:110f,right_leg:80f}}`.
 
+## Le BloodClaw
+
+Le deuxième monstre : œuf ou `/summon wyverncraft:bloodclaw`, et il apparaît aussi dans le monde. Tous les chiffres sont dans
+[bloodclaw-contract.md](../bloodclaw-contract.md).
+
+| Fichier | Rôle |
+|---|---|
+| [BloodClawBody](../../src/main/java/dev/wyverncraft/beast/BloodClawBody.java) | ses parties, ses boîtes, sa taille |
+| [BloodClawMove](../../src/main/java/dev/wyverncraft/beast/rules/BloodClawMove.java) | ses attaques et leur rythme |
+| [BloodClawMind](../../src/main/java/dev/wyverncraft/beast/rules/BloodClawMind.java) | le choix de la suivante et les enchaînements |
+| [BloodClawTemper](../../src/main/java/dev/wyverncraft/beast/rules/BloodClawTemper.java) | fureur, épuisement, festin |
+| [BloodClaw](../../src/main/java/dev/wyverncraft/beast/BloodClaw.java) | l'entité : état, mouvements, coups, parois, viande |
+| [BloodClawHunt](../../src/main/java/dev/wyverncraft/beast/BloodClawHunt.java) | ce qu'il fait entre deux attaques |
+| [BloodClawPoses](../../src/main/java/dev/wyverncraft/beast/BloodClawPoses.java) | ses poses. Elles placent les pattes, et les articulations se plient seules pour les y amener |
+| [Bleeding](../../src/main/java/dev/wyverncraft/harm/Bleeding.java) | le saignement |
+| [make_bloodclaw.py](../../tools/make_bloodclaw.py) | sa forme et ses textures |
+
+Il passe par le même `GreatBeast` que le Corvalith. Comme il ne se bat pas de la même façon, il en change quatre choses :
+
+- `huntWith` met `BloodClawHunt` à la place de `BeastHunt` : il tourne autour de sa cible au lieu de réfléchir sur place. Il n'a donc aucune `BeastThought`.
+- `perform` joue un tick d'attaque à sa manière : la fureur raccourcit la préparation, une attaque peut frapper plusieurs fois, et une autre peut la suivre.
+- `leaves` est appelée quand une attaque commence ou finit, des deux côtés : il glisse alors d'une pose à l'autre en 5 ticks.
+- `news` choisit le texte d'une partie brisée : chez lui, ce sont des crocs et des griffes.
+
+Pour voir ses parties brisées : `/summon wyverncraft:bloodclaw ~ ~ ~ {PartDamage:{head:110f,left_foreleg:80f,tail:110f}}`.
+
 ## Le corps et le dépeçage
 
 | Fichier | Rôle |

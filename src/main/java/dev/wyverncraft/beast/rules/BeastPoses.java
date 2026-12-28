@@ -14,8 +14,13 @@ public interface BeastPoses<M extends BeastAction, T extends BeastThought> {
     /** What a pose moves, by the names of the geometry of the species. */
     @AddonApi
     interface Bones {
-        /** @param x to the left, {@code y} down, in pixels */
-        void move(String bone, float x, float y);
+        /** @param x to the left, {@code y} down, {@code z} backwards, in pixels */
+        void move(String bone, float x, float y, float z);
+
+        /** Neither forward nor backwards. */
+        default void move(String bone, float x, float y) {
+            move(bone, x, y, 0);
+        }
 
         /** Around the axes of the model, in degrees, added to those it already has. */
         void turn(String bone, float x, float y, float z);

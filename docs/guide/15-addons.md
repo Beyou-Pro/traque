@@ -408,7 +408,8 @@ public final class Cairnhorn extends GreatBeast<CairnhornMove, CairnhornThought>
 - `comes` : il s'approche jusqu'à, et court au-delà de. `turns` : degrés par tick, en chasse puis en fuite. `flees` : sous cette part de sa vie, une fois.
   `body` : dépeçages par chasseur, et ticks avant que le corps disparaisse.
 - À écrire : `suits` (cette attaque convient-elle à cette distance et à cet angle ?) et `pauseAfter`. À volonté : `act` (sons, bond, à chaque tick d'une attaque),
-  `onBroken`, `whenBroken`, `isLimping`, `flees`, `call`, `dying`.
+  `onBroken`, `whenBroken`, `isLimping`, `flees`, `call`, `dying`, `news` (le texte d'une partie brisée).
+- Pour un monstre qui se bat tout autrement : `huntWith` remplace la chasse commune, et `perform` joue lui-même chaque tick d'une attaque. Le BloodClaw fait les deux.
 
 **6. L'enregistrement**, dans [ExampleBeasts](../../src/example/java/com/example/huntaddon/ExampleBeasts.java) : le type d'entité, celui de la partie coupée (`SeveredPart` sert
 tel quel), l'œuf, et `GreatBeast.attributes(vie, vitesse)` dans `EntityAttributeCreationEvent`. L'affichage est dans

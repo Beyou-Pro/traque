@@ -93,10 +93,11 @@ public class BeastModel<B extends GreatBeast<?, ?>> extends HierarchicalModel<B>
     }
 
     @Override
-    public void move(String bone, float x, float y) {
+    public void move(String bone, float x, float y, float z) {
         ModelPart part = bone(bone);
         part.x += x;
         part.y += y;
+        part.z += z;
     }
 
     @Override

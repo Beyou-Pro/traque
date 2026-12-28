@@ -1,6 +1,6 @@
 # Talents
 
-**50 talents fonctionnent dans la 0.23.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
+**51 talents fonctionnent dans la 0.25.1.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
 pas encore : voir [Plus tard](#plus-tard).
 
 Un talent a des niveaux. Ceux de l'arme, des pièces, des joyaux, du talisman et des bonus de set s'additionnent, jusqu'au maximum du talent.
@@ -20,7 +20,7 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 |---|---|---|---|
 | Attaque | 5 | puissance +3 / +5 / +7 / x1.02 puis +8 / x1.04 puis +9 | toutes les grandes épées : 1 ; joyau II |
 | Œil vif | 5 | affinité +4 / 8 / 12 / 16 / 20 % | joyau I ; joyau II : 2 niveaux |
-| Coup de maître | 5 | un critique fait x1.28 / 1.31 / 1.34 / 1.37 / 1.40 au lieu de x1.25 | joyau II |
+| Coup de maître | 5 | un critique fait x1.28 / 1.31 / 1.34 / 1.37 / 1.40 au lieu de x1.25 | grande épée du BloodClaw : 1 ; joyau II |
 | Dégaine vive | 3 | affinité +50 / 75 / 100 % sur la première attaque après avoir dégainé, lancée dans la demi-seconde | joyau II |
 | Riposte | 3 | après une garde parfaite, puissance +5 / 10 / 15 % pendant 12 secondes | joyau I |
 | Attaque de feu, d'eau, de foudre, de glace, du néant (cinq talents) | 3 | élément de l'arme +40 / x1.1 puis +50 / x1.2 puis +60. Rien sur une arme sans cet élément | un joyau I chacun |
@@ -44,9 +44,10 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 | Pleine forme | 5 | vie pleine : puissance +3 / 6 / 10 / 15 / 20 | joyau II |
 | Dernier souffle | 5 | à 35 % de vie ou moins : défense +20 / +20 / +40 / +40 / aucune, et puissance x1 / 1.05 / 1.05 / 1.1 / 1.3. Au niveau 5, les autres talents n'ajoutent plus de défense | joyau II |
 | Force tranquille | 3 | affinité +10 / 20 / 30 % après 3 secondes d'endurance pleine. Reste 2 secondes après une dépense | joyau II ; talisman de sérénité I : 1, II : 2 |
-| Enchaînement | 5 | après un coup : puissance +5, élément +50. Après 5 coups : puissance +10 / 12 / 14 / 16 / 18, élément +80 / 100 / 120 / 160 / 200. S'arrête 5 secondes après le dernier coup | joyau II |
-| Rancune | 5 | tant qu'il reste de la vie rouge : puissance +5 / 10 / 15 / 20 / 25 | joyau II |
-| Revanche | 3 | après une mise au sol : puissance +10 / 15 / 25 pendant 30 / 35 / 45 secondes | joyau II |
+| Enchaînement | 5 | après un coup : puissance +5, élément +50. Après 5 coups : puissance +10 / 12 / 14 / 16 / 18, élément +80 / 100 / 120 / 160 / 200. S'arrête 5 secondes après le dernier coup | masque du BloodClaw : 1 ; joyau II |
+| Rancune | 5 | tant qu'il reste de la vie rouge : puissance +5 / 10 / 15 / 20 / 25 | plastron du BloodClaw : 1 ; joyau II |
+| Fureur écarlate | 2 | tant qu'il reste de la vie rouge : affinité +10 %. Niveau 2 : affinité +20 % et puissance +8 | ensemble du BloodClaw, 2 puis 4 pièces ; aucun joyau |
+| Revanche | 3 | après une mise au sol : puissance +10 / 15 / 25 pendant 30 / 35 / 45 secondes | grèves du BloodClaw : 1 ; joyau II |
 | Briseur | 3 | +10 / 20 / 30 % pour casser une partie. La créature ne perd pas plus de vie | joyau I. La queue, la crête et chaque patte du Corvalith se cassent |
 | Rengaine vive | 3 | rengainer en 15 / 14 / 12 ticks au lieu de 16 | joyau I |
 
@@ -68,9 +69,9 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 
 | Talent | Max | Effet par niveau | Où le trouver |
 |---|---|---|---|
-| Souffle | 5 | la roulade coûte -10 / 20 / 30 / 40 / 50 % : 12.5 au lieu de 25 au maximum. Sans effet sur la garde | plastron d'arpenteur : 1 ; joyau I ; joyau II : 2 niveaux ; talisman de chasseur I : 1, II : 2 |
+| Souffle | 5 | la roulade coûte -10 / 20 / 30 / 40 / 50 % : 12.5 au lieu de 25 au maximum. Sans effet sur la garde | plastron d'arpenteur : 1 ; ceintures du Corvalith et du BloodClaw : 1 ; joyau I ; joyau II : 2 niveaux ; talisman de chasseur I : 1, II : 2 |
 | Régénération d'endurance | 3 | l'endurance remonte 10 / 30 / 50 % plus vite ; le délai avant ne change pas | bottes d'arpenteur : 1 ; joyau I |
-| Esquive | 5 | invulnérable 6 / 7 / 8 / 9 / 10 ticks pendant la roulade, au lieu de 5 (sur 12) | joyau II |
+| Esquive | 5 | invulnérable 6 / 7 / 8 / 9 / 10 ticks pendant la roulade, au lieu de 5 (sur 12) | jambières du Corvalith et du BloodClaw : 1 ; joyau II |
 | Longue roulade | 3 | distance de la roulade +10 / 25 / 40 % | joyau I |
 | Résistance à la faim | 3 | la chasse use l'endurance toutes les 7 min 30 / 10 min / jamais, au lieu de 5 min | joyau I |
 | Sillage | 2 | éviter une attaque en roulant rend 10 d'endurance, une fois toutes les 5 secondes. Niveau 2 : en plus, affinité +15 % pendant 8 secondes | ensemble du Corvalith, 2 puis 4 pièces ; aucun joyau |
@@ -117,6 +118,7 @@ pour un groupe.
 |---|---|---|---|
 | Arpenteur (existe) | rien | rien | voulu : ses talents sont sur ses pièces |
 | Corvalith (existe) | éviter un coup en roulant rend 10 d'endurance | en plus, affinité +15 % pendant 8 secondes | Fait dans la 0.23.0 : Sillage |
+| BloodClaw (existe) | tant qu'il reste de la vie rouge, affinité +10 % | affinité +20 % et puissance +8 à la place | Fait dans la 0.25.1 : Fureur écarlate |
 | Forge (feu) | dégâts de feu reçus -10 % | en plus, 15 % de chances qu'un coup enflamme la cible 3 secondes | Petit ajout |
 | Rempart (garde) | une garde parfaite rend 5 points de vie, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout : Riposte montre comment |
 | Marée (endurance) | sous 30 % d'endurance, elle remonte 25 % plus vite | en plus, puissance +5 % quand elle est pleine | Petit ajout |

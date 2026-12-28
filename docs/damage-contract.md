@@ -47,6 +47,7 @@ Putting another greatsword in the weapon slot while one is out puts it on the ba
 | `hunters_greatsword` | 100 | none | 0 |
 | `ember_greatsword` "Grande épée de braise" | 90 | FIRE 300 | 0 |
 | `keen_greatsword` "Grande épée effilée" | 90 | none | +40 % |
+| `bloodclaw_greatsword` "Grande épée du BloodClaw" | 100 | none | +15 % |
 
 Every great sword carries Attack 1 and two weapon sockets, so a new one hits with 103 or 93 of raw.
 
@@ -104,12 +105,13 @@ The tooltip shows raw, type, element with its colour, affinity when it is not 0.
 - Only blows of the blade use it and wear it. The shoulder and the foot neither profit nor suffer.
 - `Edge` on each weapon (component `wyverncraft:edge`, a list of points per level), points lost in `wyverncraft:edge_lost` (0 when absent).
   Hunter's: 30 30 40 50 (green at best). Ember: 30 30 40 40 20 (blue). Keen: 20 20 30 30 30 30 (white).
+  BloodClaw: 20 30 40 30 20 (blue).
 - A blow costs one point however many creatures it hits, two if one of the parts hit is hard. Nothing on a miss, nothing when
   nothing was hurt. Creative players wear it too, or nobody could try it there.
 - It never breaks: at worst, red.
 - The level is read when the blow lands, before the wear.
 - Longer edge: 10 to 50 points above those of the weapon, for the equipped one only. The component `wyverncraft:hidden_edge` lists them by level;
-  what is beyond goes to its last level, and a weapon without it makes its best level longer. Hunter's: 20 green, 30 blue. Elemental: 20 blue, 30
+  what is beyond goes to its last level, and a weapon without it makes its best level longer. Hunter's and BloodClaw: 20 green, 30 blue. Elemental: 20 blue, 30
   white. The wear is counted apart, so taking the jewel out and putting it back gives nothing.
 
 ### Whetstone (`wyverncraft:whetstone`)
