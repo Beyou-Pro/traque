@@ -1,8 +1,12 @@
 package dev.wyverncraft.client.beast;
 
+import dev.wyverncraft.beast.BeastCondition;
+import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.GreatBeast;
+import dev.wyverncraft.beast.baton.BatonChange;
 import dev.wyverncraft.beast.baton.BatonOpened;
 import dev.wyverncraft.beast.baton.BatonOrder;
+import dev.wyverncraft.beast.baton.Watched;
 import dev.wyverncraft.beast.rules.BeastAction;
 import dev.wyverncraft.client.Panel;
 import net.minecraft.client.Minecraft;
@@ -10,32 +14,40 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
-/** All the moves of one beast, on the left: a click makes it do one. The game goes on beside it, and the menu stays to try the next one. */
+/**
+ * On the left all the moves of one beast: a click makes it do one. On the right its parts, its states, and what to see of all the beasts. The game goes
+ * on between them, and the menu stays to try the next one.
+ */
 public final class BatonScreen extends Screen {
-    private static final int LEFT = 4, BORDER = 6, COLUMN = 104, GAP = 2, ROW = 15, HEADER = 32, SWITCH = 15;
+    private static final int LEFT = 4, BORDER = 6, COLUMN = 104, GAP = 2, ROW = 15, HEADER = 32, SWITCH = 15, TITLE = 14;
+    private static final int SIDE = 2 * BORDER + 128;
     private static final int WIDTH = 2 * BORDER + 2 * COLUMN + GAP;
     private static final int LIT = 0xFFE0B040, DARK = 0xFF1C1710, PALE = 0x30FFFFFF;
 
     private final GreatBeast<?, ?> beast;
     private boolean held, repeats;
+    private Watched watched;
     /** Rows of moves that are shown, and those above them. */
     private int rows, scroll;
-    private int top, tall;
+    private int top, tall, sideTop, sideTall;
+    /** The titles of the panel on the right, and where they are. */
+    private final Map<Component, Integer> titles = new LinkedHashMap<>();
 
     private BatonScreen(GreatBeast<?, ?> beast, BatonOpened state) {
         super(beast.getDisplayName());
         this.beast = beast;
         held = state.held();
         repeats = state.repeats();
+        watched = state.watched();
     }
 
     public static void open(BatonOpened message) {
@@ -61,7 +73,7 @@ public final class BatonScreen extends Screen {
         top = Math.max(0, (height - tall) / 2);
         for (int i = 2 * scroll; i < Math.min(moves().size(), 2 * (scroll + rows)); i++) {
             int move = i;
-            addRenderableWidget(new Choice(LEFT + BORDER + i % 2 * (COLUMN + GAP), top + HEADER + (i / 2 - scroll) * ROW, COLUMN, name(moves().get(i)),
+            addRenderableWidget(new Choice(LEFT + BORDER + i % 2 * (COLUMN + GAP), top + HEADER + (i / 2 - scroll) * ROW, COLUMN, beast.name(moves().get(i)),
                     moves().get(i).move().damage() > 0, () -> beast.move() == moves().get(move), () -> send(move)));
         }
         int y = top + HEADER + rows * ROW + 4;
@@ -73,12 +85,51 @@ public final class BatonScreen extends Screen {
             repeats = !repeats;
             send(BatonOrder.NONE);
         }));
+        side();
     }
 
-    /** Those of an addon that gives them no name are shown as they are written in its code. */
-    private Component name(BeastAction move) {
-        String name = move.toString().toLowerCase(Locale.ROOT);
-        return Component.translatableWithFallback(BuiltInRegistries.ENTITY_TYPE.getKey(beast.getType()).toLanguageKey("beast_move") + "." + name, name.replace('_', ' '));
+    private void side() {
+        List<BeastPart> parts = beast.species().parts().stream().filter(BeastPart::canBreak).toList();
+        List<BeastCondition> conditions = beast.conditions();
+        titles.clear();
+        sideTall = 3 * TITLE + (parts.size() + conditions.size() + 2) * ROW + 2 * BORDER;
+        sideTop = Math.max(0, (height - sideTall) / 2);
+        int y = title("breaks", sideTop + BORDER);
+        for (BeastPart part : parts) {
+            y = choice(y, beast.title(part), () -> beast.isBroken(part), () -> change(true, beast.species().parts().indexOf(part)));
+        }
+        y = title("puts", y);
+        for (int i = 0; i < conditions.size(); i++) {
+            int chosen = i;
+            y = choice(y, beast.title(conditions.get(i).name()), conditions.get(i).now(), () -> change(false, chosen));
+        }
+        y = title("shows", y);
+        y = choice(y, Component.translatable("baton.wyverncraft.reports"), () -> watched.reports(), () -> watch(new Watched(!watched.reports(), watched.blows())));
+        choice(y, Component.translatable("baton.wyverncraft.blows"), () -> watched.blows(), () -> watch(new Watched(watched.reports(), !watched.blows())));
+    }
+
+    /** @return where the next one goes */
+    private int title(String name, int y) {
+        titles.put(Component.translatable("baton.wyverncraft." + name), y + 3);
+        return y + TITLE;
+    }
+
+    private int choice(int y, Component name, BooleanSupplier on, Runnable chosen) {
+        addRenderableWidget(new Choice(sideLeft() + BORDER, y, SIDE - 2 * BORDER, name, true, on, chosen));
+        return y + ROW;
+    }
+
+    private int sideLeft() {
+        return width - LEFT - SIDE;
+    }
+
+    private void change(boolean part, int chosen) {
+        PacketDistributor.sendToServer(new BatonChange(beast.getId(), part, chosen));
+    }
+
+    private void watch(Watched what) {
+        watched = what;
+        PacketDistributor.sendToServer(what);
     }
 
     private void send(int move) {
@@ -127,9 +178,11 @@ public final class BatonScreen extends Screen {
         graphics.drawString(font, title, LEFT + BORDER, top + 6, Panel.HEADING);
         BeastAction move = beast.move();
         Component now = move == null ? Component.translatable("baton.wyverncraft.nothing")
-                : Component.translatable("baton.wyverncraft.now", name(move), (int) beast.moveTicks(0), move.move().ticks());
+                : Component.translatable("baton.wyverncraft.now", beast.name(move), (int) beast.moveTicks(0), move.move().ticks());
         graphics.drawString(font, now, LEFT + BORDER, top + 18, Panel.TEXT);
         Panel.bar(graphics, LEFT + WIDTH - 1, top + HEADER, top + HEADER + rows * ROW, scroll * ROW, allRows() * ROW);
+        Panel.light(graphics, sideLeft(), sideTop, SIDE, sideTall);
+        titles.forEach((title, y) -> graphics.drawString(font, title, sideLeft() + BORDER, y, Panel.HEADING));
     }
 
     @Override

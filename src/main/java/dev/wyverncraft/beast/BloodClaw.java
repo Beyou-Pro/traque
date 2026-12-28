@@ -48,9 +48,11 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * A long and lean predator, red, on four legs. It never holds its ground: it turns around its prey, crosses the place, leaps from the walls,
@@ -288,6 +290,30 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         roars = met = false;
     }
 
+    @Override
+    public List<BeastCondition> conditions() {
+        List<BeastCondition> all = new ArrayList<>(super.conditions());
+        all.add(mood("fury", Mood.FURY));
+        all.add(mood("tired", Mood.TIRED));
+        all.add(mood("calm", Mood.ORDINARY));
+        return all;
+    }
+
+    private BeastCondition mood(String name, Mood mood) {
+        return new BeastCondition(name, () -> mood() == mood, () -> {
+            temper.force(mood, getHealth() / getMaxHealth());
+            roars = mood == Mood.FURY;
+            entityData.set(MOOD, mood.ordinal());
+        });
+    }
+
+    @Override
+    protected void describe(Consumer<Component> lines) {
+        if (mood() != Mood.ORDINARY) {
+            lines.accept(condition(mood() == Mood.FURY ? "fury" : "tired", temper.ticksLeft()));
+        }
+    }
+
     /** Heard from about 130 blocks, quieter with the distance. */
     @Override
     protected void call() {
@@ -498,15 +524,15 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
                 * (!blow.claws() && !tail && move != BloodClawMove.SLAM && isBroken(BloodClawBody.HEAD) ? BloodClawMove.DULL_JAWS : 1);
         var rules = blow.rules(getScale(), tail && isBroken(BloodClawBody.TAIL) ? BloodClawMove.SHORT_TAIL : 1, strength);
         trail(blow, tick);
-        List<ServerPlayer> hurt = BeastBlows.strike(this, rules, tick, species().shoulder() * getScale(), reached,
+        List<LivingEntity> hurt = BeastBlows.strike(this, rules, tick, species().shoulder() * getScale(), reached,
                 (blow.heavy() ? damageSources().source(BeastBlows.CRUSHING) : damageSources().mobAttack(this)).typeHolder());
-        for (ServerPlayer player : hurt) {
-            if (blow.claws()) {
+        for (LivingEntity one : hurt) {
+            if (blow.claws() && one instanceof ServerPlayer player) {
                 Bleeding.claw(player, mood() == Mood.FURY, brokenForelegs());
             }
             if (!blow.heavy()) {
-                player.knockback(blow.push(), getX() - player.getX(), getZ() - player.getZ());
-                player.hurtMarked = true;
+                one.knockback(blow.push(), getX() - one.getX(), getZ() - one.getZ());
+                one.hurtMarked = true;
             }
         }
     }

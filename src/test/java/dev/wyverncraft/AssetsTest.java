@@ -2,6 +2,8 @@ package dev.wyverncraft;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.wyverncraft.beast.rules.GalevoltCharge;
+import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.BeastPart;
@@ -153,6 +155,17 @@ class AssetsTest {
                 String key = "beast_move.wyverncraft." + species.getKey() + "." + move.toString().toLowerCase(Locale.ROOT);
                 assertTrue(words.has(key), key);
             }
+        }
+    }
+
+    @Test
+    void everyConditionOfABeastHasItsName() throws IOException {
+        JsonObject words = json("lang/en_us.json");
+        for (String name : List.of("whole", "dying", "fury", "tired", "calm", "enraged", "charged")) {
+            assertTrue(words.has("beast_condition.wyverncraft." + name), name);
+        }
+        for (var level : GalevoltCharge.Level.values()) {
+            assertTrue(words.has("baton.wyverncraft.charge_" + Names.of(level)), level.name());
         }
     }
 

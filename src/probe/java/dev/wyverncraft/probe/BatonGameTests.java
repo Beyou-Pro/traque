@@ -1,8 +1,11 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastCondition;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.GreatBeast;
+import dev.wyverncraft.beast.SeveredPart;
+import dev.wyverncraft.beast.baton.BatonChange;
 import dev.wyverncraft.beast.baton.BatonOrder;
 import dev.wyverncraft.beast.baton.BeastBaton;
 import dev.wyverncraft.beast.rules.BeastAction;
@@ -104,9 +107,67 @@ public final class BatonGameTests {
             player.setItemInHand(InteractionHand.MAIN_HAND, BeastBaton.ITEM.toStack());
             helper.assertFalse(player.hasPermissions(2), "an ordinary player");
             BeastBaton.answer(player, new BatonOrder(beast.getId(), GalevoltMove.ROAR.ordinal(), true, false));
+            BeastBaton.change(player, new BatonChange(beast.getId(), true, 0));
+            BeastBaton.change(player, new BatonChange(beast.getId(), false, 1));
             helper.assertTrue(beast.move() == null && !beast.isHeld(), "not for them");
+            helper.assertTrue(beast.getHealth() == beast.getMaxHealth() && beast.species().parts().stream().noneMatch(beast::isBroken), "nor to break it");
             beast.discard();
             hunter.leave();
         });
+    }
+
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void theBatonBreaksEveryPartAndMendsThem(GameTestHelper helper) {
+        BeastSpawningGameTests.at(helper, 20000, 14800, ground -> {
+            for (var type : List.of(Beasts.CORVALITH.get(), Beasts.BLOODCLAW.get(), Beasts.GALEVOLT.get())) {
+                var beast = beast(helper, type, ground);
+                beast.direct(true, false, BatonOrder.NONE);
+                for (var part : beast.species().parts()) {
+                    beast.breakNow(part);
+                    helper.assertTrue(beast.isBroken(part) == part.canBreak(), type + " " + part);
+                    play(beast, 5);
+                }
+                put(beast, "dying");
+                helper.assertTrue(beast.getHealth() > 0 && beast.getHealth() <= beast.getMaxHealth() / 10, type + " has " + beast.getHealth());
+                helper.assertTrue(on(beast, "dying") && !on(beast, "whole"), type + " tells it");
+                put(beast, "whole");
+                helper.assertTrue(on(beast, "whole") && beast.getHealth() == beast.getMaxHealth(), type + " is as new");
+                helper.assertTrue(beast.species().parts().stream().noneMatch(beast::isBroken), type + " is whole");
+                helper.assertTrue(helper.getLevel().getEntitiesOfClass(SeveredPart.class, beast.getBoundingBox().inflate(20)).isEmpty(), "its tail is on it");
+                beast.discard();
+            }
+        });
+    }
+
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void theBatonChangesTheirMood(GameTestHelper helper) {
+        BeastSpawningGameTests.at(helper, 20000, 15200, ground -> {
+            for (var type : List.of(Beasts.BLOODCLAW.get(), Beasts.GALEVOLT.get())) {
+                var beast = beast(helper, type, ground);
+                beast.direct(true, false, BatonOrder.NONE);
+                put(beast, "dying");
+                for (var condition : beast.conditions()) {
+                    if (condition.name().equals("whole")) continue;
+                    condition.put().run();
+                    // Its health calls for a fury too: it must not come on top of what was asked.
+                    play(beast, 5);
+                    helper.assertTrue(condition.now().getAsBoolean(), type + " " + condition.name());
+                }
+                helper.assertTrue(beast.report().size() >= 5, "all is written");
+                beast.discard();
+            }
+        });
+    }
+
+    private static BeastCondition condition(GreatBeast<?, ?> beast, String name) {
+        return beast.conditions().stream().filter(condition -> condition.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    private static void put(GreatBeast<?, ?> beast, String name) {
+        condition(beast, name).put().run();
+    }
+
+    private static boolean on(GreatBeast<?, ?> beast, String name) {
+        return condition(beast, name).now().getAsBoolean();
     }
 }

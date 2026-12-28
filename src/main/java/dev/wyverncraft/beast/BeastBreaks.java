@@ -32,6 +32,11 @@ public final class BeastBreaks {
         return isBroken(part);
     }
 
+    /** Everything is as it was at first. */
+    void mend() {
+        damage.clear();
+    }
+
     /** One bit for each broken part, by its place in the species: what clients know. */
     public int mask() {
         int mask = 0;

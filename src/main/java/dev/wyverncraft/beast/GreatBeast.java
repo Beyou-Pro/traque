@@ -3,6 +3,7 @@ package dev.wyverncraft.beast;
 import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
+import dev.wyverncraft.beast.baton.BeastWatch;
 import dev.wyverncraft.beast.carving.Carcass;
 import dev.wyverncraft.beast.carving.Carving;
 import dev.wyverncraft.beast.carving.Carvings;
@@ -11,12 +12,15 @@ import dev.wyverncraft.beast.rules.BeastAction;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BeastThought;
 import dev.wyverncraft.beast.rules.WheelPart;
+import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.hunt.Hunts;
 import dev.wyverncraft.hunt.Quarry;
 import dev.wyverncraft.hunt.rules.Engagement;
 import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.vitals.Recovery;
+import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -65,11 +69,14 @@ import net.neoforged.neoforge.entity.PartEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * A beast that is hunted: made of parts that are aimed at and that break, with attacks that are announced, a territory, and a body to carve.
@@ -91,6 +98,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     /** Hunters further than this when a part breaks get nothing from it. */
     private static final double SHARES_WITHIN = 64;
     private static final int CORPSE_SYNC_TICKS = 20;
+    /** Share of its health that the baton leaves it. */
+    private static final float DYING = 0.0999f;
     /** Between two times the same order. */
     private static final int REPEATS_AFTER = 20;
 
@@ -389,6 +398,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
             float turning = isAlive() ? Math.min(1, Math.abs(Mth.wrapDegrees(yBodyRot - yBodyRotO)) / species.turn(false)) : 0;
             stepping = Mth.approach(stepping, turning, 0.2f);
             steps += stepping;
+        } else {
+            BeastWatch.report(this);
         }
         placeParts();
     }
@@ -465,6 +476,79 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
                 goalSelector.setControlFlag(flag, false);
             }
         }
+    }
+
+    // With the baton: what breaks it, its state and what is written above it
+
+    /** Breaks or cuts this part at once, as a blow would. Server side. */
+    public final void breakNow(BeastPart part) {
+        if (part.canBreak() && breaks.hurt(part, part.strength())) {
+            breakPart(part);
+        }
+    }
+
+    /** What the baton can put it in. Add those of a species to these. */
+    public List<BeastCondition> conditions() {
+        return List.of(new BeastCondition("whole", () -> getHealth() == getMaxHealth() && entityData.get(BROKEN) == 0, this::mend),
+                new BeastCondition("dying", () -> getHealth() <= getMaxHealth() * DYING, () -> setHealth(getMaxHealth() * DYING)));
+    }
+
+    /** As if nobody had ever fought it. What was cut goes back in its place. */
+    private void mend() {
+        for (BeastPart part : severed.keySet()) {
+            SeveredPart fallen = fallen(part);
+            if (fallen != null) {
+                fallen.discard();
+            }
+        }
+        severed.clear();
+        breaks.mend();
+        entityData.set(BROKEN, 0);
+        recover();
+    }
+
+    /** Its health, what it does and its parts, for those who look at how it works. Server side. */
+    public final List<Component> report() {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("baton.wyverncraft.health", Mth.ceil(getHealth()), Mth.ceil(getMaxHealth()),
+                Mth.ceil(100 * getHealth() / getMaxHealth())).withStyle(ChatFormatting.RED));
+        describe(line -> lines.add(line.copy().withStyle(ChatFormatting.GOLD)));
+        M move = move();
+        lines.add(move == null ? Component.translatable("baton.wyverncraft.nothing")
+                : Component.translatable("baton.wyverncraft.now", name(move), stateTicks, move.move().ticks()));
+        lines.add(getTarget() == null ? Component.translatable("baton.wyverncraft.no_target")
+                : Component.translatable("baton.wyverncraft.target", getTarget().getDisplayName()));
+        for (BeastPart part : species.parts()) {
+            if (part.canBreak()) {
+                lines.add(breaks.isBroken(part) ? Component.translatable("baton.wyverncraft.part_broken", title(part)).withStyle(ChatFormatting.YELLOW)
+                        : Component.translatable("baton.wyverncraft.part", title(part), (int) breaks.damage(part), (int) part.strength())
+                                .withStyle(ChatFormatting.GRAY));
+            }
+        }
+        return lines;
+    }
+
+    /** What only this species has, in {@link #report}. */
+    protected void describe(Consumer<Component> lines) {}
+
+    /** The line of a state that ends by itself. */
+    protected final Component condition(String name, int ticksLeft) {
+        return Component.translatable("baton.wyverncraft.lasts", title(name), Mth.positiveCeilDiv(ticksLeft, SharedConstants.TICKS_PER_SECOND));
+    }
+
+    public final Component title(BeastPart part) {
+        return Names.part(getType(), part.name());
+    }
+
+    /** Of one of its {@link #conditions}. */
+    public final Component title(String condition) {
+        return Component.translatableWithFallback("beast_condition." + EntityType.getKey(getType()).getNamespace() + "." + condition, condition.replace('_', ' '));
+    }
+
+    /** Those of an addon that gives them no name are shown as they are written in its code. */
+    public final Component name(BeastAction move) {
+        String name = move.toString().toLowerCase(Locale.ROOT);
+        return Component.translatableWithFallback(EntityType.getKey(getType()).toLanguageKey("beast_move") + "." + name, name.replace('_', ' '));
     }
 
     /** Takes a pause of this many ticks, or ends the current one with null. Server side. */

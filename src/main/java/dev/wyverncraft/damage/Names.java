@@ -2,12 +2,15 @@ package dev.wyverncraft.damage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.Sharpness;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.locale.Language;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -44,6 +47,12 @@ public final class Names {
 
     public static MutableComponent text(BodyPart part) {
         return Component.translatable("body_part.wyverncraft." + part);
+    }
+
+    /** A part of a creature, by its name: the text of its mod, or ours for the ordinary ones. */
+    public static MutableComponent part(EntityType<?> creature, String name) {
+        String own = "beast_part." + EntityType.getKey(creature).getNamespace() + "." + name;
+        return Component.translatable(Language.getInstance().has(own) ? own : "beast_part." + Wyverncraft.ID + "." + name);
     }
 
     public static MutableComponent text(Critical critical) {

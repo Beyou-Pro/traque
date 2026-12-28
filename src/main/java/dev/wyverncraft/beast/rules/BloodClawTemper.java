@@ -45,13 +45,35 @@ public final class BloodClawTemper {
             }
             return raged ? Turn.TIRES : Turn.RECOVERS;
         }
-        int gone = Math.min(MOST, (int) ((1 - health) / SHARE + 1e-4));
+        int gone = gone(health);
         if (mood == Mood.ORDINARY && gone > furies) {
             furies = gone;
             rage();
             return Turn.RAGES;
         }
         return Turn.NOTHING;
+    }
+
+    /** Furies that this health calls for. */
+    private static int gone(float health) {
+        return Math.min(MOST, (int) ((1 - health) / SHARE + 1e-4));
+    }
+
+    /** Of its fury or of its exhaustion. */
+    public int ticksLeft() {
+        return ticksLeft;
+    }
+
+    /** Whatever it was. What its health already called for does not come on top of it. */
+    public void force(Mood to, float health) {
+        mood = to;
+        ticksLeft = switch (to) {
+            case ORDINARY -> 0;
+            case FURY -> FURY_TICKS;
+            case TIRED -> TIRED_TICKS;
+        };
+        furies = Math.max(furies, gone(health));
+        fed = false;
     }
 
     private void rage() {
