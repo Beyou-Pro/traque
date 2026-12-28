@@ -6,6 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,12 +26,20 @@ final class GalevoltHunt extends Goal {
     static final double HIGH = 9;
     private static final double ORBIT = 11, CRUISE = 0.55, LANDS_FROM = 13;
     private static final float ORBIT_STEP = 45;
-    private static final int LONGEST_FLIGHT = 22 * 20, LEAST_ATTACKS = 4, DIVES_AFTER = 2, STUCK_TICKS = 25;
+    private static final int LONGEST_FLIGHT = 28 * 20, LEAST_ATTACKS = 5, DIVES_AFTER = 2, STUCK_TICKS = 25;
     /** Each broken wing makes it wait this much longer on the ground. */
     private static final double HURT_WING = 0.5;
 
+    // With nobody to fight it spends about 70 % of its time in the sky, around its home. Ticks: at least, and up to as much more
+    private static final int RESTS = 15 * 20, RESTS_MORE = 6 * 20, STROLLS = 45 * 20, STROLLS_MORE = 15 * 20;
+    private static final double STROLLS_HIGH = 14, STROLL_NEAR = 20, STROLL_FAR = 36, ARRIVES = 6;
+
     private final Galevolt beast;
     private int pause, closing, grounded, airTicks, attacks, planned = LEAST_ATTACKS, stuck, side = 1;
+    /** Ticks on the ground with nobody to fight, how long it stays there this time, and how long it will fly. */
+    private int idle, rests = RESTS, strolls = STROLLS;
+    @Nullable
+    private Vec3 towards;
 
     GalevoltHunt(Galevolt beast) {
         this.beast = beast;
@@ -41,7 +50,16 @@ final class GalevoltHunt extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = beast.getTarget();
-        return beast.move() != null || beast.isAirborne() || target != null && target.isAlive();
+        return beast.move() != null || beast.isAirborne() || target != null && target.isAlive() || wantsToStroll();
+    }
+
+    /** At each tick, whatever it does. */
+    void live() {
+        idle = beast.getTarget() == null && !beast.isAirborne() && beast.move() == null ? idle + 1 : 0;
+    }
+
+    private boolean wantsToStroll() {
+        return idle >= rests * (1 + HURT_WING * beast.brokenWings()) && GalevoltConfig.flies() && !beast.isReturning() && beast.onGround() && beast.hasOpenSky();
     }
 
     @Override
@@ -89,6 +107,11 @@ final class GalevoltHunt extends Goal {
             fly(target);
         } else if (target != null) {
             hunt(target);
+        } else if (wantsToStroll()) {
+            towards = null;
+            rests = RESTS + beast.getRandom().nextInt(RESTS_MORE);
+            strolls = STROLLS + beast.getRandom().nextInt(STROLLS_MORE);
+            beast.begin(GalevoltMove.TAKEOFF);
         }
     }
 
@@ -159,6 +182,10 @@ final class GalevoltHunt extends Goal {
 
     private void fly(@Nullable LivingEntity target) {
         stuck = beast.horizontalCollision || beast.verticalCollision ? stuck + 1 : 0;
+        if (target == null && !beast.isReturning() && stuck <= STUCK_TICKS && airTicks < strolls) {
+            stroll();
+            return;
+        }
         if (target == null || beast.wantsToRoar() || stuck > STUCK_TICKS || attacks >= planned || airTicks > LONGEST_FLIGHT) {
             comeDown(target);
             return;
@@ -182,6 +209,19 @@ final class GalevoltHunt extends Goal {
                 beast.begin(attack);
             }
         }
+    }
+
+    /** From one place to the next, always the same way around its home, well above the ground. */
+    private void stroll() {
+        if (towards == null || towards.subtract(beast.position()).horizontalDistance() < ARRIVES) {
+            var random = beast.getRandom();
+            Vec3 home = beast.home().getBottomCenter(), out = beast.position().subtract(home).multiply(1, 0, 1);
+            Vec3 way = (out.lengthSqr() < 1 ? new Vec3(1, 0, 0) : out.normalize()).yRot(side * (50 + random.nextInt(40)) * Mth.DEG_TO_RAD);
+            Vec3 at = home.add(way.scale(Mth.lerp(random.nextDouble(), STROLL_NEAR, STROLL_FAR)));
+            double ground = beast.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z));
+            towards = new Vec3(at.x, Math.max(ground, home.y) + STROLLS_HIGH * beast.getScale(), at.z);
+        }
+        beast.fly(towards, CRUISE);
     }
 
     /** Only over solid ground. Over water it goes home first. */

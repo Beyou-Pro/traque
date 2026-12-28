@@ -32,8 +32,9 @@ once it has been shot down, EXHAUSTED 7 after the ULTIMATE. The last two are the
 
 ## In the air
 
-- It takes off by itself after 11 seconds on the ground, 5.5 more for each broken wing, flies for up to about 22 seconds, attacks four or five times from there, then lands. A DIVE
-  brings it down too, never before its third attack. About half of a fight is in the sky.
+- It takes off by itself after 7 seconds on the ground, 3.5 more for each broken wing, flies for up to about 28 seconds, attacks five or six times from there, then lands. A DIVE
+  brings it down too, never before its third attack. About 60 % of a fight is in the sky.
+- With nobody to fight, it flies around its home for about a minute, rests for about 18 seconds on the ground, then leaves again: 70 % of its time in the sky.
 - A part that breaks, or 8 % of its health lost in one flight, shoots it down: FALL, then CRASH.
 
 ## Its storm

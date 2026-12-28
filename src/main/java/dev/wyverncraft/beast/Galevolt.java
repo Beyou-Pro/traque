@@ -305,6 +305,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         }
         charges();
         share();
+        hunt.live();
         super.customServerAiStep();
         if (isDirected() && isAirborne() && move() == null) {
             hover(0);
