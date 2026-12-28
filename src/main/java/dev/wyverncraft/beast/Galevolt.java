@@ -62,7 +62,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     private static final String CHARGE_TAG = "Charge", TEMPER_TAG = "Temper", MET_TAG = "Met", AIRBORNE_TAG = "Airborne";
 
     // In blocks of an ordinary one, and per tick
-    private static final double RUSH = 0.85, SWOOPS = 0.95, LEAPS_HIGH = 5, LANDS_BEFORE = 2.5, HOLDS_AT = 3.4, HOVERS_LOW = 0.6;
+    private static final double RUSH = 0.85, SWOOPS = 0.95, LEAPS_HIGH = 5, LANDS_BEFORE = 2.5, HOLDS_AT = 4.5, HOVERS_LOW = 0.6;
     private static final double BEAM_RADIUS = 0.9, ULTIMATE_RADIUS = 2.5, BURSTS_WITHIN = 2;
     /** Degrees: what the beam can do besides the body. */
     private static final float BEAM_ASIDE = 20;

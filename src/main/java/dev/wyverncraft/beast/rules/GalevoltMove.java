@@ -20,13 +20,13 @@ public enum GalevoltMove implements BeastAction {
     LEFT_SLAM(new BeastMove(62, 20, 26, 27, 60, HarmProfile.blow(60), true, new Zone(8, 4.5, 22, 15, 15))),
     RIGHT_SLAM(new BeastMove(62, 20, 26, 27, 60, HarmProfile.blow(60), true, new Zone(8, 4.5, 22, -15, -15))),
     /** The horns fold in front of the muzzle, then it runs straight ahead while it hurts. */
-    HORN_CHARGE(new BeastMove(74, 22, 24, 44, 55, HarmProfile.blow(50), false, new Zone(5.5, 4, 35, 0, 0))),
+    HORN_CHARGE(new BeastMove(74, 22, 24, 44, 55, HarmProfile.blow(50), false, new Zone(7, 4, 30, 0, 0))),
     /** The whole body turns once. */
-    TAIL_SWEEP(new BeastMove(54, 14, 18, 27, 40, HarmProfile.blow(40), false, new Zone(9, 2.6, 18, 180, -180))),
+    TAIL_SWEEP(new BeastMove(54, 14, 18, 27, 40, HarmProfile.blow(40), false, new Zone(10, 2.6, 18, 180, -180))),
     /** Leaves the ground at {@link BeastMove#lockFrom}, turns in the air and falls on one wing when it hurts. */
     LEAP(new BeastMove(70, 18, 38, 40, 60, HarmProfile.blow(60), true, new Zone(6.5, 4, 180, 0, 0))),
     /** Falls on its target with both wings. Whoever is caught stays there up to {@link #RELEASES}: bitten at {@link #BITES}, then shocked at {@link #SHOCKS}. */
-    PIN(new BeastMove(84, 16, 20, 26, 15, HarmProfile.blow(30), false, new Zone(5.5, 4, 30, 0, 0))),
+    PIN(new BeastMove(84, 16, 20, 26, 15, HarmProfile.blow(30), false, new Zone(6.5, 4, 30, 0, 0))),
     /** A burst all around. */
     DISCHARGE(new BeastMove(46, 16, 20, 23, 30, HarmProfile.blow(20).with(Element.THUNDER, 1), false, new Zone(7.5, 5, 180, 0, 0))),
     /** The horns fold and lightning falls on it while it gathers, for long, then a straight beam leaves the muzzle while it hurts. The zone is not used: {@link #BEAM_RANGE}. */

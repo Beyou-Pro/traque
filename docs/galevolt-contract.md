@@ -17,7 +17,7 @@ Prepares / strikes / recovers, in seconds. It follows its target only while it p
 | LEFT_SWEEP, RIGHT_SWEEP | 0.9 / 0.2 / 1.1 | 35 | one wing mows the ground in front, 8.5 blocks |
 | LEFT_SLAM, RIGHT_SLAM | 1.3 / 0.1 / 1.8 | 60, throws | one wing goes up, stays there, then falls; 8 blocks, narrow |
 | HORN_CHARGE | 1.2 / 1 / 1.5 | 55 | horns folded, runs straight ahead |
-| TAIL_SWEEP | 0.9 / 0.5 / 1.4 | 40 | its whole body turns once, 9 blocks; can be jumped over |
+| TAIL_SWEEP | 0.9 / 0.5 / 1.4 | 40 | its whole body turns once, 10 blocks; can be jumped over |
 | LEAP | 1.9 / 0.1 / 1.5 | 60, throws | jumps, turns in the air and falls on one wing, 6.5 blocks around |
 | PIN | 1 / 0.3 / 2.9 | 15, 25, then 20 | falls on its target with both wings and holds it: a bite, a shock, then lets go 1.9 seconds after the first hit began |
 | DISCHARGE | 1 / 0.2 / 1.2 | 30, thunder | a burst all around, 7.5 blocks |

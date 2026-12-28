@@ -54,7 +54,7 @@ public final class GalevoltPoses implements BeastPoses<GalevoltMove, BeastThough
     /** When its body hits the ground, dying. */
     public static final int FALLS_AT = 32;
     /** Pixels between the middle of the body and the origin of the model, and down to the place where it lies on its side. */
-    private static final float MIDDLE = -9, LIES = 12;
+    private static final float MIDDLE = -9, LIES = 17;
 
     // The poses
 
@@ -166,20 +166,20 @@ public final class GalevoltPoses implements BeastPoses<GalevoltMove, BeastThough
             and(61, mirrored(FALLEN), DOWN, 4, LEAN, 0, JAW, 4, RIGHT_WING + OPEN, 0.4f, RIGHT_WING + RAISE, 16, RIGHT_WING + SWING, 30), key(70)};
 
     /** Both hands hold what is below its head. */
-    private static final Key PINNING = key(20, DOWN, 9, PITCH, 8, NECK, 6, HEAD, 6, JAW, 24, TAIL, 5, WINGS + STEP, 9, WINGS + APART, -6, LEGS + STEP, 5);
+    private static final Key PINNING = key(20, DOWN, 8, PITCH, 7, NECK, 5, HEAD, 6, JAW, 24, TAIL, 5, WINGS + STEP, 9, WINGS + APART, -6, LEGS + STEP, 5);
     private static final Key[] PIN = {STILL,
             key(8, DOWN, 8, PITCH, 4, NECK, 2, HEAD, -6, JAW, 10, TAIL, 4, WINGS + STEP, 3, LEGS + STEP, 4),
-            key(16, DOWN, 1, PITCH, -30, NECK, 16, HEAD, 6, JAW, 34, TAIL, 2, WINGS + OPEN, 0.8f, WINGS + RAISE, 42, WINGS + SWING, 40, WINGS + FLEX, 10, LEGS + STEP, 4),
+            key(16, DOWN, 1, PITCH, -30, NECK, 16, HEAD, 6, JAW, 34, TAIL, 2, WINGS + OPEN, 0.8f, WINGS + RAISE, 34, WINGS + SWING, 40, WINGS + FLEX, 8, LEGS + STEP, 4),
             PINNING, and(28, PINNING, NECK, 0, HEAD, 10, JAW, 14), and(32, PINNING, PITCH, 4, NECK, -14, HEAD, 12, JAW, 40),
-            and(GalevoltMove.BITES, PINNING, PITCH, 11, NECK, 26, HEAD, 8, JAW, 4), and(39, PINNING, PITCH, 10, NECK, 22, HEAD, 6, JAW, 6, LEAN, 12, HORNS, 0.4f),
+            and(GalevoltMove.BITES, PINNING, PITCH, 8, NECK, 18, HEAD, 8, JAW, 4), and(39, PINNING, PITCH, 8, NECK, 22, HEAD, 6, JAW, 6, LEAN, 12, HORNS, 0.4f),
             and(44, PINNING, NECK, 18, HEAD, 4, JAW, 10, LEAN, -10, HORNS, 1, ORGANS, 0.8f),
-            and(GalevoltMove.SHOCKS, PINNING, PITCH, 10, NECK, 24, HEAD, 10, JAW, 30, HORNS, 1, ORGANS, 1), and(54, PINNING, NECK, 22, HEAD, 8, JAW, 26, HORNS, 1, ORGANS, 1, LEAN, 5),
+            and(GalevoltMove.SHOCKS, PINNING, PITCH, 8, NECK, 22, HEAD, 10, JAW, 30, HORNS, 1, ORGANS, 1), and(54, PINNING, NECK, 22, HEAD, 8, JAW, 26, HORNS, 1, ORGANS, 1, LEAN, 5),
             and(GalevoltMove.RELEASES, PINNING, DOWN, 3, PITCH, -8, NECK, -14, HEAD, -10, JAW, 38, HORNS, 0.5f, ORGANS, 0.5f, WINGS + APART, 0, WINGS + STEP, 6),
             key(68, DOWN, 4, PITCH, 1, NECK, 4, JAW, 12), key(84)};
 
     private static final Key[] DISCHARGE = {STILL,
             key(12, DOWN, 9, PITCH, 7, SPINE, 2, NECK, 24, HEAD, 10, JAW, 4, TAIL, 4, ORGANS, 0.6f, WINGS + APART, -4, WINGS + STEP, -2),
-            key(16, DOWN, 11, PITCH, 8, SPINE, 3, NECK, 28, HEAD, 12, JAW, 4, TAIL, 5, ORGANS, 1, WINGS + APART, -4, WINGS + STEP, -2),
+            key(16, DOWN, 11, PITCH, 8, SPINE, 3, NECK, 25, HEAD, 10, JAW, 4, TAIL, 5, ORGANS, 1, WINGS + APART, -4, WINGS + STEP, -2),
             key(20, DOWN, -1, PITCH, -20, NECK, -2, HEAD, -10, JAW, 42, TAIL, 5, ORGANS, 1, WINGS + OPEN, 1, WINGS + RAISE, 34, WINGS + FLEX, 12),
             key(26, DOWN, 1, PITCH, -17, NECK, 0, HEAD, -8, JAW, 34, TAIL, 4, ORGANS, 0.9f, WINGS + OPEN, 1, WINGS + RAISE, 26, WINGS + FLEX, 4),
             key(34, DOWN, 5, PITCH, -3, NECK, 8, JAW, 12, ORGANS, 0.2f, WINGS + OPEN, 0.4f, WINGS + RAISE, 12), key(46)};
