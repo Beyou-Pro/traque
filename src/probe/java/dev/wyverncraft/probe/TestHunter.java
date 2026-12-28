@@ -48,18 +48,18 @@ import java.util.UUID;
  * A real server player with a fake connection. The test ticks it, and reads what the server sent.
  * The floor of the room is at y = 1, so players stand at y = 2.
  */
-final class TestHunter {
+public final class TestHunter {
     private static final int SPAWN_PROTECTION_TICKS = 60;
 
-    final ServerPlayer player;
+    public final ServerPlayer player;
     private final GameTestHelper helper;
     private final EmbeddedChannel channel;
 
-    TestHunter(GameTestHelper helper, BlockPos where) {
+    public TestHunter(GameTestHelper helper, BlockPos where) {
         this(helper, where, "test-hunter");
     }
 
-    TestHunter(GameTestHelper helper, BlockPos where, String name) {
+    public TestHunter(GameTestHelper helper, BlockPos where, String name) {
         this.helper = helper;
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         var server = helper.getLevel().getServer();
@@ -149,7 +149,7 @@ final class TestHunter {
         return golem;
     }
 
-    void ticks(int count) {
+    public void ticks(int count) {
         for (int i = 0; i < count; i++) {
             player.doTick();
         }
@@ -209,12 +209,12 @@ final class TestHunter {
         return all;
     }
 
-    void succeed() {
+    public void succeed() {
         leave();
         helper.succeed();
     }
 
-    void leave() {
+    public void leave() {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 }

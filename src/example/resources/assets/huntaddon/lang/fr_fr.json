@@ -1,1 +1,5 @@
-{}
+{
+  "role.huntaddon.healer": "Soigneur",
+  "item.huntaddon.healer_spawn_egg": "Œuf de soigneur",
+  "message.huntaddon.healed": "« Comme neuf. »"
+}

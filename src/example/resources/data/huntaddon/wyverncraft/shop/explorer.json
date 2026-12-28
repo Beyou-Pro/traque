@@ -1,0 +1,6 @@
+{
+  "role": "wyverncraft:merchant",
+  "trades": [
+    {"pays": {"id": "minecraft:emerald", "count": 2}, "gets": {"id": "minecraft:spyglass", "count": 1}}
+  ]
+}

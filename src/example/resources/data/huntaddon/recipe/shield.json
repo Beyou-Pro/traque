@@ -1,0 +1,9 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {"item": "minecraft:iron_ingot", "count": 2},
+    {"tag": "minecraft:planks", "count": 6}
+  ],
+  "result": {"id": "minecraft:shield", "count": 1}
+}
