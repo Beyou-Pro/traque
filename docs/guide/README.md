@@ -21,6 +21,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [14. Activités du hub](14-activites.md) | Le bras de fer, le tabouret et le banc |
 | [15. Écrire un addon](15-addons.md) | Ajouter armes, armures, monstres, etc. **depuis un autre mod**, sujet par sujet |
 | [16. Bestiaire](16-bestiaire.md) | Les jumelles, ce que chaque joueur a observé, le livre et ses pages |
+| [17. Le marteau](17-marteau.md) | Ses attaques, le fichier qui les décrit, le KO et l'épuisement, la liste d'essais |
 
 ## Démarrer
 
@@ -50,6 +51,8 @@ src/main/java/dev/wyverncraft/
     rules/           ses règles et ses chiffres, sans aucune classe Minecraft
   damage/            armes, zones, coups, aiguisoir
     rules/           la formule de dégâts, sans aucune classe Minecraft
+  ailment/           étourdir et épuiser les créatures
+    rules/           la jauge, sans aucune classe Minecraft
   armour/            pièces d'armure, talents, ensembles, joyaux
     rules/           addition et formule de défense, sans aucune classe Minecraft
   forge/             la Forge : bloc, recettes, ordres du joueur

@@ -570,6 +570,20 @@ Pour l'instant, sans modifier Wyverncraft :
 
 ## Changements de l'API
 
+### Prochaine version
+
+Une famille faite avec `Moveset.builder()` et `Attack.blade` ou `body` marche sans changement. En plus, tout ce dont le [marteau](17-marteau.md) se sert :
+
+- `MovesetFile.read` : un `Moveset` écrit dans un fichier de ton mod ;
+- `CombatAction.SPECIAL`, la touche de la garde pour une arme qui ne garde pas, et `SLIDE`, pour une charge qui glisse sur une pente ;
+- `Moveset.Builder` : `start` et `after` avec un choix (`Option`, `When`, `Footing`), `closed`, `power`, et une `Charge` où l'on marche ;
+- `Attack.heft` (KO, épuisement, onde de choc) et `Attack.flow` (plusieurs coups, saut, suite automatique) ;
+- `BladePath.backhand`, `turning` et `rolling` ;
+- `WeaponLook.stop`, l'arrêt sur impact ;
+- `GreatBeast.daze`, la chute de ton monstre étourdi. Sans elle, il s'arrête sur place.
+
+À changer seulement si ton code appelle directement le constructeur d'`Attack` ou de `Moveset.Charge` avec tous ses champs, ou fait un `switch` complet sur `CombatAction`.
+
 ### 0.26.0
 
 Rien à changer dans un addon de la 0.25.0. En plus dans `GreatBeast` :
