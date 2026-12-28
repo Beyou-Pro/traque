@@ -20,6 +20,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [13. Hub](13-hub.md) | Les habitants, les échanges, la cuisine, le bâti, sa place dans le monde et sa paix |
 | [14. Activités du hub](14-activites.md) | Le bras de fer, le tabouret et le banc |
 | [15. Écrire un addon](15-addons.md) | Ajouter armes, armures, monstres, etc. **depuis un autre mod**, sujet par sujet |
+| [16. Bestiaire](16-bestiaire.md) | Les jumelles, ce que chaque joueur a observé, le livre et ses pages |
 
 ## Démarrer
 
@@ -61,6 +62,8 @@ src/main/java/dev/wyverncraft/
   beast/             les monstres, et les parties du corps des créatures
     rules/           attaques, pauses, tailles et parties des créatures, sans aucune classe Minecraft
     carving/         dépecer un corps, et donner le butin aux joueurs
+  bestiary/          les jumelles, et les espèces que chaque joueur a observées
+    rules/           le temps à regarder, les marques de faiblesse, sans aucune classe Minecraft
   hunt/              rang de chasseur, groupes, chasses réservées, contrats
     rules/           leurs règles, sans aucune classe Minecraft
   hub/folk/          les habitants du hub : rôles, échanges, cuisine
@@ -76,6 +79,7 @@ src/main/java/dev/wyverncraft/
     camera/          la caméra de chasse, son écran et ses réglages enregistrés
     aim/             la roue, le cadre jaune, la partie visée
     beast/           apparence des monstres
+    bestiary/        ce qu'on voit dans les jumelles, le livre ouvert
     dummy/           apparence des mannequins, chiffres de dégâts
     forge/           l'écran de la Forge
   mixin/             petites modifications du jeu, faute d'événement

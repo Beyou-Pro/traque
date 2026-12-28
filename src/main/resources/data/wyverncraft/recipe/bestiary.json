@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:leather"}, {"item": "minecraft:bone"}],
+  "result": {"id": "wyverncraft:bestiary", "count": 1}
+}
