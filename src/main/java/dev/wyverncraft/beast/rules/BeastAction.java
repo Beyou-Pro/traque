@@ -11,6 +11,11 @@ public interface BeastAction {
     /** Its numbers, for a beast of the ordinary size. */
     BeastMove move();
 
+    /** Every blow of it that the same hunter can take, for a beast of the ordinary size. None when it hurts nobody. */
+    default List<BeastMove> strikes() {
+        return move().damage() > 0 ? List.of(move()) : List.of();
+    }
+
     /** How far the whole body has turned at this tick, in degrees, positive to the left. */
     default double turn(double ticks) {
         return 0;

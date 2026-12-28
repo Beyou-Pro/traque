@@ -246,7 +246,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
 
     // Size
 
-    /** From the ground to its top at rest, in blocks. */
+    @Override
     public float getHeight() {
         return species.size().ordinary() * getScale();
     }

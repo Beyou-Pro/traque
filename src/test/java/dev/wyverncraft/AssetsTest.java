@@ -10,6 +10,7 @@ import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.BloodClawBody;
 import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.GalevoltBody;
+import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +39,7 @@ class AssetsTest {
             "hunters_greatsword", "bloodclaw_greatsword", "galevolt_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "beast_baton", "admin_sword", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
-            "hunters_talisman", "hunters_talisman_ii",
+            "hunters_talisman", "hunters_talisman_ii", "bestiary", "binoculars",
             "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal",
             "bloodclaw_spawn_egg", "bloodclaw_hide", "bloodclaw_claw", "bloodclaw_fang", "bloodclaw_tail_spur",
             "galevolt_spawn_egg", "galevolt_plate", "galevolt_horn", "galevolt_talon", "galevolt_fulgurite"
@@ -154,6 +155,22 @@ class AssetsTest {
             for (var move : species.getValue().moves()) {
                 String key = "beast_move.wyverncraft." + species.getKey() + "." + move.toString().toLowerCase(Locale.ROOT);
                 assertTrue(words.has(key), key);
+            }
+        }
+    }
+
+    /** Without one the bestiary would not show the attack: at least the strongest of each beast need it. */
+    @Test
+    void theBestiaryTellsHowToAvoidTheWorstAttacks() throws IOException {
+        JsonObject words = json("lang/en_us.json");
+        for (var species : Map.of("corvalith", CorvalithBody.SPECIES, "bloodclaw", BloodClawBody.SPECIES, "galevolt", GalevoltBody.SPECIES).entrySet()) {
+            String prefix = "beast_move.wyverncraft." + species.getKey() + ".";
+            for (var move : species.getValue().moves()) {
+                String name = move.toString().toLowerCase(Locale.ROOT), both = name.replaceFirst("^(left|right)_", "");
+                double damage = move.strikes().stream().mapToDouble(BeastMove::damage).sum();
+                if (damage >= 50) {
+                    assertTrue(words.has(prefix + both + ".advice"), prefix + both);
+                }
             }
         }
     }

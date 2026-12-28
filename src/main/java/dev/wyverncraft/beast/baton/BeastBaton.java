@@ -2,6 +2,7 @@ package dev.wyverncraft.beast.baton;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.GreatBeast;
+import dev.wyverncraft.beast.Sight;
 import dev.wyverncraft.client.beast.BatonScreen;
 import dev.wyverncraft.client.beast.BeastOverlay;
 import net.minecraft.ChatFormatting;
@@ -10,20 +11,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -74,7 +69,7 @@ public final class BeastBaton extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer admin) {
-            GreatBeast<?, ?> beast = mayDirect(admin) ? aimedAt(admin) : null;
+            GreatBeast<?, ?> beast = mayDirect(admin) ? Sight.beast(admin, REACH) : null;
             if (beast != null) {
                 PacketDistributor.sendToPlayer(admin, new BatonOpened(beast.getId(), beast.isHeld(), beast.repeats(), BeastWatch.of(admin)));
             } else {
@@ -82,20 +77,6 @@ public final class BeastBaton extends Item {
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
-    }
-
-    /** The living beast in the middle of the view, or null. */
-    @Nullable
-    public static GreatBeast<?, ?> aimedAt(Player player) {
-        Vec3 eye = player.getEyePosition(), way = player.getLookAngle().scale(REACH);
-        Vec3 end = player.level().clip(new ClipContext(eye, eye.add(way), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)).getLocation();
-        var hit = ProjectileUtil.getEntityHitResult(player.level(), player, eye, end, new AABB(eye, end).inflate(1), entity -> beast(entity) != null);
-        return hit == null ? null : beast(hit.getEntity());
-    }
-
-    @Nullable
-    private static GreatBeast<?, ?> beast(@Nullable Entity entity) {
-        return (entity instanceof PartEntity<?> part ? part.getParent() : entity) instanceof GreatBeast<?, ?> beast && beast.isAlive() ? beast : null;
     }
 
     public static void answer(ServerPlayer player, BatonOrder order) {
@@ -122,7 +103,7 @@ public final class BeastBaton extends Item {
     /** The beast that this player may change now, or null. */
     @Nullable
     private static GreatBeast<?, ?> directed(ServerPlayer player, int id) {
-        var beast = beast(player.level().getEntity(id));
+        var beast = Sight.living(player.level().getEntity(id));
         return beast != null && mayDirect(player) && player.isHolding(ITEM.get()) && player.distanceTo(beast) <= OBEYS_WITHIN ? beast : null;
     }
 

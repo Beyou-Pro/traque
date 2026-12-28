@@ -44,7 +44,7 @@ public final class AimMark {
         }
         // The settings are in the same corner.
         if (!(mc.screen instanceof CameraScreen)) {
-            label(graphics, mc, Component.translatable("hud.wyverncraft.aimed_part"), PartWheel.name(target.creature(), target.part()));
+            label(graphics, mc, Component.translatable("hud.wyverncraft.aimed_part"), PartWheel.name(target.creature().getType(), target.part().name()));
         }
         Vec3 at = ClientAims.middle(target.boxes().getFirst(), delta.getGameTimeDeltaPartialTick(false));
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();

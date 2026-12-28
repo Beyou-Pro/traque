@@ -225,7 +225,7 @@ public final class PartWheel {
     }
 
     private static void text(GuiGraphics graphics, Font font, WheelPart part, float x, float y, float room, int size, boolean chosen, int alpha) {
-        Component name = name(creature, part), state = state(part);
+        Component name = name(creature.getType(), part.name()), state = state(part);
         List<FormattedCharSequence> lines = new ArrayList<>();
         // One word a line rather than small letters.
         if (font.width(name) * size <= room - 4) {
@@ -250,8 +250,8 @@ public final class PartWheel {
     }
 
     /** In the words of the mod of the creature, or in ours for what every beast has: a head, a tail. */
-    static Component name(LivingEntity creature, WheelPart part) {
-        return Names.part(creature.getType(), part.name());
+    public static Component name(EntityType<?> species, String part) {
+        return Names.part(species, part);
     }
 
     /** Broken or cut first, then what can be cut, then how much it lets the weapon of the player through. */

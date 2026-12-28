@@ -6,6 +6,7 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.baton.BeastBaton;
 import dev.wyverncraft.beast.GalevoltConfig;
+import dev.wyverncraft.bestiary.Bestiary;
 import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.content.Jewels;
@@ -54,6 +55,7 @@ public final class Wyverncraft {
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);
+        Bestiary.register(modBus);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(HarmProfiles::register);
