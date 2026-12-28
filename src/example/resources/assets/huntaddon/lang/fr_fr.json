@@ -15,5 +15,15 @@
   "menu.huntaddon.advancements": "Progrès",
   "menu.huntaddon.advancements.help": "Ce que vous avez déjà accompli",
   "item.huntaddon.quarry_greatsword": "Grande épée de carrier",
-  "item.huntaddon.quarry_maul": "Masse de carrier"
+  "item.huntaddon.quarry_maul": "Masse de carrier",
+  "entity.huntaddon.cairnhorn": "Cairncorne",
+  "entity.huntaddon.cairnhorn_tail": "Queue de Cairncorne",
+  "item.huntaddon.cairnhorn_spawn_egg": "Œuf d'apparition de Cairncorne",
+  "item.huntaddon.cairnhorn_shard": "Éclat de Cairncorne",
+  "beast_part.huntaddon.horn": "Corne",
+  "message.huntaddon.broken_horn": "Corne brisée",
+  "message.huntaddon.broken_tail": "Queue tranchée : dépecez-la au sol",
+  "contract.huntaddon.cairnhorn": "Chasser un Cairncorne",
+  "contract.huntaddon.cairnhorn.reward": "Et 2 éclats",
+  "biome_tag.huntaddon.spawns_cairnhorn": "Déserts et badlands"
 }

@@ -4,18 +4,20 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static dev.wyverncraft.beast.rules.CorvalithSize.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class CorvalithSizeTest {
+class BeastSizeTest {
+    private static final BeastSize SIZE = new BeastSize(5, 5.8f, 6.6f);
+    private static final float SMALLEST = SIZE.smallest(), LARGEST = SIZE.largest(), ORDINARY = SIZE.ordinary();
+
     @Test
     void mostAreInTheMiddleAndNoneIsOutside() {
         var random = new Random(3);
         int count = 20000, middle = 0, edges = 0;
         double sum = 0, third = (LARGEST - SMALLEST) / 3, tenth = (LARGEST - SMALLEST) / 10;
         for (int i = 0; i < count; i++) {
-            float height = CorvalithSize.random(random::nextDouble);
+            float height = SIZE.random(random::nextDouble);
             assertTrue(height >= SMALLEST && height <= LARGEST);
             sum += height;
             middle += Math.abs(height - (SMALLEST + LARGEST) / 2) < third / 2 ? 1 : 0;
@@ -28,8 +30,8 @@ class CorvalithSizeTest {
 
     @Test
     void theLimitsAreReachedAtTheEnds() {
-        assertEquals(SMALLEST, CorvalithSize.random(() -> 0));
-        assertEquals(LARGEST, CorvalithSize.random(() -> 1), 1e-5);
-        assertEquals(1, scale(ORDINARY));
+        assertEquals(SMALLEST, SIZE.random(() -> 0));
+        assertEquals(LARGEST, SIZE.random(() -> 1), 1e-5);
+        assertEquals(1, SIZE.scale(ORDINARY));
     }
 }

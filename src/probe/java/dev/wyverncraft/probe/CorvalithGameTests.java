@@ -1,12 +1,12 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.CreaturePart;
-import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
-import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
@@ -58,14 +58,14 @@ public final class CorvalithGameTests {
 
         CreaturePart<?> part(BodyPart kind) {
             for (var part : beast.getParts()) {
-                if (part instanceof CreaturePart<?> ours && ours.kind() == kind) return ours;
+                if (part instanceof CreaturePart<?> ours && ours.kind().equals(kind)) return ours;
             }
             throw new IllegalStateException("no such part");
         }
 
         CreaturePart<?> part(BeastPart target) {
             for (var part : beast.getParts()) {
-                if (part instanceof CreaturePart<?> ours && ours.target() == target) return ours;
+                if (part instanceof CreaturePart<?> ours && ours.name().equals(target.name())) return ours;
             }
             throw new IllegalStateException("no such part");
         }
@@ -154,7 +154,7 @@ public final class CorvalithGameTests {
     public static void aBrokenTailStaggersAndIsRemembered(GameTestHelper helper) {
         var hunt = new Hunt(helper, 5);
         float zone = 45 / 50f;
-        hunt.hit(BodyPart.TAIL, (CorvalithBreaks.strength(BeastPart.TAIL) - 5) / zone);
+        hunt.hit(BodyPart.TAIL, (CorvalithBody.TAIL.strength() - 5) / zone);
         helper.assertFalse(hunt.beast.isTailBroken(), "not yet");
         hunt.hit(BodyPart.BODY, 30);
         helper.assertFalse(hunt.beast.isTailBroken(), "only the tail counts");

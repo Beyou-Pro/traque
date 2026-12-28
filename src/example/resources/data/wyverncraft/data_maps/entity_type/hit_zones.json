@@ -1,0 +1,9 @@
+{
+  "values": {
+    "huntaddon:cairnhorn": {
+      "horn": {"severing": 40, "crushing": 80, "piercing": 45, "thunder": 20},
+      "body": {"severing": 35, "crushing": 50, "piercing": 40, "water": 20, "ice": 15},
+      "tail": {"severing": 65, "crushing": 40, "piercing": 40, "water": 20}
+    }
+  }
+}

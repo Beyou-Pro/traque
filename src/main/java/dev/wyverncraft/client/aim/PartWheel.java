@@ -19,6 +19,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
@@ -224,7 +225,7 @@ public final class PartWheel {
     }
 
     private static void text(GuiGraphics graphics, Font font, WheelPart part, float x, float y, float room, int size, boolean chosen, int alpha) {
-        Component name = name(part), state = state(part);
+        Component name = name(creature, part), state = state(part);
         List<FormattedCharSequence> lines = new ArrayList<>();
         // One word a line rather than small letters.
         if (font.width(name) * size <= room - 4) {
@@ -248,8 +249,10 @@ public final class PartWheel {
         pose.popPose();
     }
 
-    static Component name(WheelPart part) {
-        return Component.translatable("beast_part.wyverncraft." + part.name());
+    /** In the words of the mod of the creature, or in ours for what every beast has: a head, a tail. */
+    static Component name(LivingEntity creature, WheelPart part) {
+        String own = "beast_part." + EntityType.getKey(creature.getType()).getNamespace() + "." + part.name();
+        return Component.translatable(Language.getInstance().has(own) ? own : "beast_part." + Wyverncraft.ID + "." + part.name());
     }
 
     /** Broken or cut first, then what can be cut, then how much it lets the weapon of the player through. */

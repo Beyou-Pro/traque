@@ -1,6 +1,7 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatAction;
@@ -64,7 +65,7 @@ public final class KnockdownGameTests {
     }
 
     private static float heavy(TestHunter hunter, float damage) {
-        return blow(hunter, 0, damage, SparringDummy.CRUSHING);
+        return blow(hunter, 0, damage, BeastBlows.CRUSHING);
     }
 
     private static double speed(TestHunter hunter) {
@@ -106,7 +107,7 @@ public final class KnockdownGameTests {
         for (int degrees : new int[] {0, 90, 180, -90}) {
             var hunter = hunter(helper, true);
             hunter.packets();
-            blow(hunter, degrees, 5, SparringDummy.CRUSHING);
+            blow(hunter, degrees, 5, BeastBlows.CRUSHING);
             var last = hunter.payloads(StanceChanged.class).getLast();
             helper.assertValueEqual(last.state().stance(), Stance.DOWNED, "message");
             near(helper, Mth.wrapDegrees(last.yaw() - degrees), 0, "the body faces the blow");
@@ -133,7 +134,7 @@ public final class KnockdownGameTests {
         // From behind, there is no guard.
         hunter.player.invulnerableTime = 0;
         hunter.player.setHealth(100);
-        near(helper, blow(hunter, 180, 10, SparringDummy.CRUSHING), 10, "health lost from behind");
+        near(helper, blow(hunter, 180, 10, BeastBlows.CRUSHING), 10, "health lost from behind");
         helper.assertValueEqual(hunter.stance(), Stance.DOWNED, "stance");
         hunter.succeed();
     }

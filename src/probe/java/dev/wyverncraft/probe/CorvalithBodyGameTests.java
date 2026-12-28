@@ -1,14 +1,14 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
-import dev.wyverncraft.beast.rules.BeastPart;
+import dev.wyverncraft.beast.CorvalithBody;
+import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.CorvalithMove;
-import dev.wyverncraft.beast.rules.CorvalithSize;
 import dev.wyverncraft.beast.rules.CorvalithThought;
 import dev.wyverncraft.combat.rules.CombatAction;
-import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.probe.CorvalithGameTests.Hunt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -31,7 +31,7 @@ import java.util.Set;
 @GameTestHolder(Wyverncraft.ID)
 @PrefixGameTestTemplate(false)
 public final class CorvalithBodyGameTests {
-    private static final float MEAN = (CorvalithSize.SMALLEST + CorvalithSize.LARGEST) / 2;
+    private static final float MEAN = (CorvalithBody.SPECIES.size().smallest() + CorvalithBody.SPECIES.size().largest()) / 2;
 
     // Size
 
@@ -43,7 +43,7 @@ public final class CorvalithBodyGameTests {
             // What the egg does.
             Corvalith beast = Beasts.CORVALITH.get().spawn(level, helper.absolutePos(new BlockPos(4, 2, 4)), MobSpawnType.SPAWN_EGG);
             float height = beast.getHeight();
-            helper.assertTrue(height >= CorvalithSize.SMALLEST - 1e-3 && height <= CorvalithSize.LARGEST + 1e-3, "height " + height);
+            helper.assertTrue(height >= CorvalithBody.SPECIES.size().smallest() - 1e-3 && height <= CorvalithBody.SPECIES.size().largest() + 1e-3, "height " + height);
             helper.assertValueEqual(beast.getMaxHealth(), 500f, "health does not follow the size");
             seen.add(height);
             var saved = beast.saveWithoutId(new CompoundTag());
@@ -71,7 +71,7 @@ public final class CorvalithBodyGameTests {
         for (int i = 0; i < 10; i++) {
             Corvalith beast = (Corvalith) EntityType.loadEntityRecursive(withId(old.copy()), level, entity -> entity);
             helper.assertTrue(beast.isTailBroken(), "the tail broken before 0.12.0 still is");
-            helper.assertTrue(beast.getHeight() >= CorvalithSize.SMALLEST - 1e-3 && beast.getHeight() <= CorvalithSize.LARGEST + 1e-3, "height");
+            helper.assertTrue(beast.getHeight() >= CorvalithBody.SPECIES.size().smallest() - 1e-3 && beast.getHeight() <= CorvalithBody.SPECIES.size().largest() + 1e-3, "height");
             seen.add(beast.getHeight());
         }
         helper.assertTrue(seen.size() > 5, "random");
@@ -86,15 +86,15 @@ public final class CorvalithBodyGameTests {
 
     @GameTest(template = "room")
     public static void everythingGrowsWithIt(GameTestHelper helper) {
-        for (float height : new float[] {CorvalithSize.SMALLEST, CorvalithSize.LARGEST}) {
+        for (float height : new float[] {CorvalithBody.SPECIES.size().smallest(), CorvalithBody.SPECIES.size().largest()}) {
             var hunt = new Hunt(helper, 3);
-            float before = hunt.part(BeastPart.HEAD).getBbWidth(), body = hunt.beast.getBbWidth();
-            double head = hunt.beast.position(BeastPart.HEAD).y - hunt.beast.getY();
+            float before = hunt.part(CorvalithBody.HEAD).getBbWidth(), body = hunt.beast.getBbWidth();
+            double head = hunt.beast.position(CorvalithBody.HEAD).y - hunt.beast.getY();
             hunt.beast.setHeight(height);
-            float scale = height / CorvalithSize.ORDINARY;
-            helper.assertTrue(Math.abs(hunt.part(BeastPart.HEAD).getBbWidth() / before - scale) < 1e-3, "head box");
+            float scale = height / CorvalithBody.SPECIES.size().ordinary();
+            helper.assertTrue(Math.abs(hunt.part(CorvalithBody.HEAD).getBbWidth() / before - scale) < 1e-3, "head box");
             helper.assertTrue(Math.abs(hunt.beast.getBbWidth() / body - scale) < 1e-3, "body box");
-            helper.assertTrue(Math.abs((hunt.beast.position(BeastPart.HEAD).y - hunt.beast.getY()) / head - scale) < 1e-2, "place of the head");
+            helper.assertTrue(Math.abs((hunt.beast.position(CorvalithBody.HEAD).y - hunt.beast.getY()) / head - scale) < 1e-2, "place of the head");
             hunt.beast.discard();
             hunt.hunter.leave();
             // The kick of the largest reaches where the one of the smallest does not.
@@ -102,7 +102,7 @@ public final class CorvalithBodyGameTests {
             hunt.beast.setHeight(height);
             hunt.beast.begin(CorvalithMove.KICK);
             hunt.ticks(20);
-            helper.assertValueEqual(hunt.loss(), height == CorvalithSize.LARGEST ? CorvalithMove.KICK.move().damage() : 0f, "lost to a kick of " + height);
+            helper.assertValueEqual(hunt.loss(), height == CorvalithBody.SPECIES.size().largest() ? CorvalithMove.KICK.move().damage() : 0f, "lost to a kick of " + height);
             hunt.beast.discard();
             hunt.hunter.leave();
         }
@@ -114,11 +114,11 @@ public final class CorvalithBodyGameTests {
     /** Where a hunter stands to strike this part: beside it, away from the head, or in front of the head, wherever it is. */
     private static Vec3 stand(Corvalith beast, BeastPart part, double away) {
         Vec3 left = Vec3.directionFromRotation(0, beast.getYRot() - 90);
-        Vec3 at = beast.position(part), out = switch (part) {
-            case HEAD -> at.subtract(beast.position()).multiply(1, 0, 1).normalize();
-            case BODY -> left.scale(beast.position(BeastPart.HEAD).subtract(beast.position()).dot(left) > 0 ? -1 : 1);
-            case RIGHT_LEG -> left.scale(-1);
-            case LEFT_LEG, TAIL -> left;
+        Vec3 at = beast.position(part), out = switch (part.name()) {
+            case "head" -> at.subtract(beast.position()).multiply(1, 0, 1).normalize();
+            case "body" -> left.scale(beast.position(CorvalithBody.HEAD).subtract(beast.position()).dot(left) > 0 ? -1 : 1);
+            case "right_leg" -> left.scale(-1);
+            default -> left;
         };
         return new Vec3(at.x, beast.getY(), at.z).add(out.scale(away));
     }
@@ -142,12 +142,12 @@ public final class CorvalithBodyGameTests {
             return null;
         }
         var after = damage(hunt.beast);
-        for (BeastPart part : BeastPart.values()) {
-            if (part != BeastPart.BODY && after.getFloat(Names.of(part)) > before.getFloat(Names.of(part))) {
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
+            if (part != CorvalithBody.BODY && after.getFloat(part.name()) > before.getFloat(part.name())) {
                 return part;
             }
         }
-        return BeastPart.BODY;
+        return CorvalithBody.BODY;
     }
 
     private static CompoundTag damage(Corvalith beast) {
@@ -162,9 +162,9 @@ public final class CorvalithBodyGameTests {
         List<String> wrong = new ArrayList<>();
         for (float yaw : new float[] {180, 145}) {
             for (CorvalithThought thought : states) {
-                for (BeastPart aimed : BeastPart.values()) {
+                for (BeastPart aimed : CorvalithBody.SPECIES.parts()) {
                     // The end of the blade is for the legs: closer, it comes down on the back first.
-                    for (double away : aimed.isLeg() ? new double[] {2.5, 2.65, 2.8} : new double[] {1.7, 2, 2.3}) {
+                    for (double away : aimed.kind().equals(BodyPart.LEG) ? new double[] {2.5, 2.65, 2.8} : new double[] {1.7, 2, 2.3}) {
                         for (int charge = 0; charge <= 1; charge++) {
                             var hunt = new Hunt(helper, 4);
                             hunt.beast.setHeight(height);
@@ -204,7 +204,7 @@ public final class CorvalithBodyGameTests {
 
     @GameTest(template = "room", skyAccess = true)
     public static void everyPartOfTheSmallestIsHit(GameTestHelper helper) {
-        everyPartIsHit(helper, CorvalithSize.SMALLEST);
+        everyPartIsHit(helper, CorvalithBody.SPECIES.size().smallest());
     }
 
     @GameTest(template = "room", skyAccess = true)
@@ -214,7 +214,7 @@ public final class CorvalithBodyGameTests {
 
     @GameTest(template = "room", skyAccess = true)
     public static void everyPartOfTheLargestIsHit(GameTestHelper helper) {
-        everyPartIsHit(helper, CorvalithSize.LARGEST);
+        everyPartIsHit(helper, CorvalithBody.SPECIES.size().largest());
     }
 
     // Turning

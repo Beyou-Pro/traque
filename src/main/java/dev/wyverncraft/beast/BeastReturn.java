@@ -7,12 +7,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
 
 /** Goes back to the middle of its territory, step by step: the way is longer than what it can plan. */
-final class CorvalithReturn extends Goal {
+final class BeastReturn extends Goal {
     private static final double SPEED = 1.3;
 
-    private final Corvalith beast;
+    private final GreatBeast<?, ?> beast;
 
-    CorvalithReturn(Corvalith beast) {
+    BeastReturn(GreatBeast<?, ?> beast) {
         this.beast = beast;
         setFlags(EnumSet.of(Flag.MOVE));
     }

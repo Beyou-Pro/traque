@@ -51,7 +51,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -95,7 +95,7 @@ public final class DamageGameTests {
     }
 
     private static Map<BodyPart, CreaturePart<?>> parts(SparringDummy dummy) {
-        Map<BodyPart, CreaturePart<?>> parts = new EnumMap<>(BodyPart.class);
+        Map<BodyPart, CreaturePart<?>> parts = new HashMap<>();
         for (var part : dummy.getParts()) {
             if (part instanceof CreaturePart<?> ours) parts.put(ours.kind(), ours);
         }

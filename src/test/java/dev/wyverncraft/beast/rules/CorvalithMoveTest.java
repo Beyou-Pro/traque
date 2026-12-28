@@ -1,10 +1,12 @@
 package dev.wyverncraft.beast.rules;
 
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -17,6 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CorvalithMoveTest {
+    /** Like the beast. */
+    @Nullable
+    private static CorvalithMove choose(double distance, double angle, boolean broken, @Nullable CorvalithMove last, boolean turnsFirst, double roll) {
+        return BeastAction.choose(Arrays.stream(values()).filter(move -> move.suits(distance, angle, broken, turnsFirst)).toList(), last, roll);
+    }
+
     private static Set<CorvalithMove> choices(double distance, double angle, boolean broken) {
         Set<CorvalithMove> all = EnumSet.noneOf(CorvalithMove.class);
         for (double roll = 0; roll < 1; roll += 0.05) {

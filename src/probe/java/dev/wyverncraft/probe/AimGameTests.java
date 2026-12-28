@@ -2,11 +2,11 @@ package dev.wyverncraft.probe;
 
 import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.Corvalith;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.CreaturePart;
-import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.CorvalithMove;
-import dev.wyverncraft.beast.rules.CorvalithSize;
 import dev.wyverncraft.beast.rules.WheelPart;
 import dev.wyverncraft.combat.Aim;
 import dev.wyverncraft.combat.Aims;
@@ -14,7 +14,6 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Aiming;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
-import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.dummy.SparringDummy;
@@ -37,7 +36,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -62,7 +61,7 @@ public final class AimGameTests {
     }
 
     private static void aim(TestHunter hunter, Corvalith beast, BeastPart part) {
-        aim(hunter, beast, Names.of(part));
+        aim(hunter, beast, part.name());
     }
 
     /** It does not move, above the room: the barriers around it are too close for who goes around such a beast. */
@@ -119,10 +118,10 @@ public final class AimGameTests {
         blow.run();
         if (beast.getHealth() == health) return null;
         var after = damage(beast);
-        for (BeastPart part : BeastPart.values()) {
-            if (part != BeastPart.BODY && after.getFloat(Names.of(part)) > before.getFloat(Names.of(part))) return part;
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
+            if (part != CorvalithBody.BODY && after.getFloat(part.name()) > before.getFloat(part.name())) return part;
         }
-        return BeastPart.BODY;
+        return CorvalithBody.BODY;
     }
 
     private static double reach(Vec3 feet, AABB box) {
@@ -133,9 +132,9 @@ public final class AimGameTests {
 
     private static void everyPartFromEverySide(GameTestHelper helper, float height) {
         List<String> wrong = new ArrayList<>();
-        Map<BeastPart, Integer> reached = new EnumMap<>(BeastPart.class);
+        Map<BeastPart, Integer> reached = new LinkedHashMap<>();
         int without = 0;
-        for (BeastPart part : BeastPart.values()) {
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
             for (int side = 0; side < 360; side += 45) {
                 for (double away : new double[] {1.4, 1.9, 2.4}) {
                     for (boolean aims : new boolean[] {true, false}) {
@@ -143,7 +142,7 @@ public final class AimGameTests {
                         Vec3 middle = hunt.beast.position(part);
                         Vec3 from = new Vec3(middle.x, hunt.beast.getY(), middle.z).add(Vec3.directionFromRotation(0, side).scale(away));
                         float look = yaw(from, middle);
-                        boolean near = hunt.beast.boxes(hunt.beast.wheel().get(place(hunt.beast, Names.of(part)))).stream()
+                        boolean near = hunt.beast.boxes(hunt.beast.wheel().get(place(hunt.beast, part.name()))).stream()
                                 .anyMatch(box -> box == hunt.part(part) && reach(from, box.getBoundingBox()) < SURE_REACH);
                         // Without the choice, the look goes to the part. With it, the look goes the other way.
                         stand(hunt.hunter, from, aims ? look + 170 : look);
@@ -164,7 +163,7 @@ public final class AimGameTests {
         wrong.forEach(line -> Wyverncraft.LOGGER.error("Aiming at one of {}: {}", height, line));
         Wyverncraft.LOGGER.info("Aiming at one of {}: reached from {}, {} of these blows go to another part without the choice", height, reached, without);
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " wrong, first " + (wrong.isEmpty() ? "" : wrong.getFirst()));
-        for (BeastPart part : BeastPart.values()) {
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
             helper.assertTrue(reached.getOrDefault(part, 0) >= 8, part + " within reach from " + reached.get(part) + " places");
         }
         helper.assertTrue(without > 0, "the choice must change something");
@@ -173,17 +172,17 @@ public final class AimGameTests {
 
     @GameTest(template = "room", skyAccess = true)
     public static void everyPartOfTheSmallestFromEverySide(GameTestHelper helper) {
-        everyPartFromEverySide(helper, CorvalithSize.SMALLEST);
+        everyPartFromEverySide(helper, CorvalithBody.SPECIES.size().smallest());
     }
 
     @GameTest(template = "room", skyAccess = true)
     public static void everyPartOfAnOrdinaryOneFromEverySide(GameTestHelper helper) {
-        everyPartFromEverySide(helper, CorvalithSize.ORDINARY);
+        everyPartFromEverySide(helper, CorvalithBody.SPECIES.size().ordinary());
     }
 
     @GameTest(template = "room", skyAccess = true)
     public static void everyPartOfTheLargestFromEverySide(GameTestHelper helper) {
-        everyPartFromEverySide(helper, CorvalithSize.LARGEST);
+        everyPartFromEverySide(helper, CorvalithBody.SPECIES.size().largest());
     }
 
     /** Where the blade meets something else on its way to a leg, that one is spared, and the leg takes the one blow, whole. */
@@ -194,18 +193,18 @@ public final class AimGameTests {
             for (double away : new double[] {1, 1.6}) {
                 BeastPart[] hits = new BeastPart[2];
                 for (int i = 0; i < 2; i++) {
-                    var hunt = still(helper, CorvalithSize.ORDINARY);
-                    Vec3 leg = hunt.beast.position(BeastPart.LEFT_LEG);
+                    var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+                    Vec3 leg = hunt.beast.position(CorvalithBody.LEFT_LEG);
                     Vec3 from = new Vec3(leg.x, hunt.beast.getY(), leg.z).add(Vec3.directionFromRotation(0, side).scale(away));
                     stand(hunt.hunter, from, yaw(from, leg));
-                    if (i == 1) aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
+                    if (i == 1) aim(hunt.hunter, hunt.beast, CorvalithBody.LEFT_LEG);
                     hits[i] = hurt(hunt.beast, () -> cleave(helper, hunt.hunter));
                     if (i == 1) helper.assertValueEqual(hunt.beast.getMaxHealth() - hunt.beast.getHealth(), 8f, "one blow on a leg");
                     hunt.beast.discard();
                     hunt.hunter.leave();
                 }
-                helper.assertValueEqual(hits[1], BeastPart.LEFT_LEG, "with the choice, from " + side + " at " + away);
-                found += hits[0] == BeastPart.LEFT_LEG ? 0 : 1;
+                helper.assertValueEqual(hits[1], CorvalithBody.LEFT_LEG, "with the choice, from " + side + " at " + away);
+                found += hits[0] == CorvalithBody.LEFT_LEG ? 0 : 1;
             }
         }
         helper.assertTrue(found >= 5, "places where the choice changes the part: " + found);
@@ -217,13 +216,13 @@ public final class AimGameTests {
     public static void outOfReachAnotherPartTakesTheBlow(GameTestHelper helper) {
         float[] lost = new float[2];
         for (int i = 0; i < 2; i++) {
-            var hunt = still(helper, CorvalithSize.ORDINARY);
-            Vec3 tail = hunt.beast.position(BeastPart.TAIL), head = hunt.beast.position(BeastPart.HEAD);
+            var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+            Vec3 tail = hunt.beast.position(CorvalithBody.TAIL), head = hunt.beast.position(CorvalithBody.HEAD);
             Vec3 from = new Vec3(tail.x, hunt.beast.getY(), tail.z + 2);
             stand(hunt.hunter, from, i == 0 ? yaw(from, head) : 0);
-            if (i == 1) aim(hunt.hunter, hunt.beast, BeastPart.HEAD);
+            if (i == 1) aim(hunt.hunter, hunt.beast, CorvalithBody.HEAD);
             BeastPart hit = hurt(hunt.beast, () -> cleave(helper, hunt.hunter));
-            helper.assertValueEqual(hit, BeastPart.TAIL, "hit");
+            helper.assertValueEqual(hit, CorvalithBody.TAIL, "hit");
             lost[i] = hunt.beast.getMaxHealth() - hunt.beast.getHealth();
             hunt.beast.discard();
             hunt.hunter.leave();
@@ -236,10 +235,10 @@ public final class AimGameTests {
     @GameTest(template = "room", skyAccess = true)
     public static void nothingIsHitFromTooFar(GameTestHelper helper) {
         for (double away : new double[] {4.5, Aiming.GUIDES_WITHIN + 1}) {
-            var hunt = still(helper, CorvalithSize.ORDINARY);
-            Vec3 leg = hunt.beast.position(BeastPart.LEFT_LEG), from = new Vec3(leg.x - away, hunt.beast.getY(), leg.z);
+            var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+            Vec3 leg = hunt.beast.position(CorvalithBody.LEFT_LEG), from = new Vec3(leg.x - away, hunt.beast.getY(), leg.z);
             stand(hunt.hunter, from, -20);
-            aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
+            aim(hunt.hunter, hunt.beast, CorvalithBody.LEFT_LEG);
             helper.assertTrue(hurt(hunt.beast, () -> cleave(helper, hunt.hunter)) == null, "out of reach at " + away);
             float went = hunt.hunter.player.getData(HunterData.SWING).yaw();
             helper.assertTrue(Math.abs(Mth.wrapDegrees(went - (away > Aiming.GUIDES_WITHIN ? -20 : -90))) < 1, "went to " + went + " from " + away);
@@ -252,13 +251,13 @@ public final class AimGameTests {
     @GameTest(template = "room", skyAccess = true)
     public static void aWallProtectsTheChosenPart(GameTestHelper helper) {
         for (boolean wall : new boolean[] {false, true}) {
-            var hunt = still(helper, CorvalithSize.ORDINARY);
-            Vec3 leg = hunt.beast.position(BeastPart.LEFT_LEG), from = new Vec3(leg.x - 2.4, hunt.beast.getY(), leg.z);
+            var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+            Vec3 leg = hunt.beast.position(CorvalithBody.LEFT_LEG), from = new Vec3(leg.x - 2.4, hunt.beast.getY(), leg.z);
             stand(hunt.hunter, from, 0);
-            aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
+            aim(hunt.hunter, hunt.beast, CorvalithBody.LEFT_LEG);
             var level = helper.getLevel();
             // Between the box of the leg and the hunter.
-            double edge = hunt.part(BeastPart.LEFT_LEG).getBoundingBox().minX;
+            double edge = hunt.part(CorvalithBody.LEFT_LEG).getBoundingBox().minX;
             BlockPos middle = BlockPos.containing((edge + from.x + 0.3) / 2, from.y, from.z);
             List<BlockPos> stones = new ArrayList<>();
             for (int y = 0; y <= 5; y++) {
@@ -267,7 +266,7 @@ public final class AimGameTests {
             if (wall) stones.forEach(at -> level.setBlock(at, Blocks.STONE.defaultBlockState(), 2));
             BeastPart hit = hurt(hunt.beast, () -> cleave(helper, hunt.hunter));
             stones.forEach(at -> level.setBlock(at, Blocks.AIR.defaultBlockState(), 2));
-            helper.assertTrue(wall ? hit == null : hit == BeastPart.LEFT_LEG, "wall: " + wall + ", hit " + hit);
+            helper.assertTrue(wall ? hit == null : hit == CorvalithBody.LEFT_LEG, "wall: " + wall + ", hit " + hit);
             hunt.beast.discard();
             hunt.hunter.leave();
         }
@@ -279,12 +278,12 @@ public final class AimGameTests {
     /** Each blow of the three combos goes to the leg, wherever the hunter looks meanwhile. */
     @GameTest(template = "room", skyAccess = true)
     public static void everyBlowOfACombo(GameTestHelper helper) {
-        var hunt = still(helper, CorvalithSize.ORDINARY);
+        var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
         var hunter = hunt.hunter;
-        aim(hunter, hunt.beast, BeastPart.LEFT_LEG);
+        aim(hunter, hunt.beast, CorvalithBody.LEFT_LEG);
         for (List<CombatAction> combo : List.of(List.of(CombatAction.PRIMARY, CombatAction.PRIMARY, CombatAction.PRIMARY),
                 List.of(CombatAction.SECONDARY, CombatAction.SECONDARY, CombatAction.SECONDARY), List.of(CombatAction.BOTH))) {
-            Vec3 leg = hunt.beast.position(BeastPart.LEFT_LEG), from = new Vec3(leg.x - 1.9, hunt.beast.getY(), leg.z);
+            Vec3 leg = hunt.beast.position(CorvalithBody.LEFT_LEG), from = new Vec3(leg.x - 1.9, hunt.beast.getY(), leg.z);
             stand(hunter, from, 90);
             for (CombatAction action : combo) {
                 BeastPart hit = hurt(hunt.beast, () -> {
@@ -296,7 +295,7 @@ public final class AimGameTests {
                     var move = Combat.get(hunter.player).attack().move();
                     hold(hunter, move.cancelFrom());
                 });
-                helper.assertValueEqual(hit, BeastPart.LEFT_LEG, "hit by " + hunter.move());
+                helper.assertValueEqual(hit, CorvalithBody.LEFT_LEG, "hit by " + hunter.move());
             }
             hunter.fight(60);
             helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "over");
@@ -307,26 +306,26 @@ public final class AimGameTests {
 
     @GameTest(template = "room", skyAccess = true)
     public static void aChargeHeldTooLongGoesThereToo(GameTestHelper helper) {
-        var hunt = still(helper, CorvalithSize.ORDINARY);
-        Vec3 leg = hunt.beast.position(BeastPart.RIGHT_LEG), from = new Vec3(leg.x + 2.2, hunt.beast.getY(), leg.z);
+        var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+        Vec3 leg = hunt.beast.position(CorvalithBody.RIGHT_LEG), from = new Vec3(leg.x + 2.2, hunt.beast.getY(), leg.z);
         stand(hunt.hunter, from, 120);
-        aim(hunt.hunter, hunt.beast, BeastPart.RIGHT_LEG);
+        aim(hunt.hunter, hunt.beast, CorvalithBody.RIGHT_LEG);
         BeastPart hit = hurt(hunt.beast, () -> {
             hunt.hunter.asks(CombatAction.PRIMARY);
             hold(hunt.hunter, TestHunter.FORCED_RELEASE_TICKS + 26);
         });
-        helper.assertValueEqual(hit, BeastPart.RIGHT_LEG, "hit");
+        helper.assertValueEqual(hit, CorvalithBody.RIGHT_LEG, "hit");
         hunt.end();
     }
 
     /** The attacks that carry the hunter forward stop at the part, even at one high above the ground. */
     @GameTest(template = "room", skyAccess = true)
     public static void aLungeNeverPassesThePart(GameTestHelper helper) {
-        for (BeastPart part : BeastPart.values()) {
+        for (BeastPart part : CorvalithBody.SPECIES.parts()) {
             for (double away : new double[] {1.3, 2, 3}) {
-                var hunt = still(helper, CorvalithSize.LARGEST);
+                var hunt = still(helper, CorvalithBody.SPECIES.size().largest());
                 Vec3 middle = hunt.beast.position(part);
-                Vec3 out = part == BeastPart.HEAD ? new Vec3(0, 0, -1) : part == BeastPart.TAIL ? new Vec3(0, 0, 1) : new Vec3(part == BeastPart.RIGHT_LEG ? 1 : -1, 0, 0);
+                Vec3 out = part == CorvalithBody.HEAD ? new Vec3(0, 0, -1) : part == CorvalithBody.TAIL ? new Vec3(0, 0, 1) : new Vec3(part == CorvalithBody.RIGHT_LEG ? 1 : -1, 0, 0);
                 Vec3 from = new Vec3(middle.x, hunt.beast.getY(), middle.z).add(out.scale(away));
                 stand(hunt.hunter, from, 30);
                 aim(hunt.hunter, hunt.beast, part);
@@ -348,14 +347,14 @@ public final class AimGameTests {
 
     @GameTest(template = "room", skyAccess = true)
     public static void theServerChecksWhatIsAimedAt(GameTestHelper helper) {
-        var hunt = still(helper, CorvalithSize.ORDINARY);
+        var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
         var player = hunt.hunter.player;
         var golem = hunt.hunter.golem(4.5, 6);
         stand(hunt.hunter, hunt.beast.position().add(-4, 0, 0), 0);
         int beast = hunt.beast.getId();
         for (Aim wrong : List.of(new Aim(beast, -1), new Aim(beast, 5), new Aim(beast, Integer.MAX_VALUE), new Aim(beast + 1, 0), new Aim(golem.getId(), 0),
                 new Aim(player.getId(), 0), new Aim(Integer.MAX_VALUE, 0), new Aim(-7, 2))) {
-            aim(hunt.hunter, hunt.beast, BeastPart.HEAD);
+            aim(hunt.hunter, hunt.beast, CorvalithBody.HEAD);
             Aims.answer(player, new AimRequest(wrong));
             helper.assertValueEqual(Aims.get(player), Aim.NONE, "after " + wrong);
             helper.assertTrue(Aims.of(player) == null, "nothing aimed at");
@@ -364,14 +363,14 @@ public final class AimGameTests {
             hunt.hunter.ticks(20);
         }
         // Chosen from near, then too far: it means nothing any more, but comes back with the hunter.
-        aim(hunt.hunter, hunt.beast, BeastPart.HEAD);
+        aim(hunt.hunter, hunt.beast, CorvalithBody.HEAD);
         Vec3 near = player.position();
         player.moveTo(near.x - Aiming.LOST_BEYOND - Aiming.LEEWAY - 1, near.y, near.z);
         helper.assertTrue(Aims.of(player) == null, "too far");
         Aims.answer(player, new AimRequest(Aims.get(player)));
         helper.assertValueEqual(Aims.get(player), Aim.NONE, "refused from too far");
         player.moveTo(near.x, near.y, near.z);
-        aim(hunt.hunter, hunt.beast, BeastPart.HEAD);
+        aim(hunt.hunter, hunt.beast, CorvalithBody.HEAD);
         helper.assertTrue(Aims.of(player) != null, "aimed at again");
         hunt.beast.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
         helper.assertTrue(hunt.beast.isDeadOrDying() && Aims.of(player) == null, "not once dead");
@@ -384,10 +383,10 @@ public final class AimGameTests {
     /** The one who strikes is told which way the blow really goes. */
     @GameTest(template = "room", skyAccess = true)
     public static void theAnswerTellsTheWay(GameTestHelper helper) {
-        var hunt = still(helper, CorvalithSize.ORDINARY);
-        Vec3 leg = hunt.beast.position(BeastPart.LEFT_LEG);
+        var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+        Vec3 leg = hunt.beast.position(CorvalithBody.LEFT_LEG);
         stand(hunt.hunter, new Vec3(leg.x - 2, hunt.beast.getY(), leg.z), 10);
-        aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
+        aim(hunt.hunter, hunt.beast, CorvalithBody.LEFT_LEG);
         hunt.hunter.packets();
         hunt.hunter.asks(CombatAction.PRIMARY);
         hunt.hunter.asks(CombatAction.RELEASE);
@@ -403,14 +402,14 @@ public final class AimGameTests {
 
     @GameTest(template = "room", skyAccess = true)
     public static void twoHuntersOnTwoParts(GameTestHelper helper) {
-        var hunt = still(helper, CorvalithSize.ORDINARY);
+        var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
         var other = TestHunter.drawn(helper, new BlockPos(6, 2, 1));
         other.player.setNoGravity(true);
-        Vec3 left = hunt.beast.position(BeastPart.LEFT_LEG), right = hunt.beast.position(BeastPart.RIGHT_LEG);
+        Vec3 left = hunt.beast.position(CorvalithBody.LEFT_LEG), right = hunt.beast.position(CorvalithBody.RIGHT_LEG);
         stand(hunt.hunter, new Vec3(left.x - 2, hunt.beast.getY(), left.z), 0);
         stand(other, new Vec3(right.x + 2, hunt.beast.getY(), right.z), 0);
-        aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
-        aim(other, hunt.beast, BeastPart.RIGHT_LEG);
+        aim(hunt.hunter, hunt.beast, CorvalithBody.LEFT_LEG);
+        aim(other, hunt.beast, CorvalithBody.RIGHT_LEG);
         for (TestHunter each : List.of(hunt.hunter, other)) {
             each.asks(CombatAction.PRIMARY);
             each.asks(CombatAction.RELEASE);
@@ -429,14 +428,14 @@ public final class AimGameTests {
     /** A golem in the way of the blade takes its own share as before, and keeps nothing from the part. */
     @GameTest(template = "room", skyAccess = true)
     public static void theOthersAroundAreStillHit(GameTestHelper helper) {
-        var hunt = still(helper, CorvalithSize.ORDINARY);
-        Vec3 leg = hunt.beast.position(BeastPart.LEFT_LEG), from = new Vec3(leg.x - 1.7, hunt.beast.getY(), leg.z);
+        var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
+        Vec3 leg = hunt.beast.position(CorvalithBody.LEFT_LEG), from = new Vec3(leg.x - 1.7, hunt.beast.getY(), leg.z);
         var golem = hunt.hunter.golem(4.5, 6);
         golem.moveTo(from.x + 1.5, from.y, from.z);
         stand(hunt.hunter, from, 0);
-        aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
+        aim(hunt.hunter, hunt.beast, CorvalithBody.LEFT_LEG);
         BeastPart hit = hurt(hunt.beast, () -> cleave(helper, hunt.hunter));
-        helper.assertValueEqual(hit, BeastPart.LEFT_LEG, "the leg");
+        helper.assertValueEqual(hit, CorvalithBody.LEFT_LEG, "the leg");
         helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 10f, "the golem");
         golem.discard();
         hunt.end();
@@ -445,14 +444,14 @@ public final class AimGameTests {
     /** During an attack the parts move with the pose: the blow still finds the chosen one. */
     @GameTest(template = "room", skyAccess = true)
     public static void whileTheBeastMoves(GameTestHelper helper) {
-        for (BeastPart part : List.of(BeastPart.TAIL, BeastPart.LEFT_LEG, BeastPart.RIGHT_LEG)) {
-            var hunt = still(helper, CorvalithSize.ORDINARY);
+        for (BeastPart part : List.of(CorvalithBody.TAIL, CorvalithBody.LEFT_LEG, CorvalithBody.RIGHT_LEG)) {
+            var hunt = still(helper, CorvalithBody.SPECIES.size().ordinary());
             hunt.hunter.player.setInvulnerable(true);
             hunt.beast.setNoAi(false);
             hunt.beast.begin(CorvalithMove.STAGGER);
             for (int i = 0; i < 5; i++) hunt.beast.tick();
             Vec3 middle = hunt.beast.position(part);
-            double out = part == BeastPart.RIGHT_LEG ? 1.9 : -1.9;
+            double out = part == CorvalithBody.RIGHT_LEG ? 1.9 : -1.9;
             stand(hunt.hunter, new Vec3(middle.x + out, hunt.beast.getY(), middle.z), 0);
             aim(hunt.hunter, hunt.beast, part);
             BeastPart hit = hurt(hunt.beast, () -> {

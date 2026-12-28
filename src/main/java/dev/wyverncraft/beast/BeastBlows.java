@@ -1,5 +1,6 @@
 package dev.wyverncraft.beast;
 
+import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
@@ -9,6 +10,8 @@ import dev.wyverncraft.harm.rules.HarmProfile;
 import dev.wyverncraft.hunt.Hunts;
 import dev.wyverncraft.hunt.rules.Hunt;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,6 +26,9 @@ import org.jetbrains.annotations.Nullable;
 
 /** How the attack of a creature finds the players it hurts. */
 public final class BeastBlows {
+    /** The heavy ones, that throw hunters to the ground. */
+    public static final ResourceKey<DamageType> CRUSHING = ResourceKey.create(Registries.DAMAGE_TYPE, Wyverncraft.id("crushing"));
+
     /** Carries what the attack is made of. */
     private static final class Blow extends DamageSource implements HarmSource {
         private final HarmProfile harm;

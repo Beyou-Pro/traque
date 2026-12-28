@@ -1,5 +1,6 @@
 package dev.wyverncraft.harm.rules;
 
+import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.damage.rules.Element;
 
 import java.util.Collections;
@@ -18,6 +19,7 @@ import java.util.Map;
  * @param firm           even a perfect guard is pushed back by a medium reaction
  * @param recoverable    part of the loss becomes red health
  */
+@AddonApi
 public record HarmProfile(float scale, Map<Element, Float> elements, float fixed, boolean fixedBlockable, Blocking blocking,
                           float impact, boolean firm, boolean recoverable) {
     /** Players have 100 health instead of 20. */

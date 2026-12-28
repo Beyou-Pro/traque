@@ -6,12 +6,12 @@ import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.Protection;
 import dev.wyverncraft.armour.rules.SkillTimers;
+import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
+import dev.wyverncraft.beast.CorvalithBody;
 import dev.wyverncraft.beast.CreaturePart;
-import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
-import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatAction;
@@ -298,7 +298,7 @@ public final class EffectGameTests {
             skill(hunter, "payback", (int) level[0]);
             hurt(hunter, new Hit(hunter, 20), 10);
             helper.assertValueEqual(Skills.timers(player).left(Condition.COUNTER), 0, "still standing");
-            hurt(hunter, player.damageSources().source(SparringDummy.CRUSHING), 10);
+            hurt(hunter, player.damageSources().source(BeastBlows.CRUSHING), 10);
             helper.assertValueEqual(Skills.timers(player).left(Condition.COUNTER), (int) level[1], "ticks");
             hunter.ticks(CombatRules.DOWNED_TICKS);
             var at = helper.absoluteVec(PLACE.getBottomCenter());
@@ -404,7 +404,7 @@ public final class EffectGameTests {
         for (int[] level : new int[][] {{0, 44}, {1, 38}, {3, 26}}) {
             var hunter = TestHunter.drawn(helper, PLACE);
             skill(hunter, "quick_rise", level[0]);
-            hurt(hunter, hunter.player.damageSources().source(SparringDummy.CRUSHING), 10);
+            hurt(hunter, hunter.player.damageSources().source(BeastBlows.CRUSHING), 10);
             hunter.ticks(level[1] - 1);
             helper.assertValueEqual(hunter.stance(), Stance.DOWNED, "one tick too early");
             hunter.ticks(1);
@@ -645,7 +645,7 @@ public final class EffectGameTests {
                 blows++;
             }
             near(helper, before - beast.getHealth(), 6 * blows, "the beast does not suffer more");
-            helper.assertValueEqual(blows, (int) Math.ceil(CorvalithBreaks.strength(BeastPart.TAIL) / (6 * (1 + level * 0.1)) - 1e-4), "blows at level " + level);
+            helper.assertValueEqual(blows, (int) Math.ceil(CorvalithBody.TAIL.strength() / (6 * (1 + level * 0.1)) - 1e-4), "blows at level " + level);
             beast.discard();
             hunter.leave();
         }
