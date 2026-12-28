@@ -62,10 +62,11 @@ public final class Combat {
         return state.stance() == Stance.SHEATHED && state.stamina().isFull();
     }
 
-    /** The state one tick later. Whoever gets up without a weapon no longer has it out. */
+    /** The state one tick later. Whoever gets up without the weapon, or with one of another family, no longer has it out. */
     public static CombatState next(Player player, CombatState state) {
         CombatState next = CombatRules.tick(state, Armour.worn(player).value(SkillParameter.STAMINA_REFILL));
-        return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN && !canFight(player)
+        return state.stance() == Stance.DOWNED && next.stance() == Stance.DRAWN
+                && !(canFight(player) && WeaponFamilies.moves(Equipment.weapon(player)) == next.moves())
                 ? CombatState.INITIAL.withStamina(next.stamina()) : next;
     }
 

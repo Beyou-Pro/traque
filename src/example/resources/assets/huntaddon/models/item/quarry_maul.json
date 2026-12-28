@@ -1,0 +1,63 @@
+{
+  "parent": "wyverncraft:item/hunters_greatsword",
+  "textures": {
+    "wood": "minecraft:block/stripped_spruce_log",
+    "stone": "minecraft:block/smooth_basalt",
+    "iron": "minecraft:block/iron_block",
+    "particle": "#stone"
+  },
+  "elements": [
+    {
+      "name": "handle",
+      "from": [7, -14, 7],
+      "to": [9, 12, 9],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 16], "texture": "#wood"},
+        "south": {"uv": [0, 0, 2, 16], "texture": "#wood"},
+        "east": {"uv": [0, 0, 2, 16], "texture": "#wood"},
+        "west": {"uv": [0, 0, 2, 16], "texture": "#wood"},
+        "up": {"uv": [0, 0, 2, 2], "texture": "#wood"},
+        "down": {"uv": [0, 0, 2, 2], "texture": "#wood"}
+      }
+    },
+    {
+      "name": "head",
+      "from": [1, 12, 4],
+      "to": [15, 20, 12],
+      "faces": {
+        "north": {"uv": [0, 0, 14, 8], "texture": "#stone"},
+        "south": {"uv": [0, 0, 14, 8], "texture": "#stone"},
+        "east": {"uv": [0, 0, 8, 8], "texture": "#stone"},
+        "west": {"uv": [0, 0, 8, 8], "texture": "#stone"},
+        "up": {"uv": [0, 0, 14, 8], "texture": "#stone"},
+        "down": {"uv": [0, 0, 14, 8], "texture": "#stone"}
+      }
+    },
+    {
+      "name": "left band",
+      "from": [2, 11.5, 3.5],
+      "to": [4, 20.5, 12.5],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 9.0], "texture": "#iron"},
+        "south": {"uv": [0, 0, 2, 9.0], "texture": "#iron"},
+        "east": {"uv": [0, 0, 9.0, 9.0], "texture": "#iron"},
+        "west": {"uv": [0, 0, 9.0, 9.0], "texture": "#iron"},
+        "up": {"uv": [0, 0, 2, 9.0], "texture": "#iron"},
+        "down": {"uv": [0, 0, 2, 9.0], "texture": "#iron"}
+      }
+    },
+    {
+      "name": "right band",
+      "from": [12, 11.5, 3.5],
+      "to": [14, 20.5, 12.5],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 9.0], "texture": "#iron"},
+        "south": {"uv": [0, 0, 2, 9.0], "texture": "#iron"},
+        "east": {"uv": [0, 0, 9.0, 9.0], "texture": "#iron"},
+        "west": {"uv": [0, 0, 9.0, 9.0], "texture": "#iron"},
+        "up": {"uv": [0, 0, 2, 9.0], "texture": "#iron"},
+        "down": {"uv": [0, 0, 2, 9.0], "texture": "#iron"}
+      }
+    }
+  ]
+}
