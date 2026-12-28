@@ -91,6 +91,14 @@ neoForge {
             }
         }
 
+        // Pictures of what is built, see tools/hub/photos.sh.
+        photos {
+            client()
+            gameDirectory = project.file('run/photos')
+            systemProperty 'wyverncraft.photos', project.findProperty('photos') ?: ''
+            programArguments.addAll '--width', "${project.findProperty('photosWidth') ?: 1280}", '--height', "${project.findProperty('photosHeight') ?: 720}"
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
