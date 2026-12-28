@@ -52,8 +52,11 @@ public final class Greatswords {
     /** Made from the beast: heavier, without an element, and its edge does not last. */
     public static final DeferredItem<Item> BLOODCLAW_GREATSWORD = new WeaponBuilder(100).affinity(15).edge(20, 30, 40, 30, 20).hiddenEdge(0, 0, 0, 20, 30)
             .skill(OwnSkills.ATTACK, 1).skill(OwnSkills.MASTERS_BLOW, 1).sockets(2, 1).rarity(3).register(ITEMS, "bloodclaw_greatsword");
+    /** Made from the wyvern: as heavy, full of its lightning. */
+    public static final DeferredItem<Item> GALEVOLT_GREATSWORD = new WeaponBuilder(100).element(Element.THUNDER, 350).edge(20, 30, 40, 40, 20).hiddenEdge(0, 0, 0, 0, 20, 30)
+            .skill(OwnSkills.ATTACK, 1).skill(OwnSkills.ELEMENTAL_CRITICAL, 1).sockets(2, 1).rarity(4).register(ITEMS, "galevolt_greatsword");
     public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, TIDE_GREATSWORD,
-            STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD, BLOODCLAW_GREATSWORD);
+            STORM_GREATSWORD, FROST_GREATSWORD, VOID_GREATSWORD, KEEN_GREATSWORD, BLOODCLAW_GREATSWORD, GALEVOLT_GREATSWORD);
 
     private Greatswords() {}
 

@@ -67,7 +67,8 @@ Every weapon, piece of armour and talisman of the mod has a rarity, R1 to R12: h
 | R1 | `969696` | hunter's great sword, Wayfarer, `edge_surveyor`, talismans I |
 | R2 | `DEDEDE` | every other great sword, `flood_warden`, `ember_tiler`, `corvalith`, talismans II |
 | R3 | `A4C43B` | `spore_watcher`, `bloodclaw`, BloodClaw great sword |
-| R4, R5, R6 | `47A33F`, `5CAEBB`, `575FD9` | |
+| R4 | `47A33F` | `galevolt`, Galevolt great sword |
+| R5, R6 | `5CAEBB`, `575FD9` | |
 | R7, R8, R9 | `9272E3`, `C76D46`, `B3436A` | |
 | R10, R11, R12 | `0AD5FA`, `FAC81E`, `B4F5FF` | |
 
@@ -227,7 +228,7 @@ in between. A breath of wind and a small cloud show it.
 | `bulwark_talisman`, `bulwark_talisman_ii` | | guard 1, 2 |
 | `serene_talisman`, `serene_talisman_ii` | | quiet_strength 1, 2 |
 | `hunters_greatsword` | | attack 1, two weapon sockets I |
-| every other great sword | | attack 1, weapon sockets II and I. The keen one also lasting_edge 1, the BloodClaw one masters_blow 1 |
+| every other great sword | | attack 1, weapon sockets II and I. The keen one also lasting_edge 1, the BloodClaw one masters_blow 1, the Galevolt one elemental_critical 1 |
 | `<skill>_jewel` | | tier I or II, one level of that skill. `stamina_jewel` gives stamina_regeneration |
 | `keen_eye_jewel_ii`, `guard_jewel_ii`, `constitution_jewel_ii`, `defence_jewel_ii` | | tier II, two levels |
 
@@ -289,6 +290,26 @@ carved red plate over black cloth, plates that rise from the shoulders, a rope b
 - Reinforcing adds 1 of defence three times to each piece: 68 at most.
 - The tassels and what else hangs from the belt swing with the legs.
 - The eyes of the mask shine in the dark, but light nothing around.
+
+### The Galevolt armour
+
+`galevolt_helmet`, `_chestplate`, `_belt`, `_leggings` and `_boots`, R4, made from the materials of the beast. A crown of pale scales with two great horns,
+thorns on the shoulders, a purple mask on the belt, a skirt of scales on a net and long purple braids. The numbers are provisional.
+
+| Piece | Defence | Skill | Socket |
+|---|---|---|---|
+| Helm (`_helmet`) | 11 | `weak_point` 1 | armour I |
+| Mail (`_chestplate`) | 15 | `chain` 1 | armour II |
+| Belt | 10 | `stamina_regeneration` 1 | armour I |
+| Tassets (`_leggings`) | 12 | `evasion` 1 | armour I |
+| Greaves (`_boots`) | 10 | `longer_roll` 1 | armour I |
+| Whole set | 58 | | |
+
+- Each piece: FIRE +1, WATER -2, THUNDER +4, ICE -3. The whole set: FIRE +5, WATER -10, THUNDER +20, ICE -15.
+- **2 pieces**, `overvoltage` 1: element +20 after a blow; after five, element +40 and affinity +10. **4 pieces**, `overvoltage` 2: +40, then element +80,
+  affinity +15 and raw +6 instead. It ends 5 seconds after the last blow. The element only counts on a weapon that has one.
+- Reinforcing adds 1 of defence three times to each piece: 73 at most.
+- The braids and the skirt swing with the legs.
 
 The jewels of tier II are attack, masters_blow, swift_draw, concentration and longer_edge for the weapon; weak_point, full_health,
 last_breath, quiet_strength, chain, grudge, payback, lucky_star and evasion for the armour. The others are of tier I.

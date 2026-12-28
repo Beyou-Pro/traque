@@ -83,7 +83,7 @@ ARMOUR_I = ["constitution", "stamina_regeneration", "part_breaker", "quick_sheat
 ARMOUR_II = ["weak_point", "full_health", "last_breath", "quiet_strength", "chain", "grudge", "payback", "lucky_star", "evasion",
              "defence", "constitution"]
 # Given by a set only: an icon in the screens, no jewel.
-SET_ONLY = ["slipstream", "scarlet_fury"]
+SET_ONLY = ["slipstream", "scarlet_fury", "overvoltage"]
 TALISMANS = {"hunters": ((84, 66, 52), (168, 140, 108), (78, 40, 128), (196, 144, 246)),
              "lookouts": (*COLORS["weak_point"], *COLORS["weak_point"]), "bulwark": (*COLORS["guard"], *COLORS["guard"]),
              "serene": (*COLORS["quiet_strength"], *COLORS["quiet_strength"])}

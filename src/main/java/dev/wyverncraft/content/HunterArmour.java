@@ -63,7 +63,13 @@ public final class HunterArmour {
             .skill(Piece.HELMET, Wyverncraft.id("chain"), 1).skill(Piece.CHESTPLATE, Wyverncraft.id("grudge"), 1)
             .skill(Piece.BELT, Wyverncraft.id("constitution"), 1).skill(Piece.LEGGINGS, Wyverncraft.id("evasion"), 1)
             .skill(Piece.BOOTS, Wyverncraft.id("payback"), 1).register().all();
-    public static final List<DeferredItem<Item>> ARMOUR = Stream.of(WAYFARER.all(), List.of(WAYFARER_GLOVES), TRADE_ARMOUR, CORVALITH_ARMOUR, BLOODCLAW_ARMOUR)
+    /** For those who do not stop striking: the lightning builds up. */
+    public static final List<DeferredItem<Item>> GALEVOLT_ARMOUR =
+            set("galevolt", 4, Map.of(Element.FIRE, 1, Element.WATER, -2, Element.THUNDER, 4, Element.ICE, -3)).defence(11, 15, 10, 12, 10)
+            .skill(Piece.HELMET, Wyverncraft.id("weak_point"), 1).skill(Piece.CHESTPLATE, Wyverncraft.id("chain"), 1)
+            .skill(Piece.BELT, Wyverncraft.id("stamina_regeneration"), 1).skill(Piece.LEGGINGS, Wyverncraft.id("evasion"), 1)
+            .skill(Piece.BOOTS, Wyverncraft.id("longer_roll"), 1).register().all();
+    public static final List<DeferredItem<Item>> ARMOUR = Stream.of(WAYFARER.all(), List.of(WAYFARER_GLOVES), TRADE_ARMOUR, CORVALITH_ARMOUR, BLOODCLAW_ARMOUR, GALEVOLT_ARMOUR)
             .flatMap(List::stream).toList();
 
     private HunterArmour() {}

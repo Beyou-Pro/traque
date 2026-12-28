@@ -121,6 +121,17 @@ Prices of the BloodClaw armour, provisional as well. Broken forelegs give claws,
 | `bloodclaw_boots` | 3 hides, 3 claws, 1 leather |
 | Whole set | 17 hides, 9 claws, 3 fangs, 1 tail spur, 7 leather, 8 string |
 
+Prices of the Galevolt armour, provisional as well. A broken head gives horns, broken wings talons, a broken tail fulgurite:
+
+| Armour | Price |
+|---|---|
+| `galevolt_helmet` | 3 plates, 2 horns, 1 talon, 2 string |
+| `galevolt_chestplate` | 5 plates, 3 talons, 1 horn, 3 leather |
+| `galevolt_belt` | 2 plates, 1 fulgurite, 4 amethyst shards, 4 string |
+| `galevolt_leggings` | 4 plates, 2 talons, 2 leather, 2 chains |
+| `galevolt_boots` | 3 plates, 3 talons, 1 iron ingot |
+| Whole set | 17 plates, 9 talons, 3 horns, 1 fulgurite, 5 leather, 6 string, 4 amethyst shards, 2 chains, 1 iron ingot |
+
 | Weapon | Price |
 |---|---|
 | `hunters_greatsword` | 6 iron ingots, 1 log of any wood, 2 leather |
@@ -131,6 +142,7 @@ Prices of the BloodClaw armour, provisional as well. Broken forelegs give claws,
 | `void_greatsword` | the hunter's one, 8 amethyst shards, 6 feathers, 2 ender pearls, 4 obsidian |
 | `keen_greatsword` | the hunter's one, 3 diamonds, 4 flint, 4 iron ingots |
 | `bloodclaw_greatsword` | the hunter's one, 4 claws, 3 hides, 3 fangs, 2 tail spurs, 4 iron ingots |
+| `galevolt_greatsword` | the hunter's one, 4 talons, 3 plates, 3 horns, 2 fulgurites, 6 amethyst shards |
 
 A new weapon has its whole edge.
 

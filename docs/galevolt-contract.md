@@ -75,4 +75,4 @@ is the best element, then water.
 ## What it is for
 
 Its body is carved 4 times: plates mostly, talons, rarely a horn. Plates, horns, talons and fulgurite reinforce any armour at the Forge, for the points of
-`forge-contract.md`. No armour and no weapon is made from them yet.
+`forge-contract.md`. They also make its armour and its great sword: `armour-contract.md`.

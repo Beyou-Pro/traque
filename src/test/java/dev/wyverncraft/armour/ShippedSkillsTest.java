@@ -210,7 +210,15 @@ class ShippedSkillsTest {
             "scarlet_fury, 1, red_health, affinity, 10",
             "scarlet_fury, 1, red_health, raw, 0",
             "scarlet_fury, 2, red_health, affinity, 20",
-            "scarlet_fury, 2, red_health, raw, 8"
+            "scarlet_fury, 2, red_health, raw, 8",
+            "overvoltage, 1, chain, element, 20",
+            "overvoltage, 1, chain, affinity, 0",
+            "overvoltage, 1, long_chain, affinity, 10",
+            "overvoltage, 1, long_chain, element, 40",
+            "overvoltage, 1, long_chain, raw, 0",
+            "overvoltage, 2, long_chain, affinity, 15",
+            "overvoltage, 2, long_chain, element, 80",
+            "overvoltage, 2, long_chain, raw, 6"
     })
     void eachSkillChangesThisWhenItsConditionIsMet(String skill, int level, String condition, String parameter, float value) {
         var when = Condition.of(condition);
@@ -220,8 +228,8 @@ class ShippedSkillsTest {
         if (when != Condition.ALWAYS) {
             var others = new HashSet<>(Condition.all());
             others.remove(when);
-            // The two parts of the chain are two conditions of the same skill.
-            others.removeAll(skill.equals("chain") ? Set.of(Condition.CHAIN, Condition.LONG_CHAIN) : Set.of());
+            // The two parts of a chain are two conditions of the same skill.
+            others.removeAll(Set.of("chain", "overvoltage").contains(skill) ? Set.of(Condition.CHAIN, Condition.LONG_CHAIN) : Set.of());
             assertEquals(what.neutral(), worn.value(what, others));
         }
         assertEquals(level, worn(skill, level == 1 ? 1 : 100).level(skill), "the highest level");

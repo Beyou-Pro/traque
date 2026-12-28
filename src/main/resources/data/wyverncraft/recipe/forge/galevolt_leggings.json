@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:galevolt_plate",
+      "count": 4
+    },
+    {
+      "item": "wyverncraft:galevolt_talon",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "item": "minecraft:chain",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:galevolt_leggings"
+  }
+}

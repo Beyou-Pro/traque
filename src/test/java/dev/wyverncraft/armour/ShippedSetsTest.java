@@ -79,4 +79,14 @@ class ShippedSetsTest {
         assertEquals(raw, worn.value(SkillParameter.RAW, Set.of(Condition.RED_HEALTH)));
         assertEquals(0, worn.value(SkillParameter.AFFINITY), "not without a wound");
     }
+
+    @ParameterizedTest
+    @CsvSource({"1, 0, 0, 0", "2, 20, 40, 10", "3, 20, 40, 10", "4, 40, 80, 15", "5, 40, 80, 15"})
+    void theGalevoltOneBuildsUp(int pieces, float first, float then, float affinity) {
+        var worn = worn("galevolt", pieces);
+        assertEquals(first, worn.value(SkillParameter.ELEMENT, Set.of(Condition.CHAIN)));
+        assertEquals(then, worn.value(SkillParameter.ELEMENT, Set.of(Condition.LONG_CHAIN)));
+        assertEquals(affinity, worn.value(SkillParameter.AFFINITY, Set.of(Condition.LONG_CHAIN)));
+        assertEquals(0, worn.value(SkillParameter.ELEMENT), "not before a blow");
+    }
 }

@@ -210,7 +210,7 @@ public final class ForgeGameTests {
             made.add(expected.getItem());
         }
         for (var items : List.of(Greatswords.GREATSWORDS, HunterArmour.ARMOUR.subList(0, 5), HunterArmour.TRADE_ARMOUR, HunterArmour.CORVALITH_ARMOUR,
-                HunterArmour.BLOODCLAW_ARMOUR, Talismans.TALISMANS, Jewels.JEWELS)) {
+                HunterArmour.BLOODCLAW_ARMOUR, HunterArmour.GALEVOLT_ARMOUR, Talismans.TALISMANS, Jewels.JEWELS)) {
             items.forEach(item -> helper.assertTrue(made.contains(item.get()), "no recipe makes " + item));
         }
         hunter.succeed();
