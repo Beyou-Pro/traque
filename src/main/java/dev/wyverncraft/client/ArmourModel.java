@@ -2,18 +2,21 @@ package dev.wyverncraft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.ModFiles;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.Look;
-import dev.wyverncraft.content.HunterArmour;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -56,15 +59,36 @@ public final class ArmourModel extends HumanoidModel<LivingEntity> {
 
     private record Hanging(ModelPart part, ModelPart leg, boolean front) {}
 
-    /** The bones {@code <shape>_<part>}, and nothing on the other parts of the body. */
-    static ArmourModel of(Look look, String shape) {
+    /** The model of this item, or one without any box when its file is missing or wrong: one bad set must not take the game down with it. */
+    static ArmourModel of(Item item, Look look, String shape) {
+        try {
+            return read(look, shape);
+        } catch (RuntimeException e) {
+            Wyverncraft.LOGGER.error("The body will not show {}, of shape {}: {}", BuiltInRegistries.ITEM.getKey(item), look.geometry(), e.getMessage());
+            return assemble(Map.of(), shape);
+        }
+    }
+
+    /** The bones {@code <shape>_<part>}, and nothing on the other parts of the body. An error says which file is wrong, and why. */
+    static ArmourModel read(Look look, String shape) {
         ModelPart boxes = Geometry.read(look.geometry()).bakeRoot();
         Map<String, ModelPart> parts = new HashMap<>();
         for (String part : PARTS) {
-            String bone = shape + "_" + part;
-            parts.put(part, boxes.hasChild(bone) ? boxes.getChild(bone) : new ModelPart(List.of(), Map.of()));
+            if (boxes.hasChild(shape + "_" + part)) {
+                parts.put(part, boxes.getChild(shape + "_" + part));
+            }
         }
-        return new ArmourModel(new ModelPart(List.of(), parts), shape);
+        if (parts.isEmpty()) {
+            throw new IllegalArgumentException("No bone called " + shape + "_<part of the body> in " + ModFiles.geometryFile(look.geometry()));
+        }
+        return assemble(parts, shape);
+    }
+
+    /** @param parts of the body that the piece covers */
+    private static ArmourModel assemble(Map<String, ModelPart> parts, String shape) {
+        Map<String, ModelPart> all = new HashMap<>(parts);
+        PARTS.forEach(part -> all.computeIfAbsent(part, any -> new ModelPart(List.of(), Map.of())));
+        return new ArmourModel(new ModelPart(List.of(), all), shape);
     }
 
     /** Takes the pose of the wearer. */
@@ -119,10 +143,11 @@ public final class ArmourModel extends HumanoidModel<LivingEntity> {
         }
     }
 
+    /** For the armour of every mod. */
     static void register(RegisterClientExtensionsEvent event) {
-        for (var piece : HunterArmour.ARMOUR) {
-            if (piece.get() instanceof ArmourItem item) {
-                event.registerItem(new Worn(of(item.look, item.shape)), item);
+        for (Item each : BuiltInRegistries.ITEM) {
+            if (each instanceof ArmourItem item) {
+                event.registerItem(new Worn(of(item, item.look, item.shape)), item);
             }
         }
     }

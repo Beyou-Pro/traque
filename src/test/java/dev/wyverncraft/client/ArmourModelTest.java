@@ -1,12 +1,18 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.armour.Look;
+import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArmourModelTest {
     private static final Map<String, List<String>> COVERED = Map.of("helmet", List.of("head"), "chest", List.of("body", "right_arm", "left_arm"),
@@ -21,5 +27,23 @@ class ArmourModelTest {
             assertEquals(covered.size(), covered.stream().filter(part -> !boxes.getChild(shape + "_" + part).isEmpty()).count(), shape);
             assertEquals(covered.size(), ArmourModel.PARTS.stream().filter(part -> boxes.hasChild(shape + "_" + part)).count(), shape);
         });
+    }
+
+    /** An addon without its file: the error says which, and the game goes on. */
+    @Test
+    void aBadFileIsNamedAndTheGameGoesOn() {
+        var missing = Look.of(Wyverncraft.id("nothing"));
+        String error = assertThrows(IllegalArgumentException.class, () -> ArmourModel.read(missing, "helmet")).getMessage();
+        assertTrue(error.contains("assets/wyverncraft/geometry/armour/nothing.json"), error);
+        var bare = new Look(Wyverncraft.id("corvalith"), missing.texture());
+        error = assertThrows(IllegalArgumentException.class, () -> ArmourModel.read(bare, "helmet")).getMessage();
+        assertTrue(error.contains("helmet_") && error.contains("assets/wyverncraft/geometry/corvalith.json"), error);
+        assertTrue(ArmourModel.of(Items.STICK, missing, "helmet").head.isEmpty(), "nothing to draw");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith"})
+    void everySetOfOursIsRight(String set) {
+        List.of("helmet", "chest", "belt", "leggings", "boots").forEach(shape -> ArmourModel.read(Look.of(Wyverncraft.id(set)), shape));
     }
 }

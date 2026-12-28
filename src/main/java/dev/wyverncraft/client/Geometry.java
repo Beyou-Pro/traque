@@ -25,6 +25,15 @@ public final class Geometry {
     /** @param name of the file, see {@link ModFiles#geometry} */
     public static LayerDefinition read(ResourceLocation name) {
         JsonObject file = ModFiles.geometry(name);
+        try {
+            return read(file);
+        } catch (RuntimeException e) {
+            // What is missing or of another kind: the library that reads it does not say where.
+            throw new IllegalArgumentException("Wrong boxes in " + ModFiles.geometryFile(name) + ": " + e, e);
+        }
+    }
+
+    private static LayerDefinition read(JsonObject file) {
         var mesh = new MeshDefinition();
         Map<String, PartDefinition> parts = new HashMap<>();
         // A bone always comes after the one it hangs on.
@@ -39,7 +48,8 @@ public final class Geometry {
                         new CubeDeformation(box.has("grow") ? box.get("grow").getAsFloat() : 0));
             }
             JsonArray at = bone.getAsJsonArray("at"), turn = bone.getAsJsonArray("turn");
-            PartDefinition parent = bone.has("parent") ? Objects.requireNonNull(parts.get(bone.get("parent").getAsString())) : mesh.getRoot();
+            PartDefinition parent = bone.has("parent") ? Objects.requireNonNull(parts.get(bone.get("parent").getAsString()),
+                    () -> "no bone before it is called " + bone.get("parent")) : mesh.getRoot();
             String boneName = bone.get("name").getAsString();
             parts.put(boneName, parent.addOrReplaceChild(boneName, boxes, PartPose.offsetAndRotation(at(at, 0), at(at, 1), at(at, 2),
                     at(turn, 0) * Mth.DEG_TO_RAD, at(turn, 1) * Mth.DEG_TO_RAD, at(turn, 2) * Mth.DEG_TO_RAD)));

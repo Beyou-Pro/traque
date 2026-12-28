@@ -59,11 +59,11 @@ class AssetsTest {
             requireOurs("wyverncraft:gui/skill/" + skill, "textures/", ".png");
             assertTrue(words.has("skill.wyverncraft." + skill), skill);
         }
-        for (var parameter : SkillParameter.values()) {
-            assertTrue(words.has("skill_effect.wyverncraft." + parameter.name().toLowerCase(Locale.ROOT)), parameter.name());
+        for (var parameter : SkillParameter.all()) if (!parameter.id.contains(":")) {
+            assertTrue(words.has(parameter.textKey("skill_effect")), parameter.id);
         }
-        for (var condition : Condition.values()) {
-            assertTrue(condition == Condition.ALWAYS || words.has("condition.wyverncraft." + condition.name().toLowerCase(Locale.ROOT)), condition.name());
+        for (var condition : Condition.all()) if (!condition.id.contains(":")) {
+            assertTrue(condition == Condition.ALWAYS || words.has(condition.textKey("condition")), condition.id);
         }
     }
 

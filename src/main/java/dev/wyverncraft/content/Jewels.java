@@ -1,8 +1,7 @@
 package dev.wyverncraft.content;
 
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.armour.Armour;
-import dev.wyverncraft.armour.rules.Jewel;
+import dev.wyverncraft.api.HunterItems;
 import dev.wyverncraft.armour.rules.SkillFamily;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -13,7 +12,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The jewels. Those of tier I give one level. Those of tier II give one level of a skill that needs a larger socket, or two of one that
@@ -31,14 +29,9 @@ public final class Jewels {
     private static final List<String> LARGE_ARMOUR = List.of("weak_point", "full_health", "last_breath", "quiet_strength", "chain", "grudge",
             "payback", "lucky_star", "evasion");
 
-    public static final List<DeferredItem<Item>> JEWELS = all(ITEMS);
+    public static final List<DeferredItem<Item>> JEWELS = all();
 
-    private final DeferredRegister.Items items;
-    private final List<DeferredItem<Item>> all = new ArrayList<>();
-
-    private Jewels(DeferredRegister.Items items) {
-        this.items = items;
-    }
+    private Jewels() {}
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
@@ -51,23 +44,22 @@ public final class Jewels {
         }
     }
 
-    private static List<DeferredItem<Item>> all(DeferredRegister.Items items) {
-        var jewels = new Jewels(items);
-        jewels.add("keen_eye_jewel", SkillFamily.WEAPON, 1, "keen_eye", 1);
-        jewels.add("lasting_edge_jewel", SkillFamily.WEAPON, 1, "lasting_edge", 1);
-        WEAPON.forEach(skill -> jewels.add(skill + "_jewel", SkillFamily.WEAPON, 1, skill, 1));
-        LARGE_WEAPON.forEach(skill -> jewels.add(skill + "_jewel", SkillFamily.WEAPON, 2, skill, 1));
-        List.of("keen_eye", "guard").forEach(skill -> jewels.add(skill + "_jewel_ii", SkillFamily.WEAPON, 2, skill, 2));
-        jewels.add("constitution_jewel", SkillFamily.ARMOUR, 1, "constitution", 1);
-        jewels.add("stamina_jewel", SkillFamily.ARMOUR, 1, "stamina_regeneration", 1);
-        ARMOUR.forEach(skill -> jewels.add(skill + "_jewel", SkillFamily.ARMOUR, 1, skill, 1));
-        LARGE_ARMOUR.forEach(skill -> jewels.add(skill + "_jewel", SkillFamily.ARMOUR, 2, skill, 1));
-        List.of("constitution", "defence").forEach(skill -> jewels.add(skill + "_jewel_ii", SkillFamily.ARMOUR, 2, skill, 2));
-        return List.copyOf(jewels.all);
+    private static List<DeferredItem<Item>> all() {
+        List<DeferredItem<Item>> all = new ArrayList<>();
+        all.add(jewel("keen_eye_jewel", SkillFamily.WEAPON, 1, "keen_eye", 1));
+        all.add(jewel("lasting_edge_jewel", SkillFamily.WEAPON, 1, "lasting_edge", 1));
+        WEAPON.forEach(skill -> all.add(jewel(skill + "_jewel", SkillFamily.WEAPON, 1, skill, 1)));
+        LARGE_WEAPON.forEach(skill -> all.add(jewel(skill + "_jewel", SkillFamily.WEAPON, 2, skill, 1)));
+        List.of("keen_eye", "guard").forEach(skill -> all.add(jewel(skill + "_jewel_ii", SkillFamily.WEAPON, 2, skill, 2)));
+        all.add(jewel("constitution_jewel", SkillFamily.ARMOUR, 1, "constitution", 1));
+        all.add(jewel("stamina_jewel", SkillFamily.ARMOUR, 1, "stamina_regeneration", 1));
+        ARMOUR.forEach(skill -> all.add(jewel(skill + "_jewel", SkillFamily.ARMOUR, 1, skill, 1)));
+        LARGE_ARMOUR.forEach(skill -> all.add(jewel(skill + "_jewel", SkillFamily.ARMOUR, 2, skill, 1)));
+        List.of("constitution", "defence").forEach(skill -> all.add(jewel(skill + "_jewel_ii", SkillFamily.ARMOUR, 2, skill, 2)));
+        return List.copyOf(all);
     }
 
-    private void add(String name, SkillFamily kind, int tier, String skill, int levels) {
-        all.add(items.registerItem(name, properties -> new Item(properties.component(Armour.JEWEL,
-                new Jewel(kind, tier, Map.of(Wyverncraft.id(skill).toString(), levels))))));
+    private static DeferredItem<Item> jewel(String name, SkillFamily kind, int tier, String skill, int levels) {
+        return HunterItems.jewel(ITEMS, name, kind, tier, Wyverncraft.id(skill), levels);
     }
 }

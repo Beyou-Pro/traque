@@ -2,7 +2,6 @@ package dev.wyverncraft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wyverncraft.armour.BeltItem;
-import dev.wyverncraft.armour.Look;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
 import net.minecraft.client.model.PlayerModel;
@@ -21,7 +20,7 @@ import java.util.Map;
 
 /** The belt on the body. The game draws the other pieces, see {@link ArmourModel}. */
 final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private final Map<Look, ArmourModel> models = new HashMap<>();
+    private final Map<BeltItem, ArmourModel> models = new HashMap<>();
 
     private BeltLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -43,7 +42,7 @@ final class BeltLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
                        float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
         var stack = Equipment.of(player).get(Place.BELT);
         if (stack.getItem() instanceof BeltItem item) {
-            var model = models.computeIfAbsent(item.look, look -> ArmourModel.of(look, "belt"));
+            var model = models.computeIfAbsent(item, belt -> ArmourModel.of(belt, belt.look, "belt"));
             model.follow(getParentModel(), player);
             model.body.render(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(item.look.texture())), light, OverlayTexture.NO_OVERLAY);
             if (stack.hasFoil()) {

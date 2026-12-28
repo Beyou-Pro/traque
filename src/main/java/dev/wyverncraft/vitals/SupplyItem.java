@@ -1,5 +1,6 @@
 package dev.wyverncraft.vitals;
 
+import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stamina;
@@ -24,6 +25,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** What hunters eat and drink with the weapon away. It works once the whole of it is gone, and gives its container back. */
+@AddonApi
 public final class SupplyItem extends Item {
     private static final int USE_TICKS = 32, TICKS_PER_MINUTE = 1200;
 
@@ -32,8 +34,14 @@ public final class SupplyItem extends Item {
     private final Consumer<ServerPlayer> effect;
     private final Component description;
 
-    /** @param useful whether it would do anything now. Both sides ask. */
-    private SupplyItem(Properties properties, UseAnim animation, Predicate<Player> useful, Consumer<ServerPlayer> effect, Component description) {
+    /**
+     * For something else than a ration, a potion or a meal.
+     *
+     * @param useful      whether it would do anything now. Both sides ask.
+     * @param effect      once it is finished, on the server
+     * @param description what it does, under its name
+     */
+    public SupplyItem(Properties properties, UseAnim animation, Predicate<Player> useful, Consumer<ServerPlayer> effect, Component description) {
         super(properties);
         this.animation = animation;
         this.useful = useful;

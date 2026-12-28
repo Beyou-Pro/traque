@@ -10,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SkillTextTest {
     @ParameterizedTest
     @CsvSource({
-        "RAW, 5, +5, ''", "RESISTANCE, -3, -3, ''", "AFFINITY, 10, +10, percent", "RAW_FACTOR, 1.02, +2, percent", "FIXED_COST, 0.9, -10, percent",
-        "POISON_TIME, 0, -100, percent", "HUNT_WEAR, 0.6667, -33, percent", "EDGE_KEPT, 100, 100, percent", "SOFTENING, 25, 25, percent",
-        "GUARD_UP, 0.3, -30, percent", "CRITICAL, 0.03, x1.28, ''", "CRITICAL_ELEMENT, 0.21, x1.21, ''", "SHARPENING_SAVED, 20, -1, seconds",
-        "RISE_SAVED, 6, -0.3, seconds", "ROLL_SAFE, 1, +0.05, seconds", "SECONDS, 90, 90, seconds", "ELEMENT, 200, +200, ''",
+        "raw, 5, +5, ''", "resistance, -3, -3, ''", "affinity, 10, +10, percent", "raw_factor, 1.02, +2, percent", "fixed_cost, 0.9, -10, percent",
+        "poison_time, 0, -100, percent", "hunt_wear, 0.6667, -33, percent", "edge_kept, 100, 100, percent", "softening, 25, 25, percent",
+        "guard_up, 0.3, -30, percent", "critical, 0.03, x1.28, ''", "critical_element, 0.21, x1.21, ''", "sharpening_saved, 20, -1, seconds",
+        "rise_saved, 6, -0.3, seconds", "roll_safe, 1, +0.05, seconds", "seconds, 90, 90, seconds", "element, 200, +200, ''",
     })
-    void valuesAreReadInTheirUnit(SkillParameter parameter, float value, String number, String unit) {
-        var shown = SkillText.value(parameter, value);
+    void valuesAreReadInTheirUnit(String parameter, float value, String number, String unit) {
+        var shown = SkillText.value(SkillParameter.of(parameter), value);
         if (unit.isEmpty()) {
             assertEquals(number, shown.getString());
         } else {

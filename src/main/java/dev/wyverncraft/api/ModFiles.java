@@ -1,6 +1,7 @@
 package dev.wyverncraft.api;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
@@ -21,7 +22,20 @@ public final class ModFiles {
 
     /** The boxes written in {@code assets/<namespace>/geometry/<path>.json}, by whichever mod has this namespace. */
     public static JsonObject geometry(ResourceLocation name) {
-        return asset(name.withPath(path -> "geometry/" + path + ".json"));
+        return asset(file(name));
+    }
+
+    private static ResourceLocation file(ResourceLocation geometry) {
+        return geometry.withPath(path -> "geometry/" + path + ".json");
+    }
+
+    /** For an error about what it says. */
+    public static String geometryFile(ResourceLocation name) {
+        return inJar(file(name));
+    }
+
+    private static String inJar(ResourceLocation file) {
+        return "assets/" + file.getNamespace() + "/" + file.getPath();
     }
 
     private static JsonObject asset(ResourceLocation file) {
@@ -33,7 +47,9 @@ public final class ModFiles {
         try (var reader = new InputStreamReader(Files.newInputStream(path), StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         } catch (NoSuchFileException e) {
-            throw new IllegalArgumentException("Missing file: assets/" + file.getNamespace() + "/" + file.getPath(), e);
+            throw new IllegalArgumentException("Missing file: " + inJar(file), e);
+        } catch (JsonParseException | IllegalStateException e) {
+            throw new IllegalArgumentException("Not a JSON object: " + inJar(file) + ": " + e.getMessage(), e);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

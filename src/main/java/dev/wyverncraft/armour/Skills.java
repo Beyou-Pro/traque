@@ -2,6 +2,7 @@ package dev.wyverncraft.armour;
 
 import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.AddonApi;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.armour.rules.SkillTimers;
@@ -23,7 +24,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Set;
 
-/** What the skills of a player do at this moment. The server decides what is earned, the client of the player keeps a copy to show. */
+/**
+ * What the skills of a player do at this moment. The server decides what is earned, the client of the player keeps a copy to show.
+ * Another mod reads {@link #value} and {@link #now}, and says {@link #begin}, {@link #dodged} and {@link #landed}. The rest keeps both sides together.
+ */
+@AddonApi
 @EventBusSubscriber(modid = Wyverncraft.ID)
 public final class Skills {
     private Skills() {}

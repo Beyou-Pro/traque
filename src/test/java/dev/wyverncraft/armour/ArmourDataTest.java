@@ -110,13 +110,28 @@ class ArmourDataTest {
             assertTrue(read(ArmourData.SKILL, wrong).isError(), wrong);
         }
         // Both are keys of a level.
-        for (var condition : Condition.values()) {
-            for (var parameter : SkillParameter.values()) {
-                assertNotEquals(condition.name(), parameter.name());
+        for (var condition : Condition.all()) {
+            for (var parameter : SkillParameter.all()) {
+                assertNotEquals(condition.id, parameter.id);
             }
         }
         var error = read(ArmourData.SKILL, "{'family': 'weapon', 'levels': [{'raw': 1}, {'red_health': {'affinity': 101}}]}").error().orElseThrow().message();
         assertTrue(error.contains("red_health") && error.contains("affinity must be from -100"), error);
+    }
+
+    /** The namespace says whose it is: a name without one is ours, as in the files written before. */
+    @Test
+    void skillsWithWhatAnotherModAdds() {
+        String json = "{'family': 'armour', 'levels': [{'raw': 1, 'data_test:sparks': 3, 'data_test:struck': {'seconds': 5, 'data_test:sparks': 9}}]}";
+        assertTrue(read(ArmourData.SKILL, json).error().orElseThrow().message().contains("Unknown name \"data_test:sparks\""), "not added yet");
+        var sparks = SkillParameter.sum("data_test:sparks", 0, 10);
+        var struck = Condition.timed("data_test:struck");
+        var skill = read(ArmourData.SKILL, json).getOrThrow();
+        assertEquals(Map.of(Condition.ALWAYS, Map.of(SkillParameter.RAW, 1f, sparks, 3f), struck, Map.of(SkillParameter.SECONDS, 5f, sparks, 9f)), skill.level(1));
+        assertEquals(skill, again(ArmourData.SKILL, skill));
+        for (var wrong : List.of("{'sparks': 1}", "{'data_test:sparks': 11}", "{'data_test:struck': {'data_test:sparks': 1}}", "{'other:sparks': 1}")) {
+            assertTrue(read(ArmourData.SKILL, "{'family': 'armour', 'levels': [" + wrong + "]}").isError(), wrong);
+        }
     }
 
     @Test

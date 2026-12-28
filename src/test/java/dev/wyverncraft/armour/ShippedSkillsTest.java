@@ -27,10 +27,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -210,12 +209,13 @@ class ShippedSkillsTest {
             "slipstream, 2, dodge, seconds, 8"
     })
     void eachSkillChangesThisWhenItsConditionIsMet(String skill, int level, String condition, String parameter, float value) {
-        var when = Condition.valueOf(condition.toUpperCase(Locale.ROOT));
-        var what = SkillParameter.valueOf(parameter.toUpperCase(Locale.ROOT));
+        var when = Condition.of(condition);
+        var what = SkillParameter.of(parameter);
         var worn = worn(skill, level);
         assertEquals(value, worn.value(what, Set.of(when)), 1e-6);
         if (when != Condition.ALWAYS) {
-            var others = EnumSet.complementOf(EnumSet.of(when));
+            var others = new HashSet<>(Condition.all());
+            others.remove(when);
             // The two parts of the chain are two conditions of the same skill.
             others.removeAll(skill.equals("chain") ? Set.of(Condition.CHAIN, Condition.LONG_CHAIN) : Set.of());
             assertEquals(what.neutral(), worn.value(what, others));
@@ -231,10 +231,10 @@ class ShippedSkillsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"100, true, WEAK_ZONE", "45, true, WEAK_ZONE", "45, false, WEAK_ZONE", "44, true, ALWAYS", "40, true, ALWAYS", "39.9, true, HARD_ZONE",
-            "39.9, false, ALWAYS", "0, true, HARD_ZONE"})
-    void whatThePartMakesTrue(float zone, boolean blade, Condition expected) {
-        assertEquals(expected, Condition.of(zone, blade));
+    @CsvSource({"100, true, weak_zone", "45, true, weak_zone", "45, false, weak_zone", "44, true, always", "40, true, always", "39.9, true, hard_zone",
+            "39.9, false, always", "0, true, hard_zone"})
+    void whatThePartMakesTrue(float zone, boolean blade, String expected) {
+        assertEquals(Condition.of(expected), Condition.of(zone, blade));
     }
 
     @Test

@@ -71,9 +71,9 @@ public record Worn(int defence, Map<Element, Integer> resistances, Map<String, I
         groups.forEach((id, count) -> add(skills, groupLevels(id, count, known)));
         // Only now: levels above the highest are lost, wherever they come from.
         skills.replaceAll((id, level) -> Math.min(level, known.skill(id).maxLevel()));
-        Map<Condition, Map<SkillParameter, Float>> values = new EnumMap<>(Condition.class);
+        Map<Condition, Map<SkillParameter, Float>> values = new TreeMap<>();
         skills.forEach((id, level) -> known.skill(id).level(level).forEach((condition, changes) -> {
-            var total = values.computeIfAbsent(condition, any -> new EnumMap<>(SkillParameter.class));
+            var total = values.computeIfAbsent(condition, any -> new TreeMap<>());
             changes.forEach((parameter, value) -> total.merge(parameter, value, parameter::combine));
         }));
         return new Worn(defence, resistances, skills, sets, groups, values);
