@@ -5,6 +5,7 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.client.camera.CameraScreen;
+import dev.wyverncraft.client.forge.WishlistScreen;
 import dev.wyverncraft.client.hunt.ClientHunts;
 import dev.wyverncraft.client.hunt.HuntScreen;
 import dev.wyverncraft.combat.Combat;
@@ -104,6 +105,7 @@ public final class MenuScreen extends Screen {
                 // The same key puts the weapon away while it is out.
                 entry("inventory", Wyverncraft.HUNTERS_GREATSWORD, minecraft.options.keyInventory,
                         () -> Combat.get(minecraft.player).stance() == Stance.SHEATHED, menu -> minecraft.setScreen(new InventoryScreen(minecraft.player)));
+                entry("wishlist", () -> Items.NAME_TAG, null, () -> true, menu -> minecraft.setScreen(new WishlistScreen(menu)));
                 entry("skills", () -> Items.NETHER_STAR, SkillsScreen.KEY, () -> true, menu -> minecraft.setScreen(new SkillsScreen(menu)));
             }
             case SETTINGS -> {

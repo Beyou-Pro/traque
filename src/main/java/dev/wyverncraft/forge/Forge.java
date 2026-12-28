@@ -2,6 +2,7 @@ package dev.wyverncraft.forge;
 
 import com.mojang.serialization.Codec;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.client.forge.ClientWishes;
 import dev.wyverncraft.client.forge.ForgeScreen;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
@@ -56,10 +57,8 @@ public final class Forge {
     public static final Supplier<MenuType<ForgeMenu>> MENU = MENUS.register(NAME, () -> new MenuType<>(ForgeMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<RecipeType<ForgeRecipe>> RECIPES = TYPES.register(NAME, () -> RecipeType.simple(Wyverncraft.id(NAME)));
 
-    /** The recipe this player follows. Kept through death. */
-    public static final Supplier<AttachmentType<Optional<ResourceLocation>>> PINNED = ATTACHMENTS.register("pinned_recipe",
-            () -> AttachmentType.<Optional<ResourceLocation>>builder(() -> Optional.empty())
-                    .serialize(ResourceLocation.CODEC.xmap(Optional::of, Optional::orElseThrow), Optional::isPresent).copyOnDeath().build());
+    /** See {@link Wishlist}. Kept through death. The name is that of the saves of 0.20.0, so that what was followed there is a wish now. */
+    public static final Supplier<AttachmentType<List<ResourceLocation>>> WISHES = ATTACHMENTS.register("pinned_recipe", Wishlist::type);
 
     /** What one item is worth to reinforce a piece, in {@code data/<namespace>/data_maps/item/forge_points.json}. */
     private static final DataMapType<Item, Integer> POINTS = DataMapType.builder(Wyverncraft.id("forge_points"), Registries.ITEM, Codec.intRange(1, 10000))
@@ -86,7 +85,8 @@ public final class Forge {
         var registrar = event.registrar(PROTOCOL);
         registrar.playToServer(ForgeRequest.TYPE, ForgeRequest.CODEC, (message, context) -> ForgeMenu.answer((ServerPlayer) context.player(), message));
         registrar.playToServer(JewelRequest.TYPE, JewelRequest.CODEC, (message, context) -> ForgeMenu.answer((ServerPlayer) context.player(), message));
-        registrar.playToServer(PinRequest.TYPE, PinRequest.CODEC, (message, context) -> ForgeMenu.pin((ServerPlayer) context.player(), message));
+        registrar.playToServer(WishRequest.TYPE, WishRequest.CODEC, (message, context) -> Wishlist.answer((ServerPlayer) context.player(), message));
+        registrar.playToClient(WishlistChanged.TYPE, WishlistChanged.CODEC, (message, context) -> ClientWishes.follow(message));
         registrar.playToClient(ForgeAnswer.TYPE, ForgeAnswer.CODEC, (message, context) -> ForgeScreen.onAnswer(message));
         registrar.playToClient(ForgeStatus.TYPE, ForgeStatus.CODEC, (message, context) -> ForgeScreen.onStatus(message));
     }

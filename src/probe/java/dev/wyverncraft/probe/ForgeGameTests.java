@@ -24,7 +24,9 @@ import dev.wyverncraft.forge.ForgeRecipe;
 import dev.wyverncraft.forge.ForgeRequest;
 import dev.wyverncraft.forge.ForgeStatus;
 import dev.wyverncraft.forge.JewelRequest;
-import dev.wyverncraft.forge.PinRequest;
+import dev.wyverncraft.forge.WishRequest;
+import dev.wyverncraft.forge.Wishlist;
+import dev.wyverncraft.forge.WishlistChanged;
 import dev.wyverncraft.forge.rules.ForgeOperation;
 import dev.wyverncraft.forge.rules.ForgeOutcome;
 import io.netty.buffer.Unpooled;
@@ -594,25 +596,50 @@ public final class ForgeGameTests {
         hunter.succeed();
     }
 
-    // The recipe that is followed
+    // The wishlist
+
+    private static void wish(ServerPlayer player, String recipe, boolean wanted) {
+        Wishlist.answer(player, new WishRequest(ours(recipe), wanted));
+    }
 
     @GameTest(template = "room")
-    public static void onePinnedRecipe(GameTestHelper helper) {
-        var hunter = open(helper);
+    public static void theWishlistIsKept(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, PLACE);
         var player = hunter.player;
-        int id = menu(player).containerId;
         hunter.packets();
-        ForgeMenu.pin(player, new PinRequest(id, Optional.of(ours("wayfarer_helmet"))));
-        helper.assertValueEqual(hunter.payloads(ForgeStatus.class).getLast().pinned(), Optional.of(ours("wayfarer_helmet")), "told");
+        // Anywhere, without a forge.
+        for (String recipe : List.of("wayfarer_helmet", "ember_greatsword", "wayfarer_helmet", "no_such_recipe")) {
+            wish(player, recipe, true);
+        }
+        var both = List.of(ours("wayfarer_helmet"), ours("ember_greatsword"));
+        helper.assertValueEqual(Wishlist.of(player), both, "each one once, in order");
+        helper.assertValueEqual(hunter.payloads(WishlistChanged.class).getLast().recipes(), both, "told");
         var saved = player.saveWithoutId(new CompoundTag());
         var back = new TestHunter(helper, PLACE.east());
         back.player.load(saved);
-        helper.assertValueEqual(back.player.getData(Forge.PINNED), Optional.of(ours("wayfarer_helmet")), "after a relog");
+        helper.assertValueEqual(Wishlist.of(back.player), both, "after a relog");
+        // What 0.20.0 wrote: one recipe, alone.
+        saved.getCompound("neoforge:attachments").putString("wyverncraft:pinned_recipe", ours("wayfarer_belt").toString());
+        back.player.load(saved);
+        helper.assertValueEqual(Wishlist.of(back.player), List.of(ours("wayfarer_belt")), "from an older save");
         back.leave();
-        ForgeMenu.pin(player, new PinRequest(id, Optional.of(ours("no_longer_there"))));
-        helper.assertValueEqual(player.getData(Forge.PINNED), Optional.empty(), "a recipe that a data pack took away");
-        ForgeMenu.pin(player, new PinRequest(id + 1, Optional.of(ours("wayfarer_belt"))));
-        helper.assertValueEqual(player.getData(Forge.PINNED), Optional.empty(), "for another menu");
+        wish(player, "wayfarer_helmet", false);
+        helper.assertValueEqual(Wishlist.of(player), List.of(ours("ember_greatsword")), "taken out");
+        hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void aWishThatIsMadeIsNoLongerOne(GameTestHelper helper) {
+        var hunter = open(helper);
+        var player = hunter.player;
+        wish(player, "wayfarer_helmet", true);
+        wish(player, "wayfarer_belt", true);
+        helper.assertValueEqual(asks(hunter, ours("wayfarer_helmet"), -1, Items.AIR), ForgeOutcome.MISSING, "nothing to pay with");
+        helper.assertValueEqual(Wishlist.of(player).size(), 2, "still wished for");
+        hold(player, price((ForgeRecipe) helper.getLevel().getRecipeManager().byKey(ours("wayfarer_helmet")).orElseThrow().value()));
+        hunter.packets();
+        helper.assertValueEqual(asks(hunter, ours("wayfarer_helmet"), -1, Items.AIR), ForgeOutcome.DONE, "made");
+        helper.assertValueEqual(Wishlist.of(player), List.of(ours("wayfarer_belt")), "the other one stays");
         hunter.succeed();
     }
 

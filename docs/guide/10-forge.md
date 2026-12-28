@@ -17,7 +17,9 @@ Ce que le joueur doit constater, et tous les coûts, sont dans [forge-contract.m
 | [ForgeEffects](../../src/main/java/dev/wyverncraft/client/forge/ForgeEffects.java) | les pages « Talents » et « Statut » : avant et après |
 | [Mannequin](../../src/main/java/dev/wyverncraft/client/forge/Mannequin.java) | **le chasseur qui essaie** : un joueur que seul cet écran connaît, habillé autrement |
 | [ForgeLine](../../src/main/java/dev/wyverncraft/client/forge/ForgeLine.java) | une ligne de la partie droite, et comment elle se dessine |
-| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | dessine le tout, la recette épinglée et les boutons |
+| [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | dessine le tout, la wishlist et les boutons |
+| [Wishlist](../../src/main/java/dev/wyverncraft/forge/Wishlist.java) | les recettes que le joueur veut retenir, côté serveur : sauvegarde et messages |
+| [ClientWishes](../../src/main/java/dev/wyverncraft/client/forge/ClientWishes.java), [WishlistScreen](../../src/main/java/dev/wyverncraft/client/forge/WishlistScreen.java) | sa copie chez le joueur, et sa page dans le menu G |
 
 ## Le trajet d'un ordre
 

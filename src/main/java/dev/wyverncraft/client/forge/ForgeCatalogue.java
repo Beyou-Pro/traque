@@ -147,10 +147,6 @@ final class ForgeCatalogue {
         return chosen instanceof ResourceLocation id ? all().stream().filter(recipe -> recipe.id().equals(id)).findFirst().orElse(null) : null;
     }
 
-    ForgeRecipe find(ResourceLocation id) {
-        return all().stream().filter(recipe -> recipe.id().equals(id)).findFirst().map(RecipeHolder::value).orElse(null);
-    }
-
     private static List<RecipeHolder<ForgeRecipe>> all() {
         return Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(Forge.RECIPES.get());
     }
@@ -173,7 +169,7 @@ final class ForgeCatalogue {
                     .forEach(recipe -> {
                         boolean locked = screen.locked.containsKey(recipe.id());
                         ItemStack icon = recipe.value().icon();
-                        found.add(new Row(recipe.id(), icon, name(recipe.value()), !locked && isReady(recipe.value()), locked,
+                        found.add(new Row(recipe.id(), icon, name(recipe.value()), isReady(recipe), locked,
                                 screen.getMenu().slots.stream().anyMatch(slot -> slot.getItem().is(icon.getItem()))));
                     });
         }
@@ -202,7 +198,11 @@ final class ForgeCatalogue {
                 : IntStream.range(0, menu.slots.size()).filter(slot -> !menu.target(slot, recipe).isEmpty()).boxed().toList();
     }
 
-    private boolean isReady(ForgeRecipe recipe) {
+    boolean isReady(RecipeHolder<ForgeRecipe> holder) {
+        if (screen.locked.containsKey(holder.id())) {
+            return false;
+        }
+        ForgeRecipe recipe = holder.value();
         ForgeMenu menu = screen.getMenu();
         var materials = recipe.operation() == ForgeOperation.REINFORCE ? Forge.materials() : List.of(Items.AIR);
         return targets(menu, recipe).stream().anyMatch(target -> materials.stream().anyMatch(material -> {

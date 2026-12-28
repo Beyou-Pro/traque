@@ -22,11 +22,18 @@ original; the way of working is inspired by the smithy of Monster Hunter Wilds.
   with the chosen piece as it would be. Other players see nothing of it, and the server is not told.
 - The sheet: price with what is held and needed, what is missing in red, what the recipe requires, then everything the item is
   and gives. For an item that changes: which one, and what goes, comes and stays.
-- What has a rarity shows it in the list, the sheet and the pinned recipe: a frame of its colour and `R<n>`. An item that changes shows both rarities
+- What has a rarity shows it in the list, the sheet and the wishlist: a frame of its colour and `R<n>`. An item that changes shows both rarities
   when they differ. See [Rarity](armour-contract.md#rarity).
-- One recipe can be pinned: its materials stay in sight in every tab, and it is remembered with the player, also after death. One that a
-  data pack took away is no longer pinned.
+- Any number of recipes can be put in the wishlist, with a button. A heart marks them, and they stay in sight at the bottom in every tab: a click goes to the recipe.
 - It fits in 320 x 240, so in every scale the game allows. There, the hunter is on a fourth page. A larger window has room for them on the left, and longer lists.
+
+## The wishlist
+
+- Its page is in the hunter's menu (G), under equipment, and opens anywhere. For each wish: the item to change if there is one, each material held and needed, and a
+  cross to take it out. Above them, what is still missing for all the wishes together: one ingot does not pay for two.
+- The server keeps it with the player, through death too. A recipe can only be there once, and only if it exists: what a data pack takes away is forgotten.
+- What is made at the forge leaves the wishlist. For a reinforcement, one level is enough.
+- The recipe that was followed in 0.20.0 becomes the first wish.
 
 ## Orders
 

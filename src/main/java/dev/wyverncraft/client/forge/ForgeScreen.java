@@ -1,15 +1,12 @@
 package dev.wyverncraft.client.forge;
 
 import dev.wyverncraft.client.Panel;
-import dev.wyverncraft.client.RarityFrame;
 import dev.wyverncraft.client.rules.SetGrid;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.forge.ForgeAnswer;
 import dev.wyverncraft.forge.ForgeMenu;
 import dev.wyverncraft.forge.ForgeRecipe;
 import dev.wyverncraft.forge.ForgeStatus;
-import dev.wyverncraft.forge.ForgeWork;
-import dev.wyverncraft.forge.PinRequest;
 import dev.wyverncraft.forge.rules.ForgeOutcome;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -27,16 +24,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * The catalogue on the left, what is chosen on the right, and at the bottom the recipe that the player follows. Beside them the hunter tries on what is
+ * The catalogue on the left, what is chosen on the right, and at the bottom the wishlist. Beside them the hunter tries on what is
  * chosen. It fits in the smallest window of the game, 320 by 240: there, the hunter is on a page of the right side.
  */
 public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
@@ -46,16 +44,17 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     private static final int TAB = 20, TAB_STEP = 22;
     private static final int LIST_WIDTH = 130, LIST_TOP = 65, LIST_BOTTOM = 191, ROW = 18;
     /** In the grid of the sets: the name of a set, then the icons of its pieces. */
-    private static final int SET = 12, CELL_X = 6, CELL = 24, CELL_HEIGHT = 22;
+    private static final int SET = 12, CELL_X = 6, CELL = 24, CELL_HEIGHT = 22, WISH = 20;
     private static final int SHEET_X = 142, SHEET_WIDTH = 160, SHEET_TOP = 28, SHEET_BOTTOM = 168;
     /** Under the name, above the line that says what is wrong. */
     private static final int LINES_TOP = SHEET_TOP + 23, LINES_BOTTOM = SHEET_BOTTOM - 12;
-    private static final int BUTTON_Y = 171, PINNED_Y = 196;
+    private static final int BUTTON_Y = 171, WISHES_Y = 196;
     private static final int SCROLL_STEP = 12, DONE_TICKS = 40;
 
     private static final int CHOSEN = 0xFF5A4630, HOVERED = 0xFF3A322B, PICKED = 0xFFF2D98A, OUT_OF_REACH = 0x68191614;
     /** Six pixels by five, a bit for each. */
-    private static final int OWNED = 0b000001_000010_100100_011000_010000, LOCK = 0b001100_010010_111111_110011_111111;
+    private static final int OWNED = 0b000001_000010_100100_011000_010000, LOCK = 0b001100_010010_111111_110011_111111,
+            WISHED = 0b110110_111110_111110_011100_001000;
     /** In front of the icons and of their frame. */
     private static final int OVER = 250;
 
@@ -67,17 +66,17 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     private final ForgeSheet sheet = new ForgeSheet(this);
     private EditBox search;
     private Checkbox ready;
-    private Button work, pin, whole;
+    private Button work, wish, whole;
     private int listScroll, sheetScroll;
     /** Left of the catalogue, and how much taller than the smallest window this one is. */
     private int left, more;
+    private Set<ResourceLocation> readyWishes = Set.of();
     private Page page = Page.SHEET;
     private List<ForgeLine> lines = List.of();
     private Mannequin mannequin;
     /** Whether the hunter tries on all the set of what is chosen. */
     private boolean wholeSet;
     private boolean turning;
-    Optional<ResourceLocation> pinned = Optional.empty();
     Map<ResourceLocation, Component> locked = Map.of();
     /** Between an order and its answer. */
     private boolean waiting;
@@ -120,7 +119,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         ready = addRenderableWidget(Checkbox.builder(Component.translatable("forge.wyverncraft.ready"), font).pos(left + BORDER, topPos + 46)
                 .maxWidth(LIST_WIDTH - 20).selected(onlyReady).onValueChange((box, value) -> refresh()).build());
         work = addRenderableWidget(Button.builder(Component.empty(), button -> sheet.confirm()).bounds(left + SHEET_X, topPos + BUTTON_Y + more, 96, 20).build());
-        pin = addRenderableWidget(Button.builder(Component.empty(), button -> togglePin()).bounds(left + SHEET_X + 100, topPos + BUTTON_Y + more, 60, 20).build());
+        wish = addRenderableWidget(Button.builder(Component.empty(), button -> toggleWish()).bounds(left + SHEET_X + 100, topPos + BUTTON_Y + more, 60, 20).build());
         whole = addRenderableWidget(Button.builder(Component.empty(), button -> {
             wholeSet = !wholeSet;
             refresh();
@@ -142,7 +141,6 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
 
     public static void onStatus(ForgeStatus message) {
         if (Minecraft.getInstance().screen instanceof ForgeScreen screen && screen.menu.containerId == message.menu()) {
-            screen.pinned = message.pinned();
             screen.locked = message.locked();
             screen.refresh();
         }
@@ -155,11 +153,10 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         done = 0;
     }
 
-    private void togglePin() {
+    private void toggleWish() {
         var recipe = catalogue.recipe();
         if (recipe != null) {
-            var wanted = pinned.equals(Optional.of(recipe.id())) ? Optional.<ResourceLocation>empty() : Optional.of(recipe.id());
-            PacketDistributor.sendToServer(new PinRequest(menu.containerId, wanted));
+            ClientWishes.ask(recipe.id(), !ClientWishes.has(recipe.id()));
         }
     }
 
@@ -183,6 +180,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         catalogue.refresh();
         sheet.refresh();
         ready.visible = catalogue.tab() != ForgeCatalogue.SOCKETS;
+        readyWishes = ClientWishes.recipes().stream().filter(catalogue::isReady).map(RecipeHolder::id).collect(Collectors.toSet());
         tryOn();
         lines = switch (page) {
             case SHEET -> sheet.lines();
@@ -195,9 +193,10 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         work.setMessage(sheet.verb());
         work.active = !waiting && sheet.canWork();
         var recipe = catalogue.recipe();
-        pin.active = recipe != null;
-        pin.setMessage(Component.translatable(recipe != null && pinned.equals(Optional.of(recipe.id())) ? "forge.wyverncraft.unpin" : "forge.wyverncraft.pin"));
-        pin.setTooltip(Tooltip.create(Component.translatable("forge.wyverncraft.pin_help")));
+        boolean wished = recipe != null && ClientWishes.has(recipe.id());
+        wish.active = recipe != null;
+        wish.setMessage(Component.translatable(wished ? "forge.wyverncraft.unwish" : "forge.wyverncraft.wish"));
+        wish.setTooltip(Tooltip.create(Component.translatable(wished ? "forge.wyverncraft.unwish.help" : "forge.wyverncraft.wish.help")));
     }
 
     // Trying on
@@ -279,7 +278,8 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         }
         ForgeCatalogue.Row row = rowAt(mouseX, mouseY);
         ForgeLine line = lineAt(mouseX, mouseY);
-        ItemStack under = row != null && (catalogue.isGrid() || mouseX < left + BORDER + ROW) ? row.icon()
+        var wished = wishAt(mouseX, mouseY);
+        ItemStack under = wished != null ? wished.value().icon() : row != null && (catalogue.isGrid() || mouseX < left + BORDER + ROW) ? row.icon()
                 : line != null && mouseX < left + SHEET_X + ROW ? line.icon()
                 : isOver(mouseX, mouseY, SHEET_X, SHEET_TOP, ROW, 20) ? sheet.titleIcon() : ItemStack.EMPTY;
         if (!under.isEmpty()) {
@@ -314,7 +314,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             graphics.fill(hunterX(), hunterTop(), hunterX() + hunterWidth(), hunterBottom(), Panel.WELL);
             mannequin.draw(graphics, hunterX(), hunterTop(), hunterX() + hunterWidth(), hunterBottom() - (whole.visible ? 20 : 0));
         }
-        followed(graphics);
+        wishes(graphics, mouseX, mouseY);
     }
 
     @Override
@@ -411,10 +411,17 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         if (row.locked()) {
             mark(graphics, x + 9, y + 1, LOCK, 0xFF000000 | Panel.BAD);
         }
+        wished(graphics, row, x, y);
         if (row.key().equals(catalogue.chosen())) {
             outline(graphics, x - 2, y - 2, 20, PICKED);
         } else if (row == rowAt(mouseX, mouseY)) {
             outline(graphics, x - 2, y - 2, 20, 0xFFFFFFFF);
+        }
+    }
+
+    private static void wished(GuiGraphics graphics, ForgeCatalogue.Row row, int x, int y) {
+        if (row.key() instanceof ResourceLocation id && ClientWishes.has(id)) {
+            mark(graphics, x + 1, y + 10, WISHED, PICKED);
         }
     }
 
@@ -462,6 +469,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             }
             graphics.renderItem(row.icon(), x + 1, y + 1);
             graphics.renderItemDecorations(font, row.icon(), x + 1, y + 1);
+            wished(graphics, row, x + 1, y + 1);
             name(graphics, row.name(), x + 20, y + 5, 9, LIST_WIDTH - 23, row.locked() ? Panel.BAD : row.ready() ? Panel.TEXT : Panel.FAINT);
         }
         graphics.disableScissor();
@@ -488,35 +496,45 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         Panel.bar(graphics, x + SHEET_WIDTH, top, bottom, sheetScroll, linesHeight());
     }
 
-    /** The recipe that is followed, and how far its materials are. */
-    private void followed(GuiGraphics graphics) {
-        int x = left + BORDER, y = topPos + PINNED_Y + more, right = left + WIDTH - BORDER;
+    /** The wishes, each one a way to its recipe. Dark when it cannot be made yet. */
+    private void wishes(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = left + BORDER, y = topPos + WISHES_Y + more, right = left + WIDTH - BORDER;
         graphics.fill(x, y, right, y + 18, Panel.WELL);
-        ForgeRecipe recipe = pinned.map(catalogue::find).orElse(null);
-        if (recipe == null) {
-            line(graphics, Component.translatable("forge.wyverncraft.nothing_pinned"), x + 4, y + 5, right - x - 8, Panel.FAINT);
-            return;
-        }
-        graphics.renderItem(recipe.icon(), x + 1, y + 1);
-        RarityFrame.draw(graphics, recipe.icon(), x + 1, y + 1);
-        x += 20;
-        if (recipe.ingredients().isEmpty()) {
-            line(graphics, ForgeCatalogue.name(recipe), x, y + 5, right - x, Panel.TEXT);
-        }
-        var inventory = menu.materials(-1);
-        var reserved = ForgeWork.reserve(inventory, recipe.ingredients());
-        for (int i = 0; i < recipe.ingredients().size(); i++) {
-            var cost = recipe.ingredients().get(i);
-            int missing = reserved.missing(i);
-            String count = cost.count() - missing + "/" + cost.count();
-            if (x + 18 + font.width(count) > right) {
-                graphics.drawString(font, "...", right - 8, y + 5, Panel.FAINT);
-                return;
+        var wishes = ClientWishes.recipes();
+        Component title = Component.translatable(wishes.isEmpty() ? "forge.wyverncraft.no_wish" : "forge.wyverncraft.wishes");
+        line(graphics, title, x + 4, y + 5, right - x - 8, wishes.isEmpty() ? Panel.FAINT : Panel.HEADING);
+        for (int i = 0; i < Math.min(wishes.size(), wishesShown()); i++) {
+            ItemStack icon = wishes.get(i).value().icon();
+            int at = wishesX() + i * WISH;
+            graphics.renderItem(icon, at, y + 1);
+            graphics.renderItemDecorations(font, icon, at, y + 1);
+            if (!readyWishes.contains(wishes.get(i).id())) {
+                graphics.fill(at, y + 1, at + 16, y + 17, OVER, OUT_OF_REACH);
             }
-            graphics.renderItem(ForgeSheet.shown(cost.ingredient()), x, y + 1);
-            graphics.drawString(font, count, x + 18, y + 5, missing == 0 ? Panel.GOOD : Panel.BAD);
-            x += 24 + font.width(count);
+            if (wishes.get(i) == wishAt(mouseX, mouseY)) {
+                outline(graphics, at - 1, y, 18, 0xFFFFFFFF);
+            }
         }
+        if (wishes.size() > wishesShown()) {
+            graphics.drawString(font, "+" + (wishes.size() - wishesShown()), wishesX() + wishesShown() * WISH, y + 5, Panel.FAINT);
+        }
+    }
+
+    private int wishesX() {
+        return left + BORDER + 10 + font.width(Component.translatable("forge.wyverncraft.wishes"));
+    }
+
+    /** How many there is room for, with the number of the others. */
+    private int wishesShown() {
+        return (left + WIDTH - BORDER - 20 - wishesX()) / WISH;
+    }
+
+    /** Null when the pointer is elsewhere. */
+    private RecipeHolder<ForgeRecipe> wishAt(double mouseX, double mouseY) {
+        int x = (int) mouseX - wishesX() + 1;
+        var wishes = ClientWishes.recipes();
+        return isOver(mouseX, mouseY, BORDER, WISHES_Y + more, WIDTH - 2 * BORDER, 18) && x >= 0 && x / WISH < Math.min(wishes.size(), wishesShown())
+                ? wishes.get(x / WISH) : null;
     }
 
     // The mouse and the keys
@@ -606,6 +624,12 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         var row = rowAt(mouseX, mouseY);
         if (row != null) {
             return click(() -> catalogue.choose(row.key()), catalogue.tab());
+        }
+        var wished = wishAt(mouseX, mouseY);
+        if (wished != null) {
+            // Whatever was searched for could hide it.
+            search.setValue("");
+            return click(() -> catalogue.choose(wished.id()), wished.value().category().ordinal());
         }
         Page clicked = pageAt(mouseX, mouseY);
         if (clicked != null) {
