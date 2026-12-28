@@ -3,11 +3,11 @@ package dev.wyverncraft.hub.folk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.damage.Names;
-import dev.wyverncraft.hub.folk.rules.Dish;
 import dev.wyverncraft.hub.folk.rules.Order;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,27 +24,20 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = Wyverncraft.ID)
 public final class Kitchen {
     static final Codec<Order> CODEC = RecordCodecBuilder.create(fields -> fields.group(
-            Names.codec(Dish.values()).fieldOf("dish").forGetter(Order::dish),
+            OwnNames.CODEC.xmap(ResourceLocation::toString, ResourceLocation::parse).fieldOf("dish").forGetter(Order::dish),
             Codec.INT.fieldOf("ticks").forGetter(Order::ticks)).apply(fields, Order::new));
 
     private Kitchen() {}
 
-    public static ItemStack dish(Dish dish) {
-        return (switch (dish) {
-            case FISH_SOUP -> Folk.FISH_SOUP;
-            case CAMP_MEAL -> Supplies.CAMP_MEAL;
-            case HEARTY_MEAL -> Supplies.HEARTY_MEAL;
-        }).toStack();
-    }
-
-    static void order(ServerPlayer hunter, Townsfolk cook, Dish dish) {
-        Order.Answer answer = Order.answer(dish, hunter.hasData(Folk.ORDER), cook.isCooking(), hunter.getInventory().countItem(Items.EMERALD));
+    static void order(ServerPlayer hunter, Townsfolk cook, Holder.Reference<Dish> asked) {
+        Dish dish = asked.value();
+        Order.Answer answer = Order.answer(dish.price(), hunter.hasData(Folk.ORDER), cook.isCooking(), hunter.getInventory().countItem(Items.EMERALD));
         if (answer == Order.Answer.ACCEPTED) {
-            hunter.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), dish.price, hunter.inventoryMenu.getCraftSlots());
-            hunter.setData(Folk.ORDER, Order.of(dish));
+            hunter.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), dish.price(), hunter.inventoryMenu.getCraftSlots());
+            hunter.setData(Folk.ORDER, Order.of(asked.key().location().toString()));
             cook.startCooking();
         }
-        hunter.displayClientMessage(Component.translatable("cook.wyverncraft." + Names.of(answer), dish(dish).getHoverName()), true);
+        hunter.displayClientMessage(Component.translatable("cook.wyverncraft." + Names.of(answer), dish.item().getHoverName()), true);
     }
 
     /** The dead wait until they are back: they are about to lose their inventory. */
@@ -59,7 +52,13 @@ public final class Kitchen {
             return;
         }
         hunter.removeData(Folk.ORDER);
-        ItemStack dish = dish(order.dish());
+        Dish known = hunter.registryAccess().registryOrThrow(Dish.DISHES).get(ResourceLocation.parse(order.dish()));
+        if (known == null) {
+            // Its mod or its data pack was taken away meanwhile.
+            hunter.displayClientMessage(Component.translatable("cook.wyverncraft.unknown"), true);
+            return;
+        }
+        ItemStack dish = known.item().copy();
         hunter.displayClientMessage(Component.translatable("cook.wyverncraft.served", dish.getHoverName()), true);
         if (!hunter.getInventory().add(dish)) {
             hunter.drop(dish, false);

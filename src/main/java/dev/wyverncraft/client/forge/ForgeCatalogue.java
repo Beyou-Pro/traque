@@ -1,13 +1,9 @@
 package dev.wyverncraft.client.forge;
 
+import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.Carrier;
 import dev.wyverncraft.client.rules.SetGrid;
-import dev.wyverncraft.content.Greatswords;
-import dev.wyverncraft.content.HunterArmour;
-import dev.wyverncraft.content.Jewels;
-import dev.wyverncraft.content.Talismans;
-import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.forge.ForgeMenu;
@@ -23,18 +19,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/** What the left side lists: the recipes of one category, or the items of the player that have sockets. */
+/** What the left side lists, see {@link ForgeTab}. */
+@EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 final class ForgeCatalogue {
-    /** One for each category, then the sockets. */
-    static final int SOCKETS = ForgeCategory.values().length, TABS = SOCKETS + 1;
-
     /**
      * @param key   id of the recipe, or number of the slot
      * @param ready whether it can be made right now
@@ -45,28 +45,21 @@ final class ForgeCatalogue {
     /** Names of the lines of what is in no set. They cannot be those of a set, which have a colon. */
     private static final String TALISMANS = "talismans", OTHERS = "others";
 
+    /** How many times this client was sent the recipes. They come last, after the tags and the data maps that they need. */
+    private static int recipesRead;
+
     private final ForgeScreen screen;
-    private int tab;
+    private ForgeTab tab = ForgeTab.WEAPONS;
+    /** What the rows were made from, or null before the first time. */
+    private Basis basis;
     private List<Row> rows = List.of();
     private List<SetGrid.Line<Row>> grid = List.of();
+    /** By set, see {@link #pieces}. */
+    private Map<String, List<ItemStack>> pieces = Map.of();
     private Object chosen;
 
     ForgeCatalogue(ForgeScreen screen) {
         this.screen = screen;
-    }
-
-    static Component name(int tab) {
-        return Component.translatable("forge.wyverncraft.tab." + (tab == SOCKETS ? "sockets" : Names.of(ForgeCategory.values()[tab])));
-    }
-
-    static ItemStack icon(int tab) {
-        return tab == SOCKETS ? new ItemStack(Items.AMETHYST_CLUSTER) : switch (ForgeCategory.values()[tab]) {
-            case WEAPONS -> Greatswords.HUNTERS_GREATSWORD.toStack();
-            case ARMOUR -> HunterArmour.WAYFARER_CHESTPLATE.toStack();
-            case TALISMANS -> Talismans.HUNTERS_TALISMAN.toStack();
-            case JEWELS -> Jewels.JEWELS.getFirst().toStack();
-            case UPGRADES -> new ItemStack(Items.ANVIL);
-        };
     }
 
     static Component name(ForgeRecipe recipe) {
@@ -74,17 +67,17 @@ final class ForgeCatalogue {
         return recipe.operation() == ForgeOperation.REINFORCE ? Component.translatable("forge.wyverncraft.reinforce", name) : name;
     }
 
-    int tab() {
+    @SubscribeEvent
+    static void onRecipes(RecipesUpdatedEvent event) {
+        recipesRead++;
+    }
+
+    ForgeTab tab() {
         return tab;
     }
 
     List<Row> rows() {
         return rows;
-    }
-
-    /** Whether this tab shows sets side by side instead of a list of names. */
-    boolean isGrid() {
-        return tab == ForgeCategory.ARMOUR.ordinal() || tab == ForgeCategory.UPGRADES.ordinal();
     }
 
     List<SetGrid.Line<Row>> grid() {
@@ -118,16 +111,15 @@ final class ForgeCatalogue {
     }
 
     /** The pieces that make this set, as they leave the forge. */
-    static List<ItemStack> pieces(String set) {
-        return all().stream().map(RecipeHolder::value).filter(recipe -> recipe.category() == ForgeCategory.ARMOUR && recipe.operation() != ForgeOperation.REINFORCE)
-                .map(ForgeRecipe::result).filter(stack -> set(stack).equals(set)).toList();
+    List<ItemStack> pieces(String set) {
+        return pieces.getOrDefault(set, List.of());
     }
 
     Object chosen() {
         return chosen;
     }
 
-    void open(int tab) {
+    void open(ForgeTab tab) {
         if (this.tab != tab) {
             this.tab = tab;
             chosen = null;
@@ -147,18 +139,38 @@ final class ForgeCatalogue {
 
     /** The recipe that is chosen, or null. */
     RecipeHolder<ForgeRecipe> recipe() {
-        return chosen instanceof ResourceLocation id ? all().stream().filter(recipe -> recipe.id().equals(id)).findFirst().orElse(null) : null;
+        return chosen instanceof ResourceLocation id ? recipe(id) : null;
+    }
+
+    /** Null for one that does not exist, or not any more. */
+    @SuppressWarnings("unchecked")
+    static RecipeHolder<ForgeRecipe> recipe(ResourceLocation id) {
+        return (RecipeHolder<ForgeRecipe>) Minecraft.getInstance().level.getRecipeManager().byKey(id).filter(recipe -> recipe.value() instanceof ForgeRecipe)
+                .orElse(null);
     }
 
     private static List<RecipeHolder<ForgeRecipe>> all() {
         return Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(Forge.RECIPES.get());
     }
 
-    void refresh() {
-        String searched = screen.searched().toLowerCase(Locale.ROOT);
+    /**
+     * To call as often as wanted.
+     *
+     * @return whether something had changed
+     */
+    boolean refresh() {
+        ForgeMenu menu = screen.getMenu();
+        var now = new Basis(tab, screen.searched().toLowerCase(Locale.ROOT), screen.onlyReady(), screen.locked, recipesRead, menu.getItems());
+        if (now.isSame(basis)) {
+            return false;
+        }
+        if (basis == null || basis.recipes() != recipesRead) {
+            pieces = all().stream().map(RecipeHolder::value).filter(recipe -> recipe.category() == ForgeCategory.ARMOUR && recipe.operation() != ForgeOperation.REINFORCE)
+                    .map(ForgeRecipe::result).collect(Collectors.groupingBy(ForgeCatalogue::set));
+        }
+        basis = now.kept();
         List<Row> found = new ArrayList<>();
-        if (tab == SOCKETS) {
-            ForgeMenu menu = screen.getMenu();
+        if (tab == ForgeTab.SOCKETS) {
             for (int i = 0; i < menu.slots.size(); i++) {
                 ItemStack stack = menu.target(i);
                 if (!stack.isEmpty() && !Armour.jewels(stack).isEmpty()) {
@@ -166,33 +178,34 @@ final class ForgeCatalogue {
                 }
             }
         } else {
-            all().stream().filter(recipe -> recipe.value().category().ordinal() == tab)
-                    .sorted(Comparator.<RecipeHolder<ForgeRecipe>>comparingInt(recipe -> recipe.value().operation().ordinal())
+            all().stream().filter(recipe -> recipe.value().category() == tab.category)
+                    .sorted(Comparator.<RecipeHolder<ForgeRecipe>, ForgeOperation>comparing(recipe -> recipe.value().operation())
                             .thenComparingInt(recipe -> BuiltInRegistries.ITEM.getId(recipe.value().icon().getItem())).thenComparing(RecipeHolder::id))
                     .forEach(recipe -> {
                         boolean locked = screen.locked.containsKey(recipe.id());
                         ItemStack icon = recipe.value().icon();
                         found.add(new Row(recipe.id(), icon, name(recipe.value()), isReady(recipe), locked,
-                                screen.getMenu().slots.stream().anyMatch(slot -> slot.getItem().is(icon.getItem()))));
+                                menu.slots.stream().anyMatch(slot -> slot.getItem().is(icon.getItem()))));
                     });
         }
-        found.removeIf(row -> !isNamed(row, searched) || tab != SOCKETS && screen.onlyReady() && !row.ready());
-        if (isGrid()) {
+        found.removeIf(row -> !isNamed(row, now.searched()) || tab != ForgeTab.SOCKETS && now.onlyReady() && !row.ready());
+        if (tab.isGrid) {
             // What is in no set comes after all the sets.
             found.sort(Comparator.comparing(row -> set(row.icon()).equals(OTHERS)));
         }
         rows = found;
-        grid = isGrid() ? SetGrid.of(rows.stream().map(row -> new SetGrid.Piece<>(set(row.icon()), column(row.icon()), row)).toList()) : List.of();
+        grid = tab.isGrid ? SetGrid.of(rows.stream().map(row -> new SetGrid.Piece<>(set(row.icon()), column(row.icon()), row)).toList()) : List.of();
         // What was chosen may be gone, or be the last of its kind.
-        if ((tab == SOCKETS ? rows.stream().noneMatch(row -> row.key().equals(chosen)) : recipe() == null)) {
+        if ((tab == ForgeTab.SOCKETS ? rows.stream().noneMatch(row -> row.key().equals(chosen)) : recipe() == null)) {
             chosen = rows.isEmpty() ? null : rows.getFirst().key();
         }
+        return true;
     }
 
     /** By its own name, or by that of its set. */
     private boolean isNamed(Row row, String searched) {
         return row.name().getString().toLowerCase(Locale.ROOT).contains(searched)
-                || isGrid() && setName(set(row.icon())).getString().toLowerCase(Locale.ROOT).contains(searched);
+                || tab.isGrid && setName(set(row.icon())).getString().toLowerCase(Locale.ROOT).contains(searched);
     }
 
     /** The slots with an item that this recipe can change. */

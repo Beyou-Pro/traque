@@ -3,7 +3,6 @@ package dev.wyverncraft.client.forge;
 import dev.wyverncraft.forge.ForgeRecipe;
 import dev.wyverncraft.forge.WishRequest;
 import dev.wyverncraft.forge.WishlistChanged;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -29,10 +28,7 @@ public final class ClientWishes {
         PacketDistributor.sendToServer(new WishRequest(recipe, wanted));
     }
 
-    @SuppressWarnings("unchecked")
     static List<RecipeHolder<ForgeRecipe>> recipes() {
-        var known = Minecraft.getInstance().level.getRecipeManager();
-        return wishes.stream().map(id -> known.byKey(id).orElse(null)).filter(Objects::nonNull).filter(recipe -> recipe.value() instanceof ForgeRecipe)
-                .map(recipe -> (RecipeHolder<ForgeRecipe>) recipe).toList();
+        return wishes.stream().map(ForgeCatalogue::recipe).filter(Objects::nonNull).toList();
     }
 }

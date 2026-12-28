@@ -25,5 +25,8 @@
   "message.huntaddon.broken_tail": "Queue tranchée : dépecez-la au sol",
   "contract.huntaddon.cairnhorn": "Chasser un Cairncorne",
   "contract.huntaddon.cairnhorn.reward": "Et 2 éclats",
-  "biome_tag.huntaddon.spawns_cairnhorn": "Déserts et badlands"
+  "biome_tag.huntaddon.spawns_cairnhorn": "Déserts et badlands",
+  "role.huntaddon.healer": "Soigneur",
+  "item.huntaddon.healer_spawn_egg": "Œuf de soigneur",
+  "message.huntaddon.healed": "« Comme neuf. »"
 }

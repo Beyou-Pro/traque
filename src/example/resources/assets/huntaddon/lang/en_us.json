@@ -25,5 +25,8 @@
   "message.huntaddon.broken_tail": "Tail severed: carve it on the ground",
   "contract.huntaddon.cairnhorn": "Hunt a Cairnhorn",
   "contract.huntaddon.cairnhorn.reward": "And 2 shards",
-  "biome_tag.huntaddon.spawns_cairnhorn": "Deserts and badlands"
+  "biome_tag.huntaddon.spawns_cairnhorn": "Deserts and badlands",
+  "role.huntaddon.healer": "Healer",
+  "item.huntaddon.healer_spawn_egg": "Healer Spawn Egg",
+  "message.huntaddon.healed": "\"Good as new.\""
 }

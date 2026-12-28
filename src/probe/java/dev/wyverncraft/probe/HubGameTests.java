@@ -4,8 +4,8 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.hub.Hub;
 import dev.wyverncraft.hub.HubPeace;
+import dev.wyverncraft.hub.folk.Folk;
 import dev.wyverncraft.hub.folk.Townsfolk;
-import dev.wyverncraft.hub.folk.rules.Role;
 import dev.wyverncraft.hub.rules.Grounds;
 import dev.wyverncraft.hunt.Board;
 import net.minecraft.core.BlockPos;
@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -27,9 +28,9 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /** Builds the hub once, far from the rooms of the other tests: its peace would reach them. */
 @GameTestHolder(Wyverncraft.ID)
@@ -43,7 +44,14 @@ public final class HubGameTests {
         hold(level, true);
         // The townsfolk of an earlier run come a little after their chunks.
         helper.runAfterDelay(40, () -> {
+            // Of an addon that was there before, and whose mod may be gone.
+            Townsfolk guest = Folk.TOWNSFOLK.get().create(level);
+            guest.setRole(ResourceLocation.fromNamespaceAndPath("gone", "guest"));
+            guest.moveTo(FAR, level.getHeight(Heightmap.Types.WORLD_SURFACE, FAR, FAR) + 20, FAR);
+            level.addFreshEntity(guest);
             BlockPos arrival = build(level);
+            helper.assertFalse(guest.isRemoved(), "somebody from another mod must stay when the hub is built again");
+            guest.discard();
             helper.runAfterDelay(20, () -> check(helper, level, arrival));
         });
     }
@@ -77,8 +85,8 @@ public final class HubGameTests {
                 && level.isEmptyBlock(arrival) && level.isEmptyBlock(arrival.above()), "people must be able to stand where they arrive");
         var box = new AABB(middle).inflate(Grounds.SIZE);
         helper.assertValueEqual(level.getEntitiesOfClass(Townsfolk.class, box).stream().map(Townsfolk::role).collect(Collectors.toSet()),
-                Stream.of(Role.values()).collect(Collectors.toSet()), "roles");
-        helper.assertValueEqual(level.getEntitiesOfClass(Townsfolk.class, box).size(), Role.values().length, "townsfolk");
+                FolkGameTests.OURS.stream().map(DeferredHolder::getId).collect(Collectors.toSet()), "roles");
+        helper.assertValueEqual(level.getEntitiesOfClass(Townsfolk.class, box).size(), FolkGameTests.OURS.size(), "townsfolk");
         for (Block block : new Block[] {Forge.BLOCK.get(), Board.BLOCK.get()}) {
             helper.assertTrue(BlockPos.betweenClosedStream(box).anyMatch(at -> level.getBlockState(at).is(block)), "missing: " + block);
         }

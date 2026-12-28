@@ -13,6 +13,7 @@ public final class HuntAddon {
         ExampleArmour.register(modBus);
         ExampleWeapons.register(modBus);
         ExampleBeasts.register(modBus);
+        ExampleTown.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

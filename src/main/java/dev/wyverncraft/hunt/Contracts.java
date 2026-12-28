@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -64,6 +64,9 @@ public final class Contracts {
             return problem("fighting");
         }
         ServerLevel level = leader.serverLevel();
+        if (!contract.isHuntable(level)) {
+            return problem("not_huntable");
+        }
         BeastSpawning.Habitat habitat = BeastSpawning.habitat(contract.species());
         BlockPos site = habitat == null || level.getDifficulty() == Difficulty.PEACEFUL ? null
                 : Sites.find(level, leader.blockPosition(), habitat);
@@ -88,14 +91,17 @@ public final class Contracts {
 
     /** One second of a contract that waits for its hunters. */
     public static void tick(MinecraftServer server, HuntBook book, Order order) {
-        ResourceLocation id = ResourceLocation.parse(order.contract());
         Contract contract = Contract.of(server.registryAccess(), order.contract());
         ServerLevel level = level(server, order.site());
         book.setDirty();
         if (order.wait(TICKS) || contract == null || level == null) {
-            book.remove(order);
-            say(server, order.hunters(), Component.translatable("message.wyverncraft.contract_expired", Contract.name(id)));
-            Hunts.tell(server, order.hunters());
+            end(server, book, order, "contract_expired");
+            return;
+        }
+        BeastSpawning.Habitat habitat = BeastSpawning.habitat(contract.species());
+        if (habitat == null) {
+            // A data pack took it away since the contract was taken.
+            end(server, book, order, "contract_cancelled");
             return;
         }
         double nearest = Double.MAX_VALUE;
@@ -112,7 +118,7 @@ public final class Contracts {
         if (at != null) {
             begin(level, book, order, contract, at);
         } else if (order.stuck(nearest < Order.CLOSE, TICKS)) {
-            BlockPos other = Sites.find(level, BlockPos.containing(order.site().x(), 0, order.site().z()), BeastSpawning.habitat(contract.species()));
+            BlockPos other = Sites.find(level, BlockPos.containing(order.site().x(), 0, order.site().z()), habitat);
             if (other != null) {
                 order.move(Sites.place(level, other));
                 say(server, order.hunters(), Component.translatable("message.wyverncraft.contract_moved"));
@@ -126,6 +132,13 @@ public final class Contracts {
         return Sites.isKept(level, at);
     }
 
+    /** Without its beast, and the hunters learn why. */
+    private static void end(MinecraftServer server, HuntBook book, Order order, String why) {
+        book.remove(order);
+        say(server, order.hunters(), Component.translatable("message.wyverncraft." + why, Contract.name(order.contract())));
+        Hunts.tell(server, order.hunters());
+    }
+
     @Nullable
     private static ServerLevel level(MinecraftServer server, Hunt.Place site) {
         for (ServerLevel level : server.getAllLevels()) {
@@ -137,13 +150,13 @@ public final class Contracts {
     }
 
     private static void begin(ServerLevel level, HuntBook book, Order order, Contract contract, BlockPos at) {
-        if (!(BeastSpawning.appear(level, contract.species(), at, MobSpawnType.EVENT) instanceof LivingEntity beast) || !(beast instanceof Quarry quarry)) {
+        if (!contract.isHuntable(level)) {
             Wyverncraft.LOGGER.error("Contract {} asks for {}, which cannot be hunted", order.contract(), contract.species());
-            book.remove(order);
-            Hunts.tell(level.getServer(), order.hunters());
+            end(level.getServer(), book, order, "contract_cancelled");
             return;
         }
-        quarry.setForContract();
+        Mob beast = BeastSpawning.appear(level, contract.species(), at, MobSpawnType.EVENT);
+        ((Quarry) beast).setForContract();
         var health = beast.getAttribute(Attributes.MAX_HEALTH);
         health.setBaseValue(health.getBaseValue() * Order.strength(order.hunters().size()));
         beast.setHealth(beast.getMaxHealth());

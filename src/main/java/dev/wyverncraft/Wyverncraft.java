@@ -14,8 +14,6 @@ import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.hub.folk.Folk;
-import dev.wyverncraft.hub.folk.Townsfolk;
-import dev.wyverncraft.hub.social.ArmWrestling;
 import dev.wyverncraft.hub.social.Social;
 import dev.wyverncraft.hunt.Board;
 import dev.wyverncraft.hunt.HunterPoints;
@@ -47,7 +45,6 @@ public final class Wyverncraft {
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);
-        Townsfolk.onChallenge(ArmWrestling::challenge);
         modBus.addListener(WyverncraftNetwork::register);
         modBus.addListener(Zones::register);
         modBus.addListener(HarmProfiles::register);

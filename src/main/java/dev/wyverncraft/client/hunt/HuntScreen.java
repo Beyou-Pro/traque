@@ -19,14 +19,18 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -324,12 +328,15 @@ public final class HuntScreen extends Screen {
         List<Component> lines = new ArrayList<>();
         BeastSpawning.Habitat habitat = BeastSpawning.habitat(contract.species());
         if (habitat != null) {
-            lines.add(Component.translatable("biome_tag." + habitat.biomes().location().toLanguageKey()));
+            lines.add(biomes(habitat.biomes()));
             lines.add(Component.translatable("hunts.wyverncraft.best", Component.translatable("moment.wyverncraft." + Names.of(habitat.best()))));
         }
         lines.add(Component.translatable("hunts.wyverncraft.terms", contract.ticks() / 1200, contract.faints()));
         lines.add(Component.translatable("hunts.wyverncraft.gives", points.first(), points.again()));
-        lines.add(Component.translatable(Util.makeDescriptionId("contract", chosen) + ".reward"));
+        String reward = Util.makeDescriptionId("contract", chosen) + ".reward";
+        if (I18n.exists(reward)) {
+            lines.add(Component.translatable(reward));
+        }
         y += 13;
         for (Component line : lines) {
             for (var part : font.split(line, SHEET)) {
@@ -338,6 +345,12 @@ public final class HuntScreen extends Screen {
             }
             y += 2;
         }
+    }
+
+    /** Our own words, or those that the tags of the game and of NeoForge have, or else the tag itself. */
+    private static Component biomes(TagKey<Biome> tag) {
+        String ours = "biome_tag." + tag.location().toLanguageKey();
+        return I18n.exists(ours) ? Component.translatable(ours) : Component.translatableWithFallback(Tags.getTagTranslationKey(tag), "#" + tag.location());
     }
 
     private void party(GuiGraphics graphics, HuntBookChanged book) {
