@@ -68,9 +68,14 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     private static final double ROARS_WITHIN = 11;
     private static final int ROAR_SLOWS = 40, SHOCK_SLOWS = 40;
     /** Share of its health that it can lose in one flight before it falls. */
-    private static final float SHOT_DOWN = 0.05f;
+    private static final float SHOT_DOWN = 0.08f;
     /** Its head and its body take this much more while it is exhausted. */
     private static final float EXPOSED = 1.3f;
+    /** While it gathers its beam: when lightning falls on it, as shares of its preparation, and ticks between two crackles. The great one draws more. */
+    private static final float[] BOLTS = {0.1f, 0.45f, 0.8f}, ULTIMATE_BOLTS = {0.05f, 0.25f, 0.45f, 0.65f, 0.8f, 0.92f};
+    private static final int CRACKLES = 9;
+    /** Its storm stays this long after the end of its beam. */
+    private static final int STORM_STAYS = 10 * 20;
     private static final int DRAG_CHECK = 5, DEPOSIT_EVERY = 60;
     /** Nothing below it further than this counts as ground. */
     private static final double DEEP = 48;
@@ -145,6 +150,12 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         }
         float ticks = Math.max(0, stateTicks() + partialTick);
         return Math.min(move.move().ticks(), move == GalevoltMove.EXHAUSTED ? ticks / (float) GalevoltConfig.recovery() : move.moment(ticks, is(TEMPO)));
+    }
+
+    /** From 0 to 1, how much lightning it has gathered for its beam. On both sides. */
+    public float gathers(float partialTick) {
+        GalevoltMove move = move();
+        return move == null || !isAlive() ? 0 : move.gathers(moment(partialTick));
     }
 
     /** Client side. Where its beam goes in the world, or null when there is none now. It starts from the bone {@code horn_focus}. */
@@ -258,8 +269,14 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     private void sparks() {
         GalevoltMove move = move();
         float held = looks[GLOW], now = moment(0);
-        if (move != null && move.isBeam() && now < move.move().hitsFrom() && now > move.move().lockFrom() / 3f) {
-            spark(beamStart(), 0.5 + now / move.move().hitsFrom());
+        float gathers = gathers(0);
+        if (gathers > 0 && now < move.move().hitsFrom()) {
+            // Drawn from all around to its horns, more and more.
+            Vec3 focus = beamStart();
+            for (int i = 0; i < 1 + gathers * 5; i++) {
+                Vec3 away = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale((2 + random.nextDouble() * 3) * getScale());
+                level().addParticle(ParticleTypes.ELECTRIC_SPARK, focus.x + away.x, focus.y + away.y, focus.z + away.z, -away.x * 0.15, -away.y * 0.15, -away.z * 0.15);
+            }
         }
         Vec3 end = beamEnd();
         if (end != null) {
@@ -297,7 +314,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         if (getTarget() != null) {
             charge.gain(GalevoltCharge.FIGHT * gain);
         }
-        if (level().isThundering() && level().canSeeSky(blockPosition().above())) {
+        if (BeastStorm.isNatural((ServerLevel) level()) && level().canSeeSky(blockPosition().above())) {
             charge.gain(GalevoltCharge.STORM * gain);
         }
         if (tickCount % DRAG_CHECK == 0) {
@@ -413,6 +430,10 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     @Override
     protected void act(GalevoltMove move, int tick, @Nullable LivingEntity target) {
         // Each one is recognised without being seen.
+        if (move.isBeam()) {
+            // It comes while the beam is gathered: the sky needs about that long to turn dark.
+            raiseStorm(move.length(is(TEMPO)) - move.move().ticks() + move.move().hitsFrom() + STORM_STAYS);
+        }
         switch (move) {
             case LEFT_SWEEP, RIGHT_SWEEP -> playSound(SoundEvents.PHANTOM_SWOOP, 2, 0.5f);
             case LEFT_SLAM, RIGHT_SLAM -> playSound(SoundEvents.RAVAGER_ROAR, 1.5f, 0.8f);
@@ -542,7 +563,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
                 if (move == GalevoltMove.AIR_BEAM) {
                     hover(0);
                 }
-                beam(move, locks, strikes, hits, target);
+                beam(move, before, now, locks, strikes, hits, target);
             }
             case TAKEOFF -> {
                 if (passes(GalevoltMove.RISES, before, now)) {
@@ -767,8 +788,48 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         }
     }
 
-    private void beam(GalevoltMove move, boolean locks, boolean strikes, boolean hits, @Nullable LivingEntity target) {
+    private void raiseStorm(int ticks) {
+        if (GalevoltConfig.raisesStorm()) {
+            BeastStorm.raise((ServerLevel) level(), ticks);
+        }
+    }
+
+    /** Lightning that falls there and hurts nobody. */
+    private void bolt(Vec3 at) {
+        if (!level().canSeeSky(BlockPos.containing(at))) {
+            playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 3, 0.8f);
+            return;
+        }
+        var bolt = EntityType.LIGHTNING_BOLT.create(level());
+        if (bolt != null) {
+            bolt.moveTo(at);
+            bolt.setVisualOnly(true);
+            level().addFreshEntity(bolt);
+        }
+    }
+
+    /** Lightning falls on its back and crackles, louder and higher until the beam leaves. */
+    private void gather(GalevoltMove move, float before, float now) {
+        int lasts = move.move().lockFrom();
+        for (float share : move == GalevoltMove.ULTIMATE ? ULTIMATE_BOLTS : BOLTS) {
+            if (passes(Math.round(share * lasts), before, now)) {
+                Vec3 at = position().add(0, getBbHeight() * 0.8, 0);
+                bolt(at);
+                burst(ParticleTypes.ELECTRIC_SPARK, at, 40);
+            }
+        }
+        for (int crackle = CRACKLES; crackle <= lasts; crackle += CRACKLES) {
+            if (passes(crackle, before, now)) {
+                float gathered = move.gathers(now);
+                playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1 + 2 * gathered, 0.6f + gathered);
+                playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.4f + gathered, 1.2f + 0.7f * gathered);
+            }
+        }
+    }
+
+    private void beam(GalevoltMove move, float before, float now, boolean locks, boolean strikes, boolean hits, @Nullable LivingEntity target) {
         boolean ultimate = move == GalevoltMove.ULTIMATE;
+        gather(move, before, now);
         if (locks) {
             beam = towards(target);
             playSound(SoundEvents.BEACON_POWER_SELECT, ultimate ? 5 : 3, ultimate ? 1 : 1.8f);
@@ -778,7 +839,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         } else if (hits && ultimate && target != null) {
             beam = turn(beam, towards(target), ULTIMATE_TURN);
         }
-        if (moment(0) >= move.move().lockFrom()) {
+        if (now >= move.move().lockFrom()) {
             // Clients know where it goes before it leaves: they may be a little ahead.
             double range = (ultimate ? GalevoltMove.ULTIMATE_RANGE : move == GalevoltMove.BEAM ? GalevoltMove.BEAM_RANGE : GalevoltMove.AIR_BEAM_RANGE)
                     * getScale();
@@ -787,11 +848,21 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
             entityData.set(BEAM_END, end.toVector3f());
         }
         if (strikes) {
-            playSound(SoundEvents.LIGHTNING_BOLT_THUNDER, ultimate ? 6 : 3, ultimate ? 0.9f : 1.7f);
-            playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 3, ultimate ? 0.6f : 1);
+            raiseStorm(move.move().hitsTo() - move.move().hitsFrom() + STORM_STAYS);
+            playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 4, ultimate ? 0.5f : 0.7f);
             Vec3 end = new Vec3(entityData.get(BEAM_END));
+            bolt(end);
             burst(ParticleTypes.ELECTRIC_SPARK, end, ultimate ? 80 : 40);
             burst(ultimate ? ParticleTypes.EXPLOSION : ParticleTypes.POOF, end, 6);
+        }
+        // It rumbles and cracks for as long as it lasts.
+        int since = (int) now - move.move().hitsFrom();
+        if (hits && since % 20 == 0) {
+            playSound(SoundEvents.LIGHTNING_BOLT_THUNDER, ultimate ? 8 : 5, (ultimate ? 0.7f : 0.95f) + 0.15f * random.nextFloat());
+        }
+        if (hits && since % 5 == 0) {
+            playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 2.5f, (ultimate ? 0.6f : 0.9f) + 0.4f * random.nextFloat());
+            burst(ParticleTypes.ELECTRIC_SPARK, new Vec3(entityData.get(BEAM_END)), ultimate ? 25 : 12);
         }
     }
 

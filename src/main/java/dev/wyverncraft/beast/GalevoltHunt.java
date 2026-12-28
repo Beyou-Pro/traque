@@ -22,9 +22,10 @@ final class GalevoltHunt extends Goal {
     private static final float ASIDE = 50;
 
     // In the sky: around its target, at this height, so far ahead at each moment
-    private static final double ORBIT = 11, HIGH = 9, CRUISE = 0.55, LANDS_FROM = 13;
+    static final double HIGH = 9;
+    private static final double ORBIT = 11, CRUISE = 0.55, LANDS_FROM = 13;
     private static final float ORBIT_STEP = 45;
-    private static final int LONGEST_FLIGHT = 12 * 20, LEAST_ATTACKS = 2, STUCK_TICKS = 25;
+    private static final int LONGEST_FLIGHT = 22 * 20, LEAST_ATTACKS = 4, DIVES_AFTER = 2, STUCK_TICKS = 25;
     /** Each broken wing makes it wait this much longer on the ground. */
     private static final double HURT_WING = 0.5;
 
@@ -175,7 +176,7 @@ final class GalevoltHunt extends Goal {
         }
         double distance = beast.distanceOnGround(target.position());
         if (beast.hasLineOfSight(target)) {
-            GalevoltMove attack = beast.mind().chooseInTheAir(distance, beast.chargeLevel(), beast.getRandom().nextDouble());
+            GalevoltMove attack = beast.mind().chooseInTheAir(distance, beast.chargeLevel(), attacks >= DIVES_AFTER, beast.getRandom().nextDouble());
             if (attack != null) {
                 attacks++;
                 beast.begin(attack);

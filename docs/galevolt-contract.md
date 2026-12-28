@@ -21,9 +21,9 @@ Prepares / strikes / recovers, in seconds. It follows its target only while it p
 | LEAP | 1.9 / 0.1 / 1.5 | 60, throws | jumps, turns in the air and falls on one wing, 6.5 blocks around |
 | PIN | 1 / 0.3 / 2.9 | 15, 25, then 20 | falls on its target with both wings and holds it: a bite, a shock, then lets go 1.9 seconds after the first hit began |
 | DISCHARGE | 1 / 0.2 / 1.2 | 30, thunder | a burst all around, 7.5 blocks |
-| BEAM | 2.2 / 0.6 / 1.8 | 55, thunder | the horns fold, arcs grow between them, then a straight beam of 32 blocks |
-| ULTIMATE | 5.2 / 1 / 1.3 | 95, thunder, throws | claws in the ground, organs of the neck out, then a much larger beam of 40 blocks |
-| AIR_BEAM | 2 / 0.7 / 1.1 | 45, thunder | the beam, from the sky, 40 blocks |
+| BEAM | 4.6 / 2 / 1.8 | 55, thunder | the horns fold, lightning falls on it and gathers between them, then a straight beam of 32 blocks |
+| ULTIMATE | 7.2 / 3 / 1.4 | 95, thunder, throws | claws in the ground, organs of the neck out, then a much larger beam of 40 blocks |
+| AIR_BEAM | 3.8 / 1.7 / 1.1 | 45, thunder | the beam, from the sky, 40 blocks |
 | DIVE | 1.5 / 0.1 / 1.8 | 60, throws | falls from the sky on its target, 6.5 blocks around, and stays on the ground |
 | SWOOP | 0.9 / 1.2 / 0.9 | 40 | glides low through its target, both blades out, then climbs again |
 
@@ -32,8 +32,15 @@ once it has been shot down, EXHAUSTED 7 after the ULTIMATE. The last two are the
 
 ## In the air
 
-- It takes off by itself after 20 seconds on the ground, 10 more for each broken wing, flies for about 12 seconds, attacks two or three times from there, then lands. A DIVE brings it down too.
-- A part that breaks, or 5 % of its health lost in one flight, shoots it down: FALL, then CRASH.
+- It takes off by itself after 11 seconds on the ground, 5.5 more for each broken wing, flies for up to about 22 seconds, attacks four or five times from there, then lands. A DIVE
+  brings it down too, never before its third attack. About half of a fight is in the sky.
+- A part that breaks, or 8 % of its health lost in one flight, shoots it down: FALL, then CRASH.
+
+## Its storm
+
+Each of its beams raises a thunderstorm (`beast/BeastStorm`): the sky turns dark while it gathers, and the storm ends 10 seconds after the beam. The weather is that of
+the whole server and comes back as it was. A storm that was already there is left alone. Its own storm neither charges it faster nor makes more of them appear.
+The lightning that falls on it hurts nobody. `raises_storm` in the server settings turns it off.
 
 ## Charge
 

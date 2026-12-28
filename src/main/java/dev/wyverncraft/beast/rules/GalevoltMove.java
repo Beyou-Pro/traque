@@ -27,13 +27,13 @@ public enum GalevoltMove implements BeastAction {
     PIN(new BeastMove(84, 16, 20, 26, 15, HarmProfile.blow(30), false, new Zone(5.5, 4, 30, 0, 0))),
     /** A burst all around. */
     DISCHARGE(new BeastMove(46, 16, 20, 23, 30, HarmProfile.blow(20).with(Element.THUNDER, 1), false, new Zone(7.5, 5, 180, 0, 0))),
-    /** The horns fold and arcs grow between them, then a straight beam leaves the muzzle while it hurts. The zone is not used: {@link #BEAM_RANGE}. */
-    BEAM(new BeastMove(92, 38, 44, 56, 55, HarmProfile.blow(40).with(Element.THUNDER, 1), false, new Zone(32, 5, 5, 0, 0))),
+    /** The horns fold and lightning falls on it while it gathers, for long, then a straight beam leaves the muzzle while it hurts. The zone is not used: {@link #BEAM_RANGE}. */
+    BEAM(new BeastMove(168, 84, 92, 132, 55, HarmProfile.blow(40).with(Element.THUNDER, 1), false, new Zone(32, 5, 5, 0, 0))),
     /**
-     * Claws in the ground and wings spread up to 24, the charge climbs from the tail to the neck and the organs come out up to 70, the horns fold and arcs run
-     * everywhere up to 100, then a much larger beam. {@link #EXHAUSTED} follows.
+     * Claws in the ground and wings spread up to 24, the charge climbs from the tail to the neck and the organs come out up to 94, the horns fold and arcs run
+     * everywhere up to 140, then a much larger beam. {@link #EXHAUSTED} follows.
      */
-    ULTIMATE(new BeastMove(150, 92, 104, 124, 95, HarmProfile.blow(90).with(Element.THUNDER, 1), true, new Zone(40, 7, 8, 0, 0))),
+    ULTIMATE(new BeastMove(232, 132, 144, 204, 95, HarmProfile.blow(90).with(Element.THUNDER, 1), true, new Zone(40, 7, 8, 0, 0))),
     /** Low, wings on the ground, out of breath. */
     EXHAUSTED(BeastMove.harmless(140)),
     /** A part has just broken. */
@@ -47,7 +47,7 @@ public enum GalevoltMove implements BeastAction {
     /** Wounded in the air: it falls, as long as it takes. {@link #CRASH} follows on the ground. */
     FALL(BeastMove.harmless(60)),
     /** The beam, from the sky. It hovers. */
-    AIR_BEAM(new BeastMove(76, 34, 40, 54, 45, HarmProfile.blow(35).with(Element.THUNDER, 1), false, new Zone(40, 5, 5, 0, 0))),
+    AIR_BEAM(new BeastMove(132, 68, 76, 110, 45, HarmProfile.blow(35).with(Element.THUNDER, 1), false, new Zone(40, 5, 5, 0, 0))),
     /** From the sky on its target, one wing first. It hits the ground as it begins to hurt, and stays there. */
     DIVE(new BeastMove(68, 16, 30, 32, 60, HarmProfile.blow(60), true, new Zone(6.5, 4, 180, 0, 0))),
     /** Glides low through its target, both blades out, while it hurts, then climbs again. */
@@ -84,6 +84,11 @@ public enum GalevoltMove implements BeastAction {
 
     public boolean isBeam() {
         return this == BEAM || this == AIR_BEAM || this == ULTIMATE;
+    }
+
+    /** How far it is, from 0 to 1, in gathering the lightning of its beam. It holds it until the beam ends. */
+    public float gathers(float moment) {
+        return !isBeam() || moment > move.hitsTo() ? 0 : Math.clamp(moment / move.lockFrom(), 0, 1);
     }
 
     /** The horns are folded in front of the muzzle at some moment. */

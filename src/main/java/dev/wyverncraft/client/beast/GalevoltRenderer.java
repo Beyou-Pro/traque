@@ -43,12 +43,32 @@ final class GalevoltRenderer extends BeastRenderer<Galevolt, GalevoltModel> {
     @Override
     public void render(Galevolt beast, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         super.render(beast, yaw, partialTick, pose, buffers, light);
-        Vec3 end = beast.beamEnd();
+        Vec3 end = beast.beamEnd(), here = beast.getPosition(partialTick);
+        float width = (beast.move() == GalevoltMove.ULTIMATE ? 2.4f : 1) * beast.getScale(), gathered = beast.gathers(partialTick);
+        if (end == null && gathered > 0) {
+            gathering(beast, beast.beamStart().subtract(here).toVector3f(), gathered, width, pose.last().pose(), buffers.getBuffer(RenderType.lightning()),
+                    beast.tickCount + partialTick);
+        }
         if (end != null) {
-            Vec3 here = beast.getPosition(partialTick);
-            float width = (beast.move() == GalevoltMove.ULTIMATE ? 2.4f : 1) * beast.getScale();
             beam(pose.last().pose(), buffers.getBuffer(RenderType.lightning()), beast.beamStart().subtract(here).toVector3f(), end.subtract(here).toVector3f(), width,
                     beast.tickCount + partialTick, beast.getId());
+        }
+    }
+
+    /** A ball of light between its horns, and lightning that jumps to it from the ground around. Both grow until the beam leaves. */
+    private static void gathering(Galevolt beast, Vector3f focus, float gathered, float width, Matrix4f at, VertexConsumer buffer, float age) {
+        float half = 0.45f * width * gathered * (1 + 0.15f * Mth.sin(age * 2.3f));
+        for (int i = 0; i < 3; i++) {
+            float size = half * (1 - 0.3f * i);
+            bar(at, buffer, new Vector3f(focus).sub(0, size, 0), new Vector3f(focus).add(0, size, 0), size, i == 0 ? 0x553C8CFF : i == 1 ? 0xAA78DCFF : 0xFFFFFFFF);
+        }
+        var random = RandomSource.create(beast.getId() * 31L + (int) (age / 2));
+        for (int i = 0; i < 2 + gathered * 8; i++) {
+            arc(at, buffer, random, focus, aside(random, 2.4f * width * gathered).add(focus), 4, 0.4f * width * gathered, 0.04f * width, 0xDDA0E6FF);
+        }
+        for (int i = random.nextInt(2); i < gathered * 5; i++) {
+            float angle = random.nextFloat() * Mth.TWO_PI, far = (3 + 4 * random.nextFloat()) * beast.getScale();
+            arc(at, buffer, random, new Vector3f(far * Mth.cos(angle), 0, far * Mth.sin(angle)), focus, 9, 0.5f, 0.045f * beast.getScale(), 0xCC8CDCFF);
         }
     }
 
@@ -131,7 +151,7 @@ final class GalevoltRenderer extends BeastRenderer<Galevolt, GalevoltModel> {
             GalevoltModel model = getParentModel();
             float charge = beast.charge(partialTick), organs = model.shown(GalevoltPoses.ORGANS), horns = model.shown(GalevoltPoses.HORNS);
             // What it does shows as well: its organs never come out dark.
-            float power = Math.max(Mth.clamp((charge - SHOWS) / (1 - SHOWS), 0, 1), 0.9f * organs);
+            float power = Math.max(Mth.clamp((charge - SHOWS) / (1 - SHOWS), 0, 1), Math.max(0.9f * organs, beast.gathers(partialTick)));
             if (power <= 0) {
                 return;
             }

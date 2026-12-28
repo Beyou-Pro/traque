@@ -4,6 +4,7 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.BeastStorm;
 import dev.wyverncraft.beast.Galevolt;
 import dev.wyverncraft.beast.GalevoltBody;
 import dev.wyverncraft.beast.SeveredPart;
@@ -129,8 +130,12 @@ public final class GalevoltGameTests {
         hunt.beast.setTarget(hunt.hunter.player);
         hunt.beast.begin(move);
         int ticks = move == GalevoltMove.PIN ? GalevoltMove.RELEASES : move.move().hitsTo();
-        for (int i = 0; i < ticks + 2; i++) hunt.ticks(1);
-        float loss = hunt.loss();
+        float loss = 0;
+        for (int i = 0; i < ticks + 2; i++) {
+            hunt.ticks(1);
+            // They may already heal during a long beam.
+            loss = Math.max(loss, hunt.loss());
+        }
         hunt.end();
         return loss;
     }
@@ -165,6 +170,34 @@ public final class GalevoltGameTests {
                 helper.assertTrue(hunt.beast.isEnraged(), "in its rage");
             });
             helper.assertTrue(Math.abs(both - 35 * 1.15f * 1.15f) < 0.01f, "charged and enraged " + both);
+        });
+    }
+
+    /** It rises as the beam is gathered, stays ten seconds after it, then the weather is as before. It does not feed the beast. */
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void galevoltRaisesAStormForItsBeam(GameTestHelper helper) {
+        at(helper, 11600, ground -> {
+            var level = helper.getLevel();
+            var weather = level.getLevelData();
+            while (BeastStorm.left(level) > 0) BeastStorm.tick(level);
+            level.setWeatherParameters(6000, 0, false, false);
+            var hunt = new Hunt(helper, ground, 20);
+            hunt.load(tag -> tag.putInt("Charge", 30));
+            hunt.beast.setTarget(hunt.hunter.player);
+            hunt.beast.begin(GalevoltMove.BEAM);
+            hunt.ticks(2);
+            helper.assertTrue(weather.isThundering() && weather.isRaining(), "a storm");
+            hunt.ticks(80);
+            for (int i = 0; i < 82; i++) BeastStorm.tick(level);
+            helper.assertTrue(hunt.beast.charge(0) < 0.33f, "it charges as without a storm, " + hunt.beast.charge(0));
+            hunt.ticks(12);
+            helper.assertTrue(hunt.beast.beamEnd() != null, "its beam");
+            helper.assertValueEqual(BeastStorm.left(level), 240, "ten seconds after its beam");
+            hunt.end();
+            for (int i = 0; i < 239; i++) BeastStorm.tick(level);
+            helper.assertTrue(weather.isThundering(), "until then");
+            BeastStorm.tick(level);
+            helper.assertFalse(weather.isThundering() || weather.isRaining(), "over");
         });
     }
 
@@ -266,7 +299,7 @@ public final class GalevoltGameTests {
             hunt.until(GalevoltMove.ULTIMATE, 60);
             hunt.ticks(80);
             helper.assertTrue(hunt.beast.charge(0) == 1, "it still holds everything");
-            hunt.until(GalevoltMove.EXHAUSTED, 80);
+            hunt.until(GalevoltMove.EXHAUSTED, 200);
             helper.assertValueEqual(hunt.beast.chargeLevel(), Level.DISCHARGED, "level");
             helper.assertTrue(hunt.beast.charge(0) == 0, "nothing is left");
             hunt.wound(GalevoltBody.HEAD, 10);
@@ -319,7 +352,7 @@ public final class GalevoltGameTests {
             var seen = EnumSet.noneOf(GalevoltMove.class);
             var expected = EnumSet.allOf(GalevoltMove.class);
             expected.removeAll(EnumSet.of(GalevoltMove.STAGGER, GalevoltMove.FALL, GalevoltMove.CRASH));
-            int hurt = 0, flights = 0, longest = 0, airborne = 0, ticks = 0;
+            int hurt = 0, flights = 0, longest = 0, airborne = 0, flown = 0, ticks = 0;
             double highest = 0;
             // It draws its attacks at random: a rare one may take longer to come.
             for (int i = 0; i < 12000 || i < 40000 && !seen.containsAll(expected); i++, ticks++) {
@@ -332,6 +365,7 @@ public final class GalevoltGameTests {
                 if (hunt.loss() > 0) hurt++;
                 if (hunt.beast.isAirborne()) {
                     airborne++;
+                    flown++;
                     highest = Math.max(highest, hunt.beast.getY() - ground.getY());
                     if (!flew) flights++;
                 } else {
@@ -345,7 +379,8 @@ public final class GalevoltGameTests {
             helper.assertTrue(expected.isEmpty(), "never did " + expected);
             helper.assertTrue(hurt > 40, "hurt only " + hurt);
             helper.assertTrue(flights >= ticks / 2400 && flights <= ticks / 600, flights + " flights in " + ticks);
-            helper.assertTrue(longest < 500, "in the sky for " + longest);
+            helper.assertTrue(longest < 800, "in the sky for " + longest);
+            helper.assertTrue(flown > ticks * 0.35 && flown < ticks * 0.65, "in the sky for " + flown + " of " + ticks);
             helper.assertTrue(highest > 7 && highest < 16, "as high as " + highest);
             hunt.end();
         });
@@ -358,7 +393,7 @@ public final class GalevoltGameTests {
             hunt.lift(9);
             hunt.beast.setTarget(hunt.hunter.player);
             hunt.ticks(3);
-            hunt.wound(GalevoltBody.BODY, 20);
+            hunt.wound(GalevoltBody.BODY, 40);
             helper.assertTrue(hunt.beast.move() != GalevoltMove.FALL, "not yet");
             hunt.wound(GalevoltBody.BODY, 25);
             helper.assertValueEqual(hunt.beast.move(), GalevoltMove.FALL, "move");

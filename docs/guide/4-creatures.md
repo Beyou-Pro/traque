@@ -169,12 +169,13 @@ déserts, les badlands et les savanes. Tous les chiffres sont dans [galevolt-con
 | [Galevolt](../../src/main/java/dev/wyverncraft/beast/Galevolt.java) | l'entité : état, vol, charge, coups |
 | [GalevoltPoses](../../src/main/java/dev/wyverncraft/beast/GalevoltPoses.java) | ses poses |
 | [Fulgurite](../../src/main/java/dev/wyverncraft/beast/Fulgurite.java) | le verre bleu qu'il laisse sur le sable |
+| [BeastStorm](../../src/main/java/dev/wyverncraft/beast/BeastStorm.java) | l'orage qui accompagne ses rayons, puis le temps qui revient comme avant |
 | [make_galevolt.py](../../tools/make_galevolt.py) | sa forme et ses textures |
 | [make_fulgurite.py](../../tools/make_fulgurite.py) | les textures et les modèles de la fulgurite |
 
 Trois choses le distinguent des autres :
 
-- **Le vol.** Il décolle, reste une douzaine de secondes en l'air, attaque deux ou trois fois, puis se pose. Une partie brisée ou assez de dégâts en vol le
+- **Le vol.** Il décolle, reste jusqu'à une vingtaine de secondes en l'air, attaque quatre ou cinq fois, puis se pose. Une partie brisée ou assez de dégâts en vol le
   font tomber : il reste alors 6 secondes au sol.
 - **La charge**, de 0 à 100. Plus elle monte, plus il brille et plus ses attaques sont fortes. À 100, il prépare son grand rayon, qui la vide et l'épuise.
 - **La fulgurite.** Ses ailes et sa queue en laissent sur le sable. La briser à la main, ou courir dedans l'arme sortie, lui retire de la charge. Elle

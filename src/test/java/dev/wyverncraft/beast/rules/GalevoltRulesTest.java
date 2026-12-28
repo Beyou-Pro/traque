@@ -183,9 +183,10 @@ class GalevoltRulesTest {
     @Test
     void whatItDoesInTheSky() {
         var mind = new GalevoltMind();
-        for (int i = 0; i < 100; i++) assertNotEquals(AIR_BEAM, mind.chooseInTheAir(12, Level.NORMAL, i / 100.0));
-        assertEquals(AIR_BEAM, mind.chooseInTheAir(25, Level.CHARGED, 0.5));
-        assertNull(mind.chooseInTheAir(25, Level.NORMAL, 0.5));
+        for (int i = 0; i < 100; i++) assertNotEquals(AIR_BEAM, mind.chooseInTheAir(12, Level.NORMAL, true, i / 100.0));
+        assertEquals(AIR_BEAM, mind.chooseInTheAir(25, Level.CHARGED, true, 0.5));
+        assertNull(mind.chooseInTheAir(25, Level.NORMAL, true, 0.5));
+        for (int i = 0; i < 100; i++) assertNotEquals(DIVE, mind.chooseInTheAir(12, Level.CHARGED, false, i / 100.0), "it stays there first");
         assertEquals(DIVE, mind.comesDown(12, 0.2));
         assertEquals(LANDING, mind.comesDown(12, 0.7));
         assertEquals(LANDING, mind.comesDown(25, 0.2));

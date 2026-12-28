@@ -361,8 +361,8 @@ def build():
 
 
 # ------------------------------------------------------------------ texture
-C = {k: hexa(v) for k, v in dict(gold="94722F", light="DDB95E", deep="35261A", rust="8A4A28", ochre="8F6A28", moss="5E5226", scale="35312B", scale_hi="5C5243", scale_lo="1E1C1A",
-     belly="38332D", web="26221E", web_hi="3B342C", navy="1C2750", horn="A67C34", horn_tip="E6C878", blade="B07A3A", blade_tip="E9C783", claw="3A332C", claw_tip="100F0F",
+C = {k: hexa(v) for k, v in dict(gold="988646", light="DCCD84", deep="3E3519", rust="9C5F42", ochre="B39A4C", moss="7C6E38", scale="584D2E", scale_hi="8A7A45", scale_lo="302A18",
+     belly="665A36", web="2A2618", web_hi="463E26", navy="1C2750", horn="A8944E", horn_tip="E8D998", blade="AC9450", blade_tip="EADCA0", claw="3A332C", claw_tip="100F0F",
      tooth="E6D8B4", mouth="431519", socket="0D0B0B", eye="F5A81C", wound="9C2430", bone="E6D9BC", organ="1E63D8", organ_hi="5CE0FF", crystal="3F9CF0", crystal_hi="C9F4FF",
      slot="0F0F13").items()}
 SHADE = {"top": 1.08, "bottom": .82, "front": 1, "back": .92, "left": .9, "right": .9}
@@ -427,7 +427,7 @@ def paint(material, w, h, face, rng):
         c = np.where((edge == 0)[..., None], mix(c, C["deep"], .3 + .45 * noise), c)
         groove = (along + np.round(across)) % 4 == 3
         c = np.where(groove[..., None] & (min(w, h) >= 3), mix(c, C["deep"], np.full((h, w), .55)), c)
-        c = mix(c, C["rust"], {"quill_tip": .5, "quill_pale": -.1}.get(material, 0) + .3 * (noise - .5))
+        c = mix(c, C["rust"], {"quill_tip": .4, "quill_pale": -.1}.get(material, -.05) + .3 * (noise - .5))
         if material == "quill_pale":
             c = mix(c, C["light"], .15 + .4 * noise)
         if material == "quill" and max(w, h) >= 5:

@@ -61,13 +61,19 @@ public final class GalevoltMind {
         return draw(weights(scene), scene.distance > CONTACT && scene.distance <= FAR ? APPROACH : 0, random);
     }
 
-    /** Its next attack from the sky, or null when it is too far. */
+    /**
+     * Its next attack from the sky, or null when it is too far.
+     *
+     * @param mayDive it has been there for long enough: a dive ends its flight
+     */
     @Nullable
-    public GalevoltMove chooseInTheAir(double distance, Level level, double random) {
+    public GalevoltMove chooseInTheAir(double distance, Level level, boolean mayDive, double random) {
         Map<GalevoltMove, Double> weights = new EnumMap<>(GalevoltMove.class);
         if (distance <= DIVES) {
             weights.put(SWOOP, 45.0);
-            weights.put(DIVE, 20.0);
+            if (mayDive) {
+                weights.put(DIVE, 20.0);
+            }
         }
         if (distance <= FAR && level != Level.NORMAL && level != Level.DISCHARGED) {
             weights.put(AIR_BEAM, level == Level.CHARGING ? 40.0 : 60);
@@ -135,7 +141,7 @@ public final class GalevoltMind {
             }
         }
         if (scene.mayFly) {
-            weights.put(TAKEOFF, scene.rage ? 60.0 : 45);
+            weights.put(TAKEOFF, scene.rage ? 140.0 : 110);
         }
         return weights;
     }
