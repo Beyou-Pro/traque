@@ -1,4 +1,4 @@
-"""Builds the greatsword and roll animations. Needs numpy.
+"""Builds the greatsword, roll and arm wrestling animations. Needs numpy.
 
 Usage: python tools/make_animations.py [assets/wyverncraft folder]
 
@@ -646,6 +646,33 @@ def whet(t):
     return pose(p, left_hand=np.array([-3.4 + 6.6 * out, 5.2 - 2.4 * lifted, -8.2]))
 
 
+# Arm wrestling. The other hunter stands 1.8 blocks away and does the same with the opposite lead, so both fists have to be at the same place in
+# the world: over the middle of the barrel, moving to the left of whoever wins and down to the wood.
+WRESTLING_STEPS = 6  # on each side of the balance, must match WrestlingPoses
+WRESTLING_TREMBLE = 10
+FIST_AHEAD, FIST_HIGH, FIST_ASIDE, FIST_DROPS = .9 * 16 / SCALE, GROUND - 21.5 / SCALE, 6.5, 2.9
+
+
+def wrestling(lead):
+    """@param lead from -1, the hand of this hunter pinned, to 1"""
+    def source(t):
+        effort = .5 * wave(t, WRESTLING_TREMBLE, 1) + .3 * wave(t, WRESTLING_TREMBLE, 3, .3)
+        turn = 7 - 13 * lead
+        fist = np.array([FIST_ASIDE * lead + .25 * effort, FIST_HIGH + FIST_DROPS * abs(lead) ** 2, -FIST_AHEAD])
+        p = pose(lean=27 + 3 * lead, twist=turn, tilt=7 * lead, gaze=.75, plant=1., head=6 + 5 * abs(lead),
+                 right_foot=np.array([-3.5, 6.5]), left_foot=np.array([3.2, -3.]), left_hand=(2.5, 8.5, -5))
+        # The hand is given from the shoulder of a body that leans, so it takes a few rounds to be on the spot.
+        for _ in range(12):
+            bones = solve(p)
+            body, offset = matrix(bones["body"][0]), bones["body"][1] / SCALE * [1, -1, 1]
+            hand = body @ (SHOULDER["right"] + matrix(bones["right_arm"][0]) @ HAND["right"] - PIVOT) + PIVOT + offset
+            miss = fist - hand
+            p = pose(p, right_hand=body.T @ (fist - offset - PIVOT) + PIVOT - SHOULDER["right"],
+                     shift=p["shift"] + np.array([0, max(-2, min(2, miss[2]))]))
+        return p
+    return source
+
+
 def sample(source, tick):
     return source(tick) if callable(source) else at(source, tick)
 
@@ -676,6 +703,7 @@ ANIMATIONS = {
     "great_sword_downed_on_back": (DOWNED_ON_BACK, 44, .25, False),
     "downed": (DOWNED, 44, .25, False),
     "whetstone": (whet, STROKE_TICKS, 1, True),
+    **{f"arm_wrestling_{step}": (wrestling(step / WRESTLING_STEPS - 1), WRESTLING_TREMBLE, 1, True) for step in range(2 * WRESTLING_STEPS + 1)},
     "roll": (ROLL, 12, .5, False),
     "roll_armed": (ROLL_ARMED, 12, .5, "hold_on_last_frame"),
 }
@@ -796,6 +824,8 @@ def main():
             unwind(animation, 9.5, (360, 0, 0))
         if name == "great_sword_cleave_fall":
             unwind(animation, 18, (0, -360, 0))
+        if name.startswith("arm_wrestling"):
+            del animation["bones"]["right_item"]
         if name == "whetstone":
             arms_only(animation)
             write(folder, "whetstone_main_hand", mirrored(animation))

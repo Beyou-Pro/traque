@@ -1,0 +1,152 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#seat",
+    "leg": "wyverncraft:block/stool_leg",
+    "seat": "wyverncraft:block/stool_seat"
+  },
+  "elements": [
+    {
+      "name": "seat",
+      "from": [
+        0,
+        8,
+        3
+      ],
+      "to": [
+        16,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "texture": "#seat"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ],
+          "texture": "#seat"
+        },
+        "west": {
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ],
+          "texture": "#seat",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ],
+          "texture": "#seat",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ],
+          "texture": "#seat"
+        },
+        "down": {
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ],
+          "texture": "#seat"
+        }
+      }
+    },
+    {
+      "name": "rail",
+      "from": [
+        0,
+        5.5,
+        7
+      ],
+      "to": [
+        16,
+        7.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8.5,
+            16,
+            10.5
+          ],
+          "texture": "#leg"
+        },
+        "south": {
+          "uv": [
+            0,
+            8.5,
+            16,
+            10.5
+          ],
+          "texture": "#leg"
+        },
+        "west": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            10.5
+          ],
+          "texture": "#leg",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            10.5
+          ],
+          "texture": "#leg",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
+          "texture": "#leg"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
+          "texture": "#leg"
+        }
+      }
+    }
+  ]
+}

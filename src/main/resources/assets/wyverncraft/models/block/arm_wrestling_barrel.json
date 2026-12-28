@@ -1,0 +1,431 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#staves",
+    "staves": "wyverncraft:block/barrel_staves",
+    "hoop": "wyverncraft:block/barrel_hoop",
+    "table": "wyverncraft:block/barrel_table"
+  },
+  "elements": [
+    {
+      "name": "foot",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            13,
+            14,
+            16
+          ],
+          "texture": "#staves"
+        },
+        "south": {
+          "uv": [
+            2,
+            13,
+            14,
+            16
+          ],
+          "texture": "#staves"
+        },
+        "west": {
+          "uv": [
+            2,
+            13,
+            14,
+            16
+          ],
+          "texture": "#staves"
+        },
+        "east": {
+          "uv": [
+            2,
+            13,
+            14,
+            16
+          ],
+          "texture": "#staves"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#staves"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#staves",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "low hoop",
+      "from": [
+        1.5,
+        3,
+        1.5
+      ],
+      "to": [
+        14.5,
+        4.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            11.5,
+            14.5,
+            13
+          ],
+          "texture": "#hoop"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            11.5,
+            14.5,
+            13
+          ],
+          "texture": "#hoop"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            11.5,
+            14.5,
+            13
+          ],
+          "texture": "#hoop"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            11.5,
+            14.5,
+            13
+          ],
+          "texture": "#hoop"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#hoop"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#hoop"
+        }
+      }
+    },
+    {
+      "name": "belly",
+      "from": [
+        1,
+        4.5,
+        1
+      ],
+      "to": [
+        15,
+        9.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            6.5,
+            15,
+            11.5
+          ],
+          "texture": "#staves"
+        },
+        "south": {
+          "uv": [
+            1,
+            6.5,
+            15,
+            11.5
+          ],
+          "texture": "#staves"
+        },
+        "west": {
+          "uv": [
+            1,
+            6.5,
+            15,
+            11.5
+          ],
+          "texture": "#staves"
+        },
+        "east": {
+          "uv": [
+            1,
+            6.5,
+            15,
+            11.5
+          ],
+          "texture": "#staves"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#staves"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#staves"
+        }
+      }
+    },
+    {
+      "name": "high hoop",
+      "from": [
+        1.5,
+        9.5,
+        1.5
+      ],
+      "to": [
+        14.5,
+        11,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            5,
+            14.5,
+            6.5
+          ],
+          "texture": "#hoop"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            5,
+            14.5,
+            6.5
+          ],
+          "texture": "#hoop"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            5,
+            14.5,
+            6.5
+          ],
+          "texture": "#hoop"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            5,
+            14.5,
+            6.5
+          ],
+          "texture": "#hoop"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#hoop"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#hoop"
+        }
+      }
+    },
+    {
+      "name": "neck",
+      "from": [
+        2,
+        11,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            5
+          ],
+          "texture": "#staves"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            5
+          ],
+          "texture": "#staves"
+        },
+        "west": {
+          "uv": [
+            2,
+            2,
+            14,
+            5
+          ],
+          "texture": "#staves"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            14,
+            5
+          ],
+          "texture": "#staves"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#staves"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#staves"
+        }
+      }
+    },
+    {
+      "name": "table",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#table",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#table",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#table",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#table",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#table",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#table"
+        }
+      }
+    }
+  ]
+}

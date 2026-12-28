@@ -108,6 +108,21 @@ class AssetsTest {
         requireOurs(texture, "textures/", ".png");
     }
 
+    /** A missing step would leave the arms where they were, without a word. */
+    @Test
+    void armWrestlingHasAnAnimationForEachStepOfTheBalance() {
+        for (int step = 0; step <= 12; step++) {
+            requireOurs("wyverncraft:arm_wrestling_" + step, "player_animations/", ".json");
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"arm_wrestling_barrel", "stool", "bench", "bench_seat", "bench_low", "bench_high"})
+    void theFurnitureHasItsTextures(String name) throws IOException {
+        json("models/block/" + name + ".json").getAsJsonObject("textures").asMap().values()
+                .forEach(texture -> requireOurs(texture.getAsString(), "textures/", ".png"));
+    }
+
     @Test
     void frenchAndEnglishNameTheSameThings() throws IOException {
         JsonObject english = json("lang/en_us.json");
