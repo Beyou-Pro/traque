@@ -12,7 +12,6 @@ import dev.wyverncraft.combat.Aim;
 import dev.wyverncraft.combat.Aims;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Aiming;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Names;
@@ -294,10 +293,10 @@ public final class AimGameTests {
                         helper.assertTrue(hunter.asks(CombatAction.RELEASE), "must release");
                     }
                     hunter.player.setYRot(hunter.player.getYRot() + 77);
-                    var move = Attacks.move(Combat.get(hunter.player));
+                    var move = Combat.get(hunter.player).attack().move();
                     hold(hunter, move.cancelFrom());
                 });
-                helper.assertValueEqual(hit, BeastPart.LEFT_LEG, "hit by " + hunter.stance());
+                helper.assertValueEqual(hit, BeastPart.LEFT_LEG, "hit by " + hunter.move());
             }
             hunter.fight(60);
             helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "over");
@@ -314,7 +313,7 @@ public final class AimGameTests {
         aim(hunt.hunter, hunt.beast, BeastPart.RIGHT_LEG);
         BeastPart hit = hurt(hunt.beast, () -> {
             hunt.hunter.asks(CombatAction.PRIMARY);
-            hold(hunt.hunter, Attacks.FORCED_RELEASE_TICKS + 26);
+            hold(hunt.hunter, TestHunter.FORCED_RELEASE_TICKS + 26);
         });
         helper.assertValueEqual(hit, BeastPart.RIGHT_LEG, "hit");
         hunt.end();

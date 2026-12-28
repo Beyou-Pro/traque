@@ -13,5 +13,7 @@
   "skill_effect.huntaddon.thorns": "%s damage to whoever hits you",
   "condition.huntaddon.warmed": "After a nettle tea",
   "menu.huntaddon.advancements": "Advancements",
-  "menu.huntaddon.advancements.help": "What you have done so far"
+  "menu.huntaddon.advancements.help": "What you have done so far",
+  "item.huntaddon.quarry_greatsword": "Quarry Greatsword",
+  "item.huntaddon.quarry_maul": "Quarry Maul"
 }

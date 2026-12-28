@@ -173,7 +173,7 @@ public final class KnockdownGameTests {
         hunter.ticks(5);
         hunter.player.setDeltaMovement(Vec3.ZERO);
         near(helper, heavy(hunter, 10), 5, "health lost");
-        helper.assertValueEqual(hunter.stance(), Stance.TACKLING, "stance");
+        helper.assertValueEqual(hunter.move(), "tackle", "stance");
         near(helper, speed(hunter), 0, "push");
         hunter.ticks(8);
         hunter.player.invulnerableTime = 0;

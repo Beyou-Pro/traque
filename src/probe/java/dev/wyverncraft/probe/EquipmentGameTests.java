@@ -1,11 +1,11 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
-import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
@@ -83,17 +83,17 @@ public final class EquipmentGameTests {
     }
 
     private static List<ItemEntity> onTheFloor(GameTestHelper helper) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1), item -> Weapons.isGreatsword(item.getItem()));
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1), item -> WeaponFamilies.isWeapon(item.getItem()));
     }
 
     /** Every greatsword of this player, in all the slots, on the cursor and on the floor. */
     private static int swords(GameTestHelper helper, ServerPlayer player) {
         int count = onTheFloor(helper).stream().mapToInt(item -> item.getItem().getCount()).sum();
         for (var slot : player.inventoryMenu.slots) {
-            count += Weapons.isGreatsword(slot.getItem()) ? slot.getItem().getCount() : 0;
+            count += WeaponFamilies.isWeapon(slot.getItem()) ? slot.getItem().getCount() : 0;
         }
         var carried = player.inventoryMenu.getCarried();
-        return count + (Weapons.isGreatsword(carried) ? carried.getCount() : 0);
+        return count + (WeaponFamilies.isWeapon(carried) ? carried.getCount() : 0);
     }
 
     private static ItemStack enchanted(GameTestHelper helper, ItemStack stack, ResourceKey<Enchantment> enchantment) {
@@ -222,7 +222,7 @@ public final class EquipmentGameTests {
             if (random.nextInt(20) == 0) hunter.ticks(1);
             if (!hunter.weapon().isEmpty()) equipped++;
             helper.assertValueEqual(swords(helper, hunter.player), 4, "greatswords after click " + i + ", " + type + " on " + slot);
-            helper.assertTrue(hunter.weapon().getCount() <= 1 && (hunter.weapon().isEmpty() || Weapons.isGreatsword(hunter.weapon())), "in the slot: " + hunter.weapon());
+            helper.assertTrue(hunter.weapon().getCount() <= 1 && (hunter.weapon().isEmpty() || WeaponFamilies.isWeapon(hunter.weapon())), "in the slot: " + hunter.weapon());
             for (var item : onTheFloor(helper)) {
                 thrown++;
                 item.discard();
@@ -307,7 +307,7 @@ public final class EquipmentGameTests {
         // What a mod that makes graves would find.
         Consumer<LivingDropsEvent> grave = event -> {
             if (event.getEntity() instanceof ServerPlayer) {
-                seen.addAndGet((int) event.getDrops().stream().filter(item -> Weapons.isGreatsword(item.getItem())).count());
+                seen.addAndGet((int) event.getDrops().stream().filter(item -> WeaponFamilies.isWeapon(item.getItem())).count());
             }
         };
         NeoForge.EVENT_BUS.addListener(LivingDropsEvent.class, grave);
@@ -381,7 +381,7 @@ public final class EquipmentGameTests {
         helper.assertValueEqual(Weapons.edgeLost(traveller.weapon()), 5, "wear after the journey");
         int slot = slot(traveller);
         helper.assertTrue(traveller.all(ClientboundContainerSetContentPacket.class).stream().anyMatch(content ->
-                content.getContainerId() == 0 && Weapons.isGreatsword(content.getItems().get(slot))), "the new client player must be told");
+                content.getContainerId() == 0 && WeaponFamilies.isWeapon(content.getItems().get(slot))), "the new client player must be told");
         traveller.succeed();
     }
 
@@ -392,7 +392,7 @@ public final class EquipmentGameTests {
         hunter.player.getInventory().setItem(3, Greatswords.EMBER_GREATSWORD.toStack());
         var inventory = hunter.player.getInventory();
         var crafting = hunter.player.inventoryMenu.getCraftSlots();
-        helper.assertValueEqual(inventory.clearOrCountMatchingItems(Weapons::isGreatsword, 0, crafting), 2, "counted");
+        helper.assertValueEqual(inventory.clearOrCountMatchingItems(WeaponFamilies::isWeapon, 0, crafting), 2, "counted");
         helper.assertValueEqual(swords(helper, hunter.player), 2, "counting takes nothing");
         hunter.command("clear @s wyverncraft:ember_greatsword 1");
         helper.assertTrue(!hunter.weapon().isEmpty() && inventory.getItem(3).isEmpty(), "the inventory comes first");
@@ -440,7 +440,7 @@ public final class EquipmentGameTests {
         hunter.ticks(CombatRules.SHEATHE_TICKS);
         player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(5));
         helper.assertValueEqual(inventory.selected, 5, "selected slot once sheathed");
-        Combat.store(player, CombatRules.knockDown(new CombatState(Stance.SHEATHED, 0, Stamina.FULL, false)));
+        Combat.store(player, CombatRules.knockDown(CombatState.INITIAL));
         player.connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(6));
         helper.assertValueEqual(inventory.selected, 6, "selected slot on the ground");
         hunter.succeed();

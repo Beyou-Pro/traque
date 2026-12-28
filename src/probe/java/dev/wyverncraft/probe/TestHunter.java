@@ -6,10 +6,10 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Knockdowns;
 import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
-import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.GreatswordMoves;
+import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.content.Greatswords;
@@ -50,6 +50,8 @@ import java.util.UUID;
  */
 public final class TestHunter {
     private static final int SPAWN_PROTECTION_TICKS = 60;
+    /** A greatsword held this long leaves by itself. */
+    public static final int FORCED_RELEASE_TICKS = GreatswordMoves.MOVES.charge("charge").hold().released();
 
     public final ServerPlayer player;
     private final GameTestHelper helper;
@@ -59,7 +61,7 @@ public final class TestHunter {
         this(helper, where, "test-hunter");
     }
 
-    TestHunter(GameTestHelper helper, BlockPos where, String name) {
+    public TestHunter(GameTestHelper helper, BlockPos where, String name) {
         this.helper = helper;
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         var server = helper.getLevel().getServer();
@@ -81,7 +83,7 @@ public final class TestHunter {
     }
 
     /** Without skill, and with an edge that changes no physical damage and does not wear out. Its element is as strong as if it were green. */
-    static ItemStack yellow(DeferredItem<Item> weapon) {
+    public static ItemStack yellow(DeferredItem<Item> weapon) {
         var stack = weapon.toStack();
         var stats = Weapons.stats(stack);
         stack.remove(Armour.PIECE);
@@ -92,29 +94,29 @@ public final class TestHunter {
     }
 
     /** One of our own jewels: "keen_eye" or "keen_eye_jewel_ii". */
-    static ItemStack jewel(String name) {
+    public static ItemStack jewel(String name) {
         return jewel(name, 1);
     }
 
-    static ItemStack jewel(String name, int count) {
+    public static ItemStack jewel(String name, int count) {
         return new ItemStack(BuiltInRegistries.ITEM.get(Wyverncraft.id(name.contains("_jewel") ? name : name + "_jewel")), count);
     }
 
     /** In the slot. The hands stay empty. */
-    void equip(ItemStack weapon) {
+    public void equip(ItemStack weapon) {
         Equipment.setWeapon(player, weapon);
     }
 
-    ItemStack weapon() {
+    public ItemStack weapon() {
         return Equipment.weapon(player);
     }
 
-    void command(String command) {
+    public void command(String command) {
         player.getServer().getCommands().performPrefixedCommand(
                 player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
     }
 
-    static TestHunter drawn(GameTestHelper helper, BlockPos where) {
+    public static TestHunter drawn(GameTestHelper helper, BlockPos where) {
         var hunter = new TestHunter(helper, where);
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(CombatRules.DRAW_TICKS);
@@ -123,20 +125,25 @@ public final class TestHunter {
         return hunter;
     }
 
-    Stance stance() {
+    public Stance stance() {
         return Combat.get(player).stance();
     }
 
-    void stamina(float value) {
+    /** Name of the attack or of the charge, empty outside them. */
+    public String move() {
+        return Combat.get(player).move();
+    }
+
+    public void stamina(float value) {
         Combat.store(player, Combat.get(player).withStamina(new Stamina(value)));
     }
 
-    float stamina() {
+    public float stamina() {
         return Combat.get(player).stamina().current();
     }
 
     /** Sends the request of a client, and tells whether the server accepted it. */
-    boolean asks(CombatAction action) {
+    public boolean asks(CombatAction action) {
         var before = Combat.get(player);
         Swings.answer(player, new AttackRequest(action, player.getYRot()));
         return Combat.get(player) != before;
@@ -156,7 +163,7 @@ public final class TestHunter {
     }
 
     /** What the attacking client does on each tick, with the real physics. */
-    void fight(int count) {
+    public void fight(int count) {
         for (int i = 0; i < count; i++) {
             Swings.push(player);
             Knockdowns.push(player);
@@ -164,36 +171,36 @@ public final class TestHunter {
         }
     }
 
-    /** Timings of an attack, whatever they become. */
-    static Attacks.Move move(Stance stance, int combo) {
-        return Attacks.move(new CombatState(stance, 0, Stamina.FULL, true, 0, combo, 0));
+    /** Timings of an attack of the greatsword, whatever they become. */
+    public static Move move(String attack) {
+        return GreatswordMoves.MOVES.attack(attack).move();
     }
 
     /** How many Wyverncraft packets were sent to this player since the last call. */
-    int packets() {
+    public int packets() {
         return (int) sent().stream().filter(sent -> sent instanceof ClientboundCustomPayloadPacket custom
                 && custom.payload().type().id().getNamespace().equals(Wyverncraft.ID)).count();
     }
 
     /** The Wyverncraft packets of this kind sent to this player since the last call. */
-    <T> List<T> payloads(Class<T> kind) {
+    public <T> List<T> payloads(Class<T> kind) {
         return sent().stream().filter(sent -> sent instanceof ClientboundCustomPayloadPacket)
                 .map(sent -> ((ClientboundCustomPayloadPacket) sent).payload()).filter(kind::isInstance).map(kind::cast).toList();
     }
 
     /** The packets of this kind sent to this player since the last call. */
-    <T> List<T> all(Class<T> kind) {
+    public <T> List<T> all(Class<T> kind) {
         return sent().stream().filter(kind::isInstance).map(kind::cast).toList();
     }
 
     /** The action bar lines sent to this player since the last call. */
-    List<Component> actionBar() {
+    public List<Component> actionBar() {
         return sent().stream().filter(sent -> sent instanceof ClientboundSystemChatPacket chat && chat.overlay())
                 .map(sent -> ((ClientboundSystemChatPacket) sent).content()).toList();
     }
 
     /** How many times this player was sent this sound since the last call. */
-    int sounds(SoundEvent sound) {
+    public int sounds(SoundEvent sound) {
         return (int) sent().stream().filter(sent -> sent instanceof ClientboundSoundPacket played && played.getSound().value() == sound).count();
     }
 
@@ -214,7 +221,7 @@ public final class TestHunter {
         helper.succeed();
     }
 
-    void leave() {
+    public void leave() {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 }

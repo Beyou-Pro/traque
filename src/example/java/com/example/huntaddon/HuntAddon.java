@@ -11,6 +11,7 @@ public final class HuntAddon {
 
     public HuntAddon(IEventBus modBus) {
         ExampleArmour.register(modBus);
+        ExampleWeapons.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

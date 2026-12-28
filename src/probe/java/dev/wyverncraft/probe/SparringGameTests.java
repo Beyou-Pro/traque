@@ -291,7 +291,7 @@ public final class SparringGameTests {
         helper.assertTrue(Combat.get(fight.hunter.player).opening() > 0, "must open");
         helper.assertValueEqual(fight.hunter.stamina(), 90f, "stamina");
         helper.assertTrue(fight.hunter.asks(CombatAction.PRIMARY), "must charge");
-        helper.assertValueEqual(Combat.get(fight.hunter.player).combo(), 2, "step");
+        helper.assertValueEqual(fight.hunter.move(), "last_charge", "step");
         // The blow was stopped: leaving the guard at once does not make it hurt.
         helper.assertValueEqual(fight.loss(SparringMove.SLAM), 0f, "health lost");
         fight.end();
@@ -353,7 +353,7 @@ public final class SparringGameTests {
             fight.place(4.5, 2.8);
             fight.hunter.asks(CombatAction.PRIMARY);
             fight.hunter.asks(CombatAction.SECONDARY);
-            helper.assertValueEqual(fight.hunter.stance(), Stance.TACKLING, "stance");
+            helper.assertValueEqual(fight.hunter.move(), "tackle", "stance");
             float expected = move.move().damage() * CombatRules.BRACED_DAMAGE;
             helper.assertValueEqual(fight.loss(move), expected, "health lost to " + move);
             fight.end();

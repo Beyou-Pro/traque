@@ -1,25 +1,25 @@
 package dev.wyverncraft.probe;
 
-import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
-import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.net.AttackRequest;
 import dev.wyverncraft.net.RollRequest;
+import dev.wyverncraft.Wyverncraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -28,7 +28,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class CleaveGameTests {
     private static final BlockPos CENTER = new BlockPos(4, 2, 4);
-    private static final Attacks.Move CLEAVE = TestHunter.move(Stance.CLEAVING, 0);
+    private static final Move CLEAVE = TestHunter.move("cleave");
 
     /** Charges for that long, releases, and waits for the end of the cleave. */
     private static void cleave(GameTestHelper helper, TestHunter hunter, int chargeTicks) {
@@ -64,11 +64,11 @@ public final class CleaveGameTests {
         hunter.asks(CombatAction.PRIMARY);
         // Looks away first: the forced cleave must follow the look at the moment of the release.
         hunter.player.setYRot(180);
-        hunter.ticks(Attacks.FORCED_RELEASE_TICKS - 1);
-        helper.assertValueEqual(hunter.stance(), Stance.CHARGING, "stance before the limit");
+        hunter.ticks(TestHunter.FORCED_RELEASE_TICKS - 1);
+        helper.assertValueEqual(hunter.move(), "charge", "stance before the limit");
         hunter.player.setYRot(0);
         hunter.ticks(1);
-        helper.assertValueEqual(hunter.stance(), Stance.CLEAVING, "stance at the limit");
+        helper.assertValueEqual(hunter.move(), "cleave", "stance at the limit");
         helper.assertFalse(hunter.asks(CombatAction.RELEASE), "nothing left to release");
         hunter.ticks(CLEAVE.ticks());
         assertLost(helper, golem, 24, "forced release");
@@ -180,7 +180,7 @@ public final class CleaveGameTests {
         hunter.ticks(CLEAVE.cancelFrom() - 1);
         Rolls.answer(hunter.player, east);
         helper.assertFalse(hunter.asks(CombatAction.PRIMARY), "too early to charge again");
-        helper.assertValueEqual(hunter.stance(), Stance.CLEAVING, "stance before the cancel tick");
+        helper.assertValueEqual(hunter.move(), "cleave", "stance before the cancel tick");
         hunter.ticks(1);
         Rolls.answer(hunter.player, east);
         helper.assertValueEqual(hunter.stance(), Stance.ROLLING, "stance at the cancel tick");

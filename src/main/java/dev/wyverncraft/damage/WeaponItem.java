@@ -4,8 +4,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** A weapon that is worn in its own slot, never used from the hand. */
-public final class GreatswordItem extends Item {
-    public GreatswordItem(Properties properties) {
+public final class WeaponItem extends Item {
+    public WeaponItem(Properties properties) {
         super(properties);
     }
 

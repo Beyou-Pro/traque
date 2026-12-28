@@ -32,7 +32,7 @@ public final class Rolls {
         CombatState state = Combat.get(player);
         boolean able = Combat.canFight(player) && player.onGround() && !player.isPassenger() && !player.isSleeping()
                 && !player.isInWater() && !player.getAbilities().flying;
-        return able ? CombatRules.tryStart(state, CombatAction.ROLL, Skills.handling(player)) : state;
+        return able ? CombatRules.tryStart(state, CombatAction.ROLL, Skills.handling(player), state.moves()) : state;
     }
 
     /** A clean unit vector, or null if the client sent anything else. */

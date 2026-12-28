@@ -2,10 +2,10 @@ package dev.wyverncraft.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
@@ -98,7 +98,7 @@ public final class ClientCombat {
             player.closeContainer();
         }
         // An attack can follow the same attack, but our own was already started here.
-        boolean again = (!self || thrown) && state.ticks() == 0 && state.stance() == Combat.get(player).stance();
+        boolean again = (!self || thrown) && state.ticks() == 0 && state.isSameMove(Combat.get(player));
         adopt(player, state);
         if (again) {
             PlayerAnimations.playFor(player, state);
@@ -127,12 +127,12 @@ public final class ClientCombat {
     }
 
     static void adopt(AbstractClientPlayer player, CombatState state) {
-        Stance before = Combat.get(player).stance();
+        CombatState before = Combat.get(player);
         Combat.store(player, state);
-        if (player instanceof LocalPlayer && before == Stance.GUARDING && state.stance() == Stance.DRAWN) {
+        if (player instanceof LocalPlayer && before.stance() == Stance.GUARDING && state.stance() == Stance.DRAWN) {
             ClientActions.guardBroken();
         }
-        if (state.stance() != before) {
+        if (!state.isSameMove(before)) {
             PlayerAnimations.playFor(player, state);
         }
     }
@@ -146,7 +146,7 @@ public final class ClientCombat {
         if (!sheathe && !guard || mc.player == null) {
             return;
         }
-        if (guard && Combat.canFight(mc.player)) {
+        if (guard && Combat.canFight(mc.player) && WeaponFamilies.moves(Equipment.weapon(mc.player)).guards()) {
             ClientActions.pressGuard();
         }
         if (sheathe && !isOnBack(mc.player)) {
@@ -183,7 +183,7 @@ public final class ClientCombat {
             CombatState state = Combat.get(player);
             if (!Combat.isResting(state)) {
                 CombatState next = Combat.next(player, state);
-                if (Attacks.isCharging(state) && !Attacks.isCharging(next)) {
+                if (state.isCharging() && !next.isCharging()) {
                     ClientSwings.begin(player, next);
                 } else if (state.stance() == Stance.DOWNED) {
                     adopt(player, next);
@@ -195,7 +195,7 @@ public final class ClientCombat {
         } else if (event.getEntity() instanceof AbstractClientPlayer other) {
             CombatState state = Combat.get(other);
             // The charge level and the fall of the others follow their ticks. The server tells when they end.
-            if (Attacks.isCharging(state) || state.stance() == Stance.DOWNED) {
+            if (state.isCharging() || state.stance() == Stance.DOWNED) {
                 CombatState next = CombatRules.tick(state);
                 if (next.stance() == state.stance()) {
                     Combat.store(other, next);

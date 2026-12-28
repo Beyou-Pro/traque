@@ -1,7 +1,10 @@
 package dev.wyverncraft.combat;
 
+import dev.wyverncraft.api.Noise;
+import dev.wyverncraft.api.WeaponFamilies;
+import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.combat.rules.CombatState;
-import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.equipment.Equipment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -30,30 +33,11 @@ public final class SwingEffects {
     }
 
     static void swing(ServerPlayer player, CombatState state) {
-        switch (state.stance()) {
-            case CLEAVING -> {
-                sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.5f - 0.15f * state.charge() - 0.15f * state.combo());
-                if (Swings.isMountainfall(state)) {
-                    sound(player, SoundEvents.MACE_SMASH_AIR, 0.6f, 0.7f);
-                }
-            }
-            case LEAPING -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.5f);
-            case RISING -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.1f - 0.1f * state.charge());
-            case TACKLING -> sound(player, SoundEvents.ARMOR_EQUIP_IRON.value(), 0.9f, 0.7f);
-            case KICKING -> sound(player, SoundEvents.PLAYER_ATTACK_WEAK, 0.8f, 0.8f);
-            default -> sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
-        }
+        WeaponFamilies.of(Equipment.weapon(player)).swing(state.move()).forEach(noise -> play(player, player.position(), noise, state.charge()));
     }
 
-    static void impact(ServerPlayer player, Vec3 where, CombatState state) {
-        if (state.stance() == Stance.TACKLING || state.stance() == Stance.KICKING) {
-            soundAt(player, where, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, state.stance() == Stance.KICKING ? 1.1f : 0.7f);
-        } else {
-            soundAt(player, where, SoundEvents.PLAYER_ATTACK_CRIT, 0.7f + 0.1f * state.charge(), 0.9f - 0.12f * state.charge());
-        }
-        if (Swings.isMountainfall(state)) {
-            soundAt(player, where, SoundEvents.MACE_SMASH_GROUND, 0.5f + 0.15f * state.charge(), 0.8f);
-        }
+    static void impact(ServerPlayer player, Vec3 where, WeaponFamily family, CombatState state) {
+        family.impact(state.move()).forEach(noise -> play(player, where, noise, state.charge()));
         player.serverLevel().sendParticles(ParticleTypes.CRIT, where.x, where.y, where.z,
                 5 + 5 * state.charge(), 0.2, 0.2, 0.2, 0.3);
     }
@@ -89,8 +73,9 @@ public final class SwingEffects {
         sound(player, SoundEvents.PLAYER_BIG_FALL, 0.8f, 0.8f);
     }
 
-    private static void soundAt(ServerPlayer player, Vec3 where, SoundEvent sound, float volume, float pitch) {
-        player.serverLevel().playSound(null, where.x, where.y, where.z, sound, SoundSource.PLAYERS, volume, pitch);
+    private static void play(ServerPlayer player, Vec3 where, Noise noise, int charge) {
+        player.serverLevel().playSound(null, where.x, where.y, where.z, noise.sound().value(), SoundSource.PLAYERS,
+                noise.volume() + noise.volumePerCharge() * charge, noise.pitch() + noise.pitchPerCharge() * charge);
     }
 
     private static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {

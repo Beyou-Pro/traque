@@ -74,7 +74,7 @@ public final class ClientSwings {
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         var mc = Minecraft.getInstance();
         if (Knockdowns.isDown(mc.player) || event.isUseItem() && isWeaponOut(mc.player)
-                && (Combat.get(mc.player).stance() == Stance.COILING || !isAimingAtUsableBlock(mc))) {
+                && (holdsRight(Combat.get(mc.player)) || !isAimingAtUsableBlock(mc))) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }
@@ -96,7 +96,7 @@ public final class ClientSwings {
             return false;
         }
         begin(player, next);
-        ClientActions.sent(next.stance());
+        ClientActions.sent(next);
         PacketDistributor.sendToServer(new AttackRequest(action, player.getYRot()));
         return true;
     }
@@ -108,10 +108,19 @@ public final class ClientSwings {
         PlayerAnimations.playFor(player, state);
     }
 
+    /** Whether the present charge needs the left button to stay down. */
+    static boolean holdsLeft(CombatState state) {
+        return state.held() != null && state.held().button() != CombatAction.SECONDARY;
+    }
+
+    static boolean holdsRight(CombatState state) {
+        return state.held() != null && state.held().button() != CombatAction.PRIMARY;
+    }
+
     /** Ends the charge or the guard that nothing holds any more, as soon as the rules allow it. */
-    static void letGo(LocalPlayer player, boolean leftHeld, boolean bothHeld, boolean guardHeld) {
+    static void letGo(LocalPlayer player, boolean leftHeld, boolean rightHeld, boolean guardHeld) {
         CombatState state = Combat.get(player);
-        if (state.stance() == Stance.CHARGING && !leftHeld || state.stance() == Stance.COILING && !bothHeld) {
+        if (holdsLeft(state) && !leftHeld || holdsRight(state) && !rightHeld) {
             tryStart(player, CombatAction.RELEASE);
         } else if (state.stance() == Stance.GUARDING && !guardHeld
                 && state.ticks() >= CombatRules.GUARD_MIN_TICKS + ClientActions.REST_TICKS) {
@@ -135,8 +144,8 @@ public final class ClientSwings {
         }
         CombatState mine = Combat.get(player);
         CombatState real = message.state();
-        if (!message.accepted() || !ClientActions.wasPredicted(real.stance())) {
-            if (mine.stance() != real.stance()) {
+        if (!message.accepted() || !ClientActions.wasPredicted(real)) {
+            if (!mine.isSameMove(real)) {
                 PlayerAnimations.stop(player);
             }
             ClientCombat.adopt(player, real);
@@ -144,7 +153,7 @@ public final class ClientSwings {
             // Already swinging here: keep our own clock, take what the server decided.
             Swings.correct(player, message.yaw());
             Combat.store(player, real.at(mine.ticks()));
-            if (mine.combo() != real.combo()) {
+            if (!mine.isSameMove(real)) {
                 PlayerAnimations.playFor(player, real);
             }
         }

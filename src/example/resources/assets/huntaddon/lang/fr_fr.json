@@ -13,5 +13,7 @@
   "skill_effect.huntaddon.thorns": "%s dégâts à qui vous frappe",
   "condition.huntaddon.warmed": "Après une tisane d'ortie",
   "menu.huntaddon.advancements": "Progrès",
-  "menu.huntaddon.advancements.help": "Ce que vous avez déjà accompli"
+  "menu.huntaddon.advancements.help": "Ce que vous avez déjà accompli",
+  "item.huntaddon.quarry_greatsword": "Grande épée de carrier",
+  "item.huntaddon.quarry_maul": "Masse de carrier"
 }

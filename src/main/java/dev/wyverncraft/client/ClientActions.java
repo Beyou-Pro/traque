@@ -1,11 +1,13 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.equipment.Equipment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -68,7 +70,7 @@ final class ClientActions {
     /** Compares the two presses: a button that is only still down does not count. */
     private static boolean isBoth(LocalPlayer player, int otherPressedAt) {
         int since = player.tickCount - otherPressedAt;
-        return since >= 0 && since <= BOTH_TICKS && !guardWanted;
+        return since >= 0 && since <= BOTH_TICKS && !guardWanted && WeaponFamilies.moves(Equipment.weapon(player)).usesBoth();
     }
 
     static void pressGuard() {
@@ -89,9 +91,9 @@ final class ClientActions {
 
     // Answers of the server
 
-    static void sent(Stance expected) {
+    static void sent(CombatState expected) {
         unanswered++;
-        predicted = expected;
+        predicted = expected.stance();
     }
 
     static boolean isAwaitingAnswer() {
@@ -104,9 +106,12 @@ final class ClientActions {
         return unanswered == 0;
     }
 
-    /** Whether the last action became, on the server, the move that was started here. */
-    static boolean wasPredicted(Stance real) {
-        return real == predicted;
+    /**
+     * Whether the last action became, on the server, the kind of move that was started here. Another attack than the one expected still began at
+     * the same moment, and the same goes for a charge.
+     */
+    static boolean wasPredicted(CombatState real) {
+        return real.stance() == predicted;
     }
 
     // Every tick
@@ -122,7 +127,7 @@ final class ClientActions {
             return;
         }
         boolean leftHeld = isHeld(Minecraft.getInstance().options.keyAttack);
-        boolean bothHeld = leftHeld && isHeld(Minecraft.getInstance().options.keyUse);
+        boolean rightHeld = isHeld(Minecraft.getInstance().options.keyUse);
         leftUnused &= leftHeld;
         guardWanted &= isHeld(ClientCombat.GUARD_KEY);
 
@@ -133,10 +138,10 @@ final class ClientActions {
             leftUnused = false;
         }
         boolean locked = isLocked(state);
-        // The upswing is the one move that cuts another one at its very beginning, so it cannot wait.
+        // What both buttons do is the one move that cuts another one at its very beginning, so it cannot wait.
         boolean resting = !locked && rest > 0 && !(wanted == CombatAction.BOTH && state.ticks() <= CombatRules.BOTH_TICKS);
         rest = locked ? REST_TICKS : Math.max(0, rest - 1);
-        if (wanted == CombatAction.BOTH && bothHeld) {
+        if (wanted == CombatAction.BOTH && leftHeld && rightHeld) {
             remembered = Math.max(remembered, REMEMBERED_TICKS);
         }
         if (wanted != null) {
@@ -146,7 +151,7 @@ final class ClientActions {
         } else if (!locked && !resting && ClientSwings.isWeaponOut(player)) {
             startHeld(player, state.stance());
         }
-        ClientSwings.letGo(player, leftHeld, bothHeld, guardWanted);
+        ClientSwings.letGo(player, leftHeld, rightHeld, guardWanted);
     }
 
     private static void startHeld(LocalPlayer player, Stance stance) {
@@ -187,7 +192,7 @@ final class ClientActions {
         }
         if (action == CombatAction.PRIMARY || action == CombatAction.BOTH) {
             leftUnused = false;
-        } else if (action == CombatAction.SECONDARY && state.stance() == Stance.CHARGING) {
+        } else if (action == CombatAction.SECONDARY && ClientSwings.holdsLeft(state)) {
             // The button that held this charge starts the next one after the tackle.
             leftUnused = isHeld(Minecraft.getInstance().options.keyAttack);
         }
@@ -198,8 +203,8 @@ final class ClientActions {
     private static boolean isLocked(CombatState state) {
         return switch (state.stance()) {
             case DRAWING, ROLLING, DOWNED -> true;
-            case CLEAVING, SWEEPING, TACKLING, LEAPING, RISING, KICKING -> CombatRules.tryStart(state,
-                    wanted == CombatAction.BOTH ? CombatAction.BOTH : CombatAction.PRIMARY) == state;
+            case ATTACKING -> !CombatRules.canFollow(state)
+                    && (wanted != CombatAction.BOTH || CombatRules.tryStart(state, CombatAction.BOTH) == state);
             default -> false;
         };
     }
