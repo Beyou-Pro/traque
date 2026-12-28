@@ -1,11 +1,13 @@
 package dev.wyverncraft.probe;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.dummy.DamageShown;
 import dev.wyverncraft.dummy.SparringDummy;
@@ -127,7 +129,7 @@ final class ProbeClient {
                 mouse(1, true);
             }
             case 61 -> mouse(1, false);
-            case 75 -> check(Equipment.weapon(mc.player).is(Wyverncraft.HUNTERS_GREATSWORD) && mc.player.getMainHandItem().isEmpty(), "equipped from the hand");
+            case 75 -> check(Equipment.weapon(mc.player).is(Greatswords.HUNTERS_GREATSWORD) && mc.player.getMainHandItem().isEmpty(), "equipped from the hand");
             case 120 -> {
                 mouse(0, true);
             }
@@ -155,7 +157,7 @@ final class ProbeClient {
             }
             // Nothing of this may move anything, here or on the server.
             case 300 -> {
-                check(Equipment.weapon(mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElseThrow()).is(Wyverncraft.TIDE_GREATSWORD),
+                check(Equipment.weapon(mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElseThrow()).is(Greatswords.TIDE_GREATSWORD),
                         "knows the weapon of the other player");
                 press(GLFW.GLFW_KEY_5);
                 press(GLFW.GLFW_KEY_F);
@@ -471,7 +473,7 @@ final class ProbeClient {
         if (stance == Stance.DOWNED && sinceChange == 40) {
             double thrown = thrownFrom.distanceTo(hunter.position());
             Wyverncraft.LOGGER.info("PROBE {} {}: thrown {} blocks, body at {}", ROLE, Math.abs(thrown - 3) < 0.6 ? "ok" : "FAIL", thrown,
-                    hunter.getData(Wyverncraft.SWING).yaw());
+                    hunter.getData(HunterData.SWING).yaw());
         }
         if (sinceChange == 3 && SEEN.size() > 1) {
             var weapon = Equipment.weapon(hunter);

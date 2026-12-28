@@ -1,4 +1,4 @@
-package dev.wyverncraft.client;
+package dev.wyverncraft.damage;
 
 import dev.wyverncraft.damage.rules.Element;
 

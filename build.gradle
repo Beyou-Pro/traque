@@ -39,6 +39,21 @@ sourceSets {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
+    // An addon as another author would write it, see docs/guide/15-addons.md. A mod of its own, never packaged either.
+    example {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    // Its in-game checks.
+    exampleProbe {
+        compileClasspath += sourceSets.example.output + sourceSets.probe.output + sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.example.output + sourceSets.probe.output + sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+java {
+    // For the authors of addons.
+    withSourcesJar()
 }
 
 base {
@@ -59,6 +74,20 @@ neoForge {
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    mods {
+        // define mod <-> source bindings
+        // these are used to tell the game which sources are for which mod
+        // multi mod projects should define one per mod
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.probe)
+        }
+        huntaddon {
+            sourceSet(sourceSets.example)
+            sourceSet(sourceSets.exampleProbe)
+        }
+    }
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
@@ -105,7 +134,15 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file('run/gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', "${project.mod_id},huntaddon"
+            loadedMods = [mods.named(project.mod_id), mods.named('huntaddon')]*.get()
+        }
+
+        // The game with the example addon in it.
+        exampleClient {
+            client()
+            gameDirectory = project.file('run/example')
+            loadedMods = [mods.named(project.mod_id), mods.named('huntaddon')]*.get()
         }
 
         data {
@@ -119,6 +156,9 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
+            // The example addon only takes part in the runs that name it.
+            loadedMods.convention([mods.named(project.mod_id).get()])
+
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
@@ -133,15 +173,6 @@ neoForge {
         }
     }
 
-    mods {
-        // define mod <-> source bindings
-        // these are used to tell the game which sources are for which mod
-        // multi mod projects should define one per mod
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-            sourceSet(sourceSets.probe)
-        }
-    }
 }
 
 // Unit tests run with the game classes available, but without starting the game.
@@ -151,7 +182,15 @@ neoForge.unitTest {
 }
 tasks.named('test', Test) {
     useJUnitPlatform()
+    systemProperty 'wyverncraft.example', file('src/example/java').absolutePath
+    inputs.dir 'src/example/java'
 }
+
+// Each run of the in-game tests begins in a new world: people and players left by the last one would be counted again.
+var forgetTestWorld = tasks.register('forgetTestWorld', Delete) {
+    delete file('run/gametest/world')
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn forgetTestWorld }
 
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare

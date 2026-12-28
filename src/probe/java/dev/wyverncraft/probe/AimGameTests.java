@@ -1,5 +1,6 @@
 package dev.wyverncraft.probe;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.CreaturePart;
@@ -241,7 +242,7 @@ public final class AimGameTests {
             stand(hunt.hunter, from, -20);
             aim(hunt.hunter, hunt.beast, BeastPart.LEFT_LEG);
             helper.assertTrue(hurt(hunt.beast, () -> cleave(helper, hunt.hunter)) == null, "out of reach at " + away);
-            float went = hunt.hunter.player.getData(Wyverncraft.SWING).yaw();
+            float went = hunt.hunter.player.getData(HunterData.SWING).yaw();
             helper.assertTrue(Math.abs(Mth.wrapDegrees(went - (away > Aiming.GUIDES_WITHIN ? -20 : -90))) < 1, "went to " + went + " from " + away);
             hunt.beast.discard();
             hunt.hunter.leave();
@@ -360,7 +361,7 @@ public final class AimGameTests {
             helper.assertValueEqual(Aims.get(player), Aim.NONE, "after " + wrong);
             helper.assertTrue(Aims.of(player) == null, "nothing aimed at");
             helper.assertTrue(hunt.hunter.asks(CombatAction.SECONDARY), "still fights");
-            helper.assertValueEqual(player.getData(Wyverncraft.SWING).yaw(), 0f, "goes where the player looks");
+            helper.assertValueEqual(player.getData(HunterData.SWING).yaw(), 0f, "goes where the player looks");
             hunt.hunter.ticks(20);
         }
         // Chosen from near, then too far: it means nothing any more, but comes back with the hunter.

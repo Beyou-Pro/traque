@@ -3,6 +3,7 @@ package dev.wyverncraft.hub.folk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.hub.folk.rules.Dish;
 import dev.wyverncraft.hub.folk.rules.Order;
@@ -31,8 +32,8 @@ public final class Kitchen {
     public static ItemStack dish(Dish dish) {
         return (switch (dish) {
             case FISH_SOUP -> Folk.FISH_SOUP;
-            case CAMP_MEAL -> Wyverncraft.CAMP_MEAL;
-            case HEARTY_MEAL -> Wyverncraft.HEARTY_MEAL;
+            case CAMP_MEAL -> Supplies.CAMP_MEAL;
+            case HEARTY_MEAL -> Supplies.HEARTY_MEAL;
         }).toStack();
     }
 

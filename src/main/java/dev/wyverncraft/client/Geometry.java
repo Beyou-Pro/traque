@@ -2,36 +2,29 @@ package dev.wyverncraft.client;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.AddonApi;
+import dev.wyverncraft.api.ModFiles;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Reads the boxes of a beast or of the armour from {@code assets/wyverncraft/geometry}, where the script that paints them has written them. */
+/** Makes a model of the boxes of a beast or of a piece of armour, as the scripts of tools/ write them. For the other mods too. */
+@AddonApi
 public final class Geometry {
     private Geometry() {}
 
-    public static LayerDefinition read(String name) {
-        String path = "/assets/" + Wyverncraft.ID + "/geometry/" + name + ".json";
-        JsonObject file;
-        try (var stream = Objects.requireNonNull(Geometry.class.getResourceAsStream(path), path)) {
-            file = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+    /** @param name of the file, see {@link ModFiles#geometry} */
+    public static LayerDefinition read(ResourceLocation name) {
+        JsonObject file = ModFiles.geometry(name);
         var mesh = new MeshDefinition();
         Map<String, PartDefinition> parts = new HashMap<>();
         // A bone always comes after the one it hangs on.

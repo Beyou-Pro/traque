@@ -1,0 +1,18 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="huntaddon"
+version="1.0.0"
+displayName="Hunt Addon"
+description='''
+The smallest addon of Wyverncraft: one of each thing an addon can add.
+'''
+
+[[dependencies.huntaddon]]
+modId="wyverncraft"
+type="required"
+versionRange="[0.25.0,)"
+ordering="AFTER"
+side="BOTH"

@@ -1,5 +1,6 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.damage.SharpnessColors;
 import com.mojang.datafixers.util.Either;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.damage.Weapons;

@@ -1,5 +1,6 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.damage.ElementColors;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.net.ElementImpact;
 import net.minecraft.client.Minecraft;

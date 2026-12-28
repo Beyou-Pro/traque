@@ -12,6 +12,7 @@ import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.WeaponStats;
@@ -70,7 +71,7 @@ final class TestHunter {
         player.setGameMode(GameType.SURVIVAL);
         var feet = helper.absoluteVec(where.getBottomCenter());
         player.teleportTo(helper.getLevel(), feet.x, feet.y, feet.z, 0, 0);
-        equip(yellow(Wyverncraft.HUNTERS_GREATSWORD));
+        equip(yellow(Greatswords.HUNTERS_GREATSWORD));
         for (int i = 0; i < SPAWN_PROTECTION_TICKS; i++) {
             player.tick();
         }

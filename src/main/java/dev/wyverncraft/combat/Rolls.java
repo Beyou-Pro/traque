@@ -1,5 +1,6 @@
 package dev.wyverncraft.combat;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.rules.CombatAction;
@@ -49,7 +50,7 @@ public final class Rolls {
             PacketDistributor.sendToPlayer(player, new RollRefused(state));
             return;
         }
-        player.setData(Wyverncraft.ROLL_DIRECTION, direction);
+        player.setData(HunterData.ROLL_DIRECTION, direction);
         Combat.enter(player, next);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
                 new RollStarted(player.getId(), (float) direction.x, (float) direction.z, next));
@@ -59,7 +60,7 @@ public final class Rolls {
     public static void push(Player player) {
         CombatState state = Combat.get(player);
         if (state.stance() == Stance.ROLLING && Combat.canFight(player)) {
-            Vec3 direction = player.getData(Wyverncraft.ROLL_DIRECTION).scale(SPEED * state.handling().rollDistance());
+            Vec3 direction = player.getData(HunterData.ROLL_DIRECTION).scale(SPEED * state.handling().rollDistance());
             player.setDeltaMovement(direction.x, player.getDeltaMovement().y, direction.z);
         }
     }

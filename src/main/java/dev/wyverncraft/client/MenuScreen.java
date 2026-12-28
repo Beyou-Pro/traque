@@ -10,6 +10,7 @@ import dev.wyverncraft.client.hunt.ClientHunts;
 import dev.wyverncraft.client.hunt.HuntScreen;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.hunt.Board;
 import dev.wyverncraft.hunt.rules.HunterRank;
@@ -53,7 +54,7 @@ public final class MenuScreen extends Screen {
     private static final int TEXT = 0xFF000000 | Panel.TEXT, LIT = 0x30FFFFFF, DARK = 0xFF1C1710, GOLD = 0xFFE0B040;
 
     private enum Category {
-        HUNT(Board.ITEM), EQUIPMENT(Wyverncraft.HUNTERS_GREATSWORD), SETTINGS(() -> Items.COMPARATOR);
+        HUNT(Board.ITEM), EQUIPMENT(Greatswords.HUNTERS_GREATSWORD), SETTINGS(() -> Items.COMPARATOR);
 
         private final Supplier<? extends ItemLike> icon;
 
@@ -103,7 +104,7 @@ public final class MenuScreen extends Screen {
             }
             case EQUIPMENT -> {
                 // The same key puts the weapon away while it is out.
-                entry("inventory", Wyverncraft.HUNTERS_GREATSWORD, minecraft.options.keyInventory,
+                entry("inventory", Greatswords.HUNTERS_GREATSWORD, minecraft.options.keyInventory,
                         () -> Combat.get(minecraft.player).stance() == Stance.SHEATHED, menu -> minecraft.setScreen(new InventoryScreen(minecraft.player)));
                 entry("wishlist", () -> Items.NAME_TAG, null, () -> true, menu -> minecraft.setScreen(new WishlistScreen(menu)));
                 entry("skills", () -> Items.NETHER_STAR, SkillsScreen.KEY, () -> true, menu -> minecraft.setScreen(new SkillsScreen(menu)));

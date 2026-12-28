@@ -1,6 +1,7 @@
 package dev.wyverncraft.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
@@ -53,7 +54,7 @@ public final class ClientRolls {
     }
 
     private static void begin(AbstractClientPlayer player, Vec3 direction, CombatState state) {
-        player.setData(Wyverncraft.ROLL_DIRECTION, direction);
+        player.setData(HunterData.ROLL_DIRECTION, direction);
         Combat.store(player, state);
         PlayerAnimations.play(player, state.armed() ? PlayerAnimations.ROLL_ARMED : PlayerAnimations.ROLL);
     }

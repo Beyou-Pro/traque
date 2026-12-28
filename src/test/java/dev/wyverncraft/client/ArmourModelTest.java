@@ -1,5 +1,6 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.Wyverncraft;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,7 +16,7 @@ class ArmourModelTest {
     /** The model asks for bones by name: one renamed in the script would leave the piece unseen. */
     @Test
     void theGeometryHasEveryBone() {
-        var boxes = Geometry.read("armour").bakeRoot();
+        var boxes = Geometry.read(Wyverncraft.id("armour")).bakeRoot();
         COVERED.forEach((shape, covered) -> {
             assertEquals(covered.size(), covered.stream().filter(part -> !boxes.getChild(shape + "_" + part).isEmpty()).count(), shape);
             assertEquals(covered.size(), ArmourModel.PARTS.stream().filter(part -> boxes.hasChild(shape + "_" + part)).count(), shape);

@@ -2,9 +2,9 @@ package dev.wyverncraft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.Look;
+import dev.wyverncraft.content.HunterArmour;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -120,7 +120,7 @@ public final class ArmourModel extends HumanoidModel<LivingEntity> {
     }
 
     static void register(RegisterClientExtensionsEvent event) {
-        for (var piece : Wyverncraft.ARMOUR) {
+        for (var piece : HunterArmour.ARMOUR) {
             if (piece.get() instanceof ArmourItem item) {
                 event.registerItem(new Worn(of(item.look, item.shape)), item);
             }

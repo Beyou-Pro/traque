@@ -1,5 +1,6 @@
 package dev.wyverncraft.combat;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.Condition;
@@ -80,7 +81,7 @@ public final class Knockdowns {
 
     /** Backwards, away from the blow. */
     private static Vec3 way(Player player) {
-        float yaw = player.getData(Wyverncraft.SWING).yaw() * Mth.DEG_TO_RAD;
+        float yaw = player.getData(HunterData.SWING).yaw() * Mth.DEG_TO_RAD;
         return new Vec3(Mth.sin(yaw), 0, -Mth.cos(yaw));
     }
 

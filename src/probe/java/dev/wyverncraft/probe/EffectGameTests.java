@@ -9,18 +9,21 @@ import dev.wyverncraft.armour.rules.SkillTimers;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.rules.BeastPart;
+import dev.wyverncraft.beast.rules.BodyPart;
+import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.Jewels;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Blow;
-import dev.wyverncraft.beast.rules.BeastPart;
-import dev.wyverncraft.beast.rules.BodyPart;
-import dev.wyverncraft.beast.rules.CorvalithBreaks;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Element;
@@ -313,9 +316,9 @@ public final class EffectGameTests {
         var player = hunter.player;
         for (int[] level : new int[][] {{0, 60}, {1, 40}, {2, 20}}) {
             skill(hunter, "quick_sharpening", level[0]);
-            var weapon = EdgeGameTests.worn(Wyverncraft.HUNTERS_GREATSWORD, 70);
+            var weapon = EdgeGameTests.worn(Greatswords.HUNTERS_GREATSWORD, 70);
             hunter.equip(weapon);
-            player.setItemInHand(InteractionHand.MAIN_HAND, Wyverncraft.WHETSTONE.toStack());
+            player.setItemInHand(InteractionHand.MAIN_HAND, Supplies.WHETSTONE.toStack());
             hunter.ticks(1);
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
             hunter.ticks(level[1] - 1);
@@ -325,7 +328,7 @@ public final class EffectGameTests {
         }
         for (int[] level : new int[][] {{0, 0}, {1, 600}, {3, 1800}}) {
             skill(hunter, "lasting_polish", level[0]);
-            var weapon = EdgeGameTests.worn(Wyverncraft.HUNTERS_GREATSWORD, 10);
+            var weapon = EdgeGameTests.worn(Greatswords.HUNTERS_GREATSWORD, 10);
             hunter.equip(weapon);
             hunter.ticks(1);
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
@@ -342,13 +345,13 @@ public final class EffectGameTests {
             helper.assertValueEqual(Weapons.edgeLost(weapon), before + 1, "points lost afterwards");
             Combat.tryStart(player, CombatAction.SHEATHE);
             hunter.ticks(CombatRules.SHEATHE_TICKS);
-            player.setItemInHand(InteractionHand.MAIN_HAND, Wyverncraft.WHETSTONE.toStack());
+            player.setItemInHand(InteractionHand.MAIN_HAND, Supplies.WHETSTONE.toStack());
         }
         // The polish belongs to the weapon that was sharpened.
         player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
         hunter.ticks(60);
         helper.assertTrue(Skills.timers(player).left(Condition.POLISHED) > 0, "polished");
-        hunter.equip(Wyverncraft.EMBER_GREATSWORD.toStack());
+        hunter.equip(Greatswords.EMBER_GREATSWORD.toStack());
         hunter.ticks(1);
         helper.assertValueEqual(Skills.timers(player).left(Condition.POLISHED), 0, "another weapon");
         hunter.succeed();
@@ -358,7 +361,7 @@ public final class EffectGameTests {
     @GameTest(template = "room")
     public static void aLongerEdge(GameTestHelper helper) {
         var hunter = new TestHunter(helper, PLACE);
-        var weapon = EdgeGameTests.worn(Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var weapon = EdgeGameTests.worn(Greatswords.HUNTERS_GREATSWORD, 0);
         hunter.equip(weapon);
         int points = Weapons.edge(weapon).points().stream().mapToInt(Integer::intValue).sum();
         for (int level = 0; level <= 5; level++) {
@@ -668,7 +671,7 @@ public final class EffectGameTests {
             }
         }
         helper.assertTrue(missing.isEmpty(), "never given: " + missing);
-        for (var jewel : Wyverncraft.JEWELS) {
+        for (var jewel : Jewels.JEWELS) {
             helper.assertTrue(helper.getLevel().getRecipeManager().getAllRecipesFor(Forge.RECIPES.get()).stream()
                     .anyMatch(recipe -> recipe.value().result().is(jewel)), "no recipe for " + jewel.getId());
         }

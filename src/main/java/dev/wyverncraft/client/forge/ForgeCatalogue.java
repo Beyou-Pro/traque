@@ -1,9 +1,12 @@
 package dev.wyverncraft.client.forge;
 
-import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.Carrier;
 import dev.wyverncraft.client.rules.SetGrid;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.HunterArmour;
+import dev.wyverncraft.content.Jewels;
+import dev.wyverncraft.content.Talismans;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.forge.Forge;
@@ -58,10 +61,10 @@ final class ForgeCatalogue {
 
     static ItemStack icon(int tab) {
         return tab == SOCKETS ? new ItemStack(Items.AMETHYST_CLUSTER) : switch (ForgeCategory.values()[tab]) {
-            case WEAPONS -> Wyverncraft.HUNTERS_GREATSWORD.toStack();
-            case ARMOUR -> Wyverncraft.WAYFARER_CHESTPLATE.toStack();
-            case TALISMANS -> Wyverncraft.HUNTERS_TALISMAN.toStack();
-            case JEWELS -> Wyverncraft.JEWELS.getFirst().toStack();
+            case WEAPONS -> Greatswords.HUNTERS_GREATSWORD.toStack();
+            case ARMOUR -> HunterArmour.WAYFARER_CHESTPLATE.toStack();
+            case TALISMANS -> Talismans.HUNTERS_TALISMAN.toStack();
+            case JEWELS -> Jewels.JEWELS.getFirst().toStack();
             case UPGRADES -> new ItemStack(Items.ANVIL);
         };
     }

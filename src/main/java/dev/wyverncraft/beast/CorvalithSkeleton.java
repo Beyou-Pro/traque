@@ -2,8 +2,8 @@ package dev.wyverncraft.beast;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.ModFiles;
 import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.CorvalithSize;
 import net.minecraft.util.Mth;
@@ -11,10 +11,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,18 +63,13 @@ public final class CorvalithSkeleton implements CorvalithPoses.Bones {
     private final Map<String, Vector3f> moved = new HashMap<>(), turned = new HashMap<>();
 
     private static Map<String, Bone> read() {
-        String path = "/assets/" + Wyverncraft.ID + "/geometry/corvalith.json";
-        try (var stream = Objects.requireNonNull(CorvalithSkeleton.class.getResourceAsStream(path), path)) {
-            Map<String, Bone> bones = new HashMap<>();
-            for (var element : JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("bones")) {
-                JsonObject bone = element.getAsJsonObject();
-                bones.put(bone.get("name").getAsString(), new Bone(bone.has("parent") ? bone.get("parent").getAsString() : CorvalithPoses.ROOT,
-                        vector(bone.getAsJsonArray("at")), vector(bone.getAsJsonArray("turn")).mul(Mth.DEG_TO_RAD)));
-            }
-            return bones;
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        Map<String, Bone> bones = new HashMap<>();
+        for (var element : ModFiles.geometry(Wyverncraft.id("corvalith")).getAsJsonArray("bones")) {
+            JsonObject bone = element.getAsJsonObject();
+            bones.put(bone.get("name").getAsString(), new Bone(bone.has("parent") ? bone.get("parent").getAsString() : CorvalithPoses.ROOT,
+                    vector(bone.getAsJsonArray("at")), vector(bone.getAsJsonArray("turn")).mul(Mth.DEG_TO_RAD)));
         }
+        return bones;
     }
 
     private static Vector3f vector(JsonArray values) {

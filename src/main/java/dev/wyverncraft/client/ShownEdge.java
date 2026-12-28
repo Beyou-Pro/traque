@@ -1,6 +1,8 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.damage.SharpnessColors;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
@@ -38,7 +40,7 @@ record ShownEdge(Edge edge, int lost) {
     /** Under the icon, like the wear of a tool. */
     @SubscribeEvent
     static void onRegister(RegisterItemDecorationsEvent event) {
-        Wyverncraft.GREATSWORDS.forEach(sword -> event.register(sword, (graphics, font, stack, x, y) -> {
+        Greatswords.GREATSWORDS.forEach(sword -> event.register(sword, (graphics, font, stack, x, y) -> {
             bar(graphics, of(stack), x + 2, y + 13);
             return false;
         }));

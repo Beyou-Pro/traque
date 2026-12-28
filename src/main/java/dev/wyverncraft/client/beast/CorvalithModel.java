@@ -53,7 +53,7 @@ final class CorvalithModel extends HierarchicalModel<Corvalith> implements Corva
     }
 
     static LayerDefinition createBodyLayer() {
-        return Geometry.read("corvalith");
+        return Geometry.read(Wyverncraft.id("corvalith"));
     }
 
     @Override

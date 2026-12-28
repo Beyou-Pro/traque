@@ -3,6 +3,8 @@ package dev.wyverncraft.probe;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.damage.Weapons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -45,11 +47,11 @@ public final class WhetstoneGameTests {
     @GameTest(template = "room")
     public static void sharpensTheEquippedWeaponFromEitherHand(GameTestHelper helper) {
         for (var hand : InteractionHand.values()) {
-            var weapon = EdgeGameTests.worn(Wyverncraft.HUNTERS_GREATSWORD, 70);
+            var weapon = EdgeGameTests.worn(Greatswords.HUNTERS_GREATSWORD, 70);
             // More worn, but only carried.
-            var held = EdgeGameTests.worn(Wyverncraft.EMBER_GREATSWORD, 90);
-            var carried = EdgeGameTests.worn(Wyverncraft.KEEN_GREATSWORD, 100);
-            var stone = Wyverncraft.WHETSTONE.toStack();
+            var held = EdgeGameTests.worn(Greatswords.EMBER_GREATSWORD, 90);
+            var carried = EdgeGameTests.worn(Greatswords.KEEN_GREATSWORD, 100);
+            var stone = Supplies.WHETSTONE.toStack();
             var hunter = hand == MAIN_HAND ? hunter(helper, weapon, stone, held) : hunter(helper, weapon, held, stone);
             hunter.player.getInventory().setItem(5, carried);
             helper.assertTrue(use(hunter, hand), "must start, " + hand);
@@ -71,8 +73,8 @@ public final class WhetstoneGameTests {
 
     @GameTest(template = "room")
     public static void stoppedWithoutGain(GameTestHelper helper) {
-        var weapon = EdgeGameTests.worn(Wyverncraft.HUNTERS_GREATSWORD, 70);
-        var hunter = hunter(helper, weapon, ItemStack.EMPTY, Wyverncraft.WHETSTONE.toStack());
+        var weapon = EdgeGameTests.worn(Greatswords.HUNTERS_GREATSWORD, 70);
+        var hunter = hunter(helper, weapon, ItemStack.EMPTY, Supplies.WHETSTONE.toStack());
         List<Runnable> stops = List.of(hunter.player::releaseUsingItem,
                 () -> hunter.player.hurt(hunter.player.damageSources().generic(), 1),
                 () -> Combat.tryStart(hunter.player, CombatAction.DRAW));
@@ -95,7 +97,7 @@ public final class WhetstoneGameTests {
         var flint = new ItemStack(Items.FLINT);
         var stone = new ItemStack(Items.SMOOTH_STONE);
         var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(1, 2, List.of(flint, stone)), level);
-        helper.assertTrue(recipe.isPresent() && recipe.get().value().getResultItem(level.registryAccess()).is(Wyverncraft.WHETSTONE), "flint above stone");
+        helper.assertTrue(recipe.isPresent() && recipe.get().value().getResultItem(level.registryAccess()).is(Supplies.WHETSTONE), "flint above stone");
         helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(1, 2, List.of(stone, flint)), level).isEmpty(),
                 "not the other way round");
         helper.succeed();

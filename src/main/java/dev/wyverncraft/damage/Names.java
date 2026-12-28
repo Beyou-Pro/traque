@@ -4,8 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.beast.rules.BodyPart;
-import dev.wyverncraft.client.ElementColors;
-import dev.wyverncraft.client.SharpnessColors;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.damage.rules.PhysicalType;
@@ -62,7 +60,7 @@ public final class Names {
         return Component.translatable("sharpness.wyverncraft." + of(sharpness)).withColor(SharpnessColors.of(sharpness));
     }
 
-    /** In its own colour. The class of the colours is safe on a dedicated server: it only knows the rules. */
+    /** In its own colour. */
     public static MutableComponent text(Element element) {
         return Component.translatable("element.wyverncraft." + of(element)).withColor(ElementColors.of(element));
     }

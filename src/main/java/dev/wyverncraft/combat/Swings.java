@@ -1,6 +1,6 @@
 package dev.wyverncraft.combat;
 
-import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -58,7 +58,7 @@ public final class Swings {
         return Attacks.move(state) != null;
     }
 
-    /** Whether the body keeps facing the same way, kept in {@link Wyverncraft#SWING}, wherever the player looks. */
+    /** Whether the body keeps facing the same way, kept in {@link HunterData#SWING}, wherever the player looks. */
     public static boolean isTurned(CombatState state) {
         return isSwinging(state) || state.stance() == Stance.DOWNED;
     }
@@ -84,7 +84,7 @@ public final class Swings {
 
     /** Begins a new swing in that direction. */
     public static void face(Player player, float yaw) {
-        player.setData(Wyverncraft.SWING, new Swing(Mth.wrapDegrees(yaw)));
+        player.setData(HunterData.SWING, new Swing(Mth.wrapDegrees(yaw)));
     }
 
     /**
@@ -94,12 +94,12 @@ public final class Swings {
      */
     public static void aim(Player player, CombatState next, float look) {
         boolean aimed = isSwinging(next);
-        player.setData(Wyverncraft.SWING, new Swing(Mth.wrapDegrees(aimed ? Aims.yaw(player, look) : look), aimed ? Aims.get(player) : Aim.NONE));
+        player.setData(HunterData.SWING, new Swing(Mth.wrapDegrees(aimed ? Aims.yaw(player, look) : look), aimed ? Aims.get(player) : Aim.NONE));
     }
 
     /** The same swing, a little to the side: the server knows better where the target is. */
     public static void correct(Player player, float yaw) {
-        player.setData(Wyverncraft.SWING, player.getData(Wyverncraft.SWING).withYaw(Mth.wrapDegrees(yaw)));
+        player.setData(HunterData.SWING, player.getData(HunterData.SWING).withYaw(Mth.wrapDegrees(yaw)));
     }
 
     /** Carries an attacking player forward for one tick. Collisions and gravity stay the game's own. */
@@ -109,7 +109,7 @@ public final class Swings {
                 || player.getAbilities().flying) {
             return;
         }
-        Swing swing = player.getData(Wyverncraft.SWING);
+        Swing swing = player.getData(HunterData.SWING);
         double step = advance(player, swing, state, player.position());
         // One more push of zero at the end, or the player would slide on, and fly off a ledge.
         if (Attacks.advance(state) > 0 || state.ticks() > 0 && Attacks.advance(state.at(state.ticks() - 1)) > 0) {
@@ -149,7 +149,7 @@ public final class Swings {
             Combat.enter(player, next);
             PacketDistributor.sendToPlayersTrackingEntity(player, Combat.message(player));
         }
-        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next, player.getData(Wyverncraft.SWING).yaw()));
+        PacketDistributor.sendToPlayer(player, new AttackAnswer(accepted, next, player.getData(HunterData.SWING).yaw()));
     }
 
     /** Server side, once per tick of an active player. */
@@ -171,7 +171,7 @@ public final class Swings {
 
     /** Hurts what the blade meets between the previous tick and this one. */
     private static void strike(ServerPlayer player, CombatState state) {
-        Swing swing = player.getData(Wyverncraft.SWING);
+        Swing swing = player.getData(HunterData.SWING);
         Vec3[] path = path(player.position(), swing.yaw(), state);
         AABB reach = new AABB(path[0], path[1]);
         for (int i = 2; i < path.length; i += 2) {
@@ -215,7 +215,7 @@ public final class Swings {
             boolean first = swing.weapon() != weapon;
             boolean spared = first ? Armour.worn(player).happens(SkillParameter.EDGE_KEPT, Skills.now(player), player.getRandom().nextFloat())
                     : swing.spared();
-            player.setData(Wyverncraft.SWING, player.getData(Wyverncraft.SWING).withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
+            player.setData(HunterData.SWING, player.getData(HunterData.SWING).withWear(weapon, spared ? 0 : worn + wear(player, weapon, cost - worn), spared));
             if (first) {
                 Skills.landed(player);
             }
@@ -255,7 +255,7 @@ public final class Swings {
         }
         if (willReach(player, state, swing, aimed)) {
             targets.remove(creature);
-            player.setData(Wyverncraft.SWING, swing.withPassed(met.getId()));
+            player.setData(HunterData.SWING, swing.withPassed(met.getId()));
         } else {
             targets.put(creature, met);
         }

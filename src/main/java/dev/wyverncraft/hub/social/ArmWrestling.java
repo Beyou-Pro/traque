@@ -1,6 +1,7 @@
 package dev.wyverncraft.hub.social;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterBusyEvent;
 import dev.wyverncraft.hub.rules.Rival;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -202,7 +203,13 @@ public final class ArmWrestling {
         }
     }
 
-    // What the hands cannot do meanwhile. The weapon itself is put away by Combat, which asks isHeld.
+    // What the hands cannot do meanwhile.
+
+    /** This puts the weapon away. */
+    @SubscribeEvent
+    static void onAsked(HunterBusyEvent event) {
+        if (isHeld(event.getEntity())) event.setCanceled(true);
+    }
 
     @SubscribeEvent
     static void onUseItem(PlayerInteractEvent.RightClickItem event) {

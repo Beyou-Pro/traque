@@ -6,6 +6,7 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.PhysicalType;
@@ -74,7 +75,7 @@ public final class EdgeGameTests {
     /** Sweeps on a golem: 7 physical with raw 100, 6.3 with raw 90, and 2.43 of fire. */
     @GameTest(template = "room")
     public static void eachLevelChangesTheBlade(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 0);
         var golem = hunter.golem(4.5, 4.5);
         for (var level : Map.of(0, 7.4, 50, 7.0, 90, 5.3, 120, 3.5, 150, 3.5).entrySet()) {
             hunter.weapon().set(Weapons.EDGE_LOST, level.getKey());
@@ -82,11 +83,11 @@ public final class EdgeGameTests {
         }
         near(helper, loss(hunter, golem, CombatAction.PRIMARY, CombatAction.SECONDARY), 5, "the shoulder does not care");
         hunter.leave();
-        hunter = drawn(helper, Wyverncraft.EMBER_GREATSWORD, 0);
+        hunter = drawn(helper, Greatswords.EMBER_GREATSWORD, 0);
         helper.assertValueEqual(sharpness(hunter), Sharpness.BLUE, "ember");
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 7.6 + 2.6, "ember, blue");
         hunter.leave();
-        hunter = drawn(helper, Wyverncraft.KEEN_GREATSWORD, 0);
+        hunter = drawn(helper, Greatswords.KEEN_GREATSWORD, 0);
         helper.assertValueEqual(sharpness(hunter), Sharpness.WHITE, "keen");
         hunter.weapon().set(Weapons.STATS, new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 0));
         near(helper, loss(hunter, golem, CombatAction.SECONDARY), 8.3, "keen, white");
@@ -96,7 +97,7 @@ public final class EdgeGameTests {
     /** The blade reaches both golems on different ticks: both are cut by the edge as it was, and it is worn once. */
     @GameTest(template = "room")
     public static void aBlowWearsOnceForAll(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 49);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 49);
         var left = hunter.golem(5.6, 4.2);
         var right = hunter.golem(3.4, 4.2);
         hunter.asks(CombatAction.SECONDARY);
@@ -117,7 +118,7 @@ public final class EdgeGameTests {
 
     @GameTest(template = "room")
     public static void onlyTheBladeThatHurtsWears(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 0);
         hunter.asks(CombatAction.SECONDARY);
         hunter.ticks(30);
         helper.assertValueEqual(lost(hunter), 0, "after a miss");
@@ -135,7 +136,7 @@ public final class EdgeGameTests {
 
     @GameTest(template = "room")
     public static void hardPartsWearTwice(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 0);
         var at = helper.absoluteVec(new Vec3(4.5, 2, 2.8));
         hunter.player.setPos(at.x, at.y, at.z);
         var dummy = TrainingDummies.SPARRING.get().create(helper.getLevel());
@@ -152,7 +153,7 @@ public final class EdgeGameTests {
 
     @GameTest(template = "room")
     public static void neverWorseThanRed(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 149);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 149);
         var golem = hunter.golem(4.5, 4.5);
         for (int i = 0; i < 2; i++) {
             near(helper, loss(hunter, golem, CombatAction.SECONDARY), 3.5, "red");
@@ -165,7 +166,7 @@ public final class EdgeGameTests {
     /** Wear changes the weapon, and nothing else. */
     @GameTest(template = "room")
     public static void wearDoesNotInterrupt(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 0);
         var golem = hunter.golem(4.5, 4.5);
         var before = hunter.weapon().copy();
         hunter.asks(CombatAction.SECONDARY);
@@ -177,18 +178,18 @@ public final class EdgeGameTests {
         var now = hunter.weapon();
         helper.assertFalse(now.getItem().shouldCauseReequipAnimation(before, now, false), "the hand must not move");
         helper.assertTrue(now.getItem().shouldCauseReequipAnimation(before, now, true), "another slot");
-        helper.assertTrue(now.getItem().shouldCauseReequipAnimation(Wyverncraft.EMBER_GREATSWORD.toStack(), now, false), "another weapon");
+        helper.assertTrue(now.getItem().shouldCauseReequipAnimation(Greatswords.EMBER_GREATSWORD.toStack(), now, false), "another weapon");
         hunter.succeed();
     }
 
     @GameTest(template = "room")
     public static void onlyTheWeaponThatHitWears(GameTestHelper helper) {
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 0);
         var golem = hunter.golem(4.5, 4.5);
         var first = hunter.weapon();
         hunter.asks(CombatAction.SECONDARY);
         while (golem.getHealth() == 100 && hunter.stance() == Stance.SWEEPING) hunter.ticks(1);
-        var second = Wyverncraft.HUNTERS_GREATSWORD.toStack();
+        var second = Greatswords.HUNTERS_GREATSWORD.toStack();
         hunter.equip(second);
         hunter.ticks(30);
         helper.assertValueEqual(Weapons.edgeLost(first), 1, "the one that hit");
@@ -199,10 +200,10 @@ public final class EdgeGameTests {
     @GameTest(template = "room")
     public static void edgesAreSavedAndChecked(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
-        var saved = worn(Wyverncraft.EMBER_GREATSWORD, 33);
+        var saved = worn(Greatswords.EMBER_GREATSWORD, 33);
         saved.set(Weapons.EDGE, new Edge(List.of(1, 2, 3)));
         helper.assertTrue(ItemStack.matches(saved, ItemStack.parse(registries, saved.save(registries)).orElseThrow()), "must be saved");
-        var hunter = drawn(helper, Wyverncraft.HUNTERS_GREATSWORD, 0);
+        var hunter = drawn(helper, Greatswords.HUNTERS_GREATSWORD, 0);
         String replace = "item replace entity @s weapon.mainhand with wyverncraft:hunters_greatsword";
         hunter.command(replace + "[wyverncraft:edge=[10,0,20],wyverncraft:edge_lost=-7]");
         var edge = new Edge(List.of(10, 0, 20));

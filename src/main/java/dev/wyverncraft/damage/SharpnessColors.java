@@ -1,8 +1,8 @@
-package dev.wyverncraft.client;
+package dev.wyverncraft.damage;
 
 import dev.wyverncraft.damage.rules.Sharpness;
 
-/** The colour of each level of an edge, wherever it is shown. No game class here: the server uses it too. */
+/** The colour of each level of an edge, wherever it is shown. */
 public final class SharpnessColors {
     private SharpnessColors() {}
 
@@ -19,7 +19,7 @@ public final class SharpnessColors {
     }
 
     /** @param amount 0 for black, 1 for the colour itself */
-    static int shade(int rgb, float amount) {
+    public static int shade(int rgb, float amount) {
         return (int) ((rgb >> 16 & 255) * amount) << 16 | (int) ((rgb >> 8 & 255) * amount) << 8 | (int) ((rgb & 255) * amount);
     }
 }

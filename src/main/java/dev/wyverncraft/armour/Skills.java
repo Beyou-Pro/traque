@@ -1,5 +1,6 @@
 package dev.wyverncraft.armour;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -28,7 +29,7 @@ public final class Skills {
     private Skills() {}
 
     public static SkillTimers timers(Player player) {
-        return player.getData(Wyverncraft.SKILL_TIMERS);
+        return player.getData(HunterData.SKILL_TIMERS);
     }
 
     /** All that is true of this player. What depends on a blow comes with it, see {@link dev.wyverncraft.damage.Strike}. */
@@ -93,7 +94,7 @@ public final class Skills {
 
     private static void change(ServerPlayer player, SkillTimers timers) {
         if (timers != timers(player)) {
-            player.setData(Wyverncraft.SKILL_TIMERS, timers);
+            player.setData(HunterData.SKILL_TIMERS, timers);
             tell(player);
         }
     }
@@ -102,7 +103,7 @@ public final class Skills {
     public static void tick(ServerPlayer player) {
         SkillTimers before = timers(player), after = next(player, before);
         if (after != before) {
-            player.setData(Wyverncraft.SKILL_TIMERS, after);
+            player.setData(HunterData.SKILL_TIMERS, after);
             if (!after.active().equals(before.active())) {
                 tell(player);
             }
@@ -129,11 +130,11 @@ public final class Skills {
     // Client side
 
     public static void follow(Player player, SkillTimersChanged message) {
-        player.setData(Wyverncraft.SKILL_TIMERS, message.timers());
+        player.setData(HunterData.SKILL_TIMERS, message.timers());
     }
 
     /** So that the time left goes by without any packet. */
     public static void followTick(Player player) {
-        player.setData(Wyverncraft.SKILL_TIMERS, next(player, timers(player)));
+        player.setData(HunterData.SKILL_TIMERS, next(player, timers(player)));
     }
 }

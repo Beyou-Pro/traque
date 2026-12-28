@@ -1,5 +1,6 @@
 package dev.wyverncraft.beast.carving;
 
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Knockdowns;
@@ -41,7 +42,7 @@ public final class Carving {
     private static final double IN_FRONT = Math.cos(Math.toRadians(65));
     private static final int STROKE_TICKS = 8;
 
-    /** What a player is carving, kept in {@link Wyverncraft#CARVING}. */
+    /** What a player is carving, kept in {@link HunterData#CARVING}. */
     public record Work(int targetId, Vec3 from, int ticks) {
         public static final Work NONE = new Work(-1, Vec3.ZERO, 0);
     }
@@ -120,11 +121,11 @@ public final class Carving {
             return;
         }
         Entity target = player.level().getEntity(request.targetId());
-        if (target instanceof Carcass carcass && player.getData(Wyverncraft.CARVING).targetId() != request.targetId() && isAble(player, carcass)) {
-            player.setData(Wyverncraft.CARVING, new Work(target.getId(), player.position(), 0));
+        if (target instanceof Carcass carcass && player.getData(HunterData.CARVING).targetId() != request.targetId() && isAble(player, carcass)) {
+            player.setData(HunterData.CARVING, new Work(target.getId(), player.position(), 0));
             player.stopUsingItem();
             tell(player, target, carcass, true);
-        } else if (target instanceof Carcass carcass && player.getData(Wyverncraft.CARVING) == Work.NONE) {
+        } else if (target instanceof Carcass carcass && player.getData(HunterData.CARVING) == Work.NONE) {
             tell(player, target, carcass, false);
         }
     }
@@ -135,9 +136,9 @@ public final class Carving {
 
     /** Gives up what was not finished. */
     private static void stop(ServerPlayer player) {
-        Work work = player.getData(Wyverncraft.CARVING);
+        Work work = player.getData(HunterData.CARVING);
         if (work != Work.NONE) {
-            player.setData(Wyverncraft.CARVING, Work.NONE);
+            player.setData(HunterData.CARVING, Work.NONE);
             if (player.level().getEntity(work.targetId()) instanceof Carcass carcass) {
                 tell(player, (Entity) carcass, carcass, false);
             } else {
@@ -167,7 +168,7 @@ public final class Carving {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        Work work = player.getData(Wyverncraft.CARVING);
+        Work work = player.getData(HunterData.CARVING);
         if (work == Work.NONE) {
             return;
         }
@@ -178,7 +179,7 @@ public final class Carving {
         }
         int ticks = work.ticks() + 1;
         if (ticks < TICKS) {
-            player.setData(Wyverncraft.CARVING, new Work(work.targetId(), work.from(), ticks));
+            player.setData(HunterData.CARVING, new Work(work.targetId(), work.from(), ticks));
             if (ticks % STROKE_TICKS == 1) {
                 player.swing(InteractionHand.MAIN_HAND, true);
                 player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS,
@@ -186,7 +187,7 @@ public final class Carving {
             }
             return;
         }
-        player.setData(Wyverncraft.CARVING, Work.NONE);
+        player.setData(HunterData.CARVING, Work.NONE);
         // Counted before anything is given.
         if (carcass.carvings().take(player.getUUID())) {
             Rewards.give(player, (Entity) carcass, carcass.carvingLoot(), Component.translatable("message.wyverncraft.carved"));

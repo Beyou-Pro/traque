@@ -5,6 +5,7 @@ import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.vitals.Recovery;
 import dev.wyverncraft.vitals.rules.Vitals;
 import net.minecraft.client.DeltaTracker;
@@ -132,7 +133,7 @@ final class HuntingBars {
         pose.pushPose();
         pose.translate(LEFT - 1, MEAL_TOP, 0);
         pose.scale(0.75f, 0.75f, 1);
-        graphics.renderItem(player, Wyverncraft.CAMP_MEAL.toStack(), 0, 0, 0);
+        graphics.renderItem(player, Supplies.CAMP_MEAL.toStack(), 0, 0, 0);
         pose.popPose();
         // Rounded up: the last minute is not 0.
         graphics.drawString(Minecraft.getInstance().font, Component.translatable("hud.wyverncraft.minutes", Mth.positiveCeilDiv(ticks, TICKS_PER_MINUTE)),

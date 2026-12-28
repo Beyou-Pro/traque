@@ -2,6 +2,7 @@ package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.rules.CombatAction;
+import dev.wyverncraft.content.Supplies;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.forge.ForgeMenu;
@@ -200,7 +201,7 @@ public final class FolkGameTests {
         helper.assertTrue(hunter.player.containerMenu instanceof MerchantMenu && hunter.player.containerMenu.stillValid(hunter.player)
                 && other.player.containerMenu instanceof MerchantMenu, "both are served");
         List<MerchantOffer> offers = merchant.getOffers();
-        helper.assertTrue(offers.getFirst().getResult().is(Wyverncraft.HUNTING_POTION), "first offer");
+        helper.assertTrue(offers.getFirst().getResult().is(Supplies.HUNTING_POTION), "first offer");
         for (int i = 0; i < offers.size(); i++) {
             MerchantOffer offer = offers.get(i);
             hunter.player.getInventory().clearContent();
@@ -364,9 +365,9 @@ public final class FolkGameTests {
         }
         order(hunter, cook, Dish.CAMP_MEAL);
         hunter.ticks(Order.COOKING_TICKS);
-        has(helper, hunter, Wyverncraft.CAMP_MEAL.get(), 0, "no room");
+        has(helper, hunter, Supplies.CAMP_MEAL.get(), 0, "no room");
         has(helper, hunter, Items.EMERALD, 62, "paid");
-        helper.assertValueEqual(onTheFloor(helper, Wyverncraft.CAMP_MEAL.get()), 1L, "at their feet");
+        helper.assertValueEqual(onTheFloor(helper, Supplies.CAMP_MEAL.get()), 1L, "at their feet");
         helper.getEntities(EntityType.ITEM).forEach(ItemEntity::discard);
         hunter.succeed();
     }
@@ -380,7 +381,7 @@ public final class FolkGameTests {
         cook.discard();
         hunter.player.teleportTo(hunter.player.getX() + 30, hunter.player.getY(), hunter.player.getZ());
         hunter.ticks(Order.COOKING_TICKS);
-        has(helper, hunter, Wyverncraft.CAMP_MEAL.get(), 1, "far away, without a cook");
+        has(helper, hunter, Supplies.CAMP_MEAL.get(), 1, "far away, without a cook");
         has(helper, hunter, Items.EMERALD, 0, "far away");
         hunter.succeed();
     }
@@ -399,11 +400,11 @@ public final class FolkGameTests {
         var back = new TestHunter(helper, PLACE);
         back.player.load(saved);
         has(helper, back, Items.EMERALD, 2, "back");
-        has(helper, back, Wyverncraft.HEARTY_MEAL.get(), 0, "back");
+        has(helper, back, Supplies.HEARTY_MEAL.get(), 0, "back");
         back.ticks(Order.COOKING_TICKS - 20);
-        has(helper, back, Wyverncraft.HEARTY_MEAL.get(), 1, "served");
+        has(helper, back, Supplies.HEARTY_MEAL.get(), 1, "served");
         back.ticks(100);
-        has(helper, back, Wyverncraft.HEARTY_MEAL.get(), 1, "once");
+        has(helper, back, Supplies.HEARTY_MEAL.get(), 1, "once");
         has(helper, back, Items.EMERALD, 2, "no refund on top");
         back.succeed();
     }

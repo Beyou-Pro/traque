@@ -2,7 +2,9 @@ package dev.wyverncraft.combat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterBusyEvent;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
@@ -13,7 +15,6 @@ import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
-import dev.wyverncraft.hub.social.ArmWrestling;
 import dev.wyverncraft.net.StaminaChanged;
 import dev.wyverncraft.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
@@ -45,15 +46,15 @@ public final class Combat {
     private Combat() {}
 
     public static CombatState get(Player player) {
-        return player.getData(Wyverncraft.COMBAT);
+        return player.getData(HunterData.COMBAT);
     }
 
     public static void store(Player player, CombatState state) {
-        player.setData(Wyverncraft.COMBAT, state);
+        player.setData(HunterData.COMBAT, state);
     }
 
     public static boolean canFight(Player player) {
-        return player.isAlive() && !player.isSpectator() && !ArmWrestling.isHeld(player) && Weapons.isGreatsword(Equipment.weapon(player));
+        return player.isAlive() && !player.isSpectator() && !HunterBusyEvent.isBusy(player) && Weapons.isGreatsword(Equipment.weapon(player));
     }
 
     /** Nothing can change by itself in this state, so there is nothing to tick. */
@@ -107,7 +108,7 @@ public final class Combat {
     }
 
     static StanceChanged message(ServerPlayer player) {
-        return new StanceChanged(player.getId(), player.getData(Wyverncraft.SWING).yaw(), get(player));
+        return new StanceChanged(player.getId(), player.getData(HunterData.SWING).yaw(), get(player));
     }
 
     static void broadcast(ServerPlayer player) {

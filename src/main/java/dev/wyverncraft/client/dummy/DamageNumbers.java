@@ -2,7 +2,7 @@ package dev.wyverncraft.client.dummy;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.client.ElementColors;
+import dev.wyverncraft.damage.ElementColors;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.HitZones;
 import dev.wyverncraft.dummy.DamageShown;

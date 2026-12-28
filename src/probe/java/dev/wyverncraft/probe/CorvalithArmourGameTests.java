@@ -9,6 +9,7 @@ import dev.wyverncraft.beast.rules.CorvalithMove;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.equipment.Rarity;
 import dev.wyverncraft.net.RollRequest;
@@ -56,7 +57,7 @@ public final class CorvalithArmourGameTests {
         hunter.equip(ItemStack.EMPTY);
         ArmourGameTests.undress(hunter.player);
         for (int i = 0; i < 5; i++) {
-            var piece = Wyverncraft.CORVALITH_ARMOUR.get(i).toStack();
+            var piece = HunterArmour.CORVALITH_ARMOUR.get(i).toStack();
             helper.assertValueEqual(Rarity.of(piece), 2, "rarity");
             ArmourGameTests.wear(hunter.player, List.of(piece));
             helper.assertValueEqual(Armour.worn(hunter.player).pieces(SET), i + 1, "pieces");

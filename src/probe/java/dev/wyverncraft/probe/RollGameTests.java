@@ -8,6 +8,7 @@ import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.net.RollRequest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -70,7 +71,7 @@ public final class RollGameTests {
         helper.assertValueEqual(hunter.packets(), 1, "the client must be told no");
         Combat.store(hunter.player, CombatState.INITIAL);
         hunter.equip(ItemStack.EMPTY);
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, Greatswords.HUNTERS_GREATSWORD.toStack());
         Rolls.answer(hunter.player, EAST);
         helper.assertValueEqual(Combat.get(hunter.player), CombatState.INITIAL, "state without the weapon");
         hunter.succeed();

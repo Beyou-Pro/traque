@@ -1,5 +1,7 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.damage.SharpnessColors;
+import dev.wyverncraft.damage.ElementColors;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;

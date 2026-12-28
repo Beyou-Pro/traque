@@ -1,6 +1,7 @@
 package dev.wyverncraft.armour;
 
 import com.mojang.serialization.Codec;
+import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.rules.ArmourGroup;
 import dev.wyverncraft.armour.rules.ArmourPiece;
@@ -188,10 +189,10 @@ public final class Armour {
     /** All that this player wears, both on the server and on the clients that see the player. */
     public static Worn worn(Player player) {
         List<Worn.Source> sources = equipped(player).stream().map(Equipped::source).toList();
-        Known known = player.getData(Wyverncraft.WORN);
+        Known known = player.getData(HunterData.WORN);
         if (!known.sources().equals(sources)) {
             known = new Known(sources, Worn.of(sources, catalogue(player.registryAccess())));
-            player.setData(Wyverncraft.WORN, known);
+            player.setData(HunterData.WORN, known);
         }
         return known.worn();
     }

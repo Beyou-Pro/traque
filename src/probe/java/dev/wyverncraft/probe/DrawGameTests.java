@@ -7,6 +7,7 @@ import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.net.StanceChanged;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,9 +83,9 @@ public final class DrawGameTests {
     public static void onlyAbleHuntersDraw(GameTestHelper helper) {
         var hunter = new TestHunter(helper, CENTER);
         hunter.equip(ItemStack.EMPTY);
-        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hunter.player.setItemInHand(InteractionHand.MAIN_HAND, Greatswords.HUNTERS_GREATSWORD.toStack());
         helper.assertFalse(Combat.tryStart(hunter.player, CombatAction.DRAW), "a weapon in the hand is luggage");
-        hunter.equip(Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hunter.equip(Greatswords.HUNTERS_GREATSWORD.toStack());
         hunter.player.setGameMode(GameType.SPECTATOR);
         helper.assertFalse(Combat.tryStart(hunter.player, CombatAction.DRAW), "spectators do not fight");
         hunter.succeed();

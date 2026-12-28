@@ -12,6 +12,8 @@ import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.Stamina;
+import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.WeaponStats;
@@ -61,7 +63,7 @@ public final class SkillGameTests {
     }
 
     private static ItemStack member(int index, String set) {
-        var stack = Wyverncraft.ARMOUR.get(index).toStack();
+        var stack = HunterArmour.ARMOUR.get(index).toStack();
         stack.set(Armour.PIECE, new ArmourPiece(0, Map.of(), Map.of(), Optional.of(set), List.of("probe:crest"), List.of()));
         return stack;
     }
@@ -75,15 +77,15 @@ public final class SkillGameTests {
         var hunter = new TestHunter(helper, PLACE);
         var player = hunter.player;
         var both = Map.of(ATTACK, 1, CONSTITUTION, 1);
-        ArmourGameTests.wear(player, List.of(with(Wyverncraft.WAYFARER_HELMET.toStack(), both)));
+        ArmourGameTests.wear(player, List.of(with(HunterArmour.WAYFARER_HELMET.toStack(), both)));
         helper.assertValueEqual(Armour.worn(player).skills(), Map.of(CONSTITUTION, 1), "from a helmet");
         helper.assertValueEqual(player.getInventory().armor.get(3).get(Armour.PIECE).skills(), both, "the item keeps what is written on it");
         ArmourGameTests.undress(player);
-        hunter.equip(with(TestHunter.yellow(Wyverncraft.HUNTERS_GREATSWORD), both));
+        hunter.equip(with(TestHunter.yellow(Greatswords.HUNTERS_GREATSWORD), both));
         helper.assertValueEqual(Armour.worn(player).skills(), Map.of(ATTACK, 1), "from a weapon");
-        player.getInventory().setItem(3, with(Wyverncraft.EMBER_GREATSWORD.toStack(), Map.of(ATTACK, 4)));
+        player.getInventory().setItem(3, with(Greatswords.EMBER_GREATSWORD.toStack(), Map.of(ATTACK, 4)));
         helper.assertValueEqual(Armour.worn(player).level(ATTACK), 1, "a weapon in the inventory gives nothing");
-        hunter.equip(with(TestHunter.yellow(Wyverncraft.TIDE_GREATSWORD), Map.of(KEEN_EYE, 2)));
+        hunter.equip(with(TestHunter.yellow(Greatswords.TIDE_GREATSWORD), Map.of(KEEN_EYE, 2)));
         helper.assertValueEqual(Armour.worn(player).skills(), Map.of(KEEN_EYE, 2), "from another weapon, instead of the first");
         ArmourGameTests.undress(player);
         ArmourGameTests.wear(player, List.of(ArmourGameTests.talisman(Map.of(ATTACK, 1, CONSTITUTION, 1, "probe:unknown", 3))));
@@ -97,7 +99,7 @@ public final class SkillGameTests {
         var player = hunter.player;
         var armour = new Socket(SkillFamily.ARMOUR, 1);
         var breath = jewel(SkillFamily.ARMOUR, 1, CONSTITUTION, 2);
-        ArmourGameTests.wear(player, List.of(fill(with(Wyverncraft.WAYFARER_BELT.toStack(), Map.of(CONSTITUTION, 2), armour), breath),
+        ArmourGameTests.wear(player, List.of(fill(with(HunterArmour.WAYFARER_BELT.toStack(), Map.of(CONSTITUTION, 2), armour), breath),
                 ArmourGameTests.talisman(Map.of(CONSTITUTION, 2))));
         helper.assertValueEqual(Armour.worn(player).level(CONSTITUTION), 5, "2 + 2 + 2, up to 5");
         ArmourGameTests.undress(player);
@@ -105,10 +107,10 @@ public final class SkillGameTests {
         var wrong = List.of(jewel(SkillFamily.WEAPON, 1, ATTACK, 1), jewel(SkillFamily.ARMOUR, 2, CONSTITUTION, 1),
                 jewel(SkillFamily.ARMOUR, 1, ATTACK, 1), new ItemStack(Items.DIRT));
         for (var jewel : wrong) {
-            ArmourGameTests.wear(player, List.of(fill(with(Wyverncraft.WAYFARER_BELT.toStack(), Map.of(), armour), jewel)));
+            ArmourGameTests.wear(player, List.of(fill(with(HunterArmour.WAYFARER_BELT.toStack(), Map.of(), armour), jewel)));
             helper.assertValueEqual(Armour.worn(player).skills(), Map.of(), "from " + jewel);
         }
-        ArmourGameTests.wear(player, List.of(fill(with(Wyverncraft.WAYFARER_BELT.toStack(), Map.of(), armour), ItemStack.EMPTY, breath)));
+        ArmourGameTests.wear(player, List.of(fill(with(HunterArmour.WAYFARER_BELT.toStack(), Map.of(), armour), ItemStack.EMPTY, breath)));
         helper.assertValueEqual(Armour.worn(player).skills(), Map.of(), "from a socket that does not exist");
         hunter.succeed();
     }
@@ -257,7 +259,7 @@ public final class SkillGameTests {
         helper.assertTrue(Armour.worn(player) == totals.getFirst(), "the same total");
         List<Runnable> changes = List.of(() -> Equipment.of(player).getItem(1).set(Armour.JEWELS,
                         ItemContainerContents.fromItems(List.of(jewel(SkillFamily.ARMOUR, 1, REGENERATION, 1)))),
-                () -> hunter.equip(Wyverncraft.HUNTERS_GREATSWORD.toStack()), () -> player.getInventory().armor.set(0, ItemStack.EMPTY),
+                () -> hunter.equip(Greatswords.HUNTERS_GREATSWORD.toStack()), () -> player.getInventory().armor.set(0, ItemStack.EMPTY),
                 () -> player.getInventory().armor.get(3).set(Armour.REINFORCED, new Reinforcement.State(2, 0)));
         for (var change : changes) {
             change.run();

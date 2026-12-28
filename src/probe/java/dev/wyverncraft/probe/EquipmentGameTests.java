@@ -7,6 +7,7 @@ import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.HunterSlot;
@@ -22,8 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.ResourceKey;
@@ -112,8 +113,8 @@ public final class EquipmentGameTests {
         for (var mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
             var hunter = unarmed(helper);
             hunter.player.setGameMode(mode);
-            var first = EdgeGameTests.worn(Wyverncraft.EMBER_GREATSWORD, 12);
-            var second = Wyverncraft.KEEN_GREATSWORD.toStack();
+            var first = EdgeGameTests.worn(Greatswords.EMBER_GREATSWORD, 12);
+            var second = Greatswords.KEEN_GREATSWORD.toStack();
             hunter.player.setItemInHand(MAIN_HAND, first.copy());
             rightClick(hunter, MAIN_HAND);
             helper.assertTrue(ItemStack.matches(hunter.weapon(), first), "equipped with its wear");
@@ -123,7 +124,7 @@ public final class EquipmentGameTests {
             helper.assertTrue(ItemStack.matches(hunter.weapon(), second), "the second one");
             helper.assertTrue(ItemStack.matches(hunter.player.getMainHandItem(), first), "the first one comes back to the hand");
             helper.assertValueEqual(swords(helper, hunter.player), 2, "greatswords, " + mode);
-            hunter.player.setItemInHand(OFF_HAND, Wyverncraft.TIDE_GREATSWORD.toStack());
+            hunter.player.setItemInHand(OFF_HAND, Greatswords.TIDE_GREATSWORD.toStack());
             rightClick(hunter, OFF_HAND);
             helper.assertTrue(ItemStack.matches(hunter.weapon(), second), "not from the other hand");
             Combat.tryStart(hunter.player, CombatAction.DRAW);
@@ -142,28 +143,28 @@ public final class EquipmentGameTests {
         var player = hunter.player;
         int slot = slot(hunter);
         helper.assertTrue(slot == InventoryMenu.SHIELD_SLOT + 1, "after the slots of the game: " + slot);
-        player.getInventory().setItem(9, Wyverncraft.EMBER_GREATSWORD.toStack());
-        player.getInventory().setItem(10, Wyverncraft.KEEN_GREATSWORD.toStack());
+        player.getInventory().setItem(9, Greatswords.EMBER_GREATSWORD.toStack());
+        player.getInventory().setItem(10, Greatswords.KEEN_GREATSWORD.toStack());
         player.getInventory().setItem(11, new ItemStack(Items.DIRT, 5));
         Runnable kept = () -> helper.assertValueEqual(swords(helper, player), 2, "greatswords");
 
         click(hunter, 9, 0, ClickType.QUICK_MOVE);
         kept.run();
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.EMBER_GREATSWORD), "shift-click equips");
+        helper.assertTrue(hunter.weapon().is(Greatswords.EMBER_GREATSWORD), "shift-click equips");
         click(hunter, 10, 0, ClickType.QUICK_MOVE);
         kept.run();
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.EMBER_GREATSWORD) && player.getInventory().getItem(0).is(Wyverncraft.KEEN_GREATSWORD),
+        helper.assertTrue(hunter.weapon().is(Greatswords.EMBER_GREATSWORD) && player.getInventory().getItem(0).is(Greatswords.KEEN_GREATSWORD),
                 "with a full slot, shift-click works as before");
         click(hunter, slot, 0, ClickType.SWAP);
         kept.run();
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.KEEN_GREATSWORD) && player.getInventory().getItem(0).is(Wyverncraft.EMBER_GREATSWORD), "number key");
+        helper.assertTrue(hunter.weapon().is(Greatswords.KEEN_GREATSWORD) && player.getInventory().getItem(0).is(Greatswords.EMBER_GREATSWORD), "number key");
         click(hunter, slot, 40, ClickType.SWAP);
         kept.run();
-        helper.assertTrue(hunter.weapon().isEmpty() && player.getOffhandItem().is(Wyverncraft.KEEN_GREATSWORD), "swap key");
+        helper.assertTrue(hunter.weapon().isEmpty() && player.getOffhandItem().is(Greatswords.KEEN_GREATSWORD), "swap key");
         click(hunter, 45, 0, ClickType.PICKUP);
         click(hunter, slot, 1, ClickType.PICKUP);
         kept.run();
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.KEEN_GREATSWORD), "right button");
+        helper.assertTrue(hunter.weapon().is(Greatswords.KEEN_GREATSWORD), "right button");
         click(hunter, slot, 0, ClickType.QUICK_MOVE);
         kept.run();
         helper.assertTrue(hunter.weapon().isEmpty(), "shift-click takes off");
@@ -179,7 +180,7 @@ public final class EquipmentGameTests {
         click(hunter, 20, 1, ClickType.QUICK_CRAFT);
         click(hunter, -999, 2, ClickType.QUICK_CRAFT);
         kept.run();
-        helper.assertTrue(player.inventoryMenu.getCarried().isEmpty() ? hunter.weapon().is(Wyverncraft.EMBER_GREATSWORD) || !player.getInventory().getItem(20).isEmpty()
+        helper.assertTrue(player.inventoryMenu.getCarried().isEmpty() ? hunter.weapon().is(Greatswords.EMBER_GREATSWORD) || !player.getInventory().getItem(20).isEmpty()
                 : true, "dragging");
         click(hunter, slot, 0, ClickType.PICKUP_ALL);
         click(hunter, slot, 0, ClickType.THROW);
@@ -197,7 +198,7 @@ public final class EquipmentGameTests {
         var random = new Random(7);
         var types = List.of(ClickType.PICKUP, ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.PICKUP_ALL, ClickType.THROW, ClickType.QUICK_CRAFT);
         for (int i = 0; i < 4; i++) {
-            hunter.player.getInventory().setItem(8 + i, (i % 2 == 0 ? Wyverncraft.EMBER_GREATSWORD : Wyverncraft.HUNTERS_GREATSWORD).toStack());
+            hunter.player.getInventory().setItem(8 + i, (i % 2 == 0 ? Greatswords.EMBER_GREATSWORD : Greatswords.HUNTERS_GREATSWORD).toStack());
         }
         hunter.player.getInventory().setItem(20, new ItemStack(Items.DIRT, 40));
         int equipped = 0, thrown = 0;
@@ -238,26 +239,26 @@ public final class EquipmentGameTests {
         var hunter = unarmed(helper);
         int slot = slot(hunter);
         Consumer<ItemStack> send = stack -> hunter.player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(slot, stack));
-        send.accept(Wyverncraft.EMBER_GREATSWORD.toStack());
+        send.accept(Greatswords.EMBER_GREATSWORD.toStack());
         helper.assertTrue(hunter.weapon().isEmpty(), "not in survival");
         hunter.player.setGameMode(GameType.CREATIVE);
         send.accept(new ItemStack(Items.DIRT));
-        send.accept(Wyverncraft.EMBER_GREATSWORD.toStack(2));
+        send.accept(Greatswords.EMBER_GREATSWORD.toStack(2));
         helper.assertTrue(hunter.weapon().isEmpty(), "one greatsword and nothing else");
         // In and out within one tick, then in again.
-        send.accept(Wyverncraft.EMBER_GREATSWORD.toStack());
+        send.accept(Greatswords.EMBER_GREATSWORD.toStack());
         send.accept(ItemStack.EMPTY);
         helper.assertTrue(hunter.weapon().isEmpty(), "taken out");
-        send.accept(Wyverncraft.EMBER_GREATSWORD.toStack());
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.EMBER_GREATSWORD), "put in");
+        send.accept(Greatswords.EMBER_GREATSWORD.toStack());
+        helper.assertTrue(hunter.weapon().is(Greatswords.EMBER_GREATSWORD), "put in");
         helper.assertValueEqual(swords(helper, hunter.player), 1, "greatswords");
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(CombatRules.DRAW_TICKS);
         send.accept(hunter.weapon().copy());
         helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance after the same weapon again");
-        send.accept(Wyverncraft.KEEN_GREATSWORD.toStack());
+        send.accept(Greatswords.KEEN_GREATSWORD.toStack());
         helper.assertValueEqual(hunter.stance(), Stance.SHEATHED, "stance after another weapon");
-        hunter.player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(hunter.player.inventoryMenu.slots.size(), Wyverncraft.EMBER_GREATSWORD.toStack()));
+        hunter.player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(hunter.player.inventoryMenu.slots.size(), Greatswords.EMBER_GREATSWORD.toStack()));
         helper.assertValueEqual(swords(helper, hunter.player), 1, "greatswords after a slot that does not exist");
         hunter.succeed();
     }
@@ -267,7 +268,7 @@ public final class EquipmentGameTests {
     @GameTest(template = "room")
     public static void savedWithThePlayer(GameTestHelper helper) {
         var hunter = new TestHunter(helper, PLACE);
-        hunter.equip(EdgeGameTests.worn(Wyverncraft.FROST_GREATSWORD, 31));
+        hunter.equip(EdgeGameTests.worn(Greatswords.FROST_GREATSWORD, 31));
         hunter.ticks(1);
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         var saved = hunter.player.saveWithoutId(new CompoundTag());
@@ -315,9 +316,9 @@ public final class EquipmentGameTests {
                 for (boolean keep : new boolean[] {false, true}) {
                     String when = (keep ? "kept" : "dropped") + (out ? ", drawn" : ", on the back");
                     var hunter = unarmed(helper);
-                    hunter.equip(EdgeGameTests.worn(Wyverncraft.EMBER_GREATSWORD, 5));
+                    hunter.equip(EdgeGameTests.worn(Greatswords.EMBER_GREATSWORD, 5));
                     if (out) Combat.tryStart(hunter.player, CombatAction.DRAW);
-                    hunter.player.getInventory().setItem(3, Wyverncraft.KEEN_GREATSWORD.toStack());
+                    hunter.player.getInventory().setItem(3, Greatswords.KEEN_GREATSWORD.toStack());
                     seen.set(0);
                     var player = die(helper, hunter, keep);
                     helper.assertValueEqual(onTheFloor(helper).size(), keep ? 0 : 2, "on the floor, " + when);
@@ -339,8 +340,8 @@ public final class EquipmentGameTests {
     public static void deathWithTheMenuOpen(GameTestHelper helper) {
         for (boolean late : new boolean[] {false, true}) {
             var hunter = unarmed(helper);
-            hunter.player.getInventory().setItem(9, Wyverncraft.EMBER_GREATSWORD.toStack());
-            hunter.player.getInventory().setItem(10, Wyverncraft.KEEN_GREATSWORD.toStack());
+            hunter.player.getInventory().setItem(9, Greatswords.EMBER_GREATSWORD.toStack());
+            hunter.player.getInventory().setItem(10, Greatswords.KEEN_GREATSWORD.toStack());
             click(hunter, 9, 0, ClickType.QUICK_MOVE);
             click(hunter, 10, 0, ClickType.PICKUP);
             hunter.player.kill();
@@ -357,20 +358,20 @@ public final class EquipmentGameTests {
     @GameTest(template = "room")
     public static void vanishesLeavesTheEndAndTravels(GameTestHelper helper) {
         var cursed = unarmed(helper);
-        cursed.equip(enchanted(helper, Wyverncraft.EMBER_GREATSWORD.toStack(), Enchantments.VANISHING_CURSE));
+        cursed.equip(enchanted(helper, Greatswords.EMBER_GREATSWORD.toStack(), Enchantments.VANISHING_CURSE));
         var player = die(helper, cursed, false);
         helper.assertValueEqual(swords(helper, player), 0, "cursed greatswords");
         player.getServer().getPlayerList().remove(player);
 
         var hunter = unarmed(helper);
-        hunter.equip(EdgeGameTests.worn(Wyverncraft.EMBER_GREATSWORD, 5));
+        hunter.equip(EdgeGameTests.worn(Greatswords.EMBER_GREATSWORD, 5));
         player = respawn(hunter, true);
         helper.assertValueEqual(Weapons.edgeLost(Equipment.weapon(player)), 5, "wear after the End");
         helper.assertTrue(player.inventoryMenu.getSlot(slot(hunter)).getItem() == Equipment.weapon(player), "the menu shows the same one");
         player.getServer().getPlayerList().remove(player);
 
         var traveller = unarmed(helper);
-        traveller.equip(EdgeGameTests.worn(Wyverncraft.EMBER_GREATSWORD, 5));
+        traveller.equip(EdgeGameTests.worn(Greatswords.EMBER_GREATSWORD, 5));
         traveller.ticks(1);
         var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "there must be somewhere to go");
@@ -387,8 +388,8 @@ public final class EquipmentGameTests {
     @GameTest(template = "room")
     public static void theClearCommandTakesIt(GameTestHelper helper) {
         var hunter = unarmed(helper);
-        hunter.equip(Wyverncraft.EMBER_GREATSWORD.toStack());
-        hunter.player.getInventory().setItem(3, Wyverncraft.EMBER_GREATSWORD.toStack());
+        hunter.equip(Greatswords.EMBER_GREATSWORD.toStack());
+        hunter.player.getInventory().setItem(3, Greatswords.EMBER_GREATSWORD.toStack());
         var inventory = hunter.player.getInventory();
         var crafting = hunter.player.inventoryMenu.getCraftSlots();
         helper.assertValueEqual(inventory.clearOrCountMatchingItems(Weapons::isGreatsword, 0, crafting), 2, "counted");
@@ -452,7 +453,7 @@ public final class EquipmentGameTests {
         var player = hunter.player;
         var sword = enchanted(helper, new ItemStack(Items.DIAMOND_SWORD), Enchantments.FIRE_ASPECT);
         player.setItemInHand(MAIN_HAND, sword);
-        hunter.equip(TestHunter.yellow(Wyverncraft.HUNTERS_GREATSWORD));
+        hunter.equip(TestHunter.yellow(Greatswords.HUNTERS_GREATSWORD));
         hunter.ticks(1);
         double bare = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
         helper.assertValueEqual(player.getAttributeValue(Attributes.ATTACK_DAMAGE), bare + 6, "attack damage on the back");
@@ -488,16 +489,16 @@ public final class EquipmentGameTests {
         var hunter = TestHunter.drawn(helper, PLACE);
         var player = hunter.player;
         int slot = slot(hunter);
-        player.getInventory().setItem(10, Wyverncraft.KEEN_GREATSWORD.toStack());
+        player.getInventory().setItem(10, Greatswords.KEEN_GREATSWORD.toStack());
         for (var type : List.of(ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.THROW)) {
             click(hunter, slot, 0, type);
             hunter.ticks(1);
-            helper.assertTrue(hunter.weapon().is(Wyverncraft.HUNTERS_GREATSWORD), type + " must not take it");
+            helper.assertTrue(hunter.weapon().is(Greatswords.HUNTERS_GREATSWORD), type + " must not take it");
             helper.assertValueEqual(hunter.stance(), Stance.DRAWN, "stance after " + type);
         }
         click(hunter, 10, 0, ClickType.PICKUP);
         click(hunter, slot, 0, ClickType.PICKUP);
-        helper.assertTrue(hunter.weapon().is(Wyverncraft.HUNTERS_GREATSWORD), "nor replace it");
+        helper.assertTrue(hunter.weapon().is(Greatswords.HUNTERS_GREATSWORD), "nor replace it");
         click(hunter, 10, 0, ClickType.PICKUP);
         helper.assertValueEqual(swords(helper, player), 2, "greatswords");
         Combat.tryStart(player, CombatAction.SHEATHE);
@@ -544,7 +545,7 @@ public final class EquipmentGameTests {
     @GameTest(template = "room")
     public static void theOwnerLearnsItsWearOnce(GameTestHelper helper) {
         var hunter = new TestHunter(helper, PLACE);
-        hunter.equip(Wyverncraft.HUNTERS_GREATSWORD.toStack());
+        hunter.equip(Greatswords.HUNTERS_GREATSWORD.toStack());
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(CombatRules.DRAW_TICKS);
         for (boolean chest : new boolean[] {false, true}) {
