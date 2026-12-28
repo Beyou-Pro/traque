@@ -12,9 +12,10 @@ public final class CairnhornPoses implements BeastPoses<CairnhornMove, Cairnhorn
     public static final int DOWN = 0, NOD = 1, LOOK = 2, TAIL = 3, STRIDE = 4, SPLAY = 5, SIZE = 6;
 
     private static final KeyFrames BUTT = new KeyFrames(new Key(0), new Key(9, 3, 35), new Key(13, 0, -40, 0, 20), new Key(30));
-    private static final KeyFrames CHARGE = new KeyFrames(new Key(0), new Key(18, 4, 45, 0, 30), new Key(24, 1, 40, 0, 40, 40), new Key(30, 1, 40, 0, 40, -40),
-            new Key(36, 1, 40, 0, 40, 40), new Key(60));
-    private static final KeyFrames DAZED = new KeyFrames(new Key(0), new Key(8, 0, -40, 25), new Key(25, 5, 30, -25, -10), new Key(45, 5, 35, 20), new Key(60));
+    private static final KeyFrames CHARGE = new KeyFrames(new Key(0), new Key(18, 4, 45, 0, 30), new Key(24, 1, 40, 0, 40, 40),
+            new Key(30, 1, 40, 0, 40, -40), new Key(36, 1, 40, 0, 40, 40), new Key(60));
+    private static final KeyFrames DAZED = new KeyFrames(new Key(0), new Key(8, 0, -40, 25),
+            new Key(25, 5, 30, -25, -10), new Key(45, 5, 35, 20), new Key(60));
     private static final KeyFrames DEATH = new KeyFrames(new Key(0), new Key(10, 0, -45, 20, 30), new Key(24, 10, 20, 30, -10, 0, 75));
 
     @Override

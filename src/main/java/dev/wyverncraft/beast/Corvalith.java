@@ -61,7 +61,8 @@ public final class Corvalith extends GreatBeast<CorvalithMove, CorvalithThought>
         if (tag.contains(OLD_TAIL_DAMAGE_TAG)) {
             tag = tag.copy();
             CompoundTag damage = tag.getCompound(PARTS_TAG);
-            damage.putFloat(CorvalithBody.TAIL.name(), tag.getBoolean(OLD_TAIL_BROKEN_TAG) ? CorvalithBody.TAIL.strength() : tag.getFloat(OLD_TAIL_DAMAGE_TAG));
+            damage.putFloat(CorvalithBody.TAIL.name(),
+                    tag.getBoolean(OLD_TAIL_BROKEN_TAG) ? CorvalithBody.TAIL.strength() : tag.getFloat(OLD_TAIL_DAMAGE_TAG));
             tag.put(PARTS_TAG, damage);
         }
         super.readAdditionalSaveData(tag);

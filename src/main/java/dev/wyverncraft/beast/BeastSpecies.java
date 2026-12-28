@@ -62,7 +62,8 @@ public final class BeastSpecies<M extends BeastAction, T extends BeastThought> {
      * @param moves    all that it can do. Their order is the one sent to clients.
      * @param thoughts the same for what it does between two moves
      */
-    public static <M extends BeastAction, T extends BeastThought> Builder<M, T> of(ResourceLocation geometry, M[] moves, T[] thoughts, BeastPoses<M, T> poses) {
+    public static <M extends BeastAction, T extends BeastThought> Builder<M, T> of(ResourceLocation geometry, M[] moves, T[] thoughts,
+                                                                                                 BeastPoses<M, T> poses) {
         return new Builder<>(geometry, List.of(moves), List.of(thoughts), poses);
     }
 

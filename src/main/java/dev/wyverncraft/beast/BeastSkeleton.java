@@ -14,7 +14,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Where each bone of one great beast is, on both sides and without any model. It reads the file that the model is made from: the shape is written once.
+ * Where each bone of one great beast is, on both sides and without any model. It reads the file that the model is made from:
+ * the shape is written once.
  */
 public final class BeastSkeleton implements BeastPoses.Bones {
     /** The ground, down from the origin of the model. */

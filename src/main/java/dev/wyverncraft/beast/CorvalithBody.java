@@ -10,8 +10,10 @@ import dev.wyverncraft.beast.rules.CorvalithThought;
 public final class CorvalithBody {
     /** Out of its 500 health. Its left leg is on the left of the wheel, as from behind it. */
     public static final BeastPart
-            HEAD = BeastPart.breaking("head", BodyPart.HEAD, 0, 110).boxes(new Box(1.6f, 1.5f, "head", 0, -1, -6)).loses("crest").bares("crest_broken"),
-            BODY = BeastPart.solid("body", BodyPart.BODY, BeastPart.CENTRE).boxes(new Box(1.7f, 1.9f, "body", 0, 0, -9), new Box(1, 1.1f, "body", 0, -1, 1)),
+            HEAD = BeastPart.breaking("head", BodyPart.HEAD, 0, 110)
+                    .boxes(new Box(1.6f, 1.5f, "head", 0, -1, -6)).loses("crest").bares("crest_broken"),
+            BODY = BeastPart.solid("body", BodyPart.BODY, BeastPart.CENTRE)
+                    .boxes(new Box(1.7f, 1.9f, "body", 0, 0, -9), new Box(1, 1.1f, "body", 0, -1, 1)),
             LEFT_LEG = leg("left", 1, 270), RIGHT_LEG = leg("right", -1, 90),
             TAIL = BeastPart.breaking("tail", BodyPart.TAIL, 180, 130)
                     .boxes(new Box(1.3f, 1.3f, "tail_1", 0, 0, 6), new Box(1.3f, 1.4f, "tail_0", 0, 0, 7),

@@ -197,7 +197,8 @@ public final class CairnhornGameTests {
     public static void itsPlaceInTheWorldIsKnown(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         helper.assertTrue(BeastSpawning.habitat(ExampleBeasts.CAIRNHORN.get()) != null, "it lives somewhere");
-        helper.assertValueEqual(Contract.all(level.registryAccess()).get(HuntAddon.id("cairnhorn")).species(), ExampleBeasts.CAIRNHORN.get(), "contract");
+        helper.assertValueEqual(Contract.all(level.registryAccess()).get(HuntAddon.id("cairnhorn")).species(),
+                ExampleBeasts.CAIRNHORN.get(), "contract");
         BeastSpawningGameTests.at(helper, 40000, 40000, ground -> {
             helper.assertTrue(BeastSpawning.isGoodPlace(level, ground), "nobody there");
             var beast = ExampleBeasts.CAIRNHORN.get().create(level);

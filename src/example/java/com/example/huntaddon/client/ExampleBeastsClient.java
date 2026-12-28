@@ -49,7 +49,8 @@ final class ExampleBeastsClient {
 
     @SubscribeEvent
     static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ExampleBeasts.CAIRNHORN.get(), context -> new BeastRenderer<>(context, new Model(context.bakeLayer(LAYER)), TEXTURE, 1));
+        event.registerEntityRenderer(ExampleBeasts.CAIRNHORN.get(),
+                context -> new BeastRenderer<>(context, new Model(context.bakeLayer(LAYER)), TEXTURE, 1));
         event.registerEntityRenderer(ExampleBeasts.CAIRNHORN_TAIL.get(),
                 context -> new SeveredPartRenderer<>(context, new Model(context.bakeLayer(LAYER)), Cairnhorn.TAIL, TEXTURE, 4, 0.7f));
     }

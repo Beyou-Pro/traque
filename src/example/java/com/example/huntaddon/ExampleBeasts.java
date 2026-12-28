@@ -28,7 +28,8 @@ public final class ExampleBeasts {
     public static final Supplier<EntityType<Cairnhorn>> CAIRNHORN = ENTITIES.register("cairnhorn",
             () -> EntityType.Builder.of(Cairnhorn::new, MobCategory.MONSTER).sized(1.7f, 2.2f).clientTrackingRange(8).build("huntaddon:cairnhorn"));
     public static final Supplier<EntityType<SeveredPart>> CAIRNHORN_TAIL = ENTITIES.register("cairnhorn_tail",
-            () -> EntityType.Builder.<SeveredPart>of(SeveredPart::new, MobCategory.MISC).sized(1.2f, 0.7f).clientTrackingRange(8).build("huntaddon:cairnhorn_tail"));
+            () -> EntityType.Builder.<SeveredPart>of(SeveredPart::new, MobCategory.MISC).sized(1.2f, 0.7f)
+                    .clientTrackingRange(8).build("huntaddon:cairnhorn_tail"));
 
     public static final DeferredItem<Item> EGG = ITEMS.registerItem("cairnhorn_spawn_egg",
             properties -> new DeferredSpawnEggItem(CAIRNHORN, 0x6B6F73, 0xD8C9A0, properties));

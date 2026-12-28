@@ -21,8 +21,10 @@ import org.jetbrains.annotations.Nullable;
 public final class Cairnhorn extends GreatBeast<CairnhornMove, CairnhornThought> {
     public static final BeastPart
             /** "horn" is a name of our own: its hit zones, its loot table and its texts have it too. */
-            HORN = BeastPart.breaking("horn", new BodyPart("horn"), 0, 60).boxes(new Box(1.2f, 1.7f, "head", 0, -4, -4)).loses("horn").bares("horn_stub"),
-            BODY = BeastPart.solid("body", BodyPart.BODY, BeastPart.CENTRE).boxes(new Box(1.7f, 2.2f, "body", 0, 5, -4), new Box(1.7f, 2.2f, "body", 0, 5, 6)),
+            HORN = BeastPart.breaking("horn", new BodyPart("horn"), 0, 60)
+                    .boxes(new Box(1.2f, 1.7f, "head", 0, -4, -4)).loses("horn").bares("horn_stub"),
+            BODY = BeastPart.solid("body", BodyPart.BODY, BeastPart.CENTRE)
+                    .boxes(new Box(1.7f, 2.2f, "body", 0, 5, -4), new Box(1.7f, 2.2f, "body", 0, 5, 6)),
             TAIL = BeastPart.breaking("tail", BodyPart.TAIL, 180, 80).boxes(new Box(1.1f, 1.1f, "tail", 0, 0, 12).onceBroken("body", 0, -2, 11))
                     .loses("tail").bares("tail_stump").falls(ExampleBeasts.CAIRNHORN_TAIL, "tail", 0, 0, 9, "tail_cut");
 
@@ -30,7 +32,7 @@ public final class Cairnhorn extends GreatBeast<CairnhornMove, CairnhornThought>
             .of(HuntAddon.id("cairnhorn"), CairnhornMove.values(), CairnhornThought.values(), new CairnhornPoses())
             .height(2.6f, 3, 3.4f, 30)
             .parts(HORN, BODY, TAIL)
-            .comes(2.6, 8)
+            .comes(2.6, 8).turns(3, 5).shoulder(1.6).flees(0.2f).body(2, 40 * 20)
             .build();
 
     public Cairnhorn(EntityType<? extends Cairnhorn> type, Level level) {
