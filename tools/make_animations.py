@@ -87,7 +87,7 @@ def blade(axis, edge):
     return np.column_stack([x, y, np.cross(x, y)])
 
 
-# Must match SheathedWeaponLayer: middle of the weapon on the back, turned by BACK_TILT degrees.
+# Must match client/WeaponLooks (onBack): middle of the weapon on the back, turned by BACK_TILT degrees.
 BACK_CENTRE, BACK_TILT = np.array([0.5, 6.5, 4.6]), -34
 GRIP_TO_CENTRE = 12.2
 BACK_BLADE = rz(math.radians(BACK_TILT))
