@@ -22,13 +22,13 @@ Prepares / strikes / recovers, in seconds. It follows its target only while it p
 | PIN | 1 / 0.3 / 2.9 | 15, 25, then 20 | falls on its target with both wings and holds it: a bite, a shock, then lets go 1.9 seconds after the first hit began |
 | DISCHARGE | 1 / 0.2 / 1.2 | 30, thunder | a burst all around, 7.5 blocks |
 | BEAM | 4.6 / 2 / 1.8 | 55, thunder | the horns fold, lightning falls on it and gathers between them, then a straight beam of 32 blocks |
-| ULTIMATE | 7.2 / 3 / 1.4 | 95, thunder, throws | claws in the ground, organs of the neck out, then a much larger beam of 40 blocks |
+| ULTIMATE | 7.2 / 3 / 0.8 | 95, thunder, throws | always from the sky, without moving: the organs of the neck come out while it gathers. It aims 6.6 seconds in, when it has gathered everything, at where its target is, then a much larger beam of 40 blocks goes there and follows nobody |
 | AIR_BEAM | 3.8 / 1.7 / 1.1 | 45, thunder | the beam, from the sky, 40 blocks |
 | DIVE | 1.5 / 0.1 / 1.8 | 60, throws | falls from the sky on its target, 6.5 blocks around, and stays on the ground |
 | SWOOP | 0.9 / 1.2 / 0.9 | 40 | glides low through its target, both blades out, then climbs again |
 
 It also has moves that hurt nobody: ROAR 2.5 seconds, STAGGER 3 when a part breaks, TAKEOFF 1.8, LANDING 2, FALL as long as it takes, CRASH 6 on its side
-once it has been shot down, EXHAUSTED 7 after the ULTIMATE. The last two are the best moments to strike.
+once it has been shot down, EXHAUSTED 4 on the ground after the ULTIMATE, once it has landed. The last two are the best moments to strike.
 
 ## In the air
 
@@ -52,7 +52,7 @@ From 0 to 100. It grows during the fight; faster under a storm, when it drags it
 | NORMAL | 0 | nothing glows, the organs of its neck are hidden |
 | CHARGING | 25 | small blue arcs, its horns begin to glow |
 | CHARGED | 60 | fulgurite on its wings and tail; its strongest attacks |
-| OVERCHARGED | 100 | the organs of its neck are out: the ULTIMATE is next. It spends everything, and EXHAUSTED follows |
+| OVERCHARGED | 100 | the organs of its neck are out: the ULTIMATE is next: from the ground it takes off for it at once. It spends everything, then it lands and EXHAUSTED follows |
 
 **Rage** at 60 % and at 25 % of its health: preparations 20 % shorter, 15 % more damage, shorter pauses, up to three attacks in a row.
 

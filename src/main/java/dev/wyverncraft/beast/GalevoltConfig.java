@@ -21,7 +21,7 @@ public final class GalevoltConfig {
         PAUSES = builder.comment("How long it waits between two attacks").defineInRange("pauses", 1, 0.25, 4);
         RECOVERY = builder.comment("How long it stays exhausted after its great discharge").defineInRange("recovery", 1, 0.25, 4);
         BETWEEN_FLIGHTS = builder.comment("Seconds that it spends on the ground in a fight before it can fly again").defineInRange("seconds_on_the_ground", 7, 0, 600);
-        FLIES = builder.comment("Whether it flies").define("flies", true);
+        FLIES = builder.comment("Whether it flies. Its great beam takes it off the ground anyway").define("flies", true);
         CHARGE_GAIN = builder.comment("How fast it charges").defineInRange("charge_gain", 1, 0, 10.0);
         CHARGING = builder.comment("Charge from which small arcs run on it and it can throw its beam, out of " + GalevoltCharge.MOST)
                 .defineInRange("charging_from", ordinary.charging(), 0, GalevoltCharge.MOST);

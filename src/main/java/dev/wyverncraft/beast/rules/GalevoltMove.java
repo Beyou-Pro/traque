@@ -32,12 +32,13 @@ public enum GalevoltMove implements BeastAction {
     /** The horns fold and lightning falls on it while it gathers, for long, then a straight beam leaves the muzzle while it hurts. The zone is not used: {@link #BEAM_RANGE}. */
     BEAM(new BeastMove(168, 84, 92, 132, 55, HarmProfile.blow(40).with(Element.THUNDER, 1), false, new Zone(32, 5, 5, 0, 0))),
     /**
-     * Claws in the ground and wings spread up to 24, the charge climbs from the tail to the neck and the organs come out up to 94, the horns fold and arcs run
-     * everywhere up to 140, then a much larger beam. {@link #EXHAUSTED} follows.
+     * From the sky, where it does not move any more: the charge climbs from the tail to the neck and the organs come out up to 94, the horns fold and arcs run
+     * everywhere. When it has gathered everything it aims at where its target is, and a much larger beam goes there. It does not follow anybody.
+     * {@link #LANDING} then {@link #EXHAUSTED} follow.
      */
-    ULTIMATE(new BeastMove(232, 132, 144, 204, 95, HarmProfile.blow(90).with(Element.THUNDER, 1), true, new Zone(40, 7, 8, 0, 0))),
+    ULTIMATE(new BeastMove(220, 132, 144, 204, 95, HarmProfile.blow(90).with(Element.THUNDER, 1), true, new Zone(40, 7, 8, 0, 0))),
     /** Low, wings on the ground, out of breath. */
-    EXHAUSTED(BeastMove.harmless(140)),
+    EXHAUSTED(BeastMove.harmless(80)),
     /** A part has just broken. */
     STAGGER(BeastMove.harmless(60)),
     /** It has just been shot down: on its side, it struggles and gets up. */
@@ -86,7 +87,7 @@ public enum GalevoltMove implements BeastAction {
 
     /** Begins and stays in the air, or only begins there. */
     public boolean isFromTheAir() {
-        return this == LANDING || this == FALL || this == AIR_BEAM || this == DIVE || this == SWOOP;
+        return this == LANDING || this == FALL || this == AIR_BEAM || this == ULTIMATE || this == DIVE || this == SWOOP;
     }
 
     public boolean isBeam() {

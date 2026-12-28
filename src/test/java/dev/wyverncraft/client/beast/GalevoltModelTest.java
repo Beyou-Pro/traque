@@ -74,7 +74,7 @@ class GalevoltModelTest {
 
     private static boolean isInTheAir(GalevoltMove move, float tick) {
         return switch (move) {
-            case FALL, AIR_BEAM, SWOOP -> true;
+            case FALL, AIR_BEAM, ULTIMATE, SWOOP -> true;
             case TAKEOFF -> tick > GalevoltMove.RISES;
             case LANDING -> tick < GalevoltMove.TOUCHES;
             case DIVE -> tick < move.move().hitsFrom();

@@ -1,5 +1,6 @@
 package dev.wyverncraft.beast;
 
+import dev.wyverncraft.beast.rules.GalevoltCharge;
 import dev.wyverncraft.beast.rules.GalevoltMind;
 import dev.wyverncraft.beast.rules.GalevoltMove;
 import net.minecraft.util.Mth;
@@ -181,12 +182,18 @@ final class GalevoltHunt extends Goal {
     // In the sky
 
     private void fly(@Nullable LivingEntity target) {
+        if (beast.isSpent()) {
+            comeDown(null);
+            return;
+        }
         stuck = beast.horizontalCollision || beast.verticalCollision ? stuck + 1 : 0;
         if (target == null && !beast.isReturning() && stuck <= STUCK_TICKS && airTicks < strolls) {
             stroll();
             return;
         }
-        if (target == null || beast.wantsToRoar() || stuck > STUCK_TICKS || attacks >= planned || airTicks > LONGEST_FLIGHT) {
+        // It does not land with its great beam ready.
+        boolean done = attacks >= planned && beast.chargeLevel() != GalevoltCharge.Level.OVERCHARGED;
+        if (target == null || beast.wantsToRoar() || stuck > STUCK_TICKS || done || airTicks > LONGEST_FLIGHT) {
             comeDown(target);
             return;
         }
