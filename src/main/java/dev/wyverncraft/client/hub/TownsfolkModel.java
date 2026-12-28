@@ -1,6 +1,7 @@
 package dev.wyverncraft.client.hub;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.client.hub.social.ClientWrestling;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.hub.folk.Townsfolk;
 import dev.wyverncraft.hub.folk.rules.Role;
@@ -77,5 +78,6 @@ final class TownsfolkModel extends HumanoidModel<Townsfolk> {
             }
             default -> {}
         }
+        ClientWrestling.pose(one, this);
     }
 }

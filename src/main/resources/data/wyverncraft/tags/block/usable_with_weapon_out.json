@@ -6,6 +6,7 @@
     "#minecraft:buttons",
     "minecraft:lever",
     "minecraft:ender_chest",
-    "wyverncraft:hunting_board"
+    "wyverncraft:hunting_board",
+    "wyverncraft:arm_wrestling_barrel"
   ]
 }

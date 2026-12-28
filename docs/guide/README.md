@@ -18,6 +18,7 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [11. Viser et caméra](11-viser-et-camera.md) | La roue, la partie visée, la caméra de chasse et ses réglages |
 | [12. Chasses](12-chasses.md) | Le rang, les groupes, la réservation, les contrats, le territoire, les apparitions |
 | [13. Hub](13-hub.md) | Les habitants du hub : leurs rôles, les échanges, la cuisine |
+| [14. Activités du hub](14-activites.md) | Le bras de fer, le tabouret et le banc |
 
 ## Démarrer
 

@@ -20,6 +20,12 @@ class Structure:
         self.size = (width, height, depth)
         self.cells = {}
         self.data = {}
+        self.entities = []
+
+    def summon(self, x, y, z, yaw, entity, **data):
+        """`x`, `y`, `z`: where its feet are, 0.5 being the middle of a block. yaw: 0 looks south, 90 west, 180 north, -90 east."""
+        data = {"id": entity, "Rotation": [Float(yaw), Float(0)], **data}
+        self.entities.append({"pos": [float(x), float(y), float(z)], "blockPos": [int(x), int(y), int(z)], "nbt": data})
 
     def set(self, x, y, z, block, data=None):
         """`data`: what the block entity holds, a dict without x, y, z. It needs its "id"."""
@@ -59,7 +65,7 @@ class Structure:
             if (x, y, z) in self.data:
                 entry["nbt"] = self.data[x, y, z]
             blocks.append(entry)
-        root = {"DataVersion": DATA_VERSION, "size": list(self.size), "palette": [state(name) for name in palette], "blocks": blocks, "entities": []}
+        root = {"DataVersion": DATA_VERSION, "size": list(self.size), "palette": [state(name) for name in palette], "blocks": blocks, "entities": self.entities}
         # No date in the header: the same build always gives the same file.
         with open(path, "wb") as file, gzip.GzipFile(filename="", mode="wb", fileobj=file, mtime=0) as packed:
             packed.write(b"\x0a" + text("") + payload(root))
@@ -77,10 +83,14 @@ def text(value):
     return struct.pack(">H", len(value)) + value
 
 
+class Float(float):
+    """Written on 4 bytes. Any other number with a comma takes 8."""
+
+
 def tag(value):
     if isinstance(value, bool):
         return 1
-    return {int: 3, float: 6, str: 8, list: 9, dict: 10}[type(value)]
+    return {int: 3, Float: 5, float: 6, str: 8, list: 9, dict: 10}[type(value)]
 
 
 def payload(value):
@@ -89,6 +99,8 @@ def payload(value):
         return struct.pack(">b", value)
     if kind == 3:
         return struct.pack(">i", value)
+    if kind == 5:
+        return struct.pack(">f", value)
     if kind == 6:
         return struct.pack(">d", value)
     if kind == 8:

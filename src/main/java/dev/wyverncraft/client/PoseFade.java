@@ -14,7 +14,7 @@ import java.util.Map;
  * Goes from the pose on screen to the next animation. The library fades each angle on its own, which can spin a limb
  * the long way round, and forgets a fade that was still going on. This one turns the shortest way from what was visible.
  */
-final class PoseFade extends AbstractFadeModifier {
+public final class PoseFade extends AbstractFadeModifier {
     private static final String[] BONES = {"body", "head", "right_arm", "left_arm", "right_leg", "left_leg", "right_item"};
 
     private final Map<String, PlayerAnimBone> from = new HashMap<>();
@@ -26,7 +26,7 @@ final class PoseFade extends AbstractFadeModifier {
     }
 
     /** @param slowStart lingers in the old pose, for a weapon that needs time to leave the ground */
-    static PoseFade from(PlayerAnimationController layer, int ticks, boolean slowStart) {
+    public static PoseFade from(PlayerAnimationController layer, int ticks, boolean slowStart) {
         var fade = new PoseFade(ticks, slowStart);
         if (layer.isActive()) {
             for (String name : BONES) {

@@ -1,6 +1,7 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.hub.social.ArmWrestling;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +15,9 @@ public final class ShownHands {
     public static ItemStack of(LivingEntity holder, InteractionHand hand, ItemStack held) {
         if (!(holder instanceof AbstractClientPlayer player)) {
             return held;
+        }
+        if (ArmWrestling.isHeld(player)) {
+            return ItemStack.EMPTY;
         }
         ItemStack weapon = Equipment.weapon(player);
         if (weapon.isEmpty()) {

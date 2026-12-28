@@ -1,0 +1,59 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "wyverncraft:block/bench_seat"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "joined_low": "false"
+      },
+      "apply": {
+        "model": "wyverncraft:block/bench_low"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "joined_high": "false"
+      },
+      "apply": {
+        "model": "wyverncraft:block/bench_high"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "wyverncraft:block/bench_seat",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "joined_low": "false"
+      },
+      "apply": {
+        "model": "wyverncraft:block/bench_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "joined_high": "false"
+      },
+      "apply": {
+        "model": "wyverncraft:block/bench_high",
+        "y": 90
+      }
+    }
+  ]
+}
