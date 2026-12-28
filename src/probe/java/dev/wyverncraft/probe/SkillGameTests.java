@@ -28,7 +28,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -284,10 +283,10 @@ public final class SkillGameTests {
         var helmet = new ItemStack(Items.IRON_HELMET);
         player.getInventory().armor.set(3, helmet);
         helper.assertValueEqual(Armour.worn(player).defence(), 4, "iron helmet");
-        helmet.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        helper.assertValueEqual(Armour.worn(player).defence(), 0, "without its attributes");
+        helmet.set(DataComponents.ATTRIBUTE_MODIFIERS, Items.DIAMOND_HELMET.getDefaultAttributeModifiers(helmet));
+        helper.assertValueEqual(Armour.worn(player).defence(), 8, "with the numbers of diamond");
         helmet.remove(DataComponents.ATTRIBUTE_MODIFIERS);
-        helmet.set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemStack(Items.IRON_HELMET).get(DataComponents.ATTRIBUTE_MODIFIERS));
+        helper.assertValueEqual(Armour.worn(player).defence(), 4, "with its own again");
         for (int defence : new int[] {9, 11, 9}) {
             helmet.set(Armour.PIECE, new ArmourPiece(defence, Map.of(), Map.of(), Optional.empty()));
             helper.assertValueEqual(Armour.worn(player).defence(), defence, "in place");
