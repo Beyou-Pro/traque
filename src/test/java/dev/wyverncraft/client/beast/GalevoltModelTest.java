@@ -74,7 +74,7 @@ class GalevoltModelTest {
 
     private static boolean isInTheAir(GalevoltMove move, float tick) {
         return switch (move) {
-            case FALL, AIR_BEAM, SWOOP -> true;
+            case FALL, AIR_BEAM, ULTIMATE, SWOOP -> true;
             case TAKEOFF -> tick > GalevoltMove.RISES;
             case LANDING -> tick < GalevoltMove.TOUCHES;
             case DIVE -> tick < move.move().hitsFrom();
@@ -89,7 +89,7 @@ class GalevoltModelTest {
         Extent all = drawn(STILL, 0, path -> true);
         assertEquals(0, all.least.y, 0.15);
         assertTrue(all.most.y > 6 && all.most.y < 8, "height " + all.most.y);
-        assertEquals(14, all.most.z - all.least.z, 1.5, "length");
+        assertEquals(18, all.most.z - all.least.z, 1.5, "length");
     }
 
     @Test

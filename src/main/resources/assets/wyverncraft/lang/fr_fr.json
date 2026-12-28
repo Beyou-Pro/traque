@@ -801,7 +801,7 @@
   "beast_move.wyverncraft.bloodclaw.bite.advice": "Se rue tout droit sur 8 blocs. Roule sur le côté.",
   "beast_move.wyverncraft.bloodclaw.sweep.advice": "Sa queue rase le sol tout autour. Saute par-dessus.",
   "beast_move.wyverncraft.bloodclaw.pounce.advice": "Bondit jusqu'à 12 blocs et fait saigner. Roule quand il arrive.",
-  "beast_move.wyverncraft.galevolt.ultimate.advice": "Griffes plantées au sol. Cache-toi derrière un mur, puis frappe.",
+  "beast_move.wyverncraft.galevolt.ultimate.advice": "Il s'arrête en l'air pour charger. Écarte-toi dès que la charge finit, puis frappe quand il se repose au sol.",
   "beast_move.wyverncraft.galevolt.slam.advice": "Une aile se lève, attend, puis tombe. Écarte-toi de cette aile.",
   "beast_move.wyverncraft.galevolt.leap.advice": "Saute, tourne en l'air et retombe. Roule quand il touche le sol.",
   "beast_move.wyverncraft.galevolt.dive.advice": "Tombe du ciel sur toi. Roule au dernier moment, puis frappe.",

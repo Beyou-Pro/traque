@@ -56,7 +56,8 @@ public final class GalevoltMind {
     @Nullable
     public GalevoltMove choose(Scene scene, double random) {
         if (scene.level == Level.OVERCHARGED && scene.distance <= FAR && scene.isInFront(50)) {
-            return ULTIMATE;
+            // Even when it could not fly yet: its great beam leaves from the sky, as soon as it is there.
+            return TAKEOFF;
         }
         return draw(weights(scene), scene.distance > CONTACT && scene.distance <= FAR ? APPROACH : 0, random);
     }
@@ -68,6 +69,9 @@ public final class GalevoltMind {
      */
     @Nullable
     public GalevoltMove chooseInTheAir(double distance, Level level, boolean mayDive, double random) {
+        if (level == Level.OVERCHARGED && distance <= FAR) {
+            return ULTIMATE;
+        }
         Map<GalevoltMove, Double> weights = new EnumMap<>(GalevoltMove.class);
         if (distance <= DIVES) {
             weights.put(SWOOP, 45.0);

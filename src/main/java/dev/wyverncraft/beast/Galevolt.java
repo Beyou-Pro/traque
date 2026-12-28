@@ -62,10 +62,10 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     private static final String CHARGE_TAG = "Charge", TEMPER_TAG = "Temper", MET_TAG = "Met", AIRBORNE_TAG = "Airborne";
 
     // In blocks of an ordinary one, and per tick
-    private static final double RUSH = 0.85, SWOOPS = 0.95, LEAPS_HIGH = 5, LANDS_BEFORE = 2.5, HOLDS_AT = 3.4, HOVERS_LOW = 0.6;
+    private static final double RUSH = 0.85, SWOOPS = 0.95, LEAPS_HIGH = 5, LANDS_BEFORE = 2.5, HOLDS_AT = 4.5, HOVERS_LOW = 0.6;
     private static final double BEAM_RADIUS = 0.9, ULTIMATE_RADIUS = 2.5, BURSTS_WITHIN = 2;
-    /** Degrees: what the beam can do besides the body, and how fast the great one follows its target. */
-    private static final float BEAM_ASIDE = 20, ULTIMATE_TURN = 0.5f;
+    /** Degrees: what the beam can do besides the body. */
+    private static final float BEAM_ASIDE = 20;
     private static final double ROARS_WITHIN = 11;
     private static final int ROAR_SLOWS = 40, SHOCK_SLOWS = 40;
     /** Share of its health that it can lose in one flight before it falls. */
@@ -94,6 +94,8 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     private final GalevoltCharge charge = new GalevoltCharge();
     private final Reached reached = new Reached();
     private boolean roars, met;
+    /** It gave everything in its great beam: it lands, then rests. */
+    private boolean spent;
     private Vec3 from = Vec3.ZERO, aim = Vec3.ZERO, beam = Vec3.ZERO, glide = Vec3.ZERO, was = Vec3.ZERO;
     /** Lost in the current flight. */
     private float wounds;
@@ -165,7 +167,12 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         GalevoltMove move = move();
         float now = moment(0);
         return move != null && move.isBeam() && isAlive() && now >= move.move().hitsFrom() && now <= move.move().hitsTo()
-                ? new Vec3(entityData.get(BEAM_END)) : null;
+                ? beamEnds() : null;
+    }
+
+    /** Where its last beam ends. */
+    public Vec3 beamEnds() {
+        return new Vec3(entityData.get(BEAM_END));
     }
 
     /** Where the beam leaves it, in the world. */
@@ -185,6 +192,10 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
 
     GalevoltMind mind() {
         return mind;
+    }
+
+    boolean isSpent() {
+        return spent;
     }
 
     boolean wantsToRoar() {
@@ -428,6 +439,8 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         mind.began(next);
         reached.clear();
         caught = null;
+        // Shot down, it has something else to recover from.
+        spent &= next == GalevoltMove.LANDING;
         setNoGravity(isAirborne() && next != GalevoltMove.FALL);
         super.begin(next);
     }
@@ -492,7 +505,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         temper.calm();
         charge.broken(brokenParts());
         charge.calm();
-        roars = met = false;
+        roars = met = spent = false;
     }
 
     @Override
@@ -543,12 +556,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         BeastMove rules = move.move();
         float before = moment(-1), now = moment(0);
         if (now >= rules.ticks()) {
-            if (move == GalevoltMove.ULTIMATE) {
-                begin(GalevoltMove.EXHAUSTED);
-            } else {
-                rest();
-                hunt.rested();
-            }
+            ended(move, target);
             return;
         }
         if (target != null && now < rules.lockFrom()) {
@@ -558,6 +566,19 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         // A wall may have stopped it.
         if (move() == move && rules.isHitting((int) now)) {
             strike(move, (int) now);
+        }
+    }
+
+    /** Some moves call for another one at once. For the others {@link GalevoltHunt} decides, and it brings it down over solid ground once it is spent. */
+    private void ended(GalevoltMove move, @Nullable LivingEntity target) {
+        spent |= move == GalevoltMove.ULTIMATE;
+        if (move == GalevoltMove.LANDING && spent) {
+            begin(GalevoltMove.EXHAUSTED);
+        } else if (move == GalevoltMove.TAKEOFF && target != null && chargeLevel() == GalevoltCharge.Level.OVERCHARGED) {
+            begin(GalevoltMove.ULTIMATE);
+        } else {
+            rest();
+            hunt.rested();
         }
     }
 
@@ -615,7 +636,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
                 }
             }
             case BEAM, AIR_BEAM, ULTIMATE -> {
-                if (move == GalevoltMove.AIR_BEAM) {
+                if (isAirborne()) {
                     hover(0);
                 }
                 beam(move, before, now, locks, strikes, hits, target);
@@ -891,8 +912,6 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         }
         if (strikes && ultimate) {
             charge.discharge();
-        } else if (hits && ultimate && target != null) {
-            beam = turn(beam, towards(target), ULTIMATE_TURN);
         }
         if (now >= move.move().lockFrom()) {
             // Clients know where it goes before it leaves: they may be a little ahead.
@@ -905,7 +924,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         if (strikes) {
             raiseStorm(move.move().hitsTo() - move.move().hitsFrom() + STORM_STAYS);
             playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 4, ultimate ? 0.5f : 0.7f);
-            Vec3 end = new Vec3(entityData.get(BEAM_END));
+            Vec3 end = beamEnds();
             bolt(end);
             burst(ParticleTypes.ELECTRIC_SPARK, end, ultimate ? 80 : 40);
             burst(ultimate ? ParticleTypes.EXPLOSION : ParticleTypes.POOF, end, 6);
@@ -917,7 +936,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         }
         if (hits && since % 5 == 0) {
             playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 2.5f, (ultimate ? 0.6f : 0.9f) + 0.4f * random.nextFloat());
-            burst(ParticleTypes.ELECTRIC_SPARK, new Vec3(entityData.get(BEAM_END)), ultimate ? 25 : 12);
+            burst(ParticleTypes.ELECTRIC_SPARK, beamEnds(), ultimate ? 25 : 12);
         }
     }
 
@@ -931,11 +950,6 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         return Vec3.directionFromRotation(pitch, getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -BEAM_ASIDE, BEAM_ASIDE));
     }
 
-    private static Vec3 turn(Vec3 from, Vec3 to, float most) {
-        double angle = Math.toDegrees(Math.acos(Mth.clamp(from.dot(to), -1, 1)));
-        return angle < 1e-3 ? to : from.lerp(to, Math.min(1, most / angle)).normalize();
-    }
-
     private double strength(GalevoltMove move) {
         return GalevoltConfig.damage() * GalevoltMind.strength(move, chargeLevel(), is(TEMPO), charge.capacity());
     }
@@ -945,7 +959,7 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
         var type = (rules.heavy() ? damageSources().source(BeastBlows.CRUSHING) : damageSources().mobAttack(this)).typeHolder();
         List<LivingEntity> hurt;
         if (move.isBeam()) {
-            Vec3 start = beamStart(), end = new Vec3(entityData.get(BEAM_END));
+            Vec3 start = beamStart(), end = beamEnds();
             double wide = (move == GalevoltMove.ULTIMATE ? ULTIMATE_RADIUS : BEAM_RADIUS) * getScale();
             // It also bursts where it ends.
             BlowArea area = new BlowArea.Ray(start, end, wide).or(new BlowArea.Ray(end, end, wide + BURSTS_WITHIN));

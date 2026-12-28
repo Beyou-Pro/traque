@@ -388,6 +388,10 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (Float.isNaN(getHealth())) {
+            // Killed by an older version that did not bound the damage, see hurt.
+            setHealth(0);
+        }
         setHeight(tag.contains(HEIGHT_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(HEIGHT_TAG) : species.size().random(random::nextDouble));
         breaks.load(tag.getCompound(PARTS_TAG));
         entityData.set(BROKEN, breaks.mask());
@@ -748,6 +752,12 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     @Override
     public boolean hurt(CreaturePart<?> part, DamageSource source, float amount) {
         return body.hurt(part, source, amount, this::hurt);
+    }
+
+    /** What a species adds to the greatest damage there is must not make it infinite: the health left would be no number, and the beast neither alive nor dead. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, Math.min(amount, Float.MAX_VALUE));
     }
 
     @Override

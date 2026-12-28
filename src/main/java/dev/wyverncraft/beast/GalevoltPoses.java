@@ -54,7 +54,7 @@ public final class GalevoltPoses implements BeastPoses<GalevoltMove, BeastThough
     /** When its body hits the ground, dying. */
     public static final int FALLS_AT = 32;
     /** Pixels between the middle of the body and the origin of the model, and down to the place where it lies on its side. */
-    private static final float MIDDLE = -9, LIES = 12;
+    private static final float MIDDLE = -9, LIES = 17;
 
     // The poses
 
@@ -166,20 +166,20 @@ public final class GalevoltPoses implements BeastPoses<GalevoltMove, BeastThough
             and(61, mirrored(FALLEN), DOWN, 4, LEAN, 0, JAW, 4, RIGHT_WING + OPEN, 0.4f, RIGHT_WING + RAISE, 16, RIGHT_WING + SWING, 30), key(70)};
 
     /** Both hands hold what is below its head. */
-    private static final Key PINNING = key(20, DOWN, 9, PITCH, 8, NECK, 6, HEAD, 6, JAW, 24, TAIL, 5, WINGS + STEP, 9, WINGS + APART, -6, LEGS + STEP, 5);
+    private static final Key PINNING = key(20, DOWN, 8, PITCH, 7, NECK, 5, HEAD, 6, JAW, 24, TAIL, 5, WINGS + STEP, 9, WINGS + APART, -6, LEGS + STEP, 5);
     private static final Key[] PIN = {STILL,
             key(8, DOWN, 8, PITCH, 4, NECK, 2, HEAD, -6, JAW, 10, TAIL, 4, WINGS + STEP, 3, LEGS + STEP, 4),
-            key(16, DOWN, 1, PITCH, -30, NECK, 16, HEAD, 6, JAW, 34, TAIL, 2, WINGS + OPEN, 0.8f, WINGS + RAISE, 42, WINGS + SWING, 40, WINGS + FLEX, 10, LEGS + STEP, 4),
+            key(16, DOWN, 1, PITCH, -30, NECK, 16, HEAD, 6, JAW, 34, TAIL, 2, WINGS + OPEN, 0.8f, WINGS + RAISE, 34, WINGS + SWING, 40, WINGS + FLEX, 8, LEGS + STEP, 4),
             PINNING, and(28, PINNING, NECK, 0, HEAD, 10, JAW, 14), and(32, PINNING, PITCH, 4, NECK, -14, HEAD, 12, JAW, 40),
-            and(GalevoltMove.BITES, PINNING, PITCH, 11, NECK, 26, HEAD, 8, JAW, 4), and(39, PINNING, PITCH, 10, NECK, 22, HEAD, 6, JAW, 6, LEAN, 12, HORNS, 0.4f),
+            and(GalevoltMove.BITES, PINNING, PITCH, 8, NECK, 18, HEAD, 8, JAW, 4), and(39, PINNING, PITCH, 8, NECK, 22, HEAD, 6, JAW, 6, LEAN, 12, HORNS, 0.4f),
             and(44, PINNING, NECK, 18, HEAD, 4, JAW, 10, LEAN, -10, HORNS, 1, ORGANS, 0.8f),
-            and(GalevoltMove.SHOCKS, PINNING, PITCH, 10, NECK, 24, HEAD, 10, JAW, 30, HORNS, 1, ORGANS, 1), and(54, PINNING, NECK, 22, HEAD, 8, JAW, 26, HORNS, 1, ORGANS, 1, LEAN, 5),
+            and(GalevoltMove.SHOCKS, PINNING, PITCH, 8, NECK, 22, HEAD, 10, JAW, 30, HORNS, 1, ORGANS, 1), and(54, PINNING, NECK, 22, HEAD, 8, JAW, 26, HORNS, 1, ORGANS, 1, LEAN, 5),
             and(GalevoltMove.RELEASES, PINNING, DOWN, 3, PITCH, -8, NECK, -14, HEAD, -10, JAW, 38, HORNS, 0.5f, ORGANS, 0.5f, WINGS + APART, 0, WINGS + STEP, 6),
             key(68, DOWN, 4, PITCH, 1, NECK, 4, JAW, 12), key(84)};
 
     private static final Key[] DISCHARGE = {STILL,
             key(12, DOWN, 9, PITCH, 7, SPINE, 2, NECK, 24, HEAD, 10, JAW, 4, TAIL, 4, ORGANS, 0.6f, WINGS + APART, -4, WINGS + STEP, -2),
-            key(16, DOWN, 11, PITCH, 8, SPINE, 3, NECK, 28, HEAD, 12, JAW, 4, TAIL, 5, ORGANS, 1, WINGS + APART, -4, WINGS + STEP, -2),
+            key(16, DOWN, 11, PITCH, 8, SPINE, 3, NECK, 25, HEAD, 10, JAW, 4, TAIL, 5, ORGANS, 1, WINGS + APART, -4, WINGS + STEP, -2),
             key(20, DOWN, -1, PITCH, -20, NECK, -2, HEAD, -10, JAW, 42, TAIL, 5, ORGANS, 1, WINGS + OPEN, 1, WINGS + RAISE, 34, WINGS + FLEX, 12),
             key(26, DOWN, 1, PITCH, -17, NECK, 0, HEAD, -8, JAW, 34, TAIL, 4, ORGANS, 0.9f, WINGS + OPEN, 1, WINGS + RAISE, 26, WINGS + FLEX, 4),
             key(34, DOWN, 5, PITCH, -3, NECK, 8, JAW, 12, ORGANS, 0.2f, WINGS + OPEN, 0.4f, WINGS + RAISE, 12), key(46)};
@@ -202,27 +202,12 @@ public final class GalevoltPoses implements BeastPoses<GalevoltMove, BeastThough
             firing(116, AIMING, -1), firing(120, AIMING, 1), firing(124, AIMING, -1), firing(128, AIMING, 1), firing(132, AIMING, 0),
             and(139, AIMING, DOWN, 8, NECK, 22, HEAD, 0, JAW, 18, ORGANS, 0.4f, HORNS, 0.7f), key(152, DOWN, 5, PITCH, 2, NECK, 14, JAW, 12, WINGS + APART, 4), key(168)};
 
-    /** Its blades are in the ground, far on each side. */
-    private static final Key ANCHORED = key(24, DOWN, 9, PITCH, 3, NECK, 10, HEAD, -6, JAW, 8, TAIL, 4, WINGS + OPEN, 0.85f, WINGS + RAISE, -13, WINGS + SWING, 22, LEGS + OUT, 7, LEGS + STEP, 4);
-    private static final Key[] ULTIMATE = {STILL,
-            key(12, DOWN, 0, PITCH, -16, NECK, 2, HEAD, -4, JAW, 26, WINGS + OPEN, 0.9f, WINGS + RAISE, 44, WINGS + SWING, 8), ANCHORED,
-            and(42, ANCHORED, TAIL, 9, DOWN, 10, ORGANS, 0.1f), and(56, ANCHORED, TAIL, 8, DOWN, 9, WAG, 2, ORGANS, 0.4f, NECK, 4), and(70, ANCHORED, TAIL, 9, DOWN, 10, WAG, -2, ORGANS, 0.7f, NECK, 0),
-            and(94, ANCHORED, TAIL, 8, PITCH, -5, NECK, -8, HEAD, 0, JAW, 30, ORGANS, 1), and(114, ANCHORED, TAIL, 8, PITCH, -4, NECK, -4, JAW, 16, ORGANS, 1, HORNS, 0.5f),
-            and(132, ANCHORED, TAIL, 8, DOWN, 11, NECK, 13, HEAD, -13, JAW, 4, ORGANS, 1, HORNS, 1), and(140, ANCHORED, TAIL, 9, DOWN, 7, PITCH, -5, NECK, 4, HEAD, 0, JAW, 4, ORGANS, 1, HORNS, 1),
-            blasting(144, 0), blasting(148, 1), blasting(152, -1), blasting(156, 1), blasting(160, -1), blasting(164, 1), blasting(168, -1), blasting(172, 1),
-            blasting(176, -1), blasting(180, 1), blasting(184, -1), blasting(188, 1), blasting(192, -1), blasting(196, 1), blasting(200, -1), blasting(204, 0),
-            and(214, ANCHORED, DOWN, 12, PITCH, 6, NECK, 24, HEAD, 4, JAW, 20, HORNS, 0.3f, TAIL, -1, WINGS + OPEN, 0.5f, WINGS + RAISE, 14), key(232)};
-
-    private static Key blasting(float tick, float shake) {
-        return and(tick, ANCHORED, DOWN, 11 + shake, PITCH, 4 + shake, NECK, 13, HEAD, -12, LEAN, 4 * shake, JAW, 44, TAIL, 7, WAG, 2 * shake, HORNS, 1, ORGANS, 1, WINGS + FLEX, 5 * shake);
-    }
-
     private static Key panting(float tick, float breath) {
         return key(tick, DOWN, 12 - 2 * breath, PITCH, 7 - 2 * breath, NECK, 27 - 5 * breath, HEAD, 0, JAW, 14 + 10 * breath, TAIL, -2, LEAN, 4 * breath, WINGS + APART, 9, WINGS + STEP, 5, LEGS + OUT, 5);
     }
 
-    private static final Key[] EXHAUSTED = {STILL, panting(14, 0), panting(26, 1), panting(38, 0), panting(50, 1), panting(62, 0), panting(74, 1), panting(86, 0), panting(98, 1),
-            panting(110, 0), key(124, DOWN, 5, PITCH, -3, NECK, 4, HEAD, -6, JAW, 24, WINGS + APART, 4), key(140)};
+    private static final Key[] EXHAUSTED = {STILL, panting(10, 0), panting(21, 1), panting(32, 0), panting(43, 1), panting(54, 0),
+            key(67, DOWN, 5, PITCH, -3, NECK, 4, HEAD, -6, JAW, 24, WINGS + APART, 4), key(80)};
 
     private static final Key[] STAGGER = {STILL,
             key(6, DOWN, 3, PITCH, -12, SIDE, 9, NECK, -10, HEAD, -14, LOOK, 30, LEAN, 14, JAW, 40, TAIL, 5, WAG, 7, ROLL, 5, LEFT_WING + STEP, -4, LEFT_WING + APART, 6, RIGHT_WING + LIFT, 9, RIGHT_WING + STEP, 8),
@@ -264,6 +249,21 @@ public final class GalevoltPoses implements BeastPoses<GalevoltMove, BeastThough
             and(34, SKY_AIM, LEAN, 1), and(43, SKY_AIM, LEAN, -2, JAW, 14), and(51, SKY_AIM, LEAN, 2), and(58, SKY_AIM, LEAN, -3, JAW, 16), SKY_AIM.at(68),
             and(72, SKY_AIM, PITCH, -4, NECK, -2, JAW, 4), shooting(76, 0), shooting(81, 4), shooting(86, -4), shooting(91, 4), shooting(96, -4), shooting(101, 4), shooting(106, -4), shooting(110, 0),
             and(119, HOVERING, NECK, 12, JAW, 16, HORNS, 0.4f, ORGANS, 0.2f), HOVERING.at(132)};
+
+    private static Key blasting(float tick, float shake) {
+        return and(tick, SKY_AIM, EFFORT, 0.9f, PITCH, 11 + shake, NECK, 8, LEAN, 4 * shake, JAW, 44, TAIL, 5, WAG, 2 * shake, WINGS + FLEX, 5 * shake);
+    }
+
+    /** It stays where it is: only its wings beat, and its tail then its neck fill with lightning. */
+    private static final Key[] ULTIMATE = {HOVERING,
+            and(12, HOVERING, PITCH, -10, NECK, -10, JAW, 28, TAIL, 2, WINGS + RAISE, 10), and(24, HOVERING, NECK, 5, JAW, 8, TAIL, 5),
+            and(42, HOVERING, NECK, 5, JAW, 8, TAIL, 7, ORGANS, 0.1f), and(56, HOVERING, NECK, 2, JAW, 10, TAIL, 6, WAG, 2, ORGANS, 0.4f),
+            and(70, HOVERING, NECK, -2, JAW, 12, TAIL, 7, WAG, -2, ORGANS, 0.7f), and(94, HOVERING, PITCH, -8, NECK, -12, JAW, 32, TAIL, 6, ORGANS, 1),
+            and(114, HOVERING, PITCH, 0, NECK, -3, JAW, 16, TAIL, 6, ORGANS, 1, HORNS, 0.5f), and(132, SKY_AIM, TAIL, 6, JAW, 4),
+            and(140, SKY_AIM, TAIL, 7, PITCH, -4, NECK, -2, JAW, 4),
+            blasting(144, 0), blasting(148, 1), blasting(152, -1), blasting(156, 1), blasting(160, -1), blasting(164, 1), blasting(168, -1), blasting(172, 1),
+            blasting(176, -1), blasting(180, 1), blasting(184, -1), blasting(188, 1), blasting(192, -1), blasting(196, 1), blasting(200, -1), blasting(204, 0),
+            and(212, HOVERING, NECK, 14, HEAD, 4, JAW, 18, HORNS, 0.3f, ORGANS, 0.3f), HOVERING.at(220)};
 
     private static final Key[] DIVE = {HOVERING, and(10, HOVERING, EFFORT, 0.8f, PITCH, -10, JAW, 24),
             and(16, HOVERING, EFFORT, 0, PITCH, -16, ROLL, 16, JAW, 34, LEFT_WING + RAISE, 26, RIGHT_WING + RAISE, 60, RIGHT_WING + SWING, 16),

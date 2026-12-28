@@ -15,13 +15,13 @@ public final class GalevoltBody {
                     .boxes(new Box(1.7f, 1.5f, "head", 0, 0, -5), new Box(1.3f, 1.2f, "head", 0, 1, -14))
                     .loses("horn_left_end", "mandible_right_end").bares("horn_left_broken"),
             BODY = BeastPart.solid("body", BodyPart.BODY, BeastPart.CENTRE)
-                    .boxes(new Box(2.4f, 2.6f, "chest", 0, 2, -9), new Box(1.6f, 1.7f, "neck_0", 0, 0, -5), new Box(2.1f, 2.2f, "spine_1", 0, 1, -6),
-                            new Box(2.1f, 2.1f, "pelvis", 0, 0, 1)),
+                    .boxes(new Box(2.1f, 2.5f, "chest", 0, 2, -11), new Box(1.5f, 1.6f, "neck_0", 0, 0, -7), new Box(1.4f, 1.5f, "neck_1", 0, 0, -7), new Box(1.8f, 2.1f, "spine_1", 0, 1, -9),
+                            new Box(1.8f, 2, "pelvis", 0, 0, 1)),
             LEFT_WING = wing("left", 1, 290), RIGHT_WING = wing("right", -1, 70), LEFT_LEG = leg("left", 230), RIGHT_LEG = leg("right", 130),
             TAIL = BeastPart.breaking("tail", BodyPart.TAIL, 180, 150)
-                    .boxes(new Box(1.2f, 1.1f, "tail_4", 0, 0, 4).onceBroken("tail_3", 0, 0, 5), new Box(1.5f, 1.5f, "tail_0", 0, 0, 4), new Box(1.4f, 1.3f, "tail_2", 0, 0, 3),
-                            new Box(1.2f, 1.1f, "tail_6", 0, 0, 5).onceBroken("tail_3", 0, 0, 2))
-                    .loses("tail_4").bares("tail_stump").falls(Beasts.GALEVOLT_TAIL, "tail_4", 0, 0, 12, "tail_cut");
+                    .boxes(new Box(1.4f, 1.1f, "tail_4", 0, 0, 5).onceBroken("tail_3", 0, 0, 7), new Box(1.5f, 1.5f, "tail_0", 0, 0, 5), new Box(1.5f, 1.3f, "tail_2", 0, 0, 4),
+                            new Box(1.4f, 1.1f, "tail_6", 0, 0, 5).onceBroken("tail_3", 0, 0, 3))
+                    .loses("tail_4").bares("tail_stump").falls(Beasts.GALEVOLT_TAIL, "tail_4", 0, 0, 16, "tail_cut");
 
     public static final BeastSpecies<GalevoltMove, BeastThought> SPECIES = BeastSpecies
             .of(Wyverncraft.id("galevolt"), GalevoltMove.values(), new BeastThought[0], GalevoltPoses.POSES)

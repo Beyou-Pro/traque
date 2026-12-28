@@ -149,15 +149,15 @@ def web(name, parent, s, x, y, long, deep):
 
 
 def wing(s, side):
-    shoulder = np.array((s * 9.5, -4, -11.))
+    shoulder = np.array((s * 7.6, -4, -13.))
     turn, chest = placed("chest")
     top = chest + turn @ shoulder
-    wrist = np.array((s * 23, 18.6, -27.))
+    wrist = np.array((s * 15.5, 18.6, -32.))
     upper, fore = 21, 27
     # The elbow goes out and backwards.
     way = wrist - top; far = np.linalg.norm(way); way /= far
     along = (upper ** 2 + far ** 2 - fore ** 2) / (2 * far)
-    pole = np.array((s * .75, -.1, .8)); pole -= way * (way @ pole); pole /= np.linalg.norm(pole)
+    pole = np.array((s * .4, -.1, .9)); pole -= way * (way @ pole); pole /= np.linalg.norm(pole)
     elbow = top + way * along + pole * math.sqrt(upper ** 2 - along ** 2)
 
     a = aimed(f"{side}_shoulder", "chest", tuple(shoulder), s, elbow - top, (s * -.1, .25, 1))
@@ -215,7 +215,7 @@ def wing(s, side):
 
 
 def leg(s, side):
-    h = Bone(f"{side}_hip", "pelvis", (s * 7.5, 1, 1), (-34, 0, s * -4))
+    h = Bone(f"{side}_hip", "pelvis", (s * 6, 1, 1), (-34, 0, s * -4))
     h.box(-4, -3, -5, 8, 18, 10, "scale")
     lump(h.name, (s * 1.2, 4.5, .6), (6, 0, s * 4), 10, 15, 14, "scale"); lump(h.name, (s * .4, 9, 4), (10, 0, 0), 7, 10, 6, "scale")
     # Three rows of long scales hang over the thigh, and stand off at the bottom.
@@ -238,7 +238,7 @@ def leg(s, side):
 
 
 def head():
-    h = Bone("head", "neck_1", (0, -1, -8), (28, 0, 0))
+    h = Bone("head", "neck_1", (0, -1, -12), (24, 0, 0))
     h.box(-5.5, -4.5, -8, 11, 9, 9, "scale").box(-4.5, -3.5, -14, 9, 6, 7, "scale").box(-3.5, -2.8, -16.4, 7, 5, 3, "scale").box(-2.5, -2.4, -18.4, 5, 4, 3, "scale")
     h.box(-3, 1.5, -17.4, 6, 1, 13, "mouth")
     # A beak: golden from the brow to the hook in front.
@@ -290,69 +290,69 @@ def head():
 
 
 def build():
-    p = Bone("pelvis", None, (0, -11, 16), (3, 0, 0))
-    p.box(-7.5, -7, -7, 15, 15, 15, "scale").box(-5, 7.4, -7, 10, 2, 13, "belly")
+    p = Bone("pelvis", None, (0, -11, 20), (3, 0, 0))
+    p.box(-6, -7, -7, 12, 14, 15, "scale").box(-4, 6.4, -7, 8, 2, 13, "belly")
     a = Bone("spine_1", "pelvis", (0, -.5, -6), (3, 0, 0))
-    a.box(-7.5, -7, -13, 15, 17, 14, "scale").box(-5.5, 9.4, -13, 11, 2, 14, "belly")
-    c = Bone("chest", "spine_1", (0, -.5, -12), (-5, 0, 0))
-    c.box(-9, -8, -18, 18, 20, 19, "scale").box(-7, 11.4, -16, 14, 3, 17, "belly").box(-7.5, -7, -21, 15, 17, 4, "scale")
-    c.box(-6, 9, -20.4, 12, 3, 4, "belly")
+    a.box(-6, -7, -19, 12, 15, 20, "scale").box(-4.5, 7.4, -19, 9, 2, 20, "belly")
+    c = Bone("chest", "spine_1", (0, -.5, -18), (-5, 0, 0))
+    c.box(-7, -8, -20, 14, 18, 21, "scale").box(-5.5, 9.4, -18, 11, 3, 19, "belly").box(-6, -7, -23, 12, 15, 4, "scale")
+    c.box(-4.5, 7, -22.4, 9, 3, 4, "belly")
     for s, side in SIDES:
-        lump("chest", (s * 6, 7, -13), (0, s * 8, s * -14), 9, 11, 13, "scale")                       # pectorals
-        lump("chest", (s * 8, -2, -8), (14, 0, s * 8), 6, 13, 16, "scale")                            # shoulder blade
-        lump("spine_1", (s * 6.8, 2, -6), (-8, 0, s * 3), 4, 12, 13, "scale")
-        lump("pelvis", (s * 6.6, -1, 1), (-14, 0, s * 8), 6, 12, 14, "scale")
+        lump("chest", (s * 4.6, 6, -15), (0, s * 6, s * -14), 7, 10, 14, "scale")                     # pectorals
+        lump("chest", (s * 6.2, -2, -10), (14, 0, s * 8), 5, 12, 18, "scale")                         # shoulder blade
+        lump("spine_1", (s * 5.3, 1, -9), (-6, 0, s * 3), 4, 11, 19, "scale")
+        lump("pelvis", (s * 5.2, -1, 1), (-14, 0, s * 8), 5, 12, 14, "scale")
     # The back: rows of long scales that stand off, more and more of them towards the head.
-    for on, cy, rx, ry, zs in (("chest", 2, 8.6, 10, (-20.4, -16.6, -12.8, -9, -5.2, -1.4)), ("spine_1", 2, 7.4, 9.4, (-11, -7, -3)), ("pelvis", 2, 7.4, 9.2, (-6, -2, 2, 6))):
+    for on, cy, rx, ry, zs in (("chest", 2, 6.8, 10, (-22.4, -18.8, -15.2, -11.6, -8, -4.4, -1)), ("spine_1", 2, 5.9, 9.4, (-17, -13, -9, -5, -1)), ("pelvis", 2, 5.9, 9.2, (-6, -2, 2, 6))):
         for i, z in enumerate(zs):
             front = on == "chest"
-            wide = (74, 70, 62, 54, 48, 44)[i] if front else 40; many = (8, 8, 7, 6, 6, 5)[i] if front else 5 - i % 2
-            mane(on, z, rx, ry, cy, [-wide + 2 * wide * k / (many - 1) for k in range(many)], (30 - 2 * i) if front else 20, (10, 10, 9, 9, 8, 8)[i] if front else 8, 4, 2)
+            wide = (74, 70, 64, 58, 52, 47, 43)[i] if front else 40; many = (8, 8, 7, 6, 6, 5, 5)[i] if front else 5 - i % 2
+            mane(on, z, rx, ry, cy, [-wide + 2 * wide * k / (many - 1) for k in range(many)], (30 - 2 * i) if front else 20, (10, 10, 9, 9, 8, 8, 8)[i] if front else 8, 4, 2)
 
-    n0 = Bone("neck_0", "chest", (0, -2.6, -18.5), (-26, 0, 0))
-    n0.box(-6, -6, -10, 12, 13, 12, "scale").box(-4, 6.4, -9, 8, 2, 11, "belly")
-    n1 = Bone("neck_1", "neck_0", (0, -.4, -8.5), (-6, 0, 0))
-    n1.box(-5.5, -5.5, -9, 11, 12, 10, "scale").box(-3.5, 5.6, -8, 7, 2, 9, "belly")
+    n0 = Bone("neck_0", "chest", (0, -2.6, -20.5), (-26, 0, 0))
+    n0.box(-5, -6, -14, 10, 12, 16, "scale").box(-3.5, 5.4, -13, 7, 2, 15, "belly")
+    n1 = Bone("neck_1", "neck_0", (0, -.4, -12.5), (-2, 0, 0))
+    n1.box(-4.5, -5.5, -13, 9, 11, 14, "scale").box(-3, 4.6, -12, 6, 2, 13, "belly")
     for s, side in SIDES:
-        lump("neck_0", (s * 5, 1.5, -4), (8, s * 6, 0), 4, 9, 11, "scale"); lump("neck_1", (s * 4.4, 1.5, -4), (8, 0, 0), 4, 8, 9, "scale")
+        lump("neck_0", (s * 4.1, 1.2, -6), (6, s * 5, 0), 4, 9, 15, "scale"); lump("neck_1", (s * 3.6, 1.2, -6), (6, 0, 0), 4, 8, 13, "scale")
         # A slot along the neck, and the organ that comes out of it like a fin.
-        n0.box(s * 5.9 - 1, -3.4, -7, 2, 2, 11, "slot")
-        o = Bone(f"organ_{side}", "neck_0", (s * 3, -2.4, -5.5), (0, 0, 0), hidden=False)
+        n0.box(s * 4.9 - 1, -3.4, -10, 2, 2, 13, "slot")
+        o = Bone(f"organ_{side}", "neck_0", (s * 2.2, -2.4, -7.5), (0, 0, 0), hidden=False)
         o.box(-.5, -.6, -1, 1, 1, 9, "organ")
         q = Bone(f"organ_{side}_fin", o.name, (0, 0, 0), (0, 0, 0)).box(-.5, -1.5, 0, 1, 3, 10, "organ")
         Bone(f"organ_{side}_end", q.name, (0, 0, 9.4), (0, 0, 0)).box(-.5, -1, 0, 1, 2, 6, "organ", -.05)
-    for k, (on, z) in enumerate((("neck_1", -8.4), ("neck_1", -5.6), ("neck_1", -2.6), ("neck_0", -8), ("neck_0", -5), ("neck_0", -2))):
+    for k, (on, z) in enumerate((("neck_1", -12), ("neck_1", -9), ("neck_1", -6), ("neck_1", -3), ("neck_0", -12), ("neck_0", -9), ("neck_0", -6), ("neck_0", -3))):
         many = 8 - k % 2
-        mane(on, z, 5.6 + .15 * k, 5.8 + .15 * k, 0, [-104 + 208 * i / (many - 1) for i in range(many)], 40 - 2 * k, 10, 3, 2)
+        mane(on, z, 4.7 + .12 * k, 5.6 + .12 * k, 0, [-104 + 208 * i / (many - 1) for i in range(many)], 40 - 2 * k, 10, 3, 2)
     head()
     for s, side in SIDES:
         wing(s, side); leg(s, side)
 
     # ---- tail: seven lengths, then a fork
     parent, at = "pelvis", (0, -1.4, 7)
-    for i, (w, h, turn) in enumerate(((12, 12, -14), (11, 10, -4), (9, 9, 4), (8, 8, 11), (7, 7, 16), (6, 5, 18), (5, 4, 16))):
-        d = 7 if i < 4 else 6
+    for i, (w, h, turn) in enumerate(((10, 11, -14), (9, 9, -4), (8, 8, 3), (7, 7, 9), (6, 6, 15), (5, 5, 18), (4, 4, 17))):
+        d = 10 if i < 4 else 9
         q = Bone(f"tail_{i}", parent, at, (turn, 0, 0)).box(-w / 2, -h / 2, -1, w, h, d + 2, "scale").box(-w / 2 + 1.5, h / 2 - .5, -1, w - 3, 1, d + 1, "belly")
-        for k, z in enumerate((0, d / 2)):
-            for a in (-26, 26) if k else (-52, 0, 52):
+        for k, z in enumerate((0, d / 3, d * 2 / 3)):
+            for a in (-26, 26) if k % 2 else (-52, 0, 52):
                 r = math.radians(a)
                 quill(q.name, (w / 2 * math.sin(r), -h / 2 * math.cos(r), z), (16, 0, a), 7, 4 if i < 5 else 3, 2)
             for s, _ in SIDES:   # its edges are a saw
                 quill(q.name, (s * (w / 2 - .6), -.6, z), (6, s * (38 + 2 * i), s * 8), 8, 3, 2)
         parent, at = q.name, (0, 0, d)
     # Its end: a fan of points.
-    Bone("fan_middle", "tail_6", (0, 0, 5), (10, 0, 0)).box(-1.5, -1.5, -1, 3, 3, 8, "quill").box(-1, -1, 6.6, 2, 2, 6, "quill_tip").box(-.5, -.5, 12.4, 1, 1, 4, "blade")
+    Bone("fan_middle", "tail_6", (0, 0, 8), (10, 0, 0)).box(-1.5, -1.5, -1, 3, 3, 8, "quill").box(-1, -1, 6.6, 2, 2, 6, "quill_tip").box(-.5, -.5, 12.4, 1, 1, 4, "blade")
     for s, side in SIDES:
-        f = Bone(f"fork_{side}", "tail_6", (s * 1.4, 0, 4.6), (8, s * 24, 0)).box(-1.5, -1.5, -1, 3, 3, 7, "quill").box(-1, -1, 5, 2, 2, 5, "quill_tip")
+        f = Bone(f"fork_{side}", "tail_6", (s * 1.4, 0, 7.6), (8, s * 24, 0)).box(-1.5, -1.5, -1, 3, 3, 7, "quill").box(-1, -1, 5, 2, 2, 5, "quill_tip")
         Bone(f"fork_{side}_end", f.name, (0, 0, 9.6), (8, s * -10, 0)).box(-.5, -.5, 0, 1, 1, 5, "blade")
-        for k, (z, yaw, long) in enumerate(((2.6, 48, 13), (0, 62, 11), (-2.6, 70, 9))):
+        for k, (z, yaw, long) in enumerate(((5.6, 48, 13), (3, 62, 11), (.4, 70, 9))):
             quill("tail_6", (s * 1.8, -.4 * k, z), (10 + 4 * k, s * yaw, 0), long, 3, 2)
-        quill("tail_6", (s * 1, -1.6, 3), (44, s * 16, 0), 10, 3, 2)
-    crystals("tail_fulgurite_0", "tail_2", (0, -5, 3), (0, 0, 0), ((-3, 0, -30, -34, 5, 2), (3, 1, -24, 30, 7, 2), (4, -2, -8, 50, 4, 2)))
-    crystals("tail_fulgurite_1", "tail_5", (0, -3, 3), (0, 0, 0), ((-2, 0, -26, -30, 6, 2), (1.5, -1, -14, 20, 8, 2), (2.5, 2, -40, 44, 5, 1), (0, 3, -50, -8, 5, 2)))
+        quill("tail_6", (s * 1, -1.6, 6), (44, s * 16, 0), 10, 3, 2)
+    crystals("tail_fulgurite_0", "tail_2", (0, -4, 5), (0, 0, 0), ((-3, 0, -30, -34, 5, 2), (3, 1, -24, 30, 7, 2), (4, -2, -8, 50, 4, 2)))
+    crystals("tail_fulgurite_1", "tail_5", (0, -2.5, 4), (0, 0, 0), ((-2, 0, -26, -30, 6, 2), (1.5, -1, -14, 20, 8, 2), (2.5, 2, -40, 44, 5, 1), (0, 3, -50, -8, 5, 2)))
     # The sides of the wound, once a blade has gone through.
-    Bone("tail_stump", "tail_3", (0, 0, 7.4), (0, 0, 7), hidden=True).box(-3, -3, 0, 6, 6, 1, "wound").box(-1, -1, .6, 2, 2, 1, "bone")
-    Bone("tail_cut", "tail_4", (0, 0, 0), (0, 0, -6), hidden=True).box(-3, -3, -1.6, 6, 6, 1, "wound").box(-1, -1, -2.2, 2, 2, 1, "bone")
+    Bone("tail_stump", "tail_3", (0, 0, 10.4), (0, 0, 7), hidden=True).box(-2.5, -2.5, 0, 5, 5, 1, "wound").box(-1, -1, .6, 2, 2, 1, "bone")
+    Bone("tail_cut", "tail_4", (0, 0, 0), (0, 0, -6), hidden=True).box(-2.5, -2.5, -1.6, 5, 5, 1, "wound").box(-1, -1, -2.2, 2, 2, 1, "bone")
     # What is left of a horn and of a blade.
     for s, side in SIDES:
         b = Bone(f"horn_{side}_broken", f"horn_{side}", (s * 13.4, 0, 0), (0, 0, s * 14), hidden=True); out(b, s, -.5, -1.2, -2.4, 2, 2, 3, "bone"); out(b, s, 1, -.8, -1.4, 2, 1, 1, "bone")
