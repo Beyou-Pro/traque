@@ -1,6 +1,6 @@
 """Builds the hub of the hunters. Usage: python3 tools/hub/make_hub.py [out.nbt]
 
-PLAN says where everything is. Bones is a style: the shapes and the blocks. Another style is another class with the same methods, given to build().
+PLAN says where everything is. Timber is the style: the shapes and the blocks of every building. Then one function for each place.
 In the plan and in the shapes, height 1 is the first block above the ground.
 """
 import math
@@ -20,30 +20,30 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "src/main/resources/data/wyv
 PLAN = {
     "arrival": (28, 50),
     "gate": (28, 46),
-    # Halls: the middle of the front, and where it looks.
-    "forge": (14, 29, "south"),
-    "canteen": (37, 31, "west"),
-    "store": (12, 15, "south"),
-    # The great fire, and the shop under it.
-    "beacon": (28, 20),
-    "board": (32, 38),
-    "wrestling": ((24, 34), (24, 40)),
-    "wrestling_stools": ((21, 33), (21, 36), (26, 37), (21, 39), (27, 41), (22, 42)),
+    # The middle of the front, on the row of the front posts.
+    "forge": (14, 31),
+    "canteen": (45, 35),
+    # The middle of the counter.
+    "shop": (27, 26),
+    "tower": (20, 13),
+    "board": (31, 35),
+    "wrestling": ((24, 34), (25, 41)),
+    "wrestling_stools": ((21, 33), (21, 36), (26, 36), (22, 40), (22, 43), (27, 43)),
     "pond": (11, 43),
-    "lookout": (45, 15),
-    "camp": (45, 46),
-    "remains": (27, 8),
+    "camp": (45, 45),
+    "pergola": (38, 9),
+    "store": (9, 12),
     # Tall lamps around the square, small ones farther away.
-    "lamps": ((20, 45), (36, 45), (38, 41), (19, 32), (36, 22), (21, 26), (38, 13), (20, 12)),
-    "lights": ((8, 34), (5, 25), (4, 50), (4, 36), (16, 51), (51, 41), (51, 50), (40, 52), (5, 17), (8, 7), (17, 4), (50, 6), (51, 12), (39, 4), (53, 27), (53, 35),
-               (24, 53), (33, 52), (50, 20), (28, 13), (22, 38), (35, 25), (23, 47), (34, 48)),
-    "rocks": ((5, 31, 2), (49, 26, 1), (52, 45, 2), (18, 52, 1), (4, 11, 2), (39, 19, 1), (35, 52, 1), (52, 17, 2)),
-    "bushes": ((6, 33), (3, 30), (51, 43), (38, 50), (53, 19), (16, 5), (5, 19), (23, 52), (3, 44), (34, 50), (47, 41), (47, 7), (8, 51)),
+    "lamps": ((20, 45), (36, 45), (21, 30), (33, 20), (14, 18), (25, 18)),
+    "lights": ((7, 35), (4, 25), (4, 50), (4, 36), (17, 51), (51, 40), (51, 50), (40, 51), (5, 18), (4, 7), (15, 5), (29, 5), (52, 15), (51, 5), (36, 14),
+               (24, 53), (33, 52), (26, 12), (35, 24), (28, 13), (33, 43), (37, 41), (36, 37), (19, 39), (36, 32), (22, 5)),
+    "bushes": ((6, 33), (3, 30), (51, 43), (38, 50), (53, 18), (12, 5), (5, 21), (22, 52), (3, 44), (35, 49), (48, 39), (30, 17), (8, 51), (46, 15), (24, 7), (40, 41)),
+    "flowers": ((5, 32), (7, 33), (50, 42), (39, 51), (37, 49), (52, 19), (21, 53), (4, 45), (47, 40), (31, 18), (30, 16), (24, 8), (41, 42), (17, 36), (18, 37), (6, 20), (45, 16), (34, 50)),
 }
 
 # Paving: rectangles (x1, z1, x2, z2) with round corners. Its edge is worn, and what is around stays as the world made it.
-PAVING = ((16, 25, 40, 44), (6, 19, 22, 32), (20, 12, 36, 28), (34, 23, 53, 40), (25, 42, 32, 54), (41, 42, 49, 50), (17, 39, 21, 46), (39, 13, 48, 24),
-          (7, 9, 17, 16), (10, 14, 24, 19), (16, 4, 40, 12), (32, 41, 44, 47))
+PAVING = ((17, 26, 38, 46), (7, 20, 21, 35), (14, 8, 27, 30), (21, 19, 40, 30), (36, 17, 53, 39), (24, 42, 33, 54), (40, 40, 50, 49), (17, 39, 21, 46), (30, 6, 46, 12),
+          (30, 10, 35, 24), (5, 8, 16, 15), (34, 40, 44, 46))
 
 
 def paving_depth(x, z):
@@ -108,7 +108,6 @@ class Frame:
 
 LAMP, LAMP_UP = "lantern[hanging=true,waterlogged=false]", "lantern[hanging=false,waterlogged=false]"
 FIRE = "campfire[lit=true,facing=south,signal_fire=false,waterlogged=false]"
-BEACON_FIRE = FIRE.replace("signal_fire=false", "signal_fire=true")
 CRATE, CRATE_UP = "barrel[facing=front,open=false]", "barrel[facing=up,open=false]"
 STOOL, ARENA = "wyverncraft:stool", "wyverncraft:arm_wrestling_barrel"
 
@@ -119,151 +118,109 @@ def stairs(block, facing, half="bottom", shape="straight"):
 
 # ---------------------------------------------------------------- the style
 
-class Bones:
-    """Ribs of giant beasts, with red cloth stretched between them."""
-    CLOTH, STONE, FLOOR, WORN, TRACK = "red_wool", "cobbled_deepslate", "packed_mud", "coarse_dirt", "rooted_dirt"
-    STEPS, BOARD, FENCE = "cobbled_deepslate_stairs", "spruce_slab", "spruce_fence"
-    CHIP = "quartz_stairs"  # same colour as the bone: softens each step of a curve
-
-    # Half of a rib, from the foot to the tip: distance to the middle, lowest and highest y. Each piece starts at the height where the last one ends.
-    RIBS = {
-        "tent": ((4, 1, 3), (3, 3, 5), (2, 5, 6), (1, 6, 8)),
-        "high": ((6, 1, 5), (5, 5, 7), (4, 7, 9), (3, 9, 10), (2, 10, 11), (1, 11, 13)),
-        "wide": ((7, 1, 4), (6, 4, 6), (5, 6, 7), (4, 7, 8), (3, 8, 9), (2, 9, 10), (1, 10, 11)),
-        "sign": ((3, 1, 5), (2, 5, 6), (1, 6, 8)),
-        "gate": ((6, 1, 4), (5, 4, 7), (4, 7, 9), (3, 9, 10)),
-    }
+class Timber:
+    """Dark posts on a stone base, planks set back between them, and steep slate roofs with a wide eave."""
+    STONE, PLANK, LIGHT_PLANK = "stone_bricks", "spruce_planks", "oak_planks"
+    SLATE, SLATE_CAP = "deepslate_tile_stairs", "deepslate_tile_slab[type=bottom,waterlogged=false]"
+    BOARD, FENCE = "spruce_slab", "spruce_fence"
+    WORN, TRACK = "gravel", "coarse_dirt"
+    GLOW = "ochre_froglight[axis=y]"  # a lit window
 
     @staticmethod
-    def bone(axis="y"):
-        return f"bone_block[axis={axis}]"
-
-    @staticmethod
-    def pole(axis):
+    def log(axis="y"):
         return f"spruce_log[axis={axis}]"
 
-    def rib(self, f, b, name, tip=0):
-        rib = self.RIBS[name]
+    def roof(self, f, half, wall, b1, b2, flare=True):
+        """Its ridge runs along b. half: from the middle to the posts. wall: height of the posts."""
         for side, inward in (-1, "right"), (1, "left"):
-            for i, (d, y1, y2) in enumerate(rib):
-                last = i == len(rib) - 1
-                for y in range(y1, y2 + 1 + (tip if last else 0)):
-                    f.put(side * d, y, b, self.bone())
-            for (d, _, y2), (inner, _, _) in zip(rib, rib[1:]):
-                f.put(side * d, y2 + 1, b, stairs(self.CHIP, inward))
-                if not f.has(side * inner, y2 - 1, b):
-                    f.put(side * inner, y2 - 1, b, stairs(self.CHIP, AWAY[inward], "top"))
+            for b in range(b1, b2 + 1):
+                if flare:
+                    f.put(side * (half + 2), wall + 1, b, self.SLATE_CAP)
+                for i in range(half + 1):
+                    f.put(side * (half + 1 - i), wall + 1 + i, b, stairs(self.SLATE, inward))
+                    if i < half:
+                        f.put(side * (half - i), wall + 1 + i, b, stairs(self.SLATE, AWAY[inward], "top"))
+        f.fill(0, wall + 1 + half, b1, 0, wall + 1 + half, b2, self.log("b"))
+        f.fill(0, wall + 2 + half, b1, 0, wall + 2 + half, b2, self.SLATE_CAP)
+        for side in (-1, 1):
+            f.fill(side * half, wall + 1, b1 + 1, side * half, wall + 1, b2 - 1, self.log("b"))
 
-    def hall(self, f, name, depth, ribs, skirt=1, tips=(0,)):
-        """Open at the front, closed at the back. skirt: how high the cloth begins on the sides."""
-        rib = self.RIBS[name]
-        top = rib[-1][1]
-        for d, y1, y2 in rib[:-1]:
-            for y in range(max(skirt, y1 - (y1 > 1)), y2 + (y1 == 1)):
-                for b in range(-depth, 0):
-                    for side in (-1, 1):
-                        f.put(side * (d - 1), y, b, self.STONE if y == 1 else self.CLOTH)
-            for a in range(1 - d, d):
-                for y in range(1, y2):
-                    f.put(a, y, -depth, self.STONE if y == 1 else self.CLOTH)
-        for b in range(-depth - 1, 2):
-            f.put(0, top, b, self.pole("b"))
-            if -depth <= b < 0:
-                f.put(0, top - 1, b, self.CLOTH)
-        for i, b in enumerate(ribs):
-            self.rib(f, b, name, tips[i % len(tips)])
+    def posts(self, f, half, wall, rows):
+        for b in rows:
+            for side in (-1, 1):
+                f.fill(side * half, 1, b, side * half, wall, b, self.log())
+
+    def side_wall(self, f, side, half, wall, b1, b2):
+        """One block behind the posts, on a base that sticks out."""
+        f.fill(side * (half - 1), 1, b1, side * (half - 1), wall + 1, b2, self.PLANK)
+        for b in range(b1, b2 + 1):
+            if not f.has(side * half, 1, b):
+                f.put(side * half, 1, b, self.STONE)
+
+    def gable(self, f, half, wall, b, block):
+        for y in range(wall + 1, wall + half + 1):
+            wide = wall + half - y
+            for a in range(-wide, wide + 1):
+                if not f.has(a, y, b):
+                    f.put(a, y, b, block)
+
+    def truss(self, f, half, wall, b):
+        """The beams of an open gable, with its planks one block behind."""
+        f.fill(1 - half, wall + 1, b, half - 1, wall + 1, b, self.log("a"))
+        f.fill(0, wall + 2, b, 0, wall + half, b, self.log())
+        if half > 3:
+            f.fill(3 - half, wall + 3, b, half - 3, wall + 3, b, self.log("a"))
+            for a in (-1, 1):  # lit windows on both sides of the post
+                f.put(a, wall + 4, b - 1, self.GLOW)
+        self.gable(f, half, wall, b - 1, self.LIGHT_PLANK)
+
+    def dormer(self, f, side, half, wall, b):
+        """A lit window in the slope, under its own little roof."""
+        for a in range(1, half + 1):
+            slope = wall + 2 + half - a
+            for db, y, block in ((-2, wall + 4, stairs(self.SLATE, "front")), (2, wall + 4, stairs(self.SLATE, "back")), (-1, wall + 5, stairs(self.SLATE, "front")),
+                                 (1, wall + 5, stairs(self.SLATE, "back")), (0, wall + 5, self.log("a")), (0, wall + 6, self.SLATE_CAP),
+                                 (-1, wall + 4, self.log()), (1, wall + 4, self.log()), (-1, wall + 3, self.log()), (1, wall + 3, self.log())):
+                if y >= slope and (a < half or y > wall + 4 or abs(db) == 2):
+                    f.put(side * a, y, b + db, block)
+        f.fill(side * (half - 1), wall + 3, b, side * (half - 1), wall + 4, b, self.GLOW)
 
     def hearth(self, f, b, height, wide=1):
         """Fires in a stone chimney that goes through the roof. b: the row of the fires."""
         f.fill(-wide - 1, 1, b - 1, wide + 1, 4, b, self.STONE)
-        f.fill(-1, 1, b - 2, 1, height, b, self.STONE)
+        f.fill(-1, 1, b - 3, 1, height, b - 1, self.STONE)
         f.clear(-wide, 1, b, wide, 2, b)
         f.fill(-wide, 1, b, wide, 1, b, FIRE)
-        f.fill(-wide, 1, b - 1, wide, 2, b - 1, self.STONE)
-        f.put(0, height, b - 1, FIRE)
-        for a, c, facing in (0, b, "back"), (0, b - 2, "front"), (-1, b - 1, "right"), (1, b - 1, "left"):
-            f.put(a, height + 1, c, stairs(self.STEPS, facing))
+        f.fill(-1, height + 1, b - 3, 1, height + 1, b - 1, self.SLATE_CAP)
+        f.put(0, height, b - 2, FIRE), f.clear(0, height + 1, b - 2, 0, height + 1, b - 2)
 
-    def crossbar(self, f, half, y, b, lamps):
-        f.fill(-half, y, b, half, y, b, self.pole("a"))
-        for a in lamps:
-            f.put(a, y - 1, b, LAMP)
+    def shelter(self, f, half):
+        """Posts and a roof that comes down to the back."""
+        for b, y, kind in (0, 4, "top"), (-1, 4, "bottom"), (-2, 3, "top"), (-3, 3, "bottom"):
+            f.fill(-half - 1, y, b, half + 1, y, b, f"deepslate_tile_slab[type={kind},waterlogged=false]")
+        for a in (-half, half):
+            f.fill(a, 1, 0, a, 3, 0, self.log())
+            f.fill(a, 1, -3, a, 2, -3, self.log())
+        f.fill(1 - half, 1, -3, half - 1, 2, -3, self.PLANK)
+        f.fill(1 - half, 3, 0, half - 1, 3, 0, self.log("a"))
 
-    def beacon(self, s, x, z):
-        """Four tusks that hold a great fire."""
-        def tusk(d, y1, y2, thin=False):
-            for sx in (-1, 1):
-                for sz in (-1, 1):
-                    for y in range(y1, y2 + 1):
-                        for dx, dz in ((d, d),) if thin else ((d, d), (d - 1, d), (d, d - 1), (d - 1, d - 1)):
-                            s.set(x + sx * dx, GROUND + y, z + sz * dz, self.bone())
+    def ring(self, s, x, y, z, r, half="bottom"):
+        """A square of slates that rises toward the middle, or, turned over, a ledge."""
+        y += GROUND
+        s.fill(x - r, y, z - r, x + r, y, z - r, stairs(self.SLATE, "south", half))
+        s.fill(x - r, y, z + r, x + r, y, z + r, stairs(self.SLATE, "north", half))
+        s.fill(x - r, y, z - r, x - r, y, z + r, stairs(self.SLATE, "east", half))
+        s.fill(x + r, y, z - r, x + r, y, z + r, stairs(self.SLATE, "west", half))
+        for dx, dz, facing in (-r, -r, "east"), (r, -r, "south"), (r, r, "west"), (-r, r, "north"):
+            s.set(x + dx, y, z + dz, stairs(self.SLATE, facing, half, "outer_right"))
 
-        def shoulder(d, y, half, grows):
-            """The three cells left bare by a step of the curve. grows: 1 if the stairs rise toward the middle, -1 if away from it."""
-            for sx in (-1, 1):
-                for sz in (-1, 1):
-                    along_x = ("west" if sx * grows > 0 else "east")
-                    along_z = ("north" if sz * grows > 0 else "south")
-                    far, near = (d, d - 1) if grows > 0 else (d - 1, d)
-                    corner = {("east", "south"): "east", ("west", "south"): "south", ("west", "north"): "west", ("east", "north"): "north"}[along_x, along_z]
-                    for dx, dz, block in ((far, near, stairs(self.CHIP, along_x, half)), (near, far, stairs(self.CHIP, along_z, half)),
-                                          (far, far, stairs(self.CHIP, corner, half, "outer_right"))):
-                        s.set(x + sx * dx, GROUND + y, z + sz * dz, block)
+    def lamp(self, s, x, z, high):
+        s.fill(x, GROUND + 1, z, x, GROUND + high, z, self.log())
+        s.set(x, GROUND + high + 1, z, LAMP_UP)
 
-        path = (5, 1, 5), (4, 6, 9), (3, 10, 14), (4, 15, 17), (5, 18, 20)
-        for piece in path:
-            tusk(*piece)
-        for (d, _, y), (after, _, _) in zip(path, path[1:]):
-            if after < d:
-                shoulder(d, y + 1, "bottom", 1)
-                shoulder(after, y, "top", -1)
-            else:
-                shoulder(d, y + 1, "bottom", -1)
-                shoulder(after, y, "top", 1)
-        tusk(5, 21, 23, thin=True)
-        shoulder(5, 21, "bottom", -1)
-        tusk(5, 21, 23, thin=True)
 
-        def disc(r, y, block):
-            s.fill(x - r, GROUND + y, z - r, x + r, GROUND + y, z + r, lambda *at: None if s.get(*at) else block)
-        disc(1, 10, self.STONE)
-        disc(2, 11, self.STONE)
-        for a in range(-1, 2):
-            for side in (-2, 2):
-                s.set(x + a, GROUND + 12, z + side, "magma_block")
-                s.set(x + side, GROUND + 12, z + a, "magma_block")
-                s.set(x + a, GROUND + 13, z + side, self.pole("x"))
-                s.set(x + side, GROUND + 13, z + a, self.pole("z"))
-        disc(1, 12, self.STONE)
-        disc(1, 13, "hay_block[axis=y]")
-        disc(1, 14, BEACON_FIRE)
-        s.set(x, GROUND + 14, z, "hay_block[axis=y]")
-        s.set(x, GROUND + 15, z, BEACON_FIRE)
-        for a, c in (0, 3), (0, -3), (3, 0), (-3, 0):
-            for y in (10, 11, 12):
-                s.set(x + a, GROUND + y, z + c, self.CLOTH)
-
-    def sign(self, f, wide):
-        """The hunting board, on both faces."""
-        for b, look in (1, "front"), (-1, "back"):
-            f.fill(-wide, 1, b, wide, 1, b, self.STONE)
-            for y in (2, 3):
-                f.fill(-wide, y, b, wide, y, b, f"wyverncraft:hunting_board[facing={look}]")
-            f.fill(-wide, 5, b, wide, 5, b, self.pole("a"))
-            for a in (-1, 1):
-                f.put(a, 4, b, LAMP)
-        f.fill(-wide, 1, 0, wide, 1, 0, self.STONE)
-        f.fill(-wide, 2, 0, wide, 5, 0, self.CLOTH)
-        f.fill(-wide + 1, 6, -1, wide - 1, 6, 1, self.CLOTH)
-        f.fill(0, 7, -2, 0, 7, 2, self.pole("b"))
-
-    def lamp(self, s, x, z, toward):
-        side = 1 if toward > x else -1
-        for y in range(1, 4):
-            s.set(x, GROUND + y, z, self.bone())
-        s.set(x, GROUND + 4, z, stairs(self.CHIP, "east" if side > 0 else "west"))
-        s.set(x + side, GROUND + 4, z, self.bone("x"))
-        s.set(x + side, GROUND + 3, z, LAMP)
+def banner(colour, facing):
+    return f"{colour}_wall_banner[facing={facing}]"
 
 
 # ---------------------------------------------------------------- the places
@@ -273,91 +230,212 @@ def ground(s, style):
         for z in range(2, 54):
             depth, luck = paving_depth(x, z), chance(x, z)
             if depth > 1.5:
-                block = style.FLOOR
+                block = style.STONE
             elif depth > 0:
-                block = style.FLOOR if luck < depth / 2 else style.WORN if luck < 0.75 else style.TRACK
+                block = style.STONE if luck < depth / 2 else style.WORN if luck < 0.8 else style.TRACK
             elif depth > -1.6 and luck < 0.3:
                 block = style.WORN if luck < 0.2 else style.TRACK
             else:
                 continue
             s.set(x, GROUND, z, block)
-    # A ring of stone around the open square
-    for x in range(56):
-        for z in range(56):
-            if 8.5 <= math.hypot(x - 28, z - 34) < 9.5:
-                s.set(x, GROUND, z, style.STONE)
+    # The square is drawn with beams.
+    for x1, x2, z1, z2, axis in (19, 36, 30, 30, "x"), (19, 36, 45, 45, "x"), (19, 19, 30, 45, "z"), (36, 36, 30, 45, "z"):
+        s.fill(x1, GROUND, z1, x2, GROUND, z2, style.log(axis))
 
 
 def forge(s, style, place):
-    f = Frame(s, *place)
-    style.hall(f, "high", 8, (-8, -4, 0), tips=(1, 0, 2))
-    style.hearth(f, -7, 16)
-    f.fill(-4, 0, -7, 4, 0, -3, style.STONE)
-    style.crossbar(f, 4, 6, 0, (-2, 2))
-    f.put(2, 1, -4, "wyverncraft:forge[facing=front]")
-    f.person(0, -4, "smith")
-    f.put(-3, 1, -4, "anvil[facing=front]")
-    f.put(4, 1, -6, CRATE_UP), f.put(4, 1, -5, CRATE_UP), f.put(4, 2, -6, CRATE_UP)
-    f.put(-4, 1, -6, "water_cauldron[level=3]"), f.put(-4, 1, -5, "grindstone[face=floor,facing=right]")
-    f.put(-4, 1, -2, CRATE_UP), f.put(4, 1, -2, "hay_block[axis=b]")
+    """The highest gable, and the biggest chimney."""
+    f = Frame(s, *place, "south")
+    half, wall = 5, 5
+    style.roof(f, half, wall, -10, 2)
+    style.posts(f, half, wall, (0, -4, -9))
+    for side in (-1, 1):
+        style.side_wall(f, side, half, wall, -8, -1)
+    f.fill(-4, 1, -9, 4, wall, -9, style.PLANK)
+    style.gable(f, half, wall, -9, style.PLANK)
+    style.truss(f, half, wall, 0)
+    style.hearth(f, -7, 17)
+    f.fill(-2, 1, -10, 2, 9, -9, style.STONE)
+    for a in (-3, 3):
+        f.put(a, wall, 0, LAMP)
+    for a in (-half, half):
+        f.put(a, wall, 1, LAMP)
+    f.put(0, wall, -5, LAMP), f.put(0, wall + 1, -5, style.log("a")), f.fill(-3, wall + 1, -5, 3, wall + 1, -5, style.log("a"))
+    # Its sign: a grindstone under the beam
+    f.put(0, wall, 0, "grindstone[face=ceiling,facing=right]")
+    for a in (-half, half):
+        f.put(a, 3, 1, banner("orange", "front"))
+    f.put(3, 1, -1, "wyverncraft:forge[facing=front]")
+    f.person(1, -1, "smith")
+    f.put(-2, 1, -3, "anvil[facing=front]")
+    f.put(-3, 1, -6, "water_cauldron[level=3]"), f.put(-3, 1, -5, CRATE_UP)
+    f.put(3, 1, -6, CRATE_UP), f.put(3, 1, -5, CRATE_UP), f.put(3, 2, -6, CRATE_UP)
+    f.put(-3, 1, -1, CRATE_UP)
 
 
 def shop(s, style, place):
-    f = Frame(s, *place, "south")
-    style.beacon(s, *place)
-    front = Frame(s, place[0], place[1] + 2, "south")
-    style.hall(front, "tent", 4, (-4, 0))
-    front.fill(-2, 1, 0, 2, 1, 0, CRATE)
-    front.fill(-2, 1, -3, 2, 1, -3, CRATE), front.fill(-1, 2, -3, 1, 2, -3, CRATE), front.put(0, 3, -3, CRATE)
-    front.put(-2, 2, -3, "decorated_pot[facing=front,cracked=false,waterlogged=false]"), front.put(2, 2, -3, "hay_block[axis=y]")
-    front.person(0, -0.8, "merchant")
-    # An awning between the front tusks
-    f.fill(-3, 5, 4, 3, 5, 4, style.pole("a"))
-    f.fill(-3, 6, 3, 3, 6, 3, style.CLOTH), f.fill(-3, 5, 5, 3, 5, 5, style.CLOTH), f.fill(-3, 6, 4, 3, 6, 4, style.CLOTH)
-    for a in (-2, 2):
-        f.put(a, 4, 4, LAMP)
-    # Supplies between the back tusks
-    for a, h in (-3, 1), (-2, 2), (2, 2), (3, 1), (0, 1):
-        f.fill(a, 1, -4, a, h, -4, CRATE_UP)
-    f.put(0, 2, -4, LAMP_UP)
+    """The only one whose long side is the front, with a striped awning."""
+    x, z = place
+    f = Frame(s, x - 4, z - 3, "west")  # b: to the west. The front is on the right.
+    half, wall = 3, 4
+    style.roof(f, half, wall, -9, 1)
+    style.posts(f, half, wall, (0, -8))
+    style.side_wall(f, -1, half, wall, -7, -1)
+    for b in (-7, -1):
+        f.fill(-2, 1, b, 2, wall, b, style.PLANK)
+        style.gable(f, half, wall, b, style.LIGHT_PLANK)
+    for b in (0, -8):
+        f.fill(1 - half, 1, b, half - 1, 1, b, style.STONE)
+        f.fill(1 - half, wall + 1, b, half - 1, wall + 1, b, style.log("a"))
+    for b in range(-9, 2):
+        cloth = "red_wool" if b % 2 else "white_wool"
+        f.put(5, wall + 1, b, cloth), f.put(6, wall, b, cloth)
+    for b in (-9, 1):
+        f.fill(6, 1, b, 6, wall - 1, b, style.FENCE)
+    f.fill(half, 1, -6, half, 1, -2, "barrel[facing=right,open=false]")
+    for b in (-7, -1):
+        f.fill(half, 1, b, half, 3, b, style.log())
+    f.fill(-1, 1, -6, -1, 1, -2, "barrel[facing=right,open=false]")
+    f.fill(-1, 2, -6, -1, 2, -5, "barrel[facing=right,open=false]"), f.put(-1, 2, -2, "barrel[facing=right,open=false]"), f.put(-1, 3, -6, CRATE_UP)
+    f.put(-1, 2, -3, LAMP_UP), f.put(half, 2, -2, "decorated_pot[facing=right,cracked=false,waterlogged=false]"), f.put(half, 2, -6, LAMP_UP)
+    for b in (-6, -4, -2):
+        f.put(half, wall, b, LAMP)
+    s.summon(x + 0.5, GROUND + 1, z - 0.6, 0, "wyverncraft:townsfolk", Role="merchant")
+    # Goods outside
+    f.put(4, 1, 0, CRATE_UP), f.put(4, 2, 0, "melon"), f.put(5, 1, 0, "pumpkin")
+    f.put(4, 1, -8, "hay_block[axis=b]"), f.put(5, 1, -8, CRATE_UP)
 
 
 def canteen(s, style, place):
-    f = Frame(s, *place)
-    style.hall(f, "wide", 14, (-14, -10, -5, 0), skirt=4, tips=(0, 1, 0, 2))
-    style.hearth(f, -13, 13, wide=2)
-    f.fill(-4, 0, -13, 4, 0, -9, style.STONE)
-    style.crossbar(f, 5, 6, 0, (-3, 0, 3)), style.crossbar(f, 5, 6, -7, (-4, 0, 4))
+    """A long low hall, open on three sides, with lit dormers. The kitchen is at its end."""
+    f = Frame(s, *place, "south")
+    half, wall, end = 6, 4, -15
+    style.roof(f, half, wall, end - 1, 2)
+    style.posts(f, half, wall, (0, -4, -8, -12, end))
     for side in (-1, 1):
-        table = side * 3
-        for b in range(-6, -1):
-            leg = b in (-6, -2)
-            f.put(table, 1, b, style.pole("y") if leg else f"{style.BOARD}[type=top,waterlogged=false]")
-            for a in (table - 1, table + 1):
-                low, high = (b != -2, b != -6) if f.facing == "west" else (b != -6, b != -2)
-                f.put(a, 1, b, f"wyverncraft:bench[axis=b,joined_low={str(low).lower()},joined_high={str(high).lower()}]")
-        f.put(table, 2, -4, "candle[candles=3,lit=true,waterlogged=false]")
-        f.put(table, 2, -5, "cake[bites=0]" if side > 0 else "cake[bites=3]")
-    f.fill(-2, 1, -9, 2, 1, -9, CRATE)
-    f.put(-2, 2, -9, "cake[bites=2]"), f.put(2, 2, -9, "candle[candles=2,lit=true,waterlogged=false]")
-    f.person(0, -10, "cook")
-    f.put(-4, 1, -11, "smoker[facing=right,lit=true]"), f.put(-4, 1, -12, "smoker[facing=right,lit=true]")
-    f.put(4, 1, -12, "water_cauldron[level=3]"), f.put(4, 1, -11, CRATE_UP), f.put(4, 2, -11, "hay_block[axis=b]")
-    f.put(4, 1, -10, CRATE_UP)
+        style.side_wall(f, side, half, wall, end + 1, -12)
+        for b in (-6, -2) if side > 0 else ():
+            f.fill(half, 1, b - 1, half, 1, b + 1, style.STONE)
+    f.fill(-5, 1, end, 5, wall, end, style.PLANK)
+    style.gable(f, half, wall, end, style.PLANK)
+    style.truss(f, half, wall, 0)
+    style.hearth(f, end + 1, 14, wide=2)
+    for b in (-4, -8, -12):
+        f.fill(-5, wall + 1, b, 5, wall + 1, b, style.log("a"))
+        for a in (-3, 3) if b > -12 else (-4, 0, 4):
+            f.put(a, wall, b, LAMP)
+    for side in (-1, 1):
+        for b in (-10, -4):
+            style.dormer(f, side, half, wall, b)
+        for b in (0, -4, -8):
+            f.put(side * (half + 1), wall, b, LAMP)
+    # Its sign: the bell for the meals
+    f.put(0, wall, 0, "bell[attachment=ceiling,facing=front,powered=false]")
+    for a in (-half, half):
+        f.put(a, 3, 1, banner("yellow", "front"))
+    for a in (-3, 3):
+        f.put(a, wall, 0, LAMP)
+        for b in range(-8, -1):
+            leg = b in (-8, -5, -2)
+            f.put(a, 1, b, style.log() if leg else f"{style.BOARD}[type=top,waterlogged=false]")
+            f.put(a, 2, b, "red_carpet")
+            for bench in (a - 1, a + 1):
+                f.put(bench, 1, b, f"wyverncraft:bench[axis=b,joined_low={str(b > -8).lower()},joined_high={str(b < -2).lower()}]")
+        for b in (-7, -3):
+            f.put(a, 2, b, "candle[candles=3,lit=true,waterlogged=false]")
+        f.put(a, 2, -5, "cake[bites=0]" if a < 0 else "cake[bites=3]")
+    f.fill(-2, 1, -10, 2, 1, -10, CRATE)
+    f.put(-2, 2, -10, "cake[bites=2]"), f.put(2, 2, -10, "candle[candles=2,lit=true,waterlogged=false]")
+    f.person(0, -11, "cook")
+    f.put(-4, 1, -13, "smoker[facing=right,lit=true]"), f.put(-4, 1, -12, "smoker[facing=right,lit=true]")
+    f.put(4, 1, -13, "water_cauldron[level=3]"), f.put(4, 1, -12, CRATE_UP), f.put(4, 2, -12, "hay_block[axis=b]")
 
 
 def board(s, style, place):
+    """Small, but on its own: the hunting board on both faces."""
     f = Frame(s, *place, "south")
-    style.sign(f, 2)
-    style.rib(f, 0, "sign", 1)
+    half, wall = 3, 4
+    style.roof(f, half, wall, -2, 2, flare=False)
+    style.posts(f, half, wall, (0,))
+    f.fill(-2, 1, -1, 2, 1, 1, style.STONE)
+    f.fill(-2, 2, 0, 2, wall, 0, style.LIGHT_PLANK)
+    f.fill(-2, wall + 1, 0, 2, wall + 1, 0, style.log("a")), f.put(0, wall + 2, 0, style.GLOW)
+    style.gable(f, half, wall, 0, style.LIGHT_PLANK)
+    for b, look in (1, "front"), (-1, "back"):
+        for y in (2, 3):
+            f.fill(-2, y, b, 2, y, b, f"wyverncraft:hunting_board[facing={look}]")
+        f.fill(-2, wall + 1, b, 2, wall + 1, b, style.log("a"))
+        for a in (-1, 1):
+            f.put(a, wall, b, LAMP)
+        for a in (-half, half):
+            f.put(a, 3, b, banner("blue", look))
+
+
+def tower(s, style, place):
+    """A lookout under a great lantern. One climbs inside, by a ladder."""
+    x, z = place
+    f = Frame(s, x, z, "south")
+    deck = 14
+    s.walls(x - 2, GROUND + 1, z - 2, x + 2, GROUND + 5, z + 2, style.STONE)
+    s.walls(x - 2, GROUND + 6, z - 2, x + 2, GROUND + deck - 1, z + 2, style.PLANK)
+    f.clear(-1, 1, 2, 1, 3, 2)
+    for y, light in (3, False), (9, True):
+        for a, b in (-2, 0), (2, 0), (0, -2), (0, 2):
+            if light:
+                f.fill(a, y, b, a, y + 1, b, style.GLOW)
+    f.fill(-4, deck, -4, 4, deck, 4, style.PLANK)
+    style.ring(s, x, 5, z, 4)
+    style.ring(s, x, deck - 1, z, 4, "top")
+    for a in (-3, 3):
+        for b in (-3, 3):
+            f.fill(a, 1, b, a, 18, b, style.log())
+    for y in (6, 12, 18):
+        f.fill(-2, y, -3, 2, y, -3, style.log("a")), f.fill(-2, y, 3, 2, y, 3, style.log("a"))
+        f.fill(-3, y, -2, -3, y, 2, style.log("b")), f.fill(3, y, -2, 3, y, 2, style.log("b"))
+    s.walls(x - 4, GROUND + deck + 1, z - 4, x + 4, GROUND + deck + 1, z + 4, style.FENCE)
+    f.fill(0, 1, -1, 0, deck, -1, "ladder[facing=front,waterlogged=false]")
+    # Above the heads, the lantern
+    style.ring(s, x, 18, z, 4), style.ring(s, x, 19, z, 3)
+    f.fill(-2, 19, -2, 2, 19, 2, style.PLANK)
+    f.fill(-1, 20, -1, 1, 22, 1, style.GLOW)
+    s.walls(x - 2, GROUND + 20, z - 2, x + 2, GROUND + 22, z + 2, style.FENCE)
+    for a in (-2, 2):
+        for b in (-2, 2):
+            f.fill(a, 20, b, a, 22, b, style.log())
+    f.fill(-1, 23, -1, 1, 23, 1, style.PLANK)
+    for i in range(3):
+        style.ring(s, x, 23 + i, z, 3 - i)
+        if i:
+            style.ring(s, x, 22 + i, z, 3 - i, "top")
+    f.fill(0, 24, 0, 0, 25, 0, style.log()), f.put(0, 26, 0, style.SLATE_CAP)
+    for a, b in (0, 4), (0, -4), (4, 0), (-4, 0):
+        f.put(a, 4, b, LAMP), f.put(a, deck - 2, b, LAMP), f.put(a, 17, b, LAMP)
+    for a in (-1, 1):
+        f.put(a, 18, 0, LAMP)
+    f.put(1, 1, -1, LAMP_UP)
+    f.put(-2, deck + 1, -2, STOOL), f.put(2, deck + 1, -2, STOOL)
+    for a in (-3, 3):
+        f.put(a, 10, 4, banner("red", "front"))
+
+
+def gate(s, style, place):
+    f = Frame(s, *place, "south")
+    for a in (-7, 7):
+        f.put(a, 1, 0, style.STONE), f.put(a, 1, -1, style.STONE), f.put(a, 1, 1, style.STONE)
+        f.fill(a, 2, 0, a, 7, 0, style.log())
+        f.put(a, 5, 1, banner("red", "front")), f.put(a, 5, -1, banner("red", "back"))
+        f.put(a, 2, -1, LAMP_UP), f.put(a, 2, 1, LAMP_UP)
+    f.fill(-8, 8, 0, 8, 8, 0, style.log("a"))
+    f.fill(-8, 8, 1, 8, 8, 1, stairs(style.SLATE, "back")), f.fill(-8, 8, -1, 8, 8, -1, stairs(style.SLATE, "front"))
+    f.fill(-8, 9, 0, 8, 9, 0, style.SLATE_CAP)
+    for a in (-4, 4):
+        f.put(a, 7, 0, LAMP)
 
 
 def wrestling(s, style, barrels, stools):
     for x, z in barrels:
         s.set(x, GROUND + 1, z, ARENA)
-        for dx in range(-1, 2):
-            for dz in range(-1, 2):
-                s.set(x + dx, GROUND, z + dz, style.STONE)
+        s.fill(x - 1, GROUND, z - 1, x + 1, GROUND, z + 1, style.PLANK)
     x, z = barrels[0]
     s.summon(x + 0.5, GROUND + 1, z + 0.5 - 0.9, 0, "wyverncraft:townsfolk", Role="champion")
     for x, z in stools:
@@ -379,7 +457,7 @@ def pond(s, style, place):
             if at not in water:
                 luck = chance(at[0], at[2])
                 s.set(*at, ("grass_block[snowy=false]" if luck < 0.5 else style.WORN if luck < 0.75 else style.STONE) if at[1] == GROUND
-                      else style.STONE if luck < 0.4 else style.FLOOR)
+                      else style.STONE if luck < 0.4 else style.TRACK)
     # The jetty, from the square
     end = px + 3
     for x in range(end, px + 9):
@@ -389,9 +467,9 @@ def pond(s, style, place):
         for z in (pz - 2, pz + 1):
             y = GROUND
             while (x, y, z) in water:
-                s.set(x, y, z, style.pole("y"))
+                s.set(x, y, z, style.log())
                 y -= 1
-            s.set(x, GROUND + 1, z, style.pole("y"))
+            s.set(x, GROUND + 1, z, style.log())
             s.set(x, GROUND + 2, z, LAMP_UP if x == end else f"{style.BOARD}[type=bottom,waterlogged=false]")
     s.summon(px + 5.5, GROUND + 1.5, pz - 0.5, -90, "wyverncraft:townsfolk", Role="angler")
     for x, z in (px + 8, pz - 2), (px + 8, pz + 1):
@@ -403,151 +481,96 @@ def pond(s, style, place):
     s.set(px + 6, GROUND + 1, pz + 5, STOOL), s.set(px + 5, GROUND + 1, pz + 7, STOOL)
 
 
-def lookout(s, style, place):
-    """Steps that turn once around a heap of stones, up to a platform that looks over the square, to the south."""
-    x, z = place
-
-    def column(dx, dz, h, block):
-        s.fill(x + dx, GROUND + 1, z + dz, x + dx, GROUND + h, z + dz, style.STONE)
-        s.set(x + dx, GROUND + h, z + dz, block)
-    floor, rail = GROUND + 12, GROUND + 13
-    s.fill(x - 1, GROUND + 1, z - 1, x + 1, floor, z + 1, style.STONE)
-    for i in range(3):
-        column(i - 1, 2, 1 + i, stairs(style.STEPS, "east"))
-        column(2, 1 - i, 4 + i, stairs(style.STEPS, "north"))
-        column(1 - i, -2, 7 + i, stairs(style.STEPS, "west"))
-        column(-2, i - 1, 10 + i, stairs(style.STEPS, "south"))
-    column(2, 2, 3, style.STONE), column(2, -2, 6, style.STONE), column(-2, -2, 9, style.STONE)
-    s.fill(x - 1, floor, z - 1, x + 1, floor, z + 1, style.pole("x"))
-    s.fill(x - 3, floor, z + 2, x + 3, floor, z + 3, style.pole("x"))
-    for dx in (-3, 3):
-        s.fill(x + dx, GROUND + 1, z + 3, x + dx, rail, z + 3, style.bone())
-        s.set(x + dx, rail, z + 2, style.FENCE)
-    s.fill(x - 1, floor - 3, z + 3, x + 1, floor - 1, z + 3, style.CLOTH)
-    s.fill(x - 2, rail, z + 3, x + 2, rail, z + 3, style.FENCE)
-    s.fill(x + 2, rail, z + 2, x + 2, rail, z + 2, style.FENCE)
-    s.fill(x + 1, rail, z - 1, x + 1, rail, z + 1, style.FENCE)
-    s.fill(x - 1, rail, z - 1, x, rail, z - 1, style.FENCE)
-    s.fill(x - 1, rail, z, x - 1, rail, z, style.FENCE)
-    s.set(x + 1, rail + 1, z - 1, LAMP_UP), s.set(x + 2, rail + 1, z + 2, LAMP_UP)
-    s.set(x - 2, floor - 1, z + 3, LAMP), s.set(x + 2, floor - 1, z + 3, LAMP)
-    s.set(x, rail, z + 1, STOOL)
-
-
 def camp(s, style, place):
-    """A fire under a tusk stuck in the ground."""
+    """A fire, and a shelter to watch it from."""
     x, z = place
-    s.fill(x - 1, GROUND, z - 1, x + 1, GROUND, z + 1, style.STONE)
     s.set(x, GROUND + 1, z, FIRE)
-    for dx, dz in (-3, 0), (-2, 2), (0, 3), (2, 2), (-2, -2):
+    f = Frame(s, x + 5, z + 1, "west")
+    style.shelter(f, 2)
+    f.put(-1, 1, -2, "hay_block[axis=a]"), f.put(1, 1, -2, CRATE_UP), f.put(0, 2, 0, LAMP)
+    for dx, dz in (-3, 0), (-2, 2), (0, 3), (2, 2), (-1, -3):
         s.set(x + dx, GROUND + 1, z + dz, STOOL)
-    for d, y1, y2 in (4, 1, 4), (3, 4, 6), (2, 6, 7):
-        s.fill(x + d, GROUND + y1, z - 1, x + d, GROUND + y2, z - 1, style.bone())
-        s.set(x + d, GROUND + y2 + 1, z - 1, stairs(style.CHIP, "west"))
-        if d < 4:
-            s.set(x + d, GROUND + y1 - 1, z - 1, stairs(style.CHIP, "east", "top"))
-    s.set(x + 1, GROUND + 7, z - 1, style.bone("x"))
-    s.set(x + 1, GROUND + 6, z - 1, LAMP)
-    s.fill(x + 3, GROUND + 1, z, x + 3, GROUND + 1, z + 1, style.pole("z"))
-    s.set(x + 1, GROUND + 1, z - 4, CRATE_UP), s.set(x + 2, GROUND + 1, z - 4, CRATE_UP), s.set(x + 2, GROUND + 2, z - 4, CRATE_UP)
+    s.fill(x + 1, GROUND + 1, z - 4, x + 3, GROUND + 1, z - 4, style.log("x")), s.set(x + 2, GROUND + 2, z - 4, style.log("x"))
 
 
-def remains(s, style, place):
-    """What is left of a beast, half as long as the square. One walks through its ribs."""
-    x, z = place
-    f = Frame(s, x, z, "west")  # b goes to the tail
-    spine = {4: 7, 3: 6, 2: 4}
-    ribs = {4: ((4, 1, 3), (3, 3, 5), (2, 5, 6), (1, 6, 6)), 3: ((3, 1, 3), (2, 3, 5), (1, 5, 5)), 2: ((2, 1, 2), (1, 2, 3))}
-    for b, size in (-7, 4), (-4, 4), (-1, 4), (2, 3), (5, 3), (8, 2):
-        for side, inward in (-1, "right"), (1, "left"):
-            for d, y1, y2 in ribs[size]:
-                f.fill(side * d, y1, b, side * d, y2, b, style.bone())
-            for d, _, y2 in ribs[size][:-1]:
-                f.put(side * d, y2 + 1, b, stairs(style.CHIP, inward))
-        f.put(0, spine[size] + 1, b, stairs(style.CHIP, "front"))
-    for b in range(-9, 11):
-        y = spine[4 if b < 1 else 3 if b < 7 else 2]
-        f.put(0, y, b, style.bone("b"))
-        if b in (1, 7):
-            f.fill(0, y, b, 0, spine[4 if b == 1 else 3], b, style.bone())
-    f.fill(0, 1, 10, 0, 4, 10, style.bone())
-    for b in (-7, -1):
-        f.put(0, 6, b, LAMP)
-    # The skull rests on its jaw
-    f.fill(-2, 4, -13, 2, 6, -10, style.bone())
-    f.fill(-1, 7, -12, 1, 7, -10, style.bone("b"))
-    f.fill(-1, 4, -16, 1, 5, -14, style.bone("b"))
-    f.put(-1, 6, -14, stairs(style.CHIP, "front")), f.put(0, 6, -14, stairs(style.CHIP, "front")), f.put(1, 6, -14, stairs(style.CHIP, "front"))
-    for a, horn in (-2, "right"), (2, "left"):
-        f.fill(a, 1, -11, a, 3, -10, style.bone())
-        f.clear(a, 5, -13, a, 5, -13)
-        f.put(a, 7, -10, style.bone()), f.put(a, 8, -10, style.bone())
-        f.fill(a, 1, -13, a, 1, -12, style.bone("b"))
-        f.put(a // 2, 3, -16, style.bone())
-    f.fill(-1, 1, -16, -1, 1, -13, style.bone("b")), f.fill(1, 1, -16, 1, 1, -13, style.bone("b")), f.put(0, 1, -16, style.bone("a"))
-    f.put(0, 3, -12, LAMP)
-    for a, b in (-2, -5), (2, -3):
-        f.put(a, 1, b, STOOL)
+def pergola(s, style, place):
+    """A quiet walk under leaves."""
+    f = Frame(s, *place, "south")
+    for a in range(-6, 7, 3):
+        for b in (-2, 2):
+            f.fill(a, 1, b, a, 4, b, style.log())
+        f.fill(a, 5, -3, a, 5, 3, style.log("b"))
+        f.put(a, 4, 0, LAMP)
+    for b in (-2, 2):
+        f.fill(-7, 5, b, 7, 5, b, style.log("a"))
+    for a in range(-7, 8):
+        for b in range(-3, 4):
+            if not f.has(a, 5, b) and chance(a + 20, b + 20) < 0.6 and (a % 3 != 0) and abs(b) != 3:
+                f.put(a, 5, b, "flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]")
+    for a, b in (-5, -2), (-4, -2), (4, -2), (5, -2):
+        f.put(a, 1, b, f"wyverncraft:bench[axis=a,joined_low={str(a in (-4, 5)).lower()},joined_high={str(a in (-5, 4)).lower()}]")
+    for a, plant in (-2, "poppy"), (-1, "dandelion"), (1, "cornflower"), (2, "poppy"):
+        f.put(a, 0, -2, "grass_block[snowy=false]"), f.put(a, 1, -2, plant)
 
 
 def store(s, style, place):
-    f = Frame(s, *place)
-    style.hall(f, "tent", 5, (-5, 0), tips=(0, 1))
-    for a, b, h in (-2, -4, 2), (-1, -4, 1), (1, -4, 3), (2, -4, 2), (2, -3, 1), (-2, -3, 1):
-        f.fill(a, 1, b, a, h, b, CRATE)
-    f.put(0, 1, -4, "chest[facing=front,type=single,waterlogged=false]")
-    f.put(0, 5, -2, LAMP)
+    f = Frame(s, *place, "south")
+    style.shelter(f, 3)
+    for a, h in (-2, 1), (-1, 2), (1, 1), (2, 2):
+        f.fill(a, 1, -2, a, min(h, 1), -2, CRATE)
+    f.put(0, 1, -2, "chest[facing=front,type=single,waterlogged=false]")
+    f.put(0, 2, 0, LAMP)
     f.put(5, 1, -1, "hay_block[axis=b]"), f.put(5, 1, -2, "hay_block[axis=b]"), f.put(5, 2, -1, "hay_block[axis=a]")
     f.put(-3, 1, 2, CRATE_UP), f.put(4, 1, 2, "target")
 
 
-def nature(s, style, rocks, bushes):
-    for x, z, size in rocks:
-        s.fill(x, GROUND + 1, z, x + size - 1, GROUND + 1, z + size - 1, style.STONE)
-        s.set(x, GROUND + 2, z, stairs(style.STEPS, "east")) if size > 1 else None
+def nature(s, bushes, flowers):
+    leaves = "spruce_leaves[distance=7,persistent=true,waterlogged=false]"
     for x, z in bushes:
-        s.set(x, GROUND + 1, z, "spruce_leaves[distance=7,persistent=true,waterlogged=false]")
+        s.set(x, GROUND + 1, z, leaves)
         if chance(x, z) < 0.5:
-            s.set(x + 1 if x < 50 else x - 1, GROUND + 1, z, "spruce_leaves[distance=7,persistent=true,waterlogged=false]")
-            s.set(x, GROUND + 2, z, "spruce_leaves[distance=7,persistent=true,waterlogged=false]")
+            s.set(x + 1 if x < 50 else x - 1, GROUND + 1, z, leaves)
+            s.set(x, GROUND + 2, z, leaves)
+    for i, (x, z) in enumerate(flowers):
+        if not s.get(x, GROUND + 1, z):
+            s.set(x, GROUND, z, "grass_block[snowy=false]")
+            s.set(x, GROUND + 1, z, ("poppy", "cornflower", "dandelion")[i % 3])
 
 
 def join_fences(s):
     for (x, y, z), block in list(s.cells.items()):
         if block.endswith("_fence"):
             sides = {"north": (x, y, z - 1), "south": (x, y, z + 1), "west": (x - 1, y, z), "east": (x + 1, y, z)}
-            joined = (f"{side}={str(any(k in (s.get(*at) or '') for k in ('_fence', 'bone_block', '_log'))).lower()}" for side, at in sides.items())
+            joined = (f"{side}={str(any(k in (s.get(*at) or '') for k in ('_fence', '_log'))).lower()}" for side, at in sides.items())
             s.cells[x, y, z] = f"{block}[{','.join(joined)},waterlogged=false]"
 
 
 def build(plan, style):
     s = Structure(*SIZE)
     ground(s, style)
-    nature(s, style, plan["rocks"], plan["bushes"])
+    nature(s, plan["bushes"], plan["flowers"])
     pond(s, style, plan["pond"])
     forge(s, style, plan["forge"])
-    shop(s, style, plan["beacon"])
+    shop(s, style, plan["shop"])
     canteen(s, style, plan["canteen"])
     board(s, style, plan["board"])
+    tower(s, style, plan["tower"])
+    gate(s, style, plan["gate"])
     wrestling(s, style, plan["wrestling"], plan["wrestling_stools"])
-    lookout(s, style, plan["lookout"])
     camp(s, style, plan["camp"])
-    remains(s, style, plan["remains"])
+    pergola(s, style, plan["pergola"])
     store(s, style, plan["store"])
     for x, z in plan["lamps"]:
-        style.lamp(s, x, z, 28)
+        style.lamp(s, x, z, 3)
     for x, z in plan["lights"]:
-        s.set(x, GROUND + 1, z, style.STONE)
-        s.set(x, GROUND + 2, z, LAMP_UP)
-    gate = Frame(s, *plan["gate"], "south")
-    style.rib(gate, 0, "gate", 2)
+        style.lamp(s, x, z, 1)
     join_fences(s)
     return s
 
 
 if __name__ == "__main__":
-    hub = build(PLAN, Bones())
-    fine = check(hub, GROUND, PLAN["arrival"], (PLAN["lookout"][0], GROUND + 13, PLAN["lookout"][1] + 2), (PLAN["pond"][0] + 3, GROUND + 1, PLAN["pond"][1]))
+    hub = build(PLAN, Timber())
+    fine = check(hub, GROUND, PLAN["arrival"], (PLAN["tower"][0], GROUND + 15, PLAN["tower"][1] + 3), (PLAN["pond"][0] + 3, GROUND + 1, PLAN["pond"][1]))
     out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     out.parent.mkdir(parents=True, exist_ok=True)
     hub.write(out)

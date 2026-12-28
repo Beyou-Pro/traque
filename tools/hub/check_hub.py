@@ -4,10 +4,10 @@ from collections import deque
 
 SIDES = {"west": (-1, 0, 0), "east": (1, 0, 0), "north": (0, 0, -1), "south": (0, 0, 1)}
 AROUND = (*SIDES.values(), (0, 1, 0), (0, -1, 0))
-NO_BODY = ("candle", "lily_pad")                      # one walks through, or hardly feels it
-PARTIAL = ("lantern", "campfire", "stool", "bench", "hunting_board", "forge[", "_fence", "anvil", "grindstone", "cake", "cauldron", "decorated_pot", "chest", "leaves",
+NO_BODY = ("candle", "lily_pad", "ladder", "_banner", "poppy", "dandelion", "cornflower", "carpet")                      # one walks through, or hardly feels it
+PARTIAL = ("lantern", "campfire", "stool", "bench", "hunting_board", "forge[", "_fence", "bell", "anvil", "grindstone", "cake", "cauldron", "decorated_pot", "chest", "leaves",
            "arm_wrestling_barrel")                    # not a full cube, light goes through
-NEEDS_FLOOR = ("candle", "campfire", "stool", "bench", "barrel", "cake", "cauldron", "decorated_pot", "chest", "anvil", "smoker", "hay_block", "wyverncraft:forge")
+NEEDS_FLOOR = ("poppy", "dandelion", "cornflower", "carpet", "candle", "campfire", "stool", "bench", "barrel", "cake", "cauldron", "decorated_pot", "chest", "anvil", "smoker", "hay_block", "wyverncraft:forge")
 REACH = 3                                             # the game allows more
 
 
@@ -43,6 +43,8 @@ def check(s, ground, arrival, lookout, jetty):
     tell("nothing floats", set(cells) - seen)
     tell("lanterns hold", [p for p, b in cells.items() if "lantern" in b and not solid(plus(p, (0, 1 if "hanging=true" in b else -1, 0)))])
     tell("things have a floor", [p for p in cells if is_a(p, NEEDS_FLOOR) and not solid(plus(p, (0, -1, 0)))])
+    tell("banners and ladders have a wall", [p for p, b in cells.items() if ("_banner" in b or "ladder" in b)
+                                             and any(f"facing={name}" in b and not solid(plus(p, tuple(-a for a in d))) for name, d in SIDES.items())])
     tell("the edge is left alone", [p for p in cells if not (2 <= p[0] < size[0] - 2 and 2 <= p[2] < size[2] - 2)])
 
     # Water
@@ -55,6 +57,8 @@ def check(s, ground, arrival, lookout, jetty):
 
     # On foot, without a jump: up only by stairs in their direction, or by a slab
     def stands(p):
+        if is_a(p, ("ladder",)) or is_a(plus(p, (0, -1, 0)), ("ladder",)) and p not in cells:
+            return True
         below = plus(p, (0, -1, 0))
         low = is_a(p, ("slab[type=bottom",)) or "stairs" in cells.get(p, "") and "half=bottom" in cells[p]
         free = lambda q: q not in cells and q[1] > ground or is_a(q, NO_BODY)
@@ -66,6 +70,11 @@ def check(s, ground, arrival, lookout, jetty):
     while todo:
         p = todo.popleft()
         here = cells.get(p, "")
+        if "ladder" in here:
+            above = plus(p, (0, 1, 0))
+            if above not in walked and stands(above):
+                walked.add(above)
+                todo.append(above)
         for name, d in SIDES.items():
             q = plus(p, d)
             options = [q, plus(q, (0, -1, 0))]
@@ -92,13 +101,16 @@ def check(s, ground, arrival, lookout, jetty):
         sides = [plus(p, d) in walked for d in SIDES.values()]
         tell(f"both sides of the barrel {p}", [] if all(sides) else [sides])
     tell("the Forge and the board", [p for p in cells if is_a(p, ("wyverncraft:forge", "hunting_board")) and not near(middle(p), 3.5)])
+    forges, boards = ([p for p in cells if is_a(p, (kind,))] for kind in ("wyverncraft:forge", "hunting_board"))
+    far = min(math.dist(p, q) for p in forges for q in boards)
+    tell(f"the Forge is {far:.1f} blocks from the board, 15 at most", [] if far <= 15 else [far])
     tell("the view point", [] if lookout in walked else [lookout])
     tell("the end of the jetty", [] if jetty in walked else [jetty])
 
     # Light of the blocks alone
     def source(p):
         b = cells.get(p, "")
-        return 15 if "lantern" in b or "campfire" in b else 3 * int(b.split("candles=")[1][0]) if "candles=" in b else 13 if "smoker" in b else 3 if "magma" in b else 0
+        return 15 if "lantern" in b or "campfire" in b else 3 * int(b.split("candles=")[1][0]) if "candles=" in b else 13 if "smoker" in b else 15 if "froglight" in b else 0
     light = {p: source(p) for p in cells if source(p)}
     by_level = {n: [p for p in light if light[p] == n] for n in range(16)}
     for level in range(15, 1, -1):
