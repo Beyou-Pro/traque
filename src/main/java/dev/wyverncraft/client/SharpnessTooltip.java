@@ -1,17 +1,17 @@
 package dev.wyverncraft.client;
 
-import dev.wyverncraft.api.WeaponFamilies;
-import dev.wyverncraft.damage.SharpnessColors;
 import com.mojang.datafixers.util.Either;
-import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
+import dev.wyverncraft.damage.SharpnessColors;
+import dev.wyverncraft.Wyverncraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;

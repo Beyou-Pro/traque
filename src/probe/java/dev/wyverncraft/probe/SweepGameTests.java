@@ -1,18 +1,18 @@
 package dev.wyverncraft.probe;
 
-import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.combat.Swings;
+import dev.wyverncraft.Wyverncraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;

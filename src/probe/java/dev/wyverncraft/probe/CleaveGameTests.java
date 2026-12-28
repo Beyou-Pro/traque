@@ -1,25 +1,25 @@
 package dev.wyverncraft.probe;
 
-import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Rolls;
-import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.Stance;
+import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.net.AttackRequest;
 import dev.wyverncraft.net.RollRequest;
+import dev.wyverncraft.Wyverncraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 

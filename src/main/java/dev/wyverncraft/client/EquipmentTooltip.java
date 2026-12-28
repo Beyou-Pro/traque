@@ -1,11 +1,7 @@
 package dev.wyverncraft.client;
 
 import dev.wyverncraft.api.WeaponFamilies;
-import dev.wyverncraft.damage.SharpnessColors;
-import dev.wyverncraft.damage.ElementColors;
-import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
-import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.ArmourGroup;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
@@ -16,13 +12,17 @@ import dev.wyverncraft.armour.rules.Skill;
 import dev.wyverncraft.armour.rules.SkillFamily;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.armour.rules.Worn;
+import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.damage.ElementColors;
 import dev.wyverncraft.damage.Names;
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Element;
+import dev.wyverncraft.damage.SharpnessColors;
+import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.dummy.HitSeries;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.equipment.Rarity;
+import dev.wyverncraft.Wyverncraft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -34,10 +34,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
+import java.util.function.Predicate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Predicate;
 
 /** What a weapon, a piece of armour, a talisman or a jewel is worth, right under its name. */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)

@@ -1,13 +1,13 @@
 package dev.wyverncraft.client;
 
-import dev.wyverncraft.damage.SharpnessColors;
-import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
+import dev.wyverncraft.damage.SharpnessColors;
+import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
-import net.minecraft.client.Minecraft;
+import dev.wyverncraft.Wyverncraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
