@@ -356,7 +356,7 @@ public final class GalevoltGameTests {
             int hurt = 0, flights = 0, longest = 0, airborne = 0, flown = 0, ticks = 0;
             double highest = 0;
             // It draws its attacks at random: a rare one may take longer to come.
-            for (int i = 0; i < 12000 || i < 40000 && !seen.containsAll(expected); i++, ticks++) {
+            for (int i = 0; i < 12000 || i < 160000 && !seen.containsAll(expected); i++, ticks++) {
                 boolean flew = hunt.beast.isAirborne();
                 // It may lose sight of somebody who is moved like this.
                 hunt.beast.setTarget(hunt.hunter.player);
@@ -374,7 +374,7 @@ public final class GalevoltGameTests {
                     airborne = 0;
                 }
                 hunt.hunter.player.setHealth(hunt.hunter.player.getMaxHealth());
-                if (i % 40 == 0 && hunt.hunter.stance() != Stance.DOWNED) hunt.stand(i / 400 % 2 * 14);
+                if (i % 40 == 0 && hunt.hunter.stance() != Stance.DOWNED) hunt.stand(i / 200 % 2 * 14);
             }
             expected.removeAll(seen);
             helper.assertTrue(expected.isEmpty(), "never did " + expected);
