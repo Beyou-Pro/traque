@@ -16,6 +16,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -83,9 +84,21 @@ class AssetsTest {
         requireOurs(place.outline.toString(), "textures/", ".png");
     }
 
-    @Test
-    void theArmourHasItsTexture() {
-        requireOurs("wyverncraft:entity/armour/wayfarer", "textures/", ".png");
+    @ParameterizedTest
+    @ValueSource(strings = {"wayfarer", "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher"})
+    void everySetHasItsLookAndItsName(String set) throws IOException {
+        requireOurs("wyverncraft:entity/armour/" + set, "textures/", ".png");
+        assertTrue(json("lang/en_us.json").has("armour_set.wyverncraft." + set));
+        for (String piece : List.of("helmet", "chestplate", "belt", "leggings", "boots")) {
+            itemModelsOnlyUseFilesThatExist(set + "_" + piece);
+            assertTrue(json("lang/en_us.json").has("item.wyverncraft." + set + "_" + piece), piece);
+        }
+        // Wrong names would leave a part of the body bare without a word.
+        var bones = new ArrayList<String>();
+        json("geometry/" + (set.equals("wayfarer") ? "armour" : "armour/" + set) + ".json").getAsJsonArray("bones")
+                .forEach(bone -> bones.add(bone.getAsJsonObject().get("name").getAsString()));
+        assertTrue(bones.containsAll(List.of("helmet_head", "chest_body", "chest_right_arm", "chest_left_arm", "belt_body",
+                "leggings_right_leg", "leggings_left_leg", "boots_right_leg", "boots_left_leg")), bones.toString());
     }
 
     @ParameterizedTest

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.BeltItem;
+import dev.wyverncraft.armour.Look;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.armour.rules.SkillFamily;
@@ -52,6 +53,7 @@ import org.slf4j.Logger;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import java.util.function.Supplier;
 
 @Mod(Wyverncraft.ID)
@@ -75,14 +77,14 @@ public final class Wyverncraft {
     private static final List<Socket> SMALL_SOCKETS = List.of(new Socket(SkillFamily.WEAPON, 1), new Socket(SkillFamily.WEAPON, 1)),
             LARGE_SOCKETS = List.of(new Socket(SkillFamily.WEAPON, 2), new Socket(SkillFamily.WEAPON, 1));
 
-    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", Weapons.ORDINARY, Edge.ORDINARY, HUNTERS_HIDDEN_EDGE,
+    public static final DeferredItem<Item> HUNTERS_GREATSWORD = greatsword("hunters_greatsword", 1, Weapons.ORDINARY, Edge.ORDINARY, HUNTERS_HIDDEN_EDGE,
             Map.of(ATTACK, 1), SMALL_SOCKETS);
     public static final DeferredItem<Item> EMBER_GREATSWORD = greatsword("ember_greatsword", Element.FIRE);
     public static final DeferredItem<Item> TIDE_GREATSWORD = greatsword("tide_greatsword", Element.WATER);
     public static final DeferredItem<Item> STORM_GREATSWORD = greatsword("storm_greatsword", Element.THUNDER);
     public static final DeferredItem<Item> FROST_GREATSWORD = greatsword("frost_greatsword", Element.ICE);
     public static final DeferredItem<Item> VOID_GREATSWORD = greatsword("void_greatsword", Element.VOID);
-    public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword",
+    public static final DeferredItem<Item> KEEN_GREATSWORD = greatsword("keen_greatsword", 2,
             new WeaponStats(90, PhysicalType.SEVERING, Optional.empty(), 40), new Edge(List.of(20, 20, 30, 30, 30, 30)),
             List.of(), Map.of(ATTACK, 1, LASTING_EDGE, 1), LARGE_SOCKETS);
     public static final List<DeferredItem<Item>> GREATSWORDS = List.of(HUNTERS_GREATSWORD, EMBER_GREATSWORD, TIDE_GREATSWORD,
@@ -102,7 +104,7 @@ public final class Wyverncraft {
     /** First armour: a coat of leather and cloth under a few plates. Warm, but it burns, and the iron draws the lightning. */
     private static final Map<Element, Integer> WAYFARER = Map.of(Element.FIRE, -2, Element.WATER, 2, Element.THUNDER, -1, Element.ICE, 3);
     private static final Reinforcement WAYFARER_REINFORCEMENT = new Reinforcement(1, List.of(10, 30, 60));
-    private static final ResourceLocation WAYFARER_LOOK = id("textures/entity/armour/wayfarer.png");
+    private static final Look WAYFARER_LOOK = Look.of("armour", "wayfarer");
     public static final DeferredItem<Item> WAYFARER_HELMET = armour("wayfarer_helmet", ArmorItem.Type.HELMET, "helmet", 7, Map.of(), 1);
     public static final DeferredItem<Item> WAYFARER_CHESTPLATE = armour("wayfarer_chestplate", ArmorItem.Type.CHESTPLATE, "chest", 10, Map.of(CONSTITUTION, 1), 2);
     public static final DeferredItem<Item> WAYFARER_BELT = ITEMS.registerItem("wayfarer_belt",
@@ -111,15 +113,25 @@ public final class Wyverncraft {
     public static final DeferredItem<Item> WAYFARER_BOOTS = armour("wayfarer_boots", ArmorItem.Type.BOOTS, "boots", 6, Map.of(STAMINA_REGENERATION, 1), 1);
     /** Of 0.8.0 and 0.9.0, when the hands had a slot. Nobody makes them any more, but the old ones take the place of the boots. */
     public static final DeferredItem<Item> WAYFARER_GLOVES = armour("wayfarer_gloves", ArmorItem.Type.BOOTS, "gloves", 6, Map.of(), 0);
-    public static final List<DeferredItem<Item>> ARMOUR =
-            List.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES);
+    /**
+     * What people wear for their trade, made by tools/make_trade_armours.py. Worth as much as the first armour, without its skills: they only differ
+     * by their rarity and their resistances until their place in the progression is settled.
+     */
+    public static final List<DeferredItem<Item>> TRADE_ARMOUR = Stream.of(
+            trade("edge_surveyor", 1, Map.of(Element.WATER, 1, Element.THUNDER, 1, Element.ICE, 1)),
+            trade("flood_warden", 2, Map.of(Element.WATER, 4, Element.ICE, 1, Element.THUNDER, -3)),
+            trade("ember_tiler", 2, Map.of(Element.FIRE, 4, Element.WATER, -2)),
+            trade("spore_watcher", 3, Map.of(Element.VOID, 2, Element.WATER, 2, Element.FIRE, -2))).flatMap(List::stream).toList();
+    public static final List<DeferredItem<Item>> ARMOUR = Stream.concat(
+            Stream.of(WAYFARER_HELMET, WAYFARER_CHESTPLATE, WAYFARER_BELT, WAYFARER_LEGGINGS, WAYFARER_BOOTS, WAYFARER_GLOVES),
+            TRADE_ARMOUR.stream()).toList();
 
-    public static final DeferredItem<Item> HUNTERS_TALISMAN = talisman("hunters_talisman", Map.of(CONSTITUTION, 1));
-    public static final DeferredItem<Item> HUNTERS_TALISMAN_II = talisman("hunters_talisman_ii", Map.of(CONSTITUTION, 2));
+    public static final DeferredItem<Item> HUNTERS_TALISMAN = talisman("hunters_talisman", 1, Map.of(CONSTITUTION, 1));
+    public static final DeferredItem<Item> HUNTERS_TALISMAN_II = talisman("hunters_talisman_ii", 2, Map.of(CONSTITUTION, 2));
     public static final List<DeferredItem<Item>> TALISMANS = List.of(HUNTERS_TALISMAN, HUNTERS_TALISMAN_II,
-            talisman("lookouts_talisman", Map.of(WEAK_POINT, 1)), talisman("lookouts_talisman_ii", Map.of(WEAK_POINT, 2)),
-            talisman("bulwark_talisman", Map.of(GUARD, 1)), talisman("bulwark_talisman_ii", Map.of(GUARD, 2)),
-            talisman("serene_talisman", Map.of(QUIET_STRENGTH, 1)), talisman("serene_talisman_ii", Map.of(QUIET_STRENGTH, 2)));
+            talisman("lookouts_talisman", 1, Map.of(WEAK_POINT, 1)), talisman("lookouts_talisman_ii", 2, Map.of(WEAK_POINT, 2)),
+            talisman("bulwark_talisman", 1, Map.of(GUARD, 1)), talisman("bulwark_talisman_ii", 2, Map.of(GUARD, 2)),
+            talisman("serene_talisman", 1, Map.of(QUIET_STRENGTH, 1)), talisman("serene_talisman_ii", 2, Map.of(QUIET_STRENGTH, 2)));
 
     public static final List<DeferredItem<Item>> JEWELS = Jewels.register(ITEMS);
 
@@ -179,24 +191,29 @@ public final class Wyverncraft {
     }
 
     private static DeferredItem<Item> greatsword(String name, Element element) {
-        return greatsword(name, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(element, 300)), 0), ELEMENTAL_EDGE,
+        return greatsword(name, 2, new WeaponStats(90, PhysicalType.SEVERING, Optional.of(new WeaponStats.Charge(element, 300)), 0), ELEMENTAL_EDGE,
                 ELEMENTAL_HIDDEN_EDGE, Map.of(ATTACK, 1), LARGE_SOCKETS);
     }
 
-    private static DeferredItem<Item> greatsword(String name, WeaponStats stats, Edge edge, List<Integer> hiddenEdge, Map<String, Integer> skills,
+    private static DeferredItem<Item> greatsword(String name, int rarity, WeaponStats stats, Edge edge, List<Integer> hiddenEdge, Map<String, Integer> skills,
                                                  List<Socket> sockets) {
         var gives = new ArmourPiece(0, Map.of(), skills, Optional.empty(), List.of(), sockets);
         return ITEMS.registerItem(name, properties -> new GreatswordItem(properties.stacksTo(1)
                 .component(Weapons.STATS, stats).component(Weapons.EDGE, edge).component(Weapons.HIDDEN_EDGE, hiddenEdge)
-                .component(Armour.PIECE, gives)));
+                .component(Armour.PIECE, gives).component(Armour.RARITY, rarity)));
     }
 
     /** @param socket tier of its only socket, 0 for none */
     private static Item.Properties wayfarer(Item.Properties properties, int defence, Map<String, Integer> skills, int socket) {
+        return piece(properties, "wayfarer", 1, WAYFARER, defence, skills, socket);
+    }
+
+    private static Item.Properties piece(Item.Properties properties, String set, int rarity, Map<Element, Integer> resistances, int defence,
+                                         Map<String, Integer> skills, int socket) {
         return properties.stacksTo(1).component(Armour.PIECE,
-                new ArmourPiece(defence, WAYFARER, skills, Optional.of(id("wayfarer").toString()), List.of(),
+                new ArmourPiece(defence, resistances, skills, Optional.of(id(set).toString()), List.of(),
                         socket == 0 ? List.of() : List.of(new Socket(SkillFamily.ARMOUR, socket))))
-                .component(Armour.REINFORCEMENT, WAYFARER_REINFORCEMENT);
+                .component(Armour.REINFORCEMENT, WAYFARER_REINFORCEMENT).component(Armour.RARITY, rarity);
     }
 
     /** @param shape see {@link ArmourItem#shape} */
@@ -205,9 +222,20 @@ public final class Wyverncraft {
         return ITEMS.registerItem(name, properties -> new ArmourItem(type, shape, WAYFARER_LOOK, wayfarer(properties, defence, skills, socket)));
     }
 
-    private static DeferredItem<Item> talisman(String name, Map<String, Integer> skills) {
+    /** @param resistances of each piece */
+    private static List<DeferredItem<Item>> trade(String set, int rarity, Map<Element, Integer> resistances) {
+        var look = Look.of("armour/" + set, set);
+        return List.of(
+                ITEMS.registerItem(set + "_helmet", p -> new ArmourItem(ArmorItem.Type.HELMET, "helmet", look, piece(p, set, rarity, resistances, 7, Map.of(), 1))),
+                ITEMS.registerItem(set + "_chestplate", p -> new ArmourItem(ArmorItem.Type.CHESTPLATE, "chest", look, piece(p, set, rarity, resistances, 10, Map.of(), 2))),
+                ITEMS.registerItem(set + "_belt", p -> new BeltItem(look, piece(p, set, rarity, resistances, 6, Map.of(), 1))),
+                ITEMS.registerItem(set + "_leggings", p -> new ArmourItem(ArmorItem.Type.LEGGINGS, "leggings", look, piece(p, set, rarity, resistances, 8, Map.of(), 1))),
+                ITEMS.registerItem(set + "_boots", p -> new ArmourItem(ArmorItem.Type.BOOTS, "boots", look, piece(p, set, rarity, resistances, 6, Map.of(), 1))));
+    }
+
+    private static DeferredItem<Item> talisman(String name, int rarity, Map<String, Integer> skills) {
         return ITEMS.registerItem(name, properties -> new Item(properties.stacksTo(1)
-                .component(Armour.PIECE, new ArmourPiece(0, Map.of(), skills, Optional.empty()))));
+                .component(Armour.PIECE, new ArmourPiece(0, Map.of(), skills, Optional.empty())).component(Armour.RARITY, rarity)));
     }
 
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {

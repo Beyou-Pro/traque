@@ -14,18 +14,18 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /** What the levels of a skill do, in words. Everything is read from the values, so a data pack never needs to describe its own. */
-final class SkillText {
+public final class SkillText {
     private static final int TICKS_PER_SECOND = 20;
 
     private SkillText() {}
 
     /** A picture of 9 by 9. A skill of a data pack without one gets the usual sign of what is missing. */
-    static ResourceLocation icon(String skill) {
+    public static ResourceLocation icon(String skill) {
         return ResourceLocation.parse(skill).withPath(path -> "textures/gui/skill/" + path + ".png");
     }
 
     /** One line for each condition: "Full health: raw +6". */
-    static Map<Condition, Component> lines(Map<Condition, Map<SkillParameter, Float>> level) {
+    public static Map<Condition, Component> lines(Map<Condition, Map<SkillParameter, Float>> level) {
         Map<Condition, Component> lines = new EnumMap<>(Condition.class);
         level.forEach((condition, changes) -> {
             MutableComponent all = Component.empty();

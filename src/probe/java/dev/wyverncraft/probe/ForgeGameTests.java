@@ -16,6 +16,7 @@ import dev.wyverncraft.damage.rules.WeaponStats;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.Rarity;
 import dev.wyverncraft.forge.Forge;
 import dev.wyverncraft.forge.ForgeAnswer;
 import dev.wyverncraft.forge.ForgeMenu;
@@ -23,7 +24,9 @@ import dev.wyverncraft.forge.ForgeRecipe;
 import dev.wyverncraft.forge.ForgeRequest;
 import dev.wyverncraft.forge.ForgeStatus;
 import dev.wyverncraft.forge.JewelRequest;
-import dev.wyverncraft.forge.PinRequest;
+import dev.wyverncraft.forge.WishRequest;
+import dev.wyverncraft.forge.Wishlist;
+import dev.wyverncraft.forge.WishlistChanged;
 import dev.wyverncraft.forge.rules.ForgeOperation;
 import dev.wyverncraft.forge.rules.ForgeOutcome;
 import io.netty.buffer.Unpooled;
@@ -200,7 +203,7 @@ public final class ForgeGameTests {
             helper.assertValueEqual(content(player), Map.of(BuiltInRegistries.ITEM.getKey(expected.getItem()).getPath(), expected.getCount()), "after " + recipe.id());
             made.add(expected.getItem());
         }
-        for (var items : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR.subList(0, 5), Wyverncraft.TALISMANS, Wyverncraft.JEWELS)) {
+        for (var items : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR.subList(0, 5), Wyverncraft.TRADE_ARMOUR, Wyverncraft.TALISMANS, Wyverncraft.JEWELS)) {
             items.forEach(item -> helper.assertTrue(made.contains(item.get()), "no recipe makes " + item));
         }
         hunter.succeed();
@@ -433,6 +436,7 @@ public final class ForgeGameTests {
         helper.assertValueEqual(done.get(Armour.REINFORCED), new Reinforcement.State(3, 0), "nothing left to keep points for");
         helper.assertValueEqual(Armour.piece(done).defence(), 9, "defence at the highest level");
         helper.assertValueEqual(done.getHoverName().getString(), "Mine", "name");
+        helper.assertValueEqual(Rarity.of(done), 1, "reinforcing does not change the rarity");
         helper.assertTrue(Armour.jewels(done).getFirst().is(TestHunter.jewel("constitution").getItem()), "jewel");
         var before = inventory(player);
         helper.assertValueEqual(asks(hunter, recipe, 0, Items.IRON_INGOT), ForgeOutcome.AT_HIGHEST, "a fourth level");
@@ -448,6 +452,23 @@ public final class ForgeGameTests {
         hunter.succeed();
     }
 
+    /** Weapons, armour and talismans, and nothing else. */
+    @GameTest(template = "room")
+    public static void everyPieceOfEquipmentHasARarity(GameTestHelper helper) {
+        for (var equipment : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR, Wyverncraft.TALISMANS)) for (var item : equipment) {
+            int rarity = Rarity.of(item.toStack());
+            helper.assertTrue(rarity >= 1 && rarity <= Rarity.HIGHEST, item.getId() + ": R" + rarity);
+        }
+        var trades = Map.of("edge_surveyor", 1, "flood_warden", 2, "ember_tiler", 2, "spore_watcher", 3);
+        for (var piece : Wyverncraft.TRADE_ARMOUR) {
+            String name = piece.getId().getPath();
+            helper.assertValueEqual(Rarity.of(piece.toStack()), trades.get(name.substring(0, name.lastIndexOf('_'))), name);
+        }
+        for (var jewel : Wyverncraft.JEWELS) helper.assertValueEqual(Rarity.of(jewel.toStack()), 0, "jewel " + jewel.getId());
+        helper.assertValueEqual(Rarity.of(new ItemStack(Items.DIAMOND_SWORD)), 0, "an item of the game");
+        helper.succeed();
+    }
+
     /** A new blade for the same weapon: what is its own stays. */
     @GameTest(template = "room")
     public static void aWeaponBecomesAnother(GameTestHelper helper) {
@@ -457,6 +478,7 @@ public final class ForgeGameTests {
         sword.set(Weapons.EDGE_LOST, 40);
         // As a command could write it: the nature of the item is that of its kind.
         sword.set(Weapons.STATS, new WeaponStats(999, PhysicalType.PIERCING, Optional.empty(), 0));
+        sword.set(Armour.RARITY, 9);
         hunter.equip(sword.copy());
         var recipe = helper.getLevel().getRecipeManager().byKey(ours("ember_greatsword")).orElseThrow();
         hold(player, price((ForgeRecipe) recipe.value()));
@@ -464,6 +486,7 @@ public final class ForgeGameTests {
         var made = hunter.weapon();
         helper.assertTrue(made.is(Wyverncraft.EMBER_GREATSWORD), "made: " + made);
         helper.assertValueEqual(Weapons.stats(made), Weapons.stats(Wyverncraft.EMBER_GREATSWORD.toStack()), "stats");
+        helper.assertValueEqual(Rarity.of(made), 2, "the rarity of the result");
         helper.assertValueEqual(Weapons.edgeLost(made), 0, "the recipe gives a new edge");
         helper.assertTrue(made.getHoverName().getString().equals("Mine") && Armour.jewels(made).getFirst().is(TestHunter.jewel("keen_eye").getItem()), "name and jewel");
         helper.assertValueEqual(content(player), Map.of(), "all paid");
@@ -573,25 +596,50 @@ public final class ForgeGameTests {
         hunter.succeed();
     }
 
-    // The recipe that is followed
+    // The wishlist
+
+    private static void wish(ServerPlayer player, String recipe, boolean wanted) {
+        Wishlist.answer(player, new WishRequest(ours(recipe), wanted));
+    }
 
     @GameTest(template = "room")
-    public static void onePinnedRecipe(GameTestHelper helper) {
-        var hunter = open(helper);
+    public static void theWishlistIsKept(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, PLACE);
         var player = hunter.player;
-        int id = menu(player).containerId;
         hunter.packets();
-        ForgeMenu.pin(player, new PinRequest(id, Optional.of(ours("wayfarer_helmet"))));
-        helper.assertValueEqual(hunter.payloads(ForgeStatus.class).getLast().pinned(), Optional.of(ours("wayfarer_helmet")), "told");
+        // Anywhere, without a forge.
+        for (String recipe : List.of("wayfarer_helmet", "ember_greatsword", "wayfarer_helmet", "no_such_recipe")) {
+            wish(player, recipe, true);
+        }
+        var both = List.of(ours("wayfarer_helmet"), ours("ember_greatsword"));
+        helper.assertValueEqual(Wishlist.of(player), both, "each one once, in order");
+        helper.assertValueEqual(hunter.payloads(WishlistChanged.class).getLast().recipes(), both, "told");
         var saved = player.saveWithoutId(new CompoundTag());
         var back = new TestHunter(helper, PLACE.east());
         back.player.load(saved);
-        helper.assertValueEqual(back.player.getData(Forge.PINNED), Optional.of(ours("wayfarer_helmet")), "after a relog");
+        helper.assertValueEqual(Wishlist.of(back.player), both, "after a relog");
+        // What 0.20.0 wrote: one recipe, alone.
+        saved.getCompound("neoforge:attachments").putString("wyverncraft:pinned_recipe", ours("wayfarer_belt").toString());
+        back.player.load(saved);
+        helper.assertValueEqual(Wishlist.of(back.player), List.of(ours("wayfarer_belt")), "from an older save");
         back.leave();
-        ForgeMenu.pin(player, new PinRequest(id, Optional.of(ours("no_longer_there"))));
-        helper.assertValueEqual(player.getData(Forge.PINNED), Optional.empty(), "a recipe that a data pack took away");
-        ForgeMenu.pin(player, new PinRequest(id + 1, Optional.of(ours("wayfarer_belt"))));
-        helper.assertValueEqual(player.getData(Forge.PINNED), Optional.empty(), "for another menu");
+        wish(player, "wayfarer_helmet", false);
+        helper.assertValueEqual(Wishlist.of(player), List.of(ours("ember_greatsword")), "taken out");
+        hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void aWishThatIsMadeIsNoLongerOne(GameTestHelper helper) {
+        var hunter = open(helper);
+        var player = hunter.player;
+        wish(player, "wayfarer_helmet", true);
+        wish(player, "wayfarer_belt", true);
+        helper.assertValueEqual(asks(hunter, ours("wayfarer_helmet"), -1, Items.AIR), ForgeOutcome.MISSING, "nothing to pay with");
+        helper.assertValueEqual(Wishlist.of(player).size(), 2, "still wished for");
+        hold(player, price((ForgeRecipe) helper.getLevel().getRecipeManager().byKey(ours("wayfarer_helmet")).orElseThrow().value()));
+        hunter.packets();
+        helper.assertValueEqual(asks(hunter, ours("wayfarer_helmet"), -1, Items.AIR), ForgeOutcome.DONE, "made");
+        helper.assertValueEqual(Wishlist.of(player), List.of(ours("wayfarer_belt")), "the other one stays");
         hunter.succeed();
     }
 

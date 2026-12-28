@@ -1,0 +1,8 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "upgrades",
+  "operation": "reinforce",
+  "base": {
+    "item": "wyverncraft:flood_warden_belt"
+  }
+}

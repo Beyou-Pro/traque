@@ -49,6 +49,29 @@ message that names the field.
 | `wyverncraft:jewel` | on a jewel: `{kind, tier, skills}` |
 | `wyverncraft:reinforcement` | what the piece allows: `{defence, points}`, points added up from the start |
 | `wyverncraft:reinforced` | how far it is: `{level, credit}` |
+| `wyverncraft:rarity` | a whole number from 1 to 12, on weapons, armour and talismans: see below |
+
+## Rarity
+
+Every weapon, piece of armour and talisman of the mod has a rarity, R1 to R12: how far along the Forge it is. Jewels and items of the game have none.
+
+- It belongs to the model, never to chance, and closes nothing: any hunter meets, fights, loots and wears anything. It is not the hunter rank.
+- It changes no number of the item.
+- `equipment/Rarity` holds the only table of colours. The frame around the icon, the tooltip and the Forge all read it.
+- The frame is around the icon wherever the game draws items: hotbar, inventory, chests, creative, Forge, on the pointer. `R<n>` is always written with it, since some
+  colours look alike. The armour on the body is never recoloured.
+- Reinforcing keeps it. Turning an item into another gives it the rarity of the result of the recipe: it changes only when the recipe says so.
+
+| Rarity | Colour | Equipment |
+|---|---|---|
+| R1 | `969696` | hunter's great sword, Wayfarer, `edge_surveyor`, talismans I |
+| R2 | `DEDEDE` | every other great sword, `flood_warden`, `ember_tiler`, talismans II |
+| R3 | `A4C43B` | `spore_watcher` |
+| R4, R5, R6 | `47A33F`, `5CAEBB`, `575FD9` | |
+| R7, R8, R9 | `9272E3`, `C76D46`, `B3436A` | |
+| R10, R11, R12 | `0AD5FA`, `FAC81E`, `B4F5FF` | |
+
+All of these places are provisional, until the progression is settled.
 
 ## Protection
 
@@ -157,6 +180,11 @@ They are lost at death, when the player leaves, and as soon as no skill waits fo
   highest level; what it does now, each condition in green while it is true; what gives it. It also says which levels are lost, over the highest.
 - **The marks:** 13 x 13 under the bars, top left, only for the skills whose condition is true now. A line tells the time left; a gold frame, the
   strong part of the chain. What depends on the part that is struck is only in the list.
+- **Beside the inventory**, survival and creative: on the left what is worn in the seven places, with a square for each socket, and the sets; or the
+  skills and their levels. On the right the status: health, stamina, attack, defence, resistances. The pointer shows the tooltip of an item, or what
+  a skill does. The recipe book takes the left side: everything is then in one panel on the right. The effects of the player keep their icons, and
+  the status becomes a page of the left panel when there is no room for both. A window with less than 116 free pixels on both sides has no panel.
+- A resistance is written as a plain number, without %, though a point is one percent of the damage of its element.
 - **The tooltip** of a jewel and of a talisman says what its skills do at the level it gives.
 
 ## Sets and groups
@@ -199,6 +227,20 @@ They are lost at death, when the player leaves, and as soon as no skill waits fo
 Each piece: FIRE -2, WATER +2, THUNDER -1, ICE +3. The whole set: FIRE -10, WATER +10, THUNDER -5, ICE +15, VOID 0. Reinforcing adds 1 of defence
 three times to each piece: 52 at most.
 
+### The trade armours
+
+Four sets with a look of their own, one for each trade: `edge_surveyor`, `flood_warden`, `ember_tiler`, `spore_watcher`. Their pieces are
+`<set>_helmet`, `_chestplate`, `_belt`, `_leggings` and `_boots`.
+
+- **Provisional numbers.** Each piece has the defence, the sockets and the reinforcement of the Wayfarer piece of the same slot, without any skill. Only the
+  resistances differ, until the progression is settled.
+- For each piece: surveyor WATER, THUNDER and ICE +1; warden WATER +4, ICE +1, THUNDER -3; tiler FIRE +4, WATER -2; watcher VOID +2, WATER +2, FIRE -2.
+- Sleeves and gloves belong to the chestplate. The accessory (satchel, floats, apron, drawers) belongs to the belt and never shows without it.
+- Pieces of all sets can be mixed, the Wayfarer ones too.
+- What hangs from the waist follows the hips: a thigh that rises pushes what is in front of it, a leg that goes back what is behind it. It hangs straight when
+  sneaking.
+- The lamp of the watcher's hood shines in the dark, but lights nothing around.
+
 The jewels of tier II are attack, masters_blow, swift_draw, concentration and longer_edge for the weapon; weak_point, full_health,
 last_breath, quiet_strength, chain, grudge, payback, lucky_star and evasion for the armour. The others are of tier I.
 
@@ -210,5 +252,5 @@ perfect guard with two ripostes; 5 % without any condition. For defence, six lev
 
 ## Tooltip
 
-Defence; resistances, in red when negative; reinforcement; skills with the level worn and the highest, those of the wrong family marked;
+Rarity; defence; resistances, in red when negative; reinforcement; skills with the level worn and the highest, those of the wrong family marked;
 sockets with what is in them; what the skills of a jewel or of a talisman do; set with the pieces worn and its tiers, groups, green once reached; total defence worn and the damage it takes away.

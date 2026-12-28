@@ -10,15 +10,15 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /** A piece for one of the four armour slots of the game. Its worth is in its component. */
 public final class ArmourItem extends ArmorItem {
-    /** Its boxes are in the bones {@code <shape>_<part of the body>} of tools/make_armour.py. */
+    /** Its boxes are in the bones {@code <shape>_<part of the body>} of the geometry of its set. */
     public final String shape;
     /** Of the whole set. */
-    private final ResourceLocation texture;
+    public final Look look;
 
-    public ArmourItem(Type type, String shape, ResourceLocation texture, Properties properties) {
+    public ArmourItem(Type type, String shape, Look look, Properties properties) {
         super(Armour.MATERIAL, type, properties);
         this.shape = shape;
-        this.texture = texture;
+        this.look = look;
     }
 
     /** What the armour of the game is worth means nothing here. */
@@ -29,6 +29,6 @@ public final class ArmourItem extends ArmorItem {
 
     @Override
     public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return texture;
+        return look.texture();
     }
 }

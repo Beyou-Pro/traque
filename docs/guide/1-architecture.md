@@ -53,7 +53,7 @@ chaque joueur. `EQUIPMENT`, `VITALS` et l'endurance de `COMBAT` sont sauvegardé
 | `SWING` | l'attaque ou la garde en cours : direction verrouillée, partie visée au départ, cibles déjà touchées, dernier blocage, usure déjà comptée |
 | `AIM` | la partie visée ; à lire avec `Aims.of(player)`, qui renvoie `null` dès qu'elle ne vaut plus rien |
 | `ROLL_DIRECTION` | la direction de la dernière roulade |
-| `Forge.PINNED` | la recette épinglée ; sauvegardée |
+| `Forge.WISHES` | la wishlist ; sauvegardée sous son ancien nom, `pinned_recipe` |
 
 L'arme, elle, porte ses données dans des composants d'objet (voir [Dégâts](3-degats.md)).
 

@@ -137,8 +137,11 @@ public final class ForgeMenu extends AbstractContainerMenu {
         of(player, request.menu(), request.number()).ifPresent(menu -> {
             ForgeRecipe recipe = Forge.recipe(player.serverLevel().getRecipeManager(), request.recipe());
             ForgeWork work = recipe == null ? null : ForgeWork.order(recipe, menu, request.target(), BuiltInRegistries.ITEM.get(request.material()));
-            menu.finish(player, recipe == null ? ForgeOutcome.UNKNOWN : !Forge.isUnlocked(player, recipe) ? ForgeOutcome.LOCKED : work.outcome(),
-                    work, request.target(), SoundEvents.SMITHING_TABLE_USE);
+            ForgeOutcome outcome = recipe == null ? ForgeOutcome.UNKNOWN : !Forge.isUnlocked(player, recipe) ? ForgeOutcome.LOCKED : work.outcome();
+            menu.finish(player, outcome, work, request.target(), SoundEvents.SMITHING_TABLE_USE);
+            if (outcome == ForgeOutcome.DONE) {
+                Wishlist.fulfil(player, request.recipe());
+            }
         });
     }
 
@@ -164,13 +167,6 @@ public final class ForgeMenu extends AbstractContainerMenu {
         PacketDistributor.sendToPlayer(player, new ForgeAnswer(containerId, next, outcome));
     }
 
-    public static void pin(ServerPlayer player, PinRequest request) {
-        if (player.containerMenu instanceof ForgeMenu menu && menu.containerId == request.menu()) {
-            player.setData(Forge.PINNED, request.recipe());
-            menu.broadcastChanges();
-        }
-    }
-
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
@@ -182,17 +178,13 @@ public final class ForgeMenu extends AbstractContainerMenu {
     /** What the client cannot know by itself. */
     private void tell(ServerPlayer hunter) {
         var recipes = hunter.serverLevel().getRecipeManager();
-        // A recipe that a data pack took away is no longer followed.
-        if (hunter.getData(Forge.PINNED).filter(id -> Forge.recipe(recipes, id) == null).isPresent()) {
-            hunter.setData(Forge.PINNED, Optional.empty());
-        }
         var locked = new TreeMap<ResourceLocation, Component>();
         for (RecipeHolder<ForgeRecipe> recipe : recipes.getAllRecipesFor(Forge.RECIPES.get())) {
             if (!Forge.isUnlocked(hunter, recipe.value())) {
                 locked.put(recipe.id(), Forge.lock(hunter, recipe.value()));
             }
         }
-        var status = new ForgeStatus(containerId, hunter.getData(Forge.PINNED), locked);
+        var status = new ForgeStatus(containerId, locked);
         if (!status.equals(told)) {
             told = status;
             PacketDistributor.sendToPlayer(hunter, status);

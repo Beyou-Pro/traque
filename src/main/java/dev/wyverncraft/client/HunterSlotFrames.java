@@ -60,6 +60,11 @@ public final class HunterSlotFrames {
         return player != null && Equipment.of(player).isWaiting();
     }
 
+    /** What the panel takes right of this screen. */
+    static int waitingWidth(AbstractContainerScreen<?> screen) {
+        return screen instanceof InventoryScreen && isWaiting() ? PANEL_WIDTH : 0;
+    }
+
     @SubscribeEvent
     static void onBackground(ContainerScreenEvent.Render.Background event) {
         var screen = event.getContainerScreen();

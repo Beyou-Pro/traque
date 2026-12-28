@@ -3,6 +3,7 @@ package dev.wyverncraft.client;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.ArmourGroup;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
 import dev.wyverncraft.armour.rules.Carrier;
@@ -18,6 +19,7 @@ import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.dummy.HitSeries;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.equipment.Rarity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -68,6 +70,10 @@ public final class EquipmentTooltip {
      */
     public static List<Component> facts(ItemStack stack, Player player) {
         List<Component> lines = new ArrayList<>();
+        int rarity = Rarity.of(stack);
+        if (rarity > 0) {
+            lines.add(Component.translatable("tooltip.wyverncraft.rarity", Rarity.label(rarity)).withStyle(ChatFormatting.GRAY));
+        }
         if (Weapons.isGreatsword(stack)) {
             weapon(lines, stack);
         }
@@ -134,14 +140,7 @@ public final class EquipmentTooltip {
         }
         if (carrier == Carrier.ARMOUR) {
             piece.set().ifPresent(id -> set(lines, id, known.set(id), worn));
-            for (String id : piece.groups()) {
-                int count = worn.groups().getOrDefault(id, 0);
-                lines.add(Component.translatable("tooltip.wyverncraft.set", Armour.groupName(id), count).withStyle(ChatFormatting.GRAY));
-                var group = known.group(id);
-                if (group != null) {
-                    lines.add(bonus(group.pieces(), group.skills(), count >= group.pieces()));
-                }
-            }
+            piece.groups().forEach(id -> group(lines, id, known.group(id), worn));
         }
     }
 
@@ -180,6 +179,22 @@ public final class EquipmentTooltip {
                         .forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
             }
         });
+    }
+
+    /** What the sets and the groups that are worn count for. */
+    static List<Component> sets(Worn worn, Worn.Catalogue known) {
+        List<Component> lines = new ArrayList<>();
+        worn.sets().keySet().forEach(id -> set(lines, id, known.set(id), worn));
+        worn.groups().keySet().forEach(id -> group(lines, id, known.group(id), worn));
+        return lines;
+    }
+
+    private static void group(List<Component> lines, String id, ArmourGroup group, Worn worn) {
+        int count = worn.groups().getOrDefault(id, 0);
+        lines.add(Component.translatable("tooltip.wyverncraft.set", Armour.groupName(id), count).withStyle(ChatFormatting.GRAY));
+        if (group != null) {
+            lines.add(bonus(group.pieces(), group.skills(), count >= group.pieces()));
+        }
     }
 
     private static void set(List<Component> lines, String id, ArmourSet set, Worn worn) {

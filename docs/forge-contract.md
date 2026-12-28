@@ -13,11 +13,27 @@ original; the way of working is inspired by the smithy of Monster Hunter Wilds.
 
 - Six tabs: weapons, armour, talismans, jewels, upgrades, and setting jewels in what the player owns.
 - Every recipe is listed, also those that cannot be made yet. Search by name; "craftable" only leaves those that can be made now.
+- Armour and upgrades are not a list of names but a grid: one line for each set, under its name, one column for each place (head, chest, belt, legs, feet). A set
+  with two pieces for one place gets another line. Talismans, then pieces of no set, have lines of their own. The search also finds the name of a set.
+  A dark icon cannot be made yet, a tick is for what the player already owns, a lock for what is locked.
+- The right side has pages: the sheet, the skills and the status. The last two add up all that the hunter wears, now and with what is chosen in its place:
+  what gets better is green, what gets worse is red. They use the same rules as a fight, at this moment, and change nothing.
+- The hunter tries on what is chosen, weapon and talisman included, and can be turned with the mouse. For a piece of a set, a button tries on the whole set, new,
+  with the chosen piece as it would be. Other players see nothing of it, and the server is not told.
 - The sheet: price with what is held and needed, what is missing in red, what the recipe requires, then everything the item is
   and gives. For an item that changes: which one, and what goes, comes and stays.
-- One recipe can be pinned: its materials stay in sight in every tab, and it is remembered with the player, also after death. One that a
-  data pack took away is no longer pinned.
-- It fits in 320 x 240, so in every scale the game allows.
+- What has a rarity shows it in the list, the sheet and the wishlist: a frame of its colour and `R<n>`. An item that changes shows both rarities
+  when they differ. See [Rarity](armour-contract.md#rarity).
+- Any number of recipes can be put in the wishlist, with a button. A heart marks them, and they stay in sight at the bottom in every tab: a click goes to the recipe.
+- It fits in 320 x 240, so in every scale the game allows. There, the hunter is on a fourth page. A larger window has room for them on the left, and longer lists.
+
+## The wishlist
+
+- Its page is in the hunter's menu (G), under equipment, and opens anywhere. For each wish: the item to change if there is one, each material held and needed, and a
+  cross to take it out. Above them, what is still missing for all the wishes together: one ingot does not pay for two.
+- The server keeps it with the player, through death too. A recipe can only be there once, and only if it exists: what a data pack takes away is forgotten.
+- What is made at the forge leaves the wishlist. For a reinforcement, one level is enough.
+- The recipe that was followed in 0.20.0 becomes the first wish.
 
 ## Orders
 
@@ -31,8 +47,8 @@ original; the way of working is inspired by the smithy of Monster Hunter Wilds.
 | Operation | Does |
 |---|---|
 | `craft` | takes the price, gives the result |
-| `transform` | takes the price and turns one item into another. It keeps its name, enchantments, jewels, reinforcement and other data, except what the recipe resets. Refused when a jewel in place would not fit |
-| `reinforce` | buys the next level of a piece, whole. Paid in points, with one kind of material. What is paid in excess stays on the piece for the next levels |
+| `transform` | takes the price and turns one item into another. It keeps its name, enchantments, jewels, reinforcement and other data, except what the recipe resets. What makes its kind, rarity included, is that of the result. Refused when a jewel in place would not fit |
+| `reinforce` | buys the next level of a piece, whole. The rarity stays. Paid in points, with one kind of material. What is paid in excess stays on the piece for the next levels |
 
 Jewels: one goes from the inventory into an empty socket that accepts it, or back. Taking one out needs room.
 
@@ -57,6 +73,31 @@ In the recipe manager of the game, type `wyverncraft:forge`, so any data pack ca
 | `wayfarer_belt` | 3 | 1 | 2 |
 | `wayfarer_leggings` | 4 | 1 | 2 |
 | Whole set | 16 | 6 | 10 |
+
+Prices of the trade armours, provisional like their numbers:
+
+| Armour | Price |
+|---|---|
+| `edge_surveyor_helmet` | 1 leather, 1 red dye, 2 string |
+| `edge_surveyor_chestplate` | 4 leather, 2 green dye, 2 string |
+| `edge_surveyor_belt` | 3 leather, 2 paper, 2 string |
+| `edge_surveyor_leggings` | 4 leather, 1 yellow dye, 2 string |
+| `edge_surveyor_boots` | 3 leather, 2 string |
+| `flood_warden_helmet` | 5 copper ingot, 1 leather |
+| `flood_warden_chestplate` | 5 leather, 2 blue dye, 1 honeycomb |
+| `flood_warden_belt` | 3 leather, 1 copper ingot, 4 bamboo |
+| `flood_warden_leggings` | 4 leather, 1 ink sac, 2 string |
+| `flood_warden_boots` | 4 leather, 1 honeycomb |
+| `ember_tiler_helmet` | 2 iron ingot, 1 leather, 1 glass pane |
+| `ember_tiler_chestplate` | 4 leather, 6 brick, 2 gold nugget |
+| `ember_tiler_belt` | 3 leather, 1 iron ingot, 2 red dye |
+| `ember_tiler_leggings` | 4 leather, 1 charcoal, 2 string |
+| `ember_tiler_boots` | 3 leather, 1 iron ingot |
+| `spore_watcher_helmet` | 3 white wool, 1 glowstone dust, 1 leather |
+| `spore_watcher_chestplate` | 4 leather, 2 purple dye, 2 string |
+| `spore_watcher_belt` | 3 leather, 1 copper ingot, 1 barrel |
+| `spore_watcher_leggings` | 4 leather, 1 purple dye, 2 string |
+| `spore_watcher_boots` | 3 leather, 2 string |
 
 | Weapon | Price |
 |---|---|
@@ -140,7 +181,7 @@ A jewel of tier I costs 2 amethyst shards and what is in the table; one of tier 
 | `swift_draw_jewel` | 4 leather |
 | `weak_point_jewel` | 1 spyglass |
 
-Reinforcing a Wayfarer piece: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
+Reinforcing a piece of the Wayfarer or of a trade armour: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
 `data/wyverncraft/data_maps/item/forge_points.json`:
 
 | Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond |

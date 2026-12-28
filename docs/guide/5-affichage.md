@@ -27,6 +27,8 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [ArmourModel](../../src/main/java/dev/wyverncraft/client/ArmourModel.java) | la forme de nos pièces, sur tout ce qui porte une armure |
 | [BeltLayer](../../src/main/java/dev/wyverncraft/client/BeltLayer.java) | la ceinture, que Minecraft ne connaît pas |
 | [HunterSlotFrames](../../src/main/java/dev/wyverncraft/client/HunterSlotFrames.java) | les cadres de nos emplacements, et le panneau des pièces en attente |
+| [InventoryPanels](../../src/main/java/dev/wyverncraft/client/InventoryPanels.java) | à côté de l'inventaire : la tenue et les talents à gauche, le statut à droite |
+| [PanelRoom](../../src/main/java/dev/wyverncraft/client/rules/PanelRoom.java) | la place de ces panneaux selon la fenêtre, le livre de recettes et les effets ; Java pur |
 | [EquipmentTooltip](../../src/main/java/dev/wyverncraft/client/EquipmentTooltip.java) | ce qu'une arme, une pièce, un talisman ou un joyau apporte ; la Forge s'en sert aussi |
 | [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | l'écran de la [Forge](10-forge.md) |
 | [MenuScreen](../../src/main/java/dev/wyverncraft/client/MenuScreen.java) | le menu du chasseur (touche G), qui mène à tous les écrans du mod. Une entrée de plus : une ligne `entry(...)` et ses textes `menu.wyverncraft.<nom>` et `.help` (`.not_now` si elle peut être grisée) |
@@ -35,6 +37,7 @@ La caméra et la vraie rotation ne changent pas : avec une partie visée, le cor
 | [SkillText](../../src/main/java/dev/wyverncraft/client/SkillText.java) | l'effet d'un talent en toutes lettres, fabriqué à partir de son fichier |
 | [Panel](../../src/main/java/dev/wyverncraft/client/Panel.java) | le cadre et les couleurs communs aux écrans du mod |
 | [ShownEdge](../../src/main/java/dev/wyverncraft/client/ShownEdge.java) | le tranchant d'une arme tel qu'on le montre, et la petite barre sous son icône |
+| [RarityFrame](../../src/main/java/dev/wyverncraft/client/RarityFrame.java) | le cadre de [rareté](8-armures.md#la-rareté) autour des icônes |
 | [HotbarDimming](../../src/main/java/dev/wyverncraft/client/HotbarDimming.java) | la barre d'objets assombrie quand elle est bloquée |
 | [ChargeAura](../../src/main/java/dev/wyverncraft/client/ChargeAura.java) | la lueur blanche, jaune puis rouge |
 | [HuntingBars](../../src/main/java/dev/wyverncraft/client/HuntingBars.java) | la vie à la place des cœurs, l'endurance, le temps du repas |
@@ -75,8 +78,8 @@ Leur liste est dans [wyverncraft.mixins.json](../../src/main/resources/wyverncra
 | `CameraMixin` | place la caméra de chasse là où le jeu reculerait de 4 blocs |
 | `LocalPlayerMixin` | empêche de commencer un sprint, arme sortie |
 | `KeyMappingMixin` | évite un faux conflit entre « Rengainer » et l'inventaire, tous deux sur E |
-| `CreativeModeInventoryScreenMixin` | place nos emplacements dans l'écran créatif |
-| `InventoryScreenMixin` | un clic sur le bord du panneau des pièces en attente ne jette pas l'objet tenu |
+| `CreativeModeInventoryScreenMixin` | place nos emplacements dans l'écran créatif ; un clic sur nos panneaux ne jette pas l'objet tenu |
+| `InventoryScreenMixin` | un clic sur nos panneaux ou sur le rang ne jette pas l'objet tenu |
 | `ItemInHandLayerMixin`, `PlayerRendererMixin` | dessinent `ShownHands` à la troisième personne |
 | `ItemInHandRendererMixin` | dessine `ShownHands` à la première personne |
 
