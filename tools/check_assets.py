@@ -1,4 +1,4 @@
-"""Checks that the scripts still make the files that are committed, and that the hub is sound. Needs Pillow and numpy.
+"""Checks that the scripts still make the files that are committed, and that the hub and the guilds are sound. Needs Pillow and numpy.
 
 Everything is made in a temporary copy: no file of the project changes. Pictures are compared by their pixels, since
 another version of Pillow may compress them in another way.
@@ -18,7 +18,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path("src/main/resources/assets/wyverncraft")
-HUB = Path("src/main/resources/data/wyverncraft/structure/hub.nbt")
+STRUCTURES = Path("src/main/resources/data/wyverncraft/structure")
+# What these write, unlike the others, is not in the assets.
+BUILDERS = {"make_hub.py": "hub.nbt", "make_guild.py": "village"}
 
 
 def content(path):
@@ -35,13 +37,13 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder)
         shutil.copytree(ROOT / ASSETS, copy / ASSETS)
-        (copy / HUB).parent.mkdir(parents=True)
+        (copy / STRUCTURES).mkdir(parents=True)
 
         def run(script):
-            args = [str(copy / HUB)] if script.name == "make_hub.py" else []
+            args = [str(copy / STRUCTURES / BUILDERS[script.name])] if script.name in BUILDERS else []
             return script, subprocess.run([sys.executable, str(script), *args], cwd=copy, capture_output=True, text=True)
 
-        scripts = [*sorted((ROOT / "tools").glob("make_*.py")), ROOT / "tools/hub/make_hub.py"]
+        scripts = [*sorted((ROOT / "tools").glob("make_*.py")), *(ROOT / "tools/hub" / name for name in BUILDERS)]
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             for script, result in pool.map(run, scripts):
                 if result.returncode:

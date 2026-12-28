@@ -10,6 +10,13 @@ What the hunters get. `hub/rules` holds every number.
   One that walks in from outside goes away, unless it has a name; a great beast walks home. No player can hurt another one there, neither with a weapon, an arrow, nor a pet.
 - Everything that matters is on one level, around one square: Forge, shop, canteen, hunting board. No door and no loading between them.
 
+## The guilds of the villages
+
+- About **one village in two** has a guild, never two: a large house of two floors, in the blocks of its kind of village (plains, desert, savanna, snowy, taiga).
+  It has a Forge and its smith, hunting boards, a merchant, and a room upstairs with a balcony.
+- Only in villages that the world has not made yet. An abandoned village has none.
+- It is not a hub: monsters come, and hunters can fight.
+
 ## The people
 
 One entity, `wyverncraft:townsfolk`, with a role. They cannot be hurt, moved nor killed, they stay in place and look at whoever comes close. They only have a role, no name.

@@ -71,8 +71,8 @@ TURNS = {"south": {"front": "south", "back": "north", "left": "west", "right": "
 class Frame:
     """Builds something that looks south or west with the same code. a: to the side, b: toward the front."""
 
-    def __init__(self, s, x, z, facing):
-        self.s, self.x, self.z, self.facing = s, x, z, facing
+    def __init__(self, s, x, z, facing, ground=GROUND):
+        self.s, self.x, self.z, self.facing, self.ground = s, x, z, facing, ground
 
     def at(self, a, b):
         return (self.x + a, self.z + b) if self.facing == "south" else (self.x - b, self.z + a)
@@ -81,11 +81,11 @@ class Frame:
         block = re.sub(r"facing=(front|back|left|right)", lambda m: "facing=" + TURNS[self.facing][m[1]], block)
         block = re.sub(r"axis=(a|b)\b", lambda m: "axis=" + ("x" if (m[1] == "a") == (self.facing == "south") else "z"), block)
         x, z = self.at(a, b)
-        self.s.set(x, GROUND + y, z, block)
+        self.s.set(x, self.ground + y, z, block)
 
     def has(self, a, y, b):
         x, z = self.at(a, b)
-        return self.s.get(x, GROUND + y, z) is not None
+        return self.s.get(x, self.ground + y, z) is not None
 
     def fill(self, a1, y1, b1, a2, y2, b2, block):
         for a in range(a1, a2 + 1):
@@ -98,12 +98,12 @@ class Frame:
             for b in range(b1, b2 + 1):
                 x, z = self.at(a, b)
                 for y in range(y1, y2 + 1):
-                    self.s.unset(x, GROUND + y, z)
+                    self.s.unset(x, self.ground + y, z)
 
-    def person(self, a, b, role, y=1.0):
+    def person(self, a, b, role, y=1.0, look="front"):
         x, z = self.at(a, b)
-        yaw = {"south": 0, "west": 90}[self.facing]
-        self.s.summon(x + 0.5, GROUND + y, z + 0.5, yaw, "wyverncraft:townsfolk", Role=role)
+        yaw = {"south": 0, "west": 90, "north": 180, "east": -90}[TURNS[self.facing][look]]
+        self.s.summon(x + 0.5, self.ground + y, z + 0.5, yaw, "wyverncraft:townsfolk", Role=role)
 
 
 LAMP, LAMP_UP = "lantern[hanging=true,waterlogged=false]", "lantern[hanging=false,waterlogged=false]"
