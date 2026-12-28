@@ -39,7 +39,7 @@ public final class ClientRolls {
         }
         Vec3 direction = wantedDirection(player);
         begin(player, direction, next);
-        ClientActions.sent(next.stance());
+        ClientActions.sent(next);
         PacketDistributor.sendToServer(new RollRequest((float) direction.x, (float) direction.z));
         return true;
     }

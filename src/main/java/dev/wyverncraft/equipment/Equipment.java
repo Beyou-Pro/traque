@@ -2,11 +2,11 @@ package dev.wyverncraft.equipment;
 
 import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatRules;
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.net.EquipmentChanged;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -107,7 +107,7 @@ public final class Equipment extends SimpleContainer {
 
     /** Whether the weapon is out: it is what the main hand holds then, and the hotbar item is put aside. */
     public static boolean isHotbarLocked(Player player) {
-        return CombatRules.isWeaponOut(Combat.get(player)) && Weapons.isGreatsword(weapon(player));
+        return CombatRules.isWeaponOut(Combat.get(player)) && WeaponFamilies.isWeapon(weapon(player));
     }
 
     /** To call after any change made to the items themselves, like the wear of the weapon. */

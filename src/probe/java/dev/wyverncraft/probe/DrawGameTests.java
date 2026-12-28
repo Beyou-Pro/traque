@@ -95,7 +95,7 @@ public final class DrawGameTests {
     public static void unequippingPutsAwayAndKeepsStamina(GameTestHelper helper) {
         var hunter = new TestHunter(helper, CENTER);
         double normal = speed(hunter);
-        Combat.store(hunter.player, new CombatState(Stance.SHEATHED, 0, new Stamina(10), false));
+        Combat.store(hunter.player, CombatState.INITIAL.withStamina(new Stamina(10)));
         Combat.tryStart(hunter.player, CombatAction.DRAW);
         hunter.ticks(3);
         float stamina = hunter.stamina();

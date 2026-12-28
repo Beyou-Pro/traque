@@ -6,10 +6,10 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Knockdowns;
 import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
-import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.combat.rules.GreatswordMoves;
+import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.content.Greatswords;
@@ -50,6 +50,8 @@ import java.util.UUID;
  */
 final class TestHunter {
     private static final int SPAWN_PROTECTION_TICKS = 60;
+    /** A greatsword held this long leaves by itself. */
+    static final int FORCED_RELEASE_TICKS = GreatswordMoves.MOVES.charge("charge").hold().released();
 
     final ServerPlayer player;
     private final GameTestHelper helper;
@@ -127,6 +129,11 @@ final class TestHunter {
         return Combat.get(player).stance();
     }
 
+    /** Name of the attack or of the charge, empty outside them. */
+    String move() {
+        return Combat.get(player).move();
+    }
+
     void stamina(float value) {
         Combat.store(player, Combat.get(player).withStamina(new Stamina(value)));
     }
@@ -164,9 +171,9 @@ final class TestHunter {
         }
     }
 
-    /** Timings of an attack, whatever they become. */
-    static Attacks.Move move(Stance stance, int combo) {
-        return Attacks.move(new CombatState(stance, 0, Stamina.FULL, true, 0, combo, 0));
+    /** Timings of an attack of the greatsword, whatever they become. */
+    static Move move(String attack) {
+        return GreatswordMoves.MOVES.attack(attack).move();
     }
 
     /** How many Wyverncraft packets were sent to this player since the last call. */

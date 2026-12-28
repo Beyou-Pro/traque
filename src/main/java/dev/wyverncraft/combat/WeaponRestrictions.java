@@ -1,8 +1,8 @@
 package dev.wyverncraft.combat;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.combat.rules.CombatRules;
-import dev.wyverncraft.damage.Weapons;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -17,7 +17,7 @@ final class WeaponRestrictions {
 
     /** Doors and chests stay usable with the weapon itself, which is what the main hand holds then. */
     private static boolean forbids(Player player, ItemStack used) {
-        return Knockdowns.isDown(player) || handsBusy(player) && !used.isEmpty() && !Weapons.isGreatsword(used);
+        return Knockdowns.isDown(player) || handsBusy(player) && !used.isEmpty() && !WeaponFamilies.isWeapon(used);
     }
 
     private static boolean handsBusy(Player player) {

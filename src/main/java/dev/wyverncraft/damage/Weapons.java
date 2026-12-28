@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.combat.rules.GuardStrength;
@@ -18,12 +19,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +31,6 @@ import java.util.function.Supplier;
 
 /** What an item is worth as a weapon. */
 public final class Weapons {
-    public static final TagKey<Item> GREATSWORDS = TagKey.create(Registries.ITEM, Wyverncraft.id("greatswords"));
     /** For a weapon that says nothing about itself. */
     public static final WeaponStats ORDINARY = new WeaponStats(100, PhysicalType.SEVERING, Optional.empty(), 0);
 
@@ -91,6 +90,7 @@ public final class Weapons {
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
+        modBus.addListener((NewRegistryEvent event) -> event.register(WeaponFamilies.REGISTRY));
     }
 
     private static DataResult<Float> clamp(float affinity) {
@@ -130,9 +130,5 @@ public final class Weapons {
 
     public static int edgeLost(Player player) {
         return Math.clamp(Equipment.weapon(player).getOrDefault(EDGE_LOST.get(), 0), 0, edge(player).max());
-    }
-
-    public static boolean isGreatsword(ItemStack stack) {
-        return stack.is(GREATSWORDS);
     }
 }

@@ -1,6 +1,7 @@
 package dev.wyverncraft.damage;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.Condition;
@@ -78,7 +79,7 @@ public final class WhetstoneItem extends Item {
     /** What there is to sharpen: the equipped weapon and no other, whatever the hands hold. */
     private static boolean isWorn(Player player) {
         ItemStack weapon = Equipment.weapon(player);
-        return Weapons.isGreatsword(weapon) && Weapons.edgeLost(weapon) > 0;
+        return WeaponFamilies.isWeapon(weapon) && Weapons.edgeLost(weapon) > 0;
     }
 
     private static void sound(Level level, LivingEntity user, SoundEvent sound, float volume, float pitch) {

@@ -170,10 +170,10 @@ public final class EdgeGameTests {
         var golem = hunter.golem(4.5, 4.5);
         var before = hunter.weapon().copy();
         hunter.asks(CombatAction.SECONDARY);
-        while (golem.getHealth() == 100 && hunter.stance() == Stance.SWEEPING) hunter.ticks(1);
+        while (golem.getHealth() == 100 && hunter.move().equals("sweep")) hunter.ticks(1);
         hunter.ticks(2);
         helper.assertValueEqual(lost(hunter), 1, "points lost");
-        helper.assertValueEqual(hunter.stance(), Stance.SWEEPING, "stance");
+        helper.assertValueEqual(hunter.move(), "sweep", "stance");
         helper.assertValueEqual(hunter.payloads(StanceChanged.class).size(), 0, "changes of stance");
         var now = hunter.weapon();
         helper.assertFalse(now.getItem().shouldCauseReequipAnimation(before, now, false), "the hand must not move");
@@ -188,7 +188,7 @@ public final class EdgeGameTests {
         var golem = hunter.golem(4.5, 4.5);
         var first = hunter.weapon();
         hunter.asks(CombatAction.SECONDARY);
-        while (golem.getHealth() == 100 && hunter.stance() == Stance.SWEEPING) hunter.ticks(1);
+        while (golem.getHealth() == 100 && hunter.move().equals("sweep")) hunter.ticks(1);
         var second = Greatswords.HUNTERS_GREATSWORD.toStack();
         hunter.equip(second);
         hunter.ticks(30);

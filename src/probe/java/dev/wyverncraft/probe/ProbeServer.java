@@ -1,6 +1,7 @@
 package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.beast.rules.SparringProgram;
 import dev.wyverncraft.combat.Combat;
@@ -83,7 +84,7 @@ final class ProbeServer {
             level.addFreshEntity(golem);
             for (var other : level.players()) {
                 if (other != player) {
-                    long swords = other.inventoryMenu.slots.stream().filter(slot -> Weapons.isGreatsword(slot.getItem())).count();
+                    long swords = other.inventoryMenu.slots.stream().filter(slot -> WeaponFamilies.isWeapon(slot.getItem())).count();
                     check(swords == 1 && Equipment.weapon(other).is(Greatswords.TIDE_GREATSWORD), "the creative player has one weapon, equipped: " + swords);
                 }
             }
@@ -111,7 +112,7 @@ final class ProbeServer {
         if (Equipment.isHotbarLocked(player) && player.getInventory().selected != 0) {
             check(false, "selected slot " + player.getInventory().selected);
         }
-        kicked |= state.stance() == Stance.KICKING;
+        kicked |= state.move().equals("kick");
         // The guard after the kick starts anew, so wait for the one after it.
         lowered |= kicked && state.stance() == Stance.DRAWN;
         if (lowered && !struck && state.stance() == Stance.GUARDING && state.ticks() >= 2) {

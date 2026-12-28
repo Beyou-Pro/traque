@@ -64,7 +64,7 @@ public final class RollGameTests {
     @GameTest(template = "room")
     public static void rollNeedsStaminaAndWeapon(GameTestHelper helper) {
         var hunter = new TestHunter(helper, START);
-        var tired = new CombatState(Stance.SHEATHED, 0, new Stamina(CombatRules.ROLL_COST - 1), false);
+        var tired = CombatState.INITIAL.withStamina(new Stamina(CombatRules.ROLL_COST - 1));
         Combat.store(hunter.player, tired);
         Rolls.answer(hunter.player, EAST);
         helper.assertValueEqual(Combat.get(hunter.player), tired, "state when too tired");

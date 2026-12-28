@@ -3,6 +3,7 @@ package dev.wyverncraft.probe;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wyverncraft.HunterData;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.combat.Combat;
@@ -53,26 +54,26 @@ import java.util.List;
 final class ProbeClient {
     private static final String ROLE = System.getProperty("wyverncraft.probe", "");
     /** Without the stances that only last a moment between two others. */
-    private static final List<Stance> EXPECTED = List.of(Stance.SHEATHED,
+    private static final List<String> EXPECTED = List.of("SHEATHED",
             // Drawn by a click that stays down
-            Stance.DRAWING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            "DRAWING", "charge", "cleave", "DRAWN",
             // Main combo
-            Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            "charge", "cleave", "heavy_charge", "heavy_cleave", "last_charge", "mountainfall", "DRAWN",
             // Three right clicks
-            Stance.SWEEPING, Stance.TACKLING, Stance.LEAPING, Stance.DRAWN,
+            "sweep", "tackle", "bound", "DRAWN",
             // Both buttons
-            Stance.COILING, Stance.RISING, Stance.DRAWN,
+            "upswing_charge", "upswing", "DRAWN",
             // Guard and kick, then a perfect guard and its answer
-            Stance.GUARDING, Stance.KICKING, Stance.GUARDING, Stance.DRAWN,
-            Stance.GUARDING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
+            "GUARDING", "kick", "GUARDING", "DRAWN",
+            "GUARDING", "last_charge", "mountainfall", "DRAWN",
             // Sheathed, inventory, drawn by a tap, tackle out of a charge, roll, sheathed
-            Stance.SHEATHING, Stance.SHEATHED, Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN,
-            Stance.CHARGING, Stance.TACKLING, Stance.CHARGING, Stance.CLEAVING, Stance.DRAWN,
-            Stance.ROLLING, Stance.DRAWN, Stance.SHEATHING, Stance.SHEATHED,
+            "SHEATHING", "SHEATHED", "DRAWING", "cleave", "DRAWN",
+            "charge", "tackle", "heavy_charge", "heavy_cleave", "DRAWN",
+            "ROLLING", "DRAWN", "SHEATHING", "SHEATHED",
             // Wakes the sparring dummy, then guards its first blow
-            Stance.DRAWING, Stance.CLEAVING, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN,
+            "DRAWING", "cleave", "DRAWN", "GUARDING", "DRAWN",
             // Three heavy blows: thrown, behind the guard, through with a tackle
-            Stance.DOWNED, Stance.DRAWN, Stance.GUARDING, Stance.DRAWN, Stance.CHARGING, Stance.TACKLING, Stance.DRAWN);
+            "DOWNED", "DRAWN", "GUARDING", "DRAWN", "charge", "tackle", "DRAWN");
     private static final List<SparringMove> EXPECTED_MOVES = List.of(SparringMove.SLAM, SparringMove.SLAM, SparringMove.SPIN,
             SparringMove.SLAM, SparringMove.CRUSH, SparringMove.CRUSH, SparringMove.CRUSH);
     private static final int MOMENT = 4;
@@ -82,7 +83,7 @@ final class ProbeClient {
     /** The tap of the ember greatsword that wakes the dummy: what both clients are told about it. */
     private static final String EXPECTED_BLOW = "HEAD SEVERING 75.0: 16.2 + 5.7 FIRE, NONE";
     private static final List<String> BLOWS = Collections.synchronizedList(new ArrayList<>());
-    private static final List<Stance> SEEN = new ArrayList<>();
+    private static final List<String> SEEN = new ArrayList<>();
     private static final List<Float> HEALTH = new ArrayList<>();
     private static final List<SparringMove> MOVES = new ArrayList<>();
     private static SparringMove lastMove;
@@ -298,8 +299,8 @@ final class ProbeClient {
     }
 
     private static void checkCreative(Minecraft mc, int equipped, int carried, String what) {
-        int inSlot = Weapons.isGreatsword(Equipment.weapon(mc.player)) ? 1 : 0;
-        long all = mc.player.inventoryMenu.slots.stream().filter(slot -> Weapons.isGreatsword(slot.getItem())).count();
+        int inSlot = WeaponFamilies.isWeapon(Equipment.weapon(mc.player)) ? 1 : 0;
+        long all = mc.player.inventoryMenu.slots.stream().filter(slot -> WeaponFamilies.isWeapon(slot.getItem())).count();
         Wyverncraft.LOGGER.info("PROBE watcher {}: {}, {} of {} in the slot", inSlot == equipped && all == equipped + carried ? "ok" : "FAIL", what, inSlot, all);
     }
 
@@ -387,9 +388,9 @@ final class ProbeClient {
             float lost = healthBefore - hunter.getHealth();
             // Players heal at most once meanwhile in a peaceful world.
             float expected = time == 5 ? 12 : time == 6 ? 3.6f : 6;
-            Stance stance = time == 5 ? Stance.DOWNED : time == 6 ? Stance.GUARDING : Stance.TACKLING;
-            check(lost <= expected + 0.01 && lost > expected - 1.1 && Combat.get(mc.player).stance() == stance,
-                    "heavy blow " + time + ": lost " + lost + ", " + Combat.get(mc.player).stance());
+            String doing = time == 5 ? "DOWNED" : time == 6 ? "GUARDING" : "tackle";
+            check(lost <= expected + 0.01 && lost > expected - 1.1 && doing(mc.player).equals(doing),
+                    "heavy blow " + time + ": lost " + lost + ", " + doing(mc.player));
         }
         if (time == 5 && ticks == 36) mc.setScreen(new InventoryScreen(mc.player));
         if (time == 6 && ticks == 28) key(GLFW.GLFW_KEY_R, true);
@@ -440,6 +441,12 @@ final class ProbeClient {
         KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(key));
     }
 
+    /** The attack or the charge by its name, or the stance. */
+    private static String doing(AbstractClientPlayer hunter) {
+        var state = Combat.get(hunter);
+        return state.move().isEmpty() ? state.stance().name() : state.move();
+    }
+
     private static void follow(Minecraft mc, AbstractClientPlayer hunter) {
         for (var golem : mc.level.getEntitiesOfClass(IronGolem.class, hunter.getBoundingBox().inflate(8))) {
             if (HEALTH.isEmpty() || HEALTH.getLast() != golem.getHealth()) {
@@ -455,13 +462,14 @@ final class ProbeClient {
         mc.level.getEntitiesOfClass(SparringDummy.class, hunter.getBoundingBox().inflate(8), dummy -> true)
                 .stream().findFirst().ifPresent(dummy -> spar(mc, hunter, dummy));
         Stance stance = Combat.get(hunter).stance();
-        if (SEEN.isEmpty() || SEEN.getLast() != stance) {
-            if (!SEEN.isEmpty() && sinceChange <= MOMENT && (SEEN.getLast() == Stance.DRAWN || SEEN.getLast() == Stance.CHARGING)) {
+        String doing = doing(hunter);
+        if (SEEN.isEmpty() || !SEEN.getLast().equals(doing)) {
+            if (!SEEN.isEmpty() && sinceChange <= MOMENT && List.of("DRAWN", "charge", "heavy_charge", "last_charge").contains(SEEN.getLast())) {
                 SEEN.removeLast();
             }
-            SEEN.add(stance);
+            SEEN.add(doing);
             sinceChange = 0;
-            Wyverncraft.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, stance, hunter.getX(), Combat.get(hunter).stamina().current());
+            Wyverncraft.LOGGER.info("PROBE {} sees {} at x={}, stamina {}", ROLE, doing, hunter.getX(), Combat.get(hunter).stamina().current());
             if (rollFrom != null && (stance == Stance.SHEATHING || stance == Stance.ROLLING)) {
                 double rolled = rollFrom.distanceTo(hunter.position());
                 boolean right = Math.abs(rolled - 3) < 0.5;
@@ -482,7 +490,7 @@ final class ProbeClient {
                 Wyverncraft.LOGGER.error("PROBE {} FAIL: {} with {} equipped, {} in the hand", ROLE, stance, weapon, hunter.getMainHandItem());
             }
         }
-        if (stance == Stance.DOWNED && List.of(15, 30, 40).contains(sinceChange) || sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + stance + "-" + sinceChange + ".png",
+        if (stance == Stance.DOWNED && List.of(15, 30, 40).contains(sinceChange) || sinceChange == 5 || sinceChange == 16) Screenshot.grab(mc.gameDirectory, ROLE + "-" + SEEN.size() + "-" + doing + "-" + sinceChange + ".png",
                 mc.getMainRenderTarget(), text -> {});
         sinceChange++;
     }

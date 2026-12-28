@@ -2,7 +2,6 @@ package dev.wyverncraft.client;
 
 import dev.wyverncraft.damage.SharpnessColors;
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
@@ -10,6 +9,7 @@ import dev.wyverncraft.equipment.Equipment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -40,10 +40,12 @@ record ShownEdge(Edge edge, int lost) {
     /** Under the icon, like the wear of a tool. */
     @SubscribeEvent
     static void onRegister(RegisterItemDecorationsEvent event) {
-        Greatswords.GREATSWORDS.forEach(sword -> event.register(sword, (graphics, font, stack, x, y) -> {
-            bar(graphics, of(stack), x + 2, y + 13);
-            return false;
-        }));
+        // Whatever their family and their mod.
+        BuiltInRegistries.ITEM.stream().filter(item -> item.components().has(Weapons.EDGE.get())).forEach(weapon ->
+                event.register(weapon, (graphics, font, stack, x, y) -> {
+                    bar(graphics, of(stack), x + 2, y + 13);
+                    return false;
+                }));
     }
 
     private static void bar(GuiGraphics graphics, ShownEdge edge, int x, int y) {

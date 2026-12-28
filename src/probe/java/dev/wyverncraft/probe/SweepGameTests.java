@@ -3,10 +3,9 @@ package dev.wyverncraft.probe;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.Swings;
-import dev.wyverncraft.combat.rules.Attacks;
+import dev.wyverncraft.combat.rules.Move;
 import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatState;
-import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,7 +27,7 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public final class SweepGameTests {
     private static final BlockPos CENTER = new BlockPos(4, 2, 4);
-    private static final Attacks.Move SWEEP = TestHunter.move(Stance.SWEEPING, 0);
+    private static final Move SWEEP = TestHunter.move("sweep");
 
     private static void assertLost(GameTestHelper helper, LivingEntity target, float expected, String what) {
         helper.assertValueEqual(target.getMaxHealth() - target.getHealth(), expected, "health lost, " + what);
@@ -83,7 +82,8 @@ public final class SweepGameTests {
     @GameTest(template = "room", batch = "cost")
     public static void hitTickCost(GameTestHelper helper) {
         var hunter = TestHunter.drawn(helper, CENTER);
-        var state = new CombatState(Stance.SWEEPING, 5, Stamina.FULL, true);
+        hunter.asks(CombatAction.SECONDARY);
+        var state = Combat.get(hunter.player).at(5);
         double none = microsPerHitTick(hunter, state, List.of(), true);
         List<IronGolem> crowd = new ArrayList<>(List.of(hunter.golem(4.5, 6.7)));
         double one = microsPerHitTick(hunter, state, crowd, true);

@@ -2,7 +2,6 @@ package dev.wyverncraft.client;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.Swings;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.net.Impact;
 import net.minecraft.client.Minecraft;
@@ -17,7 +16,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class CameraKick {
     private static final int DURATION_TICKS = 5;
-    private static final float DEGREES = 0.8f, DEGREES_PER_CHARGE = 0.6f, MOUNTAINFALL = 1.6f;
+    private static final float DEGREES = 0.8f, DEGREES_PER_CHARGE = 0.6f;
 
     /** Our own fall, tick by tick: the view is thrown up, jolts down on landing, stays tilted, straightens up. */
     private static final float[] FALL_TICKS = {0, 7, 10, 12, 17, 26, 34, 44};
@@ -32,8 +31,8 @@ public final class CameraKick {
     public static void onImpact(Impact message) {
         strength = DEGREES + DEGREES_PER_CHARGE * message.charge();
         var player = Minecraft.getInstance().player;
-        if (player != null && Swings.isMountainfall(Combat.get(player))) {
-            strength *= MOUNTAINFALL;
+        if (player != null) {
+            strength *= WeaponLooks.of(player).shake(Combat.get(player).move());
         }
         ticksLeft = DURATION_TICKS;
     }

@@ -1,9 +1,9 @@
 package dev.wyverncraft.client;
 
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.damage.SharpnessColors;
 import com.mojang.datafixers.util.Either;
 import dev.wyverncraft.Wyverncraft;
-import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.rules.Edge;
 import dev.wyverncraft.damage.rules.Sharpness;
 import net.minecraft.client.gui.Font;
@@ -38,7 +38,7 @@ final class SharpnessTooltip {
 
     @SubscribeEvent
     static void onTooltip(RenderTooltipEvent.GatherComponents event) {
-        if (!Weapons.isGreatsword(event.getItemStack())) {
+        if (!WeaponFamilies.isWeapon(event.getItemStack())) {
             return;
         }
         var lines = event.getTooltipElements();

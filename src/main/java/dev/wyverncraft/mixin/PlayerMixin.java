@@ -1,6 +1,6 @@
 package dev.wyverncraft.mixin;
 
-import dev.wyverncraft.damage.Weapons;
+import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.equipment.OldArmour;
 import dev.wyverncraft.equipment.Place;
@@ -33,7 +33,7 @@ abstract class PlayerMixin {
     @Inject(method = "setItemSlot", at = @At("HEAD"), cancellable = true)
     private void wyverncraft$replaceWeapon(EquipmentSlot slot, ItemStack stack, CallbackInfo info) {
         Player player = (Player) (Object) this;
-        if (slot == EquipmentSlot.MAINHAND && Equipment.isHotbarLocked(player) && (stack.isEmpty() || Weapons.isGreatsword(stack))) {
+        if (slot == EquipmentSlot.MAINHAND && Equipment.isHotbarLocked(player) && (stack.isEmpty() || WeaponFamilies.isWeapon(stack))) {
             Equipment.of(player).set(Place.WEAPON, stack);
             info.cancel();
         }

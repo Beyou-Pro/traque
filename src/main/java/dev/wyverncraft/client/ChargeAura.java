@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.combat.Combat;
-import dev.wyverncraft.combat.rules.Attacks;
 import dev.wyverncraft.combat.rules.CombatState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -42,7 +41,7 @@ import java.util.WeakHashMap;
 /** A soft glow around a player who charges an attack: white, yellow, then red. Soft round sprites follow the limbs. */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class ChargeAura extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    /** Colour, then opacity of one sprite, for each charge level. */
+    /** Colour, then opacity of one sprite, for each charge level. The last one goes on for the weapons that have more. */
     private static final float[][] LEVELS = {{1, 1, 1, 0}, {0.92f, 0.97f, 1, 0.45f}, {1, 0.8f, 0.1f, 0.42f}, {1, 0.12f, 0.06f, 0.5f}};
     private static final float CHANGE_PER_TICK = 0.35f;
     /** The sprites stand behind the limbs, so that the glow surrounds the body instead of covering it. */
@@ -103,7 +102,7 @@ public final class ChargeAura extends RenderLayer<AbstractClientPlayer, PlayerMo
             return;
         }
         CombatState state = Combat.get(player);
-        int level = Attacks.isCharging(state) ? Attacks.chargeLevel(state) : 0;
+        int level = Math.min(state.chargeLevel(), LEVELS.length - 1);
         if (level == 0 && GLOWS.isEmpty()) {
             return;
         }
