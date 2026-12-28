@@ -102,6 +102,7 @@ python3 tools/make_tide_greatsword.py
 | `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |
 | `make_whetstone.py` | l'aiguisoir |
 | `make_forge.py` | le modèle et la texture de la Forge |
+| `make_social.py` | le tonneau de bras de fer, le tabouret et le banc |
 | `make_jewels.py`, avec les dessins de `skill_glyphs.py` | les icônes des talents, des joyaux et des talismans |
 | `make_supplies.py` | les icônes de la ration, des repas et de la potion |
 | `make_dummy.py`, `make_sparring_dummy.py` | les mannequins |

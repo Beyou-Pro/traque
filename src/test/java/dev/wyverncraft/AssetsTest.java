@@ -6,6 +6,7 @@ import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.rules.BeastPart;
 import dev.wyverncraft.equipment.Place;
+import dev.wyverncraft.hub.folk.rules.Role;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -30,7 +31,7 @@ class AssetsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "hunters_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
-            "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
+            "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
             "hunters_talisman", "hunters_talisman_ii",
             "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal"
@@ -106,6 +107,30 @@ class AssetsTest {
     void theForgeHasItsTextures(String name) throws IOException {
         String texture = json("models/block/forge.json").getAsJsonObject("textures").get(name).getAsString();
         requireOurs(texture, "textures/", ".png");
+    }
+
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void theHubKnowsEachRole(Role role) throws IOException {
+        String name = role.name().toLowerCase(Locale.ROOT);
+        requireOurs("wyverncraft:entity/townsfolk/" + name, "textures/", ".png");
+        itemModelsOnlyUseFilesThatExist(name + "_spawn_egg");
+        assertTrue(json("lang/en_us.json").has("role.wyverncraft." + name));
+    }
+
+    /** A missing step would leave the arms where they were, without a word. */
+    @Test
+    void armWrestlingHasAnAnimationForEachStepOfTheBalance() {
+        for (int step = 0; step <= 12; step++) {
+            requireOurs("wyverncraft:arm_wrestling_" + step, "player_animations/", ".json");
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"arm_wrestling_barrel", "stool", "bench", "bench_seat", "bench_low", "bench_high"})
+    void theFurnitureHasItsTextures(String name) throws IOException {
+        json("models/block/" + name + ".json").getAsJsonObject("textures").asMap().values()
+                .forEach(texture -> requireOurs(texture.getAsString(), "textures/", ".png"));
     }
 
     @Test

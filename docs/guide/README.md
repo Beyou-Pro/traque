@@ -1,6 +1,6 @@
 # Guide du code de Wyverncraft
 
-Ce guide décrit le code de la **0.23.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
+Ce guide décrit le code de la **0.24.0**. Il explique comment le mod fonctionne et où intervenir pour le faire évoluer.
 Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obtenir. Ce guide dit comment le code le fait.
 
 | Page | À lire pour |
@@ -17,6 +17,8 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [10. Forge](10-forge.md) | Fabriquer, améliorer, renforcer, sertir ; écrire une recette |
 | [11. Viser et caméra](11-viser-et-camera.md) | La roue, la partie visée, la caméra de chasse et ses réglages |
 | [12. Chasses](12-chasses.md) | Le rang, les groupes, la réservation, les contrats, le territoire, les apparitions |
+| [13. Hub](13-hub.md) | Les habitants, les échanges, la cuisine, le bâti, sa place dans le monde et sa paix |
+| [14. Activités du hub](14-activites.md) | Le bras de fer, le tabouret et le banc |
 
 ## Démarrer
 
@@ -55,6 +57,12 @@ src/main/java/dev/wyverncraft/
     rules/           attaques, pauses, tailles et parties des créatures, sans aucune classe Minecraft
     carving/         dépecer un corps, et donner le butin aux joueurs
   hunt/              rang de chasseur, groupes, chasses réservées, contrats
+    rules/           leurs règles, sans aucune classe Minecraft
+  hub/folk/          les habitants du hub : rôles, échanges, cuisine
+    rules/           plats, commande, regard, sans aucune classe Minecraft
+  hub/               le hub : sa place, sa paix
+    folk/            ses habitants : marchand, cuisinier, forgeron, pêcheur, champion
+    social/          bras de fer, tabouret, banc
     rules/           leurs règles, sans aucune classe Minecraft
   dummy/             les deux mannequins
   net/               les messages entre client et serveur

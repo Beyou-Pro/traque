@@ -13,6 +13,7 @@ import dev.wyverncraft.combat.rules.Stamina;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.equipment.Equipment;
+import dev.wyverncraft.hub.social.ArmWrestling;
 import dev.wyverncraft.net.StaminaChanged;
 import dev.wyverncraft.net.StanceChanged;
 import net.minecraft.resources.ResourceLocation;
@@ -52,7 +53,7 @@ public final class Combat {
     }
 
     public static boolean canFight(Player player) {
-        return player.isAlive() && !player.isSpectator() && Weapons.isGreatsword(Equipment.weapon(player));
+        return player.isAlive() && !player.isSpectator() && !ArmWrestling.isHeld(player) && Weapons.isGreatsword(Equipment.weapon(player));
     }
 
     /** Nothing can change by itself in this state, so there is nothing to tick. */
