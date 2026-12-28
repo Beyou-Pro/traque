@@ -12,9 +12,10 @@ import java.util.Set;
  * @param left ticks left to each {@link Condition#isTimed timed} condition that is true now
  * @param hits swings that landed in a row, up to {@link #LONG_CHAIN}
  * @param rest full stamina: up to {@link #REST_TICKS} it is being earned, above it is
+ * @param recharge ticks before {@link Condition#DODGE} can be earned again
  */
-public record SkillTimers(Map<Condition, Integer> left, int hits, int rest) {
-    public static final SkillTimers NONE = new SkillTimers(Map.of(), 0, 0);
+public record SkillTimers(Map<Condition, Integer> left, int hits, int rest, int recharge) {
+    public static final SkillTimers NONE = new SkillTimers(Map.of(), 0, 0, 0);
     /** Swings in a row for the strong part of the chain. */
     public static final int LONG_CHAIN = 5;
     /** How long the stamina has to stay full, then how long it may be spent before that is lost. */
@@ -32,7 +33,13 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest) {
         }
         Map<Condition, Integer> now = copy();
         now.put(condition, ticks);
-        return new SkillTimers(now, hits, rest);
+        return new SkillTimers(now, hits, rest, recharge);
+    }
+
+    /** The hunter rolled through a blow. The same timers when no skill waits for it, or when it is too early for another one. */
+    public SkillTimers dodge(Worn worn) {
+        SkillTimers after = recharge > 0 ? this : begin(Condition.DODGE, worn);
+        return after == this ? this : new SkillTimers(after.left, hits, rest, worn.recharge(Condition.DODGE));
     }
 
     /** A swing of the blade landed. It counts for the next ones. */
@@ -42,7 +49,7 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest) {
         if (after == this) {
             return this;
         }
-        return new SkillTimers(more == LONG_CHAIN ? after.without(Condition.CHAIN).left : after.left, more, rest);
+        return new SkillTimers(more == LONG_CHAIN ? after.without(Condition.CHAIN).left : after.left, more, rest, recharge);
     }
 
     public SkillTimers without(Condition condition) {
@@ -51,7 +58,7 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest) {
         }
         Map<Condition, Integer> now = copy();
         now.remove(condition);
-        return new SkillTimers(now, hits, rest);
+        return new SkillTimers(now, hits, rest, recharge);
     }
 
     /**
@@ -64,7 +71,8 @@ public record SkillTimers(Map<Condition, Integer> left, int hits, int rest) {
         now.replaceAll((condition, ticks) -> worn.awaits(condition) ? ticks - 1 : 0);
         now.values().removeIf(ticks -> ticks <= 0);
         boolean chained = now.containsKey(Condition.CHAIN) || now.containsKey(Condition.LONG_CHAIN);
-        SkillTimers after = new SkillTimers(now, chained ? hits : 0, worn.awaits(Condition.RESTED) ? rest(full) : 0);
+        SkillTimers after = new SkillTimers(now, chained ? hits : 0, worn.awaits(Condition.RESTED) ? rest(full) : 0,
+                Math.max(0, recharge - 1));
         return after.equals(this) ? this : after;
     }
 

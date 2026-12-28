@@ -200,7 +200,14 @@ class ShippedSkillsTest {
             "steel_shoulder, 1, always, shoulder_through, 0.8",
             "steel_shoulder, 3, always, shoulder_through, 0.4",
             "quick_rise, 1, always, rise_saved, 6",
-            "quick_rise, 3, always, rise_saved, 18"
+            "quick_rise, 3, always, rise_saved, 18",
+            "slipstream, 1, dodge, stamina_back, 10",
+            "slipstream, 1, dodge, recharge, 5",
+            "slipstream, 1, dodge, affinity, 0",
+            "slipstream, 2, dodge, stamina_back, 10",
+            "slipstream, 2, dodge, recharge, 5",
+            "slipstream, 2, dodge, affinity, 15",
+            "slipstream, 2, dodge, seconds, 8"
     })
     void eachSkillChangesThisWhenItsConditionIsMet(String skill, int level, String condition, String parameter, float value) {
         var when = Condition.valueOf(condition.toUpperCase(Locale.ROOT));

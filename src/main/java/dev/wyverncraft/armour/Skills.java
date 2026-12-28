@@ -6,6 +6,7 @@ import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.armour.rules.SkillTimers;
 import dev.wyverncraft.armour.rules.Worn;
 import dev.wyverncraft.combat.Combat;
+import dev.wyverncraft.combat.SwingEffects;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Handling;
 import dev.wyverncraft.combat.rules.Stamina;
@@ -64,6 +65,20 @@ public final class Skills {
     /** Something just happened that some skills wait for. */
     public static void begin(ServerPlayer player, Condition condition) {
         change(player, timers(player).begin(condition, Armour.worn(player)));
+    }
+
+    /** The player just rolled through the blow of a creature. To call once for each attack. */
+    public static void dodged(ServerPlayer player) {
+        Worn worn = Armour.worn(player);
+        SkillTimers after = timers(player).dodge(worn);
+        if (after != timers(player)) {
+            change(player, after);
+            float back = worn.value(SkillParameter.STAMINA_BACK, Set.of(Condition.DODGE));
+            if (back > 0) {
+                Combat.changeStamina(player, stamina -> stamina.restore(back));
+            }
+            SwingEffects.dodged(player);
+        }
     }
 
     /** A swing of the blade just hit something. */

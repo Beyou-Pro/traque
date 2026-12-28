@@ -40,6 +40,7 @@ import dev.wyverncraft.vitals.Recovery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -656,11 +657,15 @@ public final class EffectGameTests {
         for (var key : helper.getLevel().registryAccess().registryOrThrow(Armour.SKILLS).keySet()) {
             if (key.getNamespace().equals(Wyverncraft.ID)) missing.add(key.toString());
         }
-        helper.assertValueEqual(missing.size(), 49, "skills");
+        helper.assertValueEqual(missing.size(), 50, "skills");
         for (var recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(Forge.RECIPES.get())) {
             var result = recipe.value().result();
             if (result.has(Armour.JEWEL)) missing.removeAll(result.get(Armour.JEWEL).skills().keySet());
-            if (result.has(Armour.PIECE)) missing.removeAll(result.get(Armour.PIECE).skills().keySet());
+            if (result.has(Armour.PIECE)) {
+                missing.removeAll(result.get(Armour.PIECE).skills().keySet());
+                result.get(Armour.PIECE).set().map(set -> helper.getLevel().registryAccess().registryOrThrow(Armour.SETS).get(ResourceLocation.parse(set)))
+                        .ifPresent(set -> set.tiers().forEach(tier -> missing.removeAll(tier.skills().keySet())));
+            }
         }
         helper.assertTrue(missing.isEmpty(), "never given: " + missing);
         for (var jewel : Wyverncraft.JEWELS) {

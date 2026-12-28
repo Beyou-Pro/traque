@@ -352,6 +352,14 @@ GLYPHS = {
 ##..###
 #...###
 .....##
+""", "slipstream": """
+..####.
+......#
+#####.#
+.....#.
+####...
+....#..
+.###...
 """, "quick_rise": """
 ...#...
 ..#.#..
@@ -380,6 +388,8 @@ COLORS = {
     "lucky_star": ((116, 78, 10), (252, 220, 110)), "recovery": MOSS, "red_recovery": BLOOD, "poison_resistance": ((58, 84, 12), (178, 224, 84)),
     "firm_footing": ((70, 46, 34), (206, 158, 124)), "longer_roll": DUSK, "evasion": ((14, 84, 84), (124, 226, 206)), "hunger_resistance": SAND,
     "hearty_appetite": MOSS, "leftovers": SAND, "long_potion": ((92, 24, 92), (240, 140, 230)), "steel_shoulder": STEEL, "quick_rise": DUSK,
+    # Of a set only: no jewel gives it
+    "slipstream": ((24, 44, 104), (132, 178, 250)),
 }
 
 

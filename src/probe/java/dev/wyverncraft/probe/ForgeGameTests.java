@@ -203,7 +203,7 @@ public final class ForgeGameTests {
             helper.assertValueEqual(content(player), Map.of(BuiltInRegistries.ITEM.getKey(expected.getItem()).getPath(), expected.getCount()), "after " + recipe.id());
             made.add(expected.getItem());
         }
-        for (var items : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR.subList(0, 5), Wyverncraft.TRADE_ARMOUR, Wyverncraft.TALISMANS, Wyverncraft.JEWELS)) {
+        for (var items : List.of(Wyverncraft.GREATSWORDS, Wyverncraft.ARMOUR.subList(0, 5), Wyverncraft.TRADE_ARMOUR, Wyverncraft.CORVALITH_ARMOUR, Wyverncraft.TALISMANS, Wyverncraft.JEWELS)) {
             items.forEach(item -> helper.assertTrue(made.contains(item.get()), "no recipe makes " + item));
         }
         hunter.succeed();

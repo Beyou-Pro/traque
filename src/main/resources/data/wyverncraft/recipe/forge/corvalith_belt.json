@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:corvalith_feather",
+      "count": 2
+    },
+    {
+      "item": "wyverncraft:corvalith_talon",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:corvalith_belt"
+  }
+}

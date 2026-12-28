@@ -99,6 +99,17 @@ Prices of the trade armours, provisional like their numbers:
 | `spore_watcher_leggings` | 4 leather, 1 purple dye, 2 string |
 | `spore_watcher_boots` | 3 leather, 2 string |
 
+Prices of the Corvalith armour, provisional too. The tail crystal is only carved on a severed tail, the crest shard mostly comes from a broken crest:
+
+| Armour | Price |
+|---|---|
+| `corvalith_helmet` | 3 plumes, 2 talons, 1 crest shard, 1 leather |
+| `corvalith_chestplate` | 5 plumes, 3 talons, 1 tail crystal, 3 leather |
+| `corvalith_belt` | 2 plumes, 2 talons, 2 leather |
+| `corvalith_leggings` | 4 plumes, 2 talons, 2 leather, 1 iron ingot |
+| `corvalith_boots` | 3 plumes, 2 talons, 1 leather, 1 iron ingot |
+| Whole set | 17 plumes, 11 talons, 1 crest shard, 1 tail crystal, 9 leather, 2 iron ingots |
+
 | Weapon | Price |
 |---|---|
 | `hunters_greatsword` | 6 iron ingots, 1 log of any wood, 2 leather |
@@ -181,7 +192,7 @@ A jewel of tier I costs 2 amethyst shards and what is in the table; one of tier 
 | `swift_draw_jewel` | 4 leather |
 | `weak_point_jewel` | 1 spyglass |
 
-Reinforcing a piece of the Wayfarer or of a trade armour: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
+Reinforcing a piece of armour, whatever its set: +1 of defence at 10, 30 and 60 points, so 10, 20 then 30. Points of one item, in
 `data/wyverncraft/data_maps/item/forge_points.json`:
 
 | Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond |

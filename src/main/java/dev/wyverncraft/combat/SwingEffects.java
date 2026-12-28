@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /** Sounds and particles of the attacks, sent by the server so that everyone around notices them. */
-final class SwingEffects {
+public final class SwingEffects {
     private SwingEffects() {}
 
     /** A chime that rises with each level, and a hiss when the charge fades. The glow is drawn by the clients. */
@@ -69,6 +69,12 @@ final class SwingEffects {
     /** For the owner of the weapon only: its edge just got a level worse. */
     static void dulled(ServerPlayer player) {
         player.playNotifySound(SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8f, 1.5f);
+    }
+
+    /** A breath of wind and a small cloud: the roll went through the blow. */
+    public static void dodged(ServerPlayer player) {
+        sound(player, SoundEvents.BREEZE_SLIDE, 0.35f, 1.7f);
+        player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.3, player.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
     }
 
     static void guardBroken(ServerPlayer player) {

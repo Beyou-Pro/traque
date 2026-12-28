@@ -53,7 +53,7 @@ class AssetsTest {
     void eachSkillHasItsPictureAndItsWords() throws Exception {
         JsonObject words = json("lang/en_us.json");
         var skills = files("/data/wyverncraft/wyverncraft/skill");
-        assertEquals(49, skills.size());
+        assertEquals(50, skills.size());
         for (String skill : skills) {
             requireOurs("wyverncraft:gui/skill/" + skill, "textures/", ".png");
             assertTrue(words.has("skill.wyverncraft." + skill), skill);
@@ -85,7 +85,7 @@ class AssetsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"wayfarer", "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher"})
+    @ValueSource(strings = {"wayfarer", "edge_surveyor", "flood_warden", "ember_tiler", "spore_watcher", "corvalith"})
     void everySetHasItsLookAndItsName(String set) throws IOException {
         requireOurs("wyverncraft:entity/armour/" + set, "textures/", ".png");
         assertTrue(json("lang/en_us.json").has("armour_set.wyverncraft." + set));

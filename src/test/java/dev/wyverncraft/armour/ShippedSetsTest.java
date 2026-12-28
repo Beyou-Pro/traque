@@ -1,0 +1,73 @@
+package dev.wyverncraft.armour;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import dev.wyverncraft.armour.rules.ArmourGroup;
+import dev.wyverncraft.armour.rules.ArmourPiece;
+import dev.wyverncraft.armour.rules.ArmourSet;
+import dev.wyverncraft.armour.rules.Carrier;
+import dev.wyverncraft.armour.rules.Condition;
+import dev.wyverncraft.armour.rules.Skill;
+import dev.wyverncraft.armour.rules.SkillParameter;
+import dev.wyverncraft.armour.rules.Worn;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/** The bonus of the set of our own files that has one, with any number of their pieces. */
+class ShippedSetsTest {
+    private static final Worn.Catalogue SHIPPED = new Worn.Catalogue() {
+        private <A> A read(String kind, String id, Codec<A> codec) {
+            try (var stream = ShippedSetsTest.class.getResourceAsStream("/data/wyverncraft/wyverncraft/" + kind + "/" + id.substring(id.indexOf(':') + 1) + ".json")) {
+                JsonElement json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+                return codec.parse(JsonOps.INSTANCE, json).getOrThrow();
+            } catch (IOException error) {
+                throw new UncheckedIOException(error);
+            }
+        }
+
+        @Override
+        public Skill skill(String id) {
+            return read("skill", id, ArmourData.SKILL);
+        }
+
+        @Override
+        public ArmourSet set(String id) {
+            return read("armour_set", id, ArmourData.SET);
+        }
+
+        @Override
+        public ArmourGroup group(String id) {
+            return null;
+        }
+    };
+
+    private static Worn worn(int pieces) {
+        return Worn.of(Collections.nCopies(pieces, new Worn.Source(Carrier.ARMOUR,
+                new ArmourPiece(0, Map.of(), Map.of(), Optional.of("wyverncraft:corvalith")), List.of())), SHIPPED);
+    }
+
+    /** The tiers replace each other: at four pieces the stamina does not come back twice. */
+    @ParameterizedTest
+    @CsvSource({"0, 0, 0", "1, 0, 0", "2, 10, 0", "3, 10, 0", "4, 10, 15", "5, 10, 15"})
+    void eachNumberOfPieces(int pieces, float stamina, float affinity) {
+        var worn = worn(pieces);
+        assertEquals(stamina, worn.value(SkillParameter.STAMINA_BACK, Set.of(Condition.DODGE)));
+        assertEquals(affinity, worn.value(SkillParameter.AFFINITY, Set.of(Condition.DODGE)));
+        assertEquals(0, worn.value(SkillParameter.AFFINITY), "only after a dodge");
+        assertEquals(stamina > 0 ? 100 : 0, worn.recharge(Condition.DODGE));
+    }
+}

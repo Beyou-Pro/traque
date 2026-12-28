@@ -1,0 +1,20 @@
+{
+  "family": "armour",
+  "levels": [
+    {
+      "dodge": {
+        "seconds": 5,
+        "recharge": 5,
+        "stamina_back": 10
+      }
+    },
+    {
+      "dodge": {
+        "seconds": 8,
+        "recharge": 5,
+        "stamina_back": 10,
+        "affinity": 15
+      }
+    }
+  ]
+}

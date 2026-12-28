@@ -42,6 +42,8 @@ public enum SkillParameter {
     STAMINA_REFILL(0, 10, Total.PRODUCT),
     /** Factor of the pace at which hunting wears the stamina, 0 to stop it. */
     HUNT_WEAR(0, 10, Total.PRODUCT),
+    /** Stamina that comes back at once. */
+    STAMINA_BACK(0, 100, Total.SUM),
 
     /** Points added to both thresholds of the weapon, see {@link dev.wyverncraft.combat.rules.GuardStrength}. */
     GUARD(0, 1000, Total.SUM),
@@ -85,7 +87,9 @@ public enum SkillParameter {
     LEFTOVERS(0, 100, Total.SUM),
 
     /** How long the {@link Condition} it is written under lasts. */
-    SECONDS(0, 3600, Total.HIGHEST);
+    SECONDS(0, 3600, Total.HIGHEST),
+    /** Seconds before it can be earned again. */
+    RECHARGE(0, 3600, Total.HIGHEST);
 
     /** How the values of several skills make one. */
     private enum Total { SUM, PRODUCT, HIGHEST }

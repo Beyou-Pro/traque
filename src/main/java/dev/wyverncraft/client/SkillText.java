@@ -11,11 +11,17 @@ import net.minecraft.resources.ResourceLocation;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** What the levels of a skill do, in words. Everything is read from the values, so a data pack never needs to describe its own. */
 public final class SkillText {
     private static final int TICKS_PER_SECOND = 20;
+
+    /** With nothing more than these, only the mark lasts: the time means nothing to the player. */
+    private static final Set<SkillParameter> AT_ONCE = EnumSet.of(SkillParameter.STAMINA_BACK, SkillParameter.SECONDS, SkillParameter.RECHARGE);
 
     private SkillText() {}
 
@@ -29,7 +35,18 @@ public final class SkillText {
         Map<Condition, Component> lines = new EnumMap<>(Condition.class);
         level.forEach((condition, changes) -> {
             MutableComponent all = Component.empty();
-            new EnumMap<>(changes).forEach((parameter, value) -> all.append(all.getSiblings().isEmpty() ? "" : ", ")
+            // How often the stamina comes back is said right after it.
+            var shown = new LinkedHashMap<SkillParameter, Float>();
+            for (var first : new SkillParameter[] {SkillParameter.STAMINA_BACK, SkillParameter.RECHARGE}) {
+                if (changes.containsKey(first)) {
+                    shown.put(first, changes.get(first));
+                }
+            }
+            shown.putAll(new EnumMap<>(changes));
+            if (AT_ONCE.containsAll(changes.keySet())) {
+                shown.remove(SkillParameter.SECONDS);
+            }
+            shown.forEach((parameter, value) -> all.append(all.getSiblings().isEmpty() ? "" : ", ")
                     .append(Component.translatable("skill_effect.wyverncraft." + Names.of(parameter), value(parameter, value))));
             lines.put(condition, condition == Condition.ALWAYS ? all
                     : Component.translatable("skills.wyverncraft.under", Component.translatable("condition.wyverncraft." + Names.of(condition)), all));
@@ -46,7 +63,7 @@ public final class SkillText {
             case GUARD_UP -> percent(signed(-100 * value));
             case SHARPENING_SAVED, RISE_SAVED -> seconds(signed(-value / TICKS_PER_SECOND));
             case ROLL_SAFE -> seconds(signed(value / TICKS_PER_SECOND));
-            case SECONDS -> seconds(number(value));
+            case SECONDS, RECHARGE -> seconds(number(value));
             default -> parameter.isFactor() ? percent(signed(100 * (value - 1))) : Component.literal(signed(value));
         };
     }

@@ -75,4 +75,32 @@ class SkillTimersTest {
         assertEquals(40, timers.tick(worn, true).left(Condition.RESTED), "full again in time");
         assertEquals(SkillTimers.NONE, timers.tick(worn, false));
     }
+
+    private static Worn dodging() {
+        return new Worn(0, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(Condition.DODGE, Map.of(SkillParameter.SECONDS, 8f, SkillParameter.RECHARGE, 5f)));
+    }
+
+    /** Eight seconds of it, but another roll already counts after five. */
+    @Test
+    void aDodgeOnlyCountsAgainAfterAWhile() {
+        var worn = dodging();
+        var timers = SkillTimers.NONE.dodge(worn);
+        assertEquals(160, timers.left(Condition.DODGE));
+        assertSame(timers, timers.dodge(worn));
+        var later = ticks(timers, 99, worn, false);
+        assertSame(later, later.dodge(worn), "a tick too early");
+        later = later.tick(worn, false);
+        assertEquals(60, later.left(Condition.DODGE));
+        assertEquals(160, later.dodge(worn).left(Condition.DODGE));
+        assertEquals(SkillTimers.NONE, ticks(timers, 160, worn, false));
+        assertSame(SkillTimers.NONE, SkillTimers.NONE.dodge(awaiting()), "no skill for it");
+    }
+
+    @Test
+    void takingTheSetOffDoesNotShortenTheWait() {
+        var timers = SkillTimers.NONE.dodge(dodging()).tick(awaiting(), false);
+        assertEquals(Set.of(), timers.active());
+        assertSame(timers, timers.dodge(dodging()));
+        assertEquals(SkillTimers.NONE, ticks(timers, 99, awaiting(), false));
+    }
 }

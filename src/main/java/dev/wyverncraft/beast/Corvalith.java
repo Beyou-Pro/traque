@@ -23,8 +23,6 @@ import dev.wyverncraft.hunt.Quarry;
 import dev.wyverncraft.hunt.rules.Engagement;
 import dev.wyverncraft.hunt.rules.Hunt;
 import dev.wyverncraft.vitals.Recovery;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -149,7 +147,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
     private int thoughtBefore = CorvalithThought.CHAIN_TICKS, restTicks;
     private boolean fled;
     private Vec3 leap = Vec3.ZERO;
-    private final IntSet touched = new IntOpenHashSet();
+    private final Reached reached = new Reached();
     /** Every player who hurt it. */
     private final Set<UUID> hunters = new HashSet<>();
     @Nullable
@@ -396,7 +394,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
         entityData.set(THOUGHT, 0);
         entityData.set(MOVE, next.ordinal() + 1);
         stateTicks = 0;
-        touched.clear();
+        reached.clear();
         leap = Vec3.ZERO;
         getNavigation().stop();
         switch (next) {
@@ -472,7 +470,7 @@ public final class Corvalith extends Monster implements CreaturePart.Owner, Carc
             playSound(move == CorvalithMove.SHARDS ? SoundEvents.AMETHYST_CLUSTER_BREAK : SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.6f);
         }
         if (rules.isHitting(stateTicks)) {
-            BeastBlows.strike(this, rules.scaled(getScale()), stateTicks, SHOULDER_HEIGHT * getScale(), touched,
+            BeastBlows.strike(this, rules.scaled(getScale()), stateTicks, SHOULDER_HEIGHT * getScale(), reached,
                     (rules.heavy() ? damageSources().source(SparringDummy.CRUSHING) : damageSources().mobAttack(this)).typeHolder());
         }
     }

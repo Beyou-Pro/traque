@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:corvalith_feather",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:corvalith_talon",
+      "count": 2
+    },
+    {
+      "item": "wyverncraft:corvalith_crest_shard",
+      "count": 1
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:corvalith_helmet"
+  }
+}

@@ -3,13 +3,12 @@ package dev.wyverncraft.dummy;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.beast.BeastBlows;
 import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.Reached;
 import dev.wyverncraft.beast.rules.BeastMove;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.beast.rules.SparringMove;
 import dev.wyverncraft.beast.rules.SparringProgram;
 import dev.wyverncraft.beast.rules.WheelPart;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -82,7 +81,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     // Server only
     private ServerPlayer target;
     private int step, farTicks;
-    private final IntSet touched = new IntOpenHashSet();
+    private final Reached reached = new Reached();
 
     public SparringDummy(EntityType<? extends SparringDummy> type, Level level) {
         super(type, level);
@@ -224,7 +223,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     private void begin(SparringMove next) {
         move = next;
         moveTicks = 0;
-        touched.clear();
+        reached.clear();
         switch (next) {
             case SLAM -> playSound(SoundEvents.BARREL_OPEN, 1, 0.6f);
             case SPIN -> playSound(SoundEvents.CHAIN_PLACE, 1.2f, 0.6f);
@@ -282,7 +281,7 @@ public final class SparringDummy extends TrainingDummy implements CreaturePart.O
     }
 
     private void strike(BeastMove rules) {
-        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, touched, damageSources().source(rules.heavy() ? CRUSHING : BLOW).typeHolder());
+        BeastBlows.strike(this, rules, moveTicks, SHOULDER_HEIGHT, reached, damageSources().source(rules.heavy() ? CRUSHING : BLOW).typeHolder());
     }
 
     /** Training never kills. Called once armour and effects have been counted, absorption comes next. */
