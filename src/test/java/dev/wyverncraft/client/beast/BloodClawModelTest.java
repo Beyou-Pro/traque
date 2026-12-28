@@ -117,7 +117,7 @@ class BloodClawModelTest {
         for (float tick = 0; tick <= move.ticks(); tick++) {
             Extent all = drawn(pose(move, tick), 0, path -> !path.contains("_claw_"));
             // A wall takes the place of the ground.
-            assertTrue(all.least.y > -0.45 || move == BloodClawMove.RICOCHET && tick < 20, move + " " + tick + ": " + all.least.y);
+            assertTrue(all.least.y > -0.45 || move == BloodClawMove.RICOCHET && tick < move.strikesFrom() + 4, move + " " + tick + ": " + all.least.y);
         }
     }
 

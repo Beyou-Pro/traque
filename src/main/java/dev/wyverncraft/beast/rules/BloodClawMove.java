@@ -19,8 +19,8 @@ public enum BloodClawMove implements BeastAction {
     FEINT(6, 18, 14, 5, 35, new Blow(16, 24, 30, 30, false, false, 0.7, true, new Zone(4.2, 2.6, 18, 0, 0))),
     /** A leap on its target, its claws first. */
     POUNCE(12, 14, 16, 12.5, 18, new Blow(23, 26, 30, 40, false, true, 0.5, true, new Zone(3, 2.6, 180, 0, 0))),
-    /** Clings to a wall, then dives from it. */
-    RICOCHET(16, 10, 24, 16, 180, new Blow(23, 26, 60, 60, true, true, 0.6, true, new Zone(4, 3, 180, 0, 0))),
+    /** Clings to a wall for two seconds, then dives from it. */
+    RICOCHET(46, 10, 24, 16, 180, new Blow(53, 56, 60, 60, true, true, 0.6, true, new Zone(4, 3, 180, 0, 0))),
     /** The whole body turns once and the bones of its tail mow the ground around. Can be jumped over. */
     SWEEP(10, 10, 18, 5.4, 180, sweep(10, 19)),
     /** Rears, then falls on its claws. They stay stuck in the ground. */

@@ -65,6 +65,8 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
     private static final int CHAINS_AFTER = 4;
     /** Of its middle when it clings to a wall: above the ground, and away from the wall. */
     private static final double CLINGS_AT = 2.2, OFF_THE_WALL = 1.45;
+    /** Ticks between the growl that announces its dive and the dive. */
+    private static final int GROWLS_BEFORE = 14;
 
     /** The {@link Tempo} of the current move: it keeps it to its end. */
     private static final EntityDataAccessor<Integer> TEMPO = SynchedEntityData.defineId(BloodClaw.class, EntityDataSerializers.INT);
@@ -433,8 +435,12 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
             setDeltaMovement(wanted.subtract(position()));
             if (passes(BloodClawMove.CLIMB_TICKS, before, now)) {
                 playSound(SoundEvents.GRINDSTONE_USE, 2, 0.7f);
-                Vec3 claws = wall.at.subtract(wall.out.scale(OFF_THE_WALL * getScale() - 0.1)).add(0, 1, 0);
-                burst(crumbs(BlockPos.containing(claws.subtract(wall.out.scale(0.4)))), claws, 40);
+                scratch(wall, 40);
+            } else if (now > BloodClawMove.CLIMB_TICKS && tickCount % 8 == 0) {
+                scratch(wall, 6);
+            }
+            if (passes(move.strikesFrom() - GROWLS_BEFORE, before, now)) {
+                playSound(SoundEvents.WOLF_GROWL, 2, 0.5f);
             }
             return;
         }
@@ -454,6 +460,12 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
             setDeltaMovement(Vec3.ZERO);
             thud(90, 0.6f);
         }
+    }
+
+    /** Pieces of the wall fall from under its claws. */
+    private void scratch(Wall wall, int count) {
+        Vec3 claws = wall.at.subtract(wall.out.scale(OFF_THE_WALL * getScale() - 0.1)).add(0, 1, 0);
+        burst(crumbs(BlockPos.containing(claws.subtract(wall.out.scale(0.4)))), claws, count);
     }
 
     private void roar() {
