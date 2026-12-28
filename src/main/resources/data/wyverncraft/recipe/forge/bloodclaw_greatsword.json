@@ -1,0 +1,36 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "weapons",
+  "operation": "transform",
+  "base": {
+    "item": "wyverncraft:hunters_greatsword"
+  },
+  "ingredients": [
+    {
+      "item": "wyverncraft:bloodclaw_claw",
+      "count": 4
+    },
+    {
+      "item": "wyverncraft:bloodclaw_hide",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:bloodclaw_fang",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:bloodclaw_tail_spur",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:bloodclaw_greatsword"
+  },
+  "reset": [
+    "wyverncraft:edge_lost"
+  ]
+}

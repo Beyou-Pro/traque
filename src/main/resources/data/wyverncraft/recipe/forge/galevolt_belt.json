@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:galevolt_plate",
+      "count": 2
+    },
+    {
+      "item": "wyverncraft:galevolt_fulgurite",
+      "count": 1
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:galevolt_belt"
+  }
+}

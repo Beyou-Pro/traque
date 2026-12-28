@@ -131,6 +131,58 @@ montre ou cache des os (`crest` / `crest_broken`, `right_thigh` / `right_bare`..
 
 Pour voir une partie cassée sans combattre : `/summon wyverncraft:corvalith ~ ~ ~ {PartDamage:{head:110f,right_leg:80f}}`.
 
+## Le BloodClaw
+
+Le deuxième monstre : œuf ou `/summon wyverncraft:bloodclaw`, et il apparaît aussi dans le monde. Tous les chiffres sont dans
+[bloodclaw-contract.md](../bloodclaw-contract.md).
+
+| Fichier | Rôle |
+|---|---|
+| [BloodClawBody](../../src/main/java/dev/wyverncraft/beast/BloodClawBody.java) | ses parties, ses boîtes, sa taille |
+| [BloodClawMove](../../src/main/java/dev/wyverncraft/beast/rules/BloodClawMove.java) | ses attaques et leur rythme |
+| [BloodClawMind](../../src/main/java/dev/wyverncraft/beast/rules/BloodClawMind.java) | le choix de la suivante et les enchaînements |
+| [BloodClawTemper](../../src/main/java/dev/wyverncraft/beast/rules/BloodClawTemper.java) | fureur, épuisement, festin |
+| [BloodClaw](../../src/main/java/dev/wyverncraft/beast/BloodClaw.java) | l'entité : état, mouvements, coups, parois, viande |
+| [BloodClawHunt](../../src/main/java/dev/wyverncraft/beast/BloodClawHunt.java) | ce qu'il fait entre deux attaques |
+| [BloodClawPoses](../../src/main/java/dev/wyverncraft/beast/BloodClawPoses.java) | ses poses. Elles placent les pattes, et les articulations se plient seules pour les y amener |
+| [Bleeding](../../src/main/java/dev/wyverncraft/harm/Bleeding.java) | le saignement |
+| [make_bloodclaw.py](../../tools/make_bloodclaw.py) | sa forme et ses textures |
+
+Il passe par le même `GreatBeast` que le Corvalith. Comme il ne se bat pas de la même façon, il en change quatre choses :
+
+- `huntWith` met `BloodClawHunt` à la place de `BeastHunt` : il tourne autour de sa cible au lieu de réfléchir sur place. Il n'a donc aucune `BeastThought`.
+- `perform` joue un tick d'attaque à sa manière : la fureur raccourcit la préparation, une attaque peut frapper plusieurs fois, et une autre peut la suivre.
+- `leaves` est appelée quand une attaque commence ou finit, des deux côtés : il glisse alors d'une pose à l'autre en 5 ticks.
+- `news` choisit le texte d'une partie brisée : chez lui, ce sont des crocs et des griffes.
+
+Pour voir ses parties brisées : `/summon wyverncraft:bloodclaw ~ ~ ~ {PartDamage:{head:110f,left_foreleg:80f,tail:110f}}`.
+
+## Le Galevolt
+
+Le troisième monstre, et le premier qui vole : œuf ou `/summon wyverncraft:galevolt`. Il apparaît aussi dans le monde, surtout pendant un orage, dans les
+déserts, les badlands et les savanes. Tous les chiffres sont dans [galevolt-contract.md](../galevolt-contract.md).
+
+| Fichier | Rôle |
+|---|---|
+| [GalevoltBody](../../src/main/java/dev/wyverncraft/beast/GalevoltBody.java) | ses parties, ses boîtes, sa taille |
+| [GalevoltMove](../../src/main/java/dev/wyverncraft/beast/rules/GalevoltMove.java) | ses attaques et leur rythme, au sol et en vol |
+| [Galevolt](../../src/main/java/dev/wyverncraft/beast/Galevolt.java) | l'entité : état, vol, charge, coups |
+| [GalevoltPoses](../../src/main/java/dev/wyverncraft/beast/GalevoltPoses.java) | ses poses |
+| [Fulgurite](../../src/main/java/dev/wyverncraft/beast/Fulgurite.java) | le verre bleu qu'il laisse sur le sable |
+| [BeastStorm](../../src/main/java/dev/wyverncraft/beast/BeastStorm.java) | l'orage qui accompagne ses rayons, puis le temps qui revient comme avant |
+| [make_galevolt.py](../../tools/make_galevolt.py) | sa forme et ses textures |
+| [make_fulgurite.py](../../tools/make_fulgurite.py) | les textures et les modèles de la fulgurite |
+
+Trois choses le distinguent des autres :
+
+- **Le vol.** Il décolle, reste jusqu'à une vingtaine de secondes en l'air, attaque quatre ou cinq fois, puis se pose. Une partie brisée ou assez de dégâts en vol le
+  font tomber : il reste alors 6 secondes au sol.
+- **La charge**, de 0 à 100. Plus elle monte, plus il brille et plus ses attaques sont fortes. À 100, il prépare son grand rayon, qui la vide et l'épuise.
+- **La fulgurite.** Ses ailes et sa queue en laissent sur le sable. La briser à la main, ou courir dedans l'arme sortie, lui retire de la charge. Elle
+  disparaît seule après une minute, et `mobGriefing` à `false` l'interdit.
+
+Pour voir ses parties brisées : `/summon wyverncraft:galevolt ~ ~ ~ {PartDamage:{head:150f,left_wing:130f,right_wing:130f,tail:150f}}`.
+
 ## Le corps et le dépeçage
 
 | Fichier | Rôle |
@@ -146,6 +198,21 @@ Pour voir une partie cassée sans combattre : `/summon wyverncraft:corvalith ~ ~
 
 Un `GreatBeast` est déjà un `Carcass` : il ne lui manque que sa table, `beast/<espèce>_body`. Les tables sont des données : on peut les changer avec un
 datapack et `/reload`.
+
+## Le bâton de dressage
+
+`wyverncraft:beast_baton`, dans l'onglet des œufs, pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
+`GreatBeast`, jusqu'à 64 blocs, ouvre à gauche de l'écran la liste de ses mouvements ; un clic en lance un tout de suite, sans pause. « N'agit que sur ordre »
+le garde sur place entre deux, « Répète la dernière attaque » la rejoue en boucle. Rien n'est sauvegardé : il redevient libre au rechargement du monde.
+Pour voir au ralenti : `/tick rate 5`.
+
+| Fichier | Rôle |
+|---|---|
+| [BeastBaton](../../src/main/java/dev/wyverncraft/beast/baton/BeastBaton.java) | l'objet, qui a le droit, et ce que le serveur vérifie |
+| [BatonScreen](../../src/main/java/dev/wyverncraft/client/beast/BatonScreen.java) | le menu |
+| `GreatBeast.direct` et `obey` | ce que le monstre en fait ; une espèce surcharge `obey` pour se placer d'abord, comme le Galevolt qui monte avant un piqué |
+
+Un monstre d'addon marche sans rien faire. Le nom d'un mouvement est le texte `beast_move.<mod>.<espèce>.<mouvement>`, ou son nom dans le code.
 
 ## Ce qu'il reste à construire
 

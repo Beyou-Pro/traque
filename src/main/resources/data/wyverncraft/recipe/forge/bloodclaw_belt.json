@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:bloodclaw_hide",
+      "count": 2
+    },
+    {
+      "item": "wyverncraft:bloodclaw_tail_spur",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:bloodclaw_belt"
+  }
+}

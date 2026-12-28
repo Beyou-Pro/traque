@@ -3,6 +3,8 @@ package dev.wyverncraft;
 import com.mojang.logging.LogUtils;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.beast.baton.BeastBaton;
+import dev.wyverncraft.beast.GalevoltConfig;
 import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.content.Jewels;
@@ -12,6 +14,7 @@ import dev.wyverncraft.damage.Weapons;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.forge.Forge;
+import dev.wyverncraft.harm.Bleeding;
 import dev.wyverncraft.harm.HarmProfiles;
 import dev.wyverncraft.hub.folk.Folk;
 import dev.wyverncraft.hub.social.Social;
@@ -21,6 +24,7 @@ import dev.wyverncraft.net.WyverncraftNetwork;
 import dev.wyverncraft.vitals.Health;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
@@ -29,7 +33,7 @@ public final class Wyverncraft {
     public static final String ID = "wyverncraft";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public Wyverncraft(IEventBus modBus) {
+    public Wyverncraft(IEventBus modBus, ModContainer mod) {
         Weapons.register(modBus);
         Armour.register(modBus);
         // The creative tab shows them in this order.
@@ -42,6 +46,9 @@ public final class Wyverncraft {
         TrainingDummies.register(modBus);
         Forge.register(modBus);
         Beasts.register(modBus);
+        BeastBaton.register(modBus);
+        GalevoltConfig.install(mod);
+        Bleeding.register(modBus);
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);

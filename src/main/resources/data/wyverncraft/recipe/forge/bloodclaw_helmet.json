@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:bloodclaw_hide",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:bloodclaw_fang",
+      "count": 2
+    },
+    {
+      "item": "wyverncraft:bloodclaw_claw",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:bloodclaw_helmet"
+  }
+}

@@ -135,7 +135,7 @@ public final class BeastSpawning {
     }
 
     public static Moment moment(ServerLevel level, BlockPos at) {
-        return Moment.of(level.getDayTime(), level.isRaining() && level.getBiome(at).value().hasPrecipitation(), level.isThundering());
+        return Moment.of(level.getDayTime(), level.isRaining() && level.getBiome(at).value().hasPrecipitation(), BeastStorm.isNatural(level));
     }
 
     /**

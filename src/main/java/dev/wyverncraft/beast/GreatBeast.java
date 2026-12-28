@@ -31,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -89,6 +91,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     /** Hunters further than this when a part breaks get nothing from it. */
     private static final double SHARES_WITHIN = 64;
     private static final int CORPSE_SYNC_TICKS = 20;
+    /** Between two times the same order. */
+    private static final int REPEATS_AFTER = 20;
 
     private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     /** The thought and its length, see {@link #think}. */
@@ -125,6 +129,10 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private boolean fled;
     private final Reached reached = new Reached();
     private final Map<BeastPart, UUID> severed = new HashMap<>();
+    /** Under the orders of somebody, see {@link #direct}. Not saved. */
+    private boolean held, repeats;
+    @Nullable
+    private M ordered;
 
     protected GreatBeast(EntityType<? extends GreatBeast<M, T>> type, Level level, BeastSpecies<M, T> species) {
         super(type, level);
@@ -146,6 +154,12 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         setId(ENTITY_COUNTER.getAndAdd(body.size() + 1) + 1);
         goalSelector.addGoal(1, hunt);
         goalSelector.addGoal(2, new BeastReturn(this));
+    }
+
+    /** For a species that does something else than coming closer and attacking. Called once, by its constructor. It never flees by itself then. */
+    protected final void huntWith(Goal own) {
+        goalSelector.removeGoal(hunt);
+        goalSelector.addGoal(1, own);
     }
 
     /** Those of a great beast: it stands firm, climbs a block and sees far. */
@@ -196,6 +210,13 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     protected M whenBroken(BeastPart part) {
         return null;
     }
+
+    /**
+     * A move or a thought has just begun or ended, on both sides.
+     *
+     * @param held the pose it leaves, for a species that goes softly from one to the next
+     */
+    protected void leaves(float[] held) {}
 
     /** What is seen and heard of it. {@code at}: where the part is. */
     protected void onBroken(BeastPart part, Vec3 at) {}
@@ -265,7 +286,13 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         return move() == null ? 0 : stateTicks + partialTick;
     }
 
-    int stateTicks() {
+    private void restart() {
+        stateTicks = 0;
+        leaves(pose);
+    }
+
+    /** Since the move or the thought began. */
+    protected final int stateTicks() {
         return stateTicks;
     }
 
@@ -290,7 +317,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     }
 
     /** Its hunters are gone. */
-    void recover() {
+    protected void recover() {
         setHealth(getMaxHealth());
         fled = false;
     }
@@ -307,7 +334,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         super.onSyncedDataUpdated(key);
         if (level().isClientSide) {
             if (MOVE.equals(key) || THOUGHT.equals(key)) {
-                stateTicks = 0;
+                restart();
             } else if (CORPSE.equals(key)) {
                 corpseTicks = entityData.get(CORPSE);
             }
@@ -381,17 +408,69 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     /** Starts this move at once. Server side. */
     public void begin(M next) {
         entityData.set(THOUGHT, 0);
-        entityData.set(MOVE, species.moves().indexOf(next) + 1);
-        stateTicks = 0;
+        // Sent even when it is the same one again.
+        entityData.set(MOVE, species.moves().indexOf(next) + 1, true);
+        restart();
         reached.clear();
         getNavigation().stop();
         act(next, 0, getTarget());
     }
 
+    // Orders, to look at its moves
+
+    /**
+     * Makes it do a move at once, whatever it was doing. Server side.
+     *
+     * @param held    between two orders it stays where it is
+     * @param repeats it does the last one it was given again and again
+     * @param move    its place among those of its species, or anything else for none
+     */
+    public final void direct(boolean held, boolean repeats, int move) {
+        this.held = held;
+        this.repeats = repeats;
+        if (isDirected()) {
+            getNavigation().stop();
+        }
+        updateControlFlags();
+        if (move >= 0 && move < species.moves().size()) {
+            setNoAi(false);
+            ordered = species.moves().get(move);
+            obey(ordered);
+        }
+    }
+
+    /** Starts a move out of its place in a fight: first puts the beast where it can do it. */
+    protected void obey(M move) {
+        begin(move);
+    }
+
+    public final boolean isHeld() {
+        return held;
+    }
+
+    public final boolean repeats() {
+        return repeats;
+    }
+
+    /** It decides nothing by itself. */
+    protected final boolean isDirected() {
+        return held || repeats;
+    }
+
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (isDirected()) {
+            for (var flag : List.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP)) {
+                goalSelector.setControlFlag(flag, false);
+            }
+        }
+    }
+
     /** Takes a pause of this many ticks, or ends the current one with null. Server side. */
     public void think(@Nullable T thought, int ticks) {
         entityData.set(THOUGHT, thought == null ? 0 : species.thoughts().indexOf(thought) + 1 | ticks << THOUGHT_LENGTH_SHIFT);
-        stateTicks = 0;
+        restart();
         restTicks = 0;
     }
 
@@ -401,7 +480,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         return BeastAction.choose(species.moves().stream().filter(move -> suits(move, distance, angle, turnsFirst)).toList(), last, random.nextDouble());
     }
 
-    private void rest() {
+    /** Ends the current move. */
+    protected final void rest() {
         last = move();
         entityData.set(MOVE, 0);
         BeastThought.Pause<T> pause = last == null || getTarget() == null ? null : pauseAfter(last, thoughtBefore);
@@ -430,9 +510,15 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
             think(null, 0);
         }
         M move = move();
-        if (move == null) {
-            return;
+        if (move != null) {
+            perform(move, target);
+        } else if (repeats && ordered != null && stateTicks >= REPEATS_AFTER) {
+            obey(ordered);
         }
+    }
+
+    /** One tick of a move, up to its {@link #rest}. Only for a species whose moves do not always last as long, or that strike several times. */
+    protected void perform(M move, @Nullable LivingEntity target) {
         BeastMove rules = move.move();
         if (stateTicks >= rules.ticks()) {
             rest();
@@ -449,15 +535,35 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     }
 
     /** Turns its whole body towards somebody, no faster than it can. */
-    void face(LivingEntity target) {
-        double x = target.getX() - getX(), z = target.getZ() - getZ();
+    protected final void face(Entity target) {
+        turnTowards(target.getX() - getX(), target.getZ() - getZ(), turnPerTick());
+    }
+
+    /** Turns its whole body this way, by {@code most} degrees at once. */
+    protected final void turnTowards(double x, double z, float most) {
         if (x * x + z * z > 1e-4) {
-            setYRot(Mth.approachDegrees(getYRot(), direction(x, z), turnPerTick()));
+            setYRot(Mth.approachDegrees(getYRot(), direction(x, z), most));
             yBodyRot = getYRot();
         }
     }
 
-    float turnPerTick() {
+    /** One tick straight ahead, at this many blocks a tick for an ordinary one. Gravity stays the game's own. */
+    protected final void carry(double step) {
+        Vec3 way = Vec3.directionFromRotation(0, getYRot()).scale(step * getScale());
+        setDeltaMovement(way.x, getDeltaMovement().y, way.z);
+    }
+
+    /** Whether a move that went from one moment to the next has just come to this tick. */
+    protected static boolean passes(double tick, float before, float now) {
+        return before < tick && now >= tick;
+    }
+
+    /** In blocks of an ordinary one. */
+    protected final double distanceOnGround(Vec3 at) {
+        return at.subtract(position()).horizontalDistance() / getScale();
+    }
+
+    protected float turnPerTick() {
         return species.turn(isFleeing());
     }
 
@@ -477,8 +583,25 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
 
     /** Crumbs of the ground it stands on, that jump up there. Server side. */
     protected final void dust(double x, double z, int count) {
-        BlockState ground = level().getBlockState(BlockPos.containing(getX(), getY() - 0.2, getZ()));
-        burst(new BlockParticleOption(ParticleTypes.BLOCK, ground.isAir() ? Blocks.DIRT.defaultBlockState() : ground), x, z, count);
+        burst(crumbs(BlockPos.containing(getX(), getY() - 0.2, getZ())), x, z, count);
+    }
+
+    /** Those of this block, of earth when there is none. */
+    protected final ParticleOptions crumbs(BlockPos of) {
+        BlockState block = level().getBlockState(of);
+        return new BlockParticleOption(ParticleTypes.BLOCK, block.isAir() ? Blocks.DIRT.defaultBlockState() : block);
+    }
+
+    /** Something very heavy falls on the ground. Server side. */
+    protected final void thud(int count, float pitch) {
+        playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, pitch);
+        dust(getX(), getZ(), count);
+    }
+
+    /** Particles around a place of its body. Server side. */
+    protected final void burst(ParticleOptions what, Vec3 at, int count) {
+        double wide = 0.6 * getScale();
+        ((ServerLevel) level()).sendParticles(what, at.x, at.y, at.z, count, wide, 0.2, wide, 0.15);
     }
 
     /** The same with something else. */
@@ -524,7 +647,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     }
 
     private void breakPart(BeastPart part) {
-        Vec3 at = part.severed() == null ? position(part) : toWorld(skeleton.find(part.severed().middle()));
+        Vec3 at = part.severed() == null ? position(part) : find(part.severed().middle());
         entityData.set(BROKEN, breaks.mask());
         onBroken(part, at);
         if (part.severed() != null) {
@@ -545,7 +668,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
 
     /** Every hunter who hurt it, takes part in its hunt and is still there has their own part of it. What a severed part gives is on that part. */
     private void share(BeastPart part) {
-        Component news = Component.translatable("message." + EntityType.getKey(getType()).getNamespace() + ".broken_" + part.kind());
+        Component news = news(part);
         Hunt reservedTo = Hunts.of(this);
         for (ServerPlayer hunter : ((ServerLevel) level()).players()) {
             if (wasStruckBy(hunter.getUUID()) && (reservedTo == null || reservedTo.has(hunter.getUUID())) && hunter.isAlive()
@@ -568,6 +691,11 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private SeveredPart fallen(BeastPart part) {
         UUID id = severed.get(part);
         return id != null && level() instanceof ServerLevel level && level.getEntity(id) instanceof SeveredPart fallen ? fallen : null;
+    }
+
+    /** What its hunters read when this part gives in. */
+    protected Component news(BeastPart part) {
+        return Component.translatable("message." + EntityType.getKey(getType()).getNamespace() + ".broken_" + part.kind());
     }
 
     /** The game would only look at the distance. See {@link #checkDespawn}. */
@@ -829,6 +957,11 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
                 body.place(next++, toWorld(skeleton.middle(box, broken)));
             }
         }
+    }
+
+    /** Where this place of a bone is in the world, in the pose of this tick. */
+    protected final Vec3 find(BeastPart.Point at) {
+        return toWorld(skeleton.find(at));
     }
 
     /** @param at from its feet, in blocks of the ordinary one: to the left, up, forward */

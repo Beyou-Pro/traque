@@ -110,6 +110,28 @@ Prices of the Corvalith armour, provisional too. The tail crystal is only carved
 | `corvalith_boots` | 3 plumes, 2 talons, 1 leather, 1 iron ingot |
 | Whole set | 17 plumes, 11 talons, 1 crest shard, 1 tail crystal, 9 leather, 2 iron ingots |
 
+Prices of the BloodClaw armour, provisional as well. Broken forelegs give claws, a broken head fangs, a broken tail spurs:
+
+| Armour | Price |
+|---|---|
+| `bloodclaw_helmet` | 3 hides, 2 fangs, 1 claw, 2 string |
+| `bloodclaw_chestplate` | 5 hides, 3 claws, 1 fang, 3 leather |
+| `bloodclaw_belt` | 2 hides, 1 tail spur, 4 string, 1 leather |
+| `bloodclaw_leggings` | 4 hides, 2 claws, 2 leather, 2 string |
+| `bloodclaw_boots` | 3 hides, 3 claws, 1 leather |
+| Whole set | 17 hides, 9 claws, 3 fangs, 1 tail spur, 7 leather, 8 string |
+
+Prices of the Galevolt armour, provisional as well. A broken head gives horns, broken wings talons, a broken tail fulgurite:
+
+| Armour | Price |
+|---|---|
+| `galevolt_helmet` | 3 plates, 2 horns, 1 talon, 2 string |
+| `galevolt_chestplate` | 5 plates, 3 talons, 1 horn, 3 leather |
+| `galevolt_belt` | 2 plates, 1 fulgurite, 4 amethyst shards, 4 string |
+| `galevolt_leggings` | 4 plates, 2 talons, 2 leather, 2 chains |
+| `galevolt_boots` | 3 plates, 3 talons, 1 iron ingot |
+| Whole set | 17 plates, 9 talons, 3 horns, 1 fulgurite, 5 leather, 6 string, 4 amethyst shards, 2 chains, 1 iron ingot |
+
 | Weapon | Price |
 |---|---|
 | `hunters_greatsword` | 6 iron ingots, 1 log of any wood, 2 leather |
@@ -119,6 +141,8 @@ Prices of the Corvalith armour, provisional too. The tail crystal is only carved
 | `frost_greatsword` | the hunter's one, 12 snow blocks, 8 lapis lazuli, 4 iron ingots |
 | `void_greatsword` | the hunter's one, 8 amethyst shards, 6 feathers, 2 ender pearls, 4 obsidian |
 | `keen_greatsword` | the hunter's one, 3 diamonds, 4 flint, 4 iron ingots |
+| `bloodclaw_greatsword` | the hunter's one, 4 claws, 3 hides, 3 fangs, 2 tail spurs, 4 iron ingots |
+| `galevolt_greatsword` | the hunter's one, 4 talons, 3 plates, 3 horns, 2 fulgurites, 6 amethyst shards |
 
 A new weapon has its whole edge.
 
@@ -198,6 +222,14 @@ Reinforcing a piece of armour, whatever its set: +1 of defence at 10, 30 and 60 
 | Copper ingot | Leather | Iron ingot | Gold ingot | Amethyst shard | Diamond | Corvalith feather | Talon | Crest shard | Tail crystal |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | 2 | 5 | 5 | 5 | 20 | 8 | 10 | 20 | 20 |
+
+| BloodClaw hide | BloodClaw claw | BloodClaw fang | BloodClaw tail spur |
+|---|---|---|---|
+| 8 | 10 | 20 | 20 |
+
+| Galevolt plate | Galevolt talon | Galevolt horn | Galevolt fulgurite |
+|---|---|---|---|
+| 8 | 10 | 20 | 20 |
 
 The dummies are made at the crafting table: training dummy ` H ` / `SHS` / ` S ` with 2 hay bales and 3 sticks; sparring dummy with a training dummy,
 2 iron ingots and 1 redstone, without a shape.

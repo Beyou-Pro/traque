@@ -1,5 +1,7 @@
 {
   "values": {
-    "wyverncraft:corvalith": {"first": 100, "again": 80}
+    "wyverncraft:corvalith": {"first": 100, "again": 80},
+    "wyverncraft:bloodclaw": {"first": 130, "again": 100},
+    "wyverncraft:galevolt": {"first": 170, "again": 130}
   }
 }

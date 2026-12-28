@@ -1,0 +1,36 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "weapons",
+  "operation": "transform",
+  "base": {
+    "item": "wyverncraft:hunters_greatsword"
+  },
+  "ingredients": [
+    {
+      "item": "wyverncraft:galevolt_talon",
+      "count": 4
+    },
+    {
+      "item": "wyverncraft:galevolt_plate",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:galevolt_horn",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:galevolt_fulgurite",
+      "count": 2
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:galevolt_greatsword"
+  },
+  "reset": [
+    "wyverncraft:edge_lost"
+  ]
+}

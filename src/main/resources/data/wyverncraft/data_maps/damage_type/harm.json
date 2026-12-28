@@ -27,6 +27,7 @@
     "minecraft:thorns": {},
     "minecraft:sonic_boom": {"fixed": 1, "fixed_blockable": true, "blocking": "guard_up", "impact": 60},
     "neoforge:poison": {"fixed": 1},
+    "wyverncraft:bleeding": {"fixed": 1},
     "wyverncraft:sparring": {"scale": 1, "blocking": "ordinary", "impact": 20, "recoverable": true},
     "wyverncraft:crushing": {"scale": 1, "blocking": "ordinary", "impact": 60, "recoverable": true}
   }

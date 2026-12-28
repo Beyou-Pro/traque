@@ -1,0 +1,28 @@
+{
+  "family": "armour",
+  "levels": [
+    {
+      "chain": {
+        "seconds": 5,
+        "element": 20
+      },
+      "long_chain": {
+        "seconds": 5,
+        "affinity": 10,
+        "element": 40
+      }
+    },
+    {
+      "chain": {
+        "seconds": 5,
+        "element": 40
+      },
+      "long_chain": {
+        "seconds": 5,
+        "affinity": 15,
+        "element": 80,
+        "raw": 6
+      }
+    }
+  ]
+}

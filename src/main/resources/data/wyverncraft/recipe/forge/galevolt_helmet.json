@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:galevolt_plate",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:galevolt_horn",
+      "count": 2
+    },
+    {
+      "item": "wyverncraft:galevolt_talon",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:galevolt_helmet"
+  }
+}

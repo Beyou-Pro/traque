@@ -1,0 +1,25 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:galevolt_plate",
+      "count": 5
+    },
+    {
+      "item": "wyverncraft:galevolt_talon",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:galevolt_horn",
+      "count": 1
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:galevolt_chestplate"
+  }
+}

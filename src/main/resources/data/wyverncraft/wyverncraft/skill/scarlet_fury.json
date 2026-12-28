@@ -1,0 +1,16 @@
+{
+  "family": "armour",
+  "levels": [
+    {
+      "red_health": {
+        "affinity": 10
+      }
+    },
+    {
+      "red_health": {
+        "affinity": 20,
+        "raw": 8
+      }
+    }
+  ]
+}

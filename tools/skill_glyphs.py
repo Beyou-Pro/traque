@@ -360,6 +360,22 @@ GLYPHS = {
 ####...
 ....#..
 .###...
+""", "scarlet_fury": """
+#..#..#
+##.#.##
+.#.#.#.
+.##.##.
+..#.#..
+#..#..#
+.#...#.
+""", "overvoltage": """
+...##..
+..##...
+.#####.
+...##..
+#.##..#
+#.#...#
+.#...#.
 """, "quick_rise": """
 ...#...
 ..#.#..
@@ -389,7 +405,8 @@ COLORS = {
     "firm_footing": ((70, 46, 34), (206, 158, 124)), "longer_roll": DUSK, "evasion": ((14, 84, 84), (124, 226, 206)), "hunger_resistance": SAND,
     "hearty_appetite": MOSS, "leftovers": SAND, "long_potion": ((92, 24, 92), (240, 140, 230)), "steel_shoulder": STEEL, "quick_rise": DUSK,
     # Of a set only: no jewel gives it
-    "slipstream": ((24, 44, 104), (132, 178, 250)),
+    "slipstream": ((24, 44, 104), (132, 178, 250)), "scarlet_fury": ((110, 10, 20), (255, 84, 66)),
+    "overvoltage": ((56, 34, 130), (150, 226, 255)),
 }
 
 

@@ -1,0 +1,21 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "armour",
+  "ingredients": [
+    {
+      "item": "wyverncraft:galevolt_plate",
+      "count": 3
+    },
+    {
+      "item": "wyverncraft:galevolt_talon",
+      "count": 3
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:galevolt_boots"
+  }
+}

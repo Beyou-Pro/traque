@@ -114,9 +114,10 @@ COLOURS = {
 
 
 def icon(rows):
-    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(rows.split()):
-        assert len(row) == 16, row
+    rows = rows.split()
+    image = Image.new("RGBA", (len(rows), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        assert len(row) == len(rows), row
         for x, pixel in enumerate(row):
             if COLOURS[pixel]:
                 image.putpixel((x, y), COLOURS[pixel] + (255,))

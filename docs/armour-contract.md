@@ -66,8 +66,9 @@ Every weapon, piece of armour and talisman of the mod has a rarity, R1 to R12: h
 |---|---|---|
 | R1 | `969696` | hunter's great sword, Wayfarer, `edge_surveyor`, talismans I |
 | R2 | `DEDEDE` | every other great sword, `flood_warden`, `ember_tiler`, `corvalith`, talismans II |
-| R3 | `A4C43B` | `spore_watcher` |
-| R4, R5, R6 | `47A33F`, `5CAEBB`, `575FD9` | |
+| R3 | `A4C43B` | `spore_watcher`, `bloodclaw`, BloodClaw great sword |
+| R4 | `47A33F` | `galevolt`, Galevolt great sword |
+| R5, R6 | `5CAEBB`, `575FD9` | |
 | R7, R8, R9 | `9272E3`, `C76D46`, `B3436A` | |
 | R10, R11, R12 | `0AD5FA`, `FAC81E`, `B4F5FF` | |
 
@@ -123,7 +124,7 @@ What only counts at some moments is written under the name of its condition, whi
 - Only the weapon in its slot counts, never one in the inventory.
 - All the levels add up, then stop at the highest one of the skill. An unknown skill does nothing and is called so.
 - The client reads the same total as the server, so the moves and the stamina it foresees are right.
-- `talents.md` lists the 50 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
+- `talents.md` lists the 51 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
 
 A file of 0.8.0 (`{"max_level": 7}`) still loads, as an armour skill without effect.
 
@@ -227,7 +228,7 @@ in between. A breath of wind and a small cloud show it.
 | `bulwark_talisman`, `bulwark_talisman_ii` | | guard 1, 2 |
 | `serene_talisman`, `serene_talisman_ii` | | quiet_strength 1, 2 |
 | `hunters_greatsword` | | attack 1, two weapon sockets I |
-| every other great sword | | attack 1, weapon sockets II and I. The keen one also lasting_edge 1 |
+| every other great sword | | attack 1, weapon sockets II and I. The keen one also lasting_edge 1, the BloodClaw one masters_blow 1, the Galevolt one elemental_critical 1 |
 | `<skill>_jewel` | | tier I or II, one level of that skill. `stamina_jewel` gives stamina_regeneration |
 | `keen_eye_jewel_ii`, `guard_jewel_ii`, `constitution_jewel_ii`, `defence_jewel_ii` | | tier II, two levels |
 
@@ -270,12 +271,52 @@ under feathers, a long cloak of them. The numbers are provisional.
 - It takes the place of the cape of the account, which is not drawn.
 - The eyes of the hood shine in the dark, but light nothing around.
 
+### The BloodClaw armour
+
+`bloodclaw_helmet`, `_chestplate`, `_belt`, `_leggings` and `_boots`, R3, made from the materials of the beast. Its muzzle as a mask under a white mane, a
+carved red plate over black cloth, plates that rise from the shoulders, a rope belt, wide trousers and clawed greaves. The numbers are provisional.
+
+| Piece | Defence | Skill | Socket |
+|---|---|---|---|
+| Mask (`_helmet`) | 10 | `chain` 1 | armour I |
+| Mail (`_chestplate`) | 14 | `grudge` 1 | armour II |
+| Belt | 9 | `constitution` 1 | armour I |
+| Leggings | 11 | `evasion` 1 | armour I |
+| Greaves (`_boots`) | 9 | `payback` 1 | armour I |
+| Whole set | 53 | | |
+
+- Each piece: FIRE +3, WATER -1, ICE -3, VOID +1. The whole set: FIRE +15, WATER -5, ICE -15, VOID +5.
+- **2 pieces**, `scarlet_fury` 1: affinity +10 while there is red health. **4 pieces**, `scarlet_fury` 2: affinity +20 and raw +8 instead.
+- Reinforcing adds 1 of defence three times to each piece: 68 at most.
+- The tassels and what else hangs from the belt swing with the legs.
+- The eyes of the mask shine in the dark, but light nothing around.
+
+### The Galevolt armour
+
+`galevolt_helmet`, `_chestplate`, `_belt`, `_leggings` and `_boots`, R4, made from the materials of the beast. A crown of pale scales with two great horns,
+thorns on the shoulders, a purple mask on the belt, a skirt of scales on a net and long purple braids. The numbers are provisional.
+
+| Piece | Defence | Skill | Socket |
+|---|---|---|---|
+| Helm (`_helmet`) | 11 | `weak_point` 1 | armour I |
+| Mail (`_chestplate`) | 15 | `chain` 1 | armour II |
+| Belt | 10 | `stamina_regeneration` 1 | armour I |
+| Tassets (`_leggings`) | 12 | `evasion` 1 | armour I |
+| Greaves (`_boots`) | 10 | `longer_roll` 1 | armour I |
+| Whole set | 58 | | |
+
+- Each piece: FIRE +1, WATER -2, THUNDER +4, ICE -3. The whole set: FIRE +5, WATER -10, THUNDER +20, ICE -15.
+- **2 pieces**, `overvoltage` 1: element +20 after a blow; after five, element +40 and affinity +10. **4 pieces**, `overvoltage` 2: +40, then element +80,
+  affinity +15 and raw +6 instead. It ends 5 seconds after the last blow. The element only counts on a weapon that has one.
+- Reinforcing adds 1 of defence three times to each piece: 73 at most.
+- The braids and the skirt swing with the legs.
+
 The jewels of tier II are attack, masters_blow, swift_draw, concentration and longer_edge for the weapon; weak_point, full_health,
 last_breath, quiet_strength, chain, grudge, payback, lucky_star and evasion for the armour. The others are of tier I.
 
 Items of 0.10.0 keep what they are: the sockets come with the item, not with each stack, so an old sword or piece has them too.
 
-**The strongest that can be made** without the Corvalith armour, on average over that beast: keen great sword, attack II and keen eye I, chain II in the chestplate, serene
+**The strongest that can be made** without the equipment of a beast, on average over that beast: keen great sword, attack II and keen eye I, chain II in the chestplate, serene
 talisman II. Once five swings have landed and the stamina is full, a hit does 18 % more than the best of 0.10.0; 26 % after a
 perfect guard with two ripostes; 5 % without any condition. For defence, six levels of `defence`: 54 instead of 37, or 40 % less physical damage.
 

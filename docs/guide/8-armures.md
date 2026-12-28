@@ -7,10 +7,10 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 
 | En place | Pas encore |
 |---|---|
-| casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres, un ensemble de monstre : le Corvalith | les ensembles des autres monstres |
+| casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres, trois ensembles de monstres : le Corvalith, le BloodClaw et le Galevolt | les ensembles des autres monstres |
 | défense et résistances, positives ou négatives | des coups élémentaires chez les monstres |
 | talents d'arme et d'armure, conditions, ensembles à paliers, groupes | un groupe livré qui donne un bonus |
-| 50 talents, tous faisables à la Forge : 49 en joyaux, Sillage avec l'ensemble du Corvalith | ceux qui attendent un système : voir [talents.md](../talents.md) |
+| 52 talents, tous faisables à la Forge : 49 en joyaux, Sillage avec l'ensemble du Corvalith, Fureur écarlate avec celui du BloodClaw, Survoltage avec celui du Galevolt | ceux qui attendent un système : voir [talents.md](../talents.md) |
 | emplacements et joyaux de rang I et II, huit talismans, renforcement | des joyaux et des emplacements de rang III |
 
 ## Qui fait quoi
@@ -114,6 +114,21 @@ monstre.
 - `ArmourModel.hasCloak` écarte un peu plus l'épée du dos, et cache la cape du compte (`CapeLayerMixin`).
 - **Sillage** attend la condition `dodge`. Un coup évité arrive par `Rolls.avoided` : depuis `BeastBlows` pour les bêtes, qui note dans [Reached](../../src/main/java/dev/wyverncraft/beast/Reached.java)
   qui l'a déjà évité, et depuis les dégâts annulés pour le reste.
+
+## L'armure du BloodClaw
+
+`tools/armour_bloodclaw.py`, et `HunterArmour.BLOODCLAW_ARMOUR` pour les valeurs. Elle ne demande aucun code à elle : la Fureur écarlate attend la condition `red_health`, qui existait.
+
+- Trois petites fonctions y font les pointes, une boîte et un os par morceau : `spike` (cornes, éperons, griffes), `blade` (plaques plates des épaules, qui finissent en corne)
+  et `lock` (mèches de la crinière). Elles servent aussi bien pour un autre monstre.
+- Les glands, la cage à lucioles et la griffe pendent de `belt_front_<côté>` : ils suivent les jambes. Les yeux du masque sont dans `helmet_glow`.
+
+## L'armure du Galevolt
+
+`tools/armour_galevolt.py`, et `HunterArmour.GALEVOLT_ARMOUR` pour les valeurs. Le Survoltage attend `chain` puis `long_chain` : un talent qui n'attendrait que `long_chain` ne
+marcherait pas seul, car `SkillTimers.hit` ne compte les coups que pour un talent qui attend déjà `chain`.
+
+- `horn` fait les cornes et les épines, `cord` les tresses violettes, `net` les écailles cousues de la jupe. Le masque de la ceinture est dessiné en lettres dans `face`.
 
 ## Ajouter les pièces d'un ensemble
 

@@ -660,7 +660,7 @@ public final class EffectGameTests {
         for (var key : helper.getLevel().registryAccess().registryOrThrow(Armour.SKILLS).keySet()) {
             if (key.getNamespace().equals(Wyverncraft.ID)) missing.add(key.toString());
         }
-        helper.assertValueEqual(missing.size(), 50, "skills");
+        helper.assertValueEqual(missing.size(), 52, "skills");
         for (var recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(Forge.RECIPES.get())) {
             var result = recipe.value().result();
             if (result.has(Armour.JEWEL)) missing.removeAll(result.get(Armour.JEWEL).skills().keySet());

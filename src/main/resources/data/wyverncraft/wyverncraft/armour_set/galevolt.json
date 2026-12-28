@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "tiers": [
+    {
+      "pieces": 2,
+      "skills": {
+        "wyverncraft:overvoltage": 1
+      }
+    },
+    {
+      "pieces": 4,
+      "skills": {
+        "wyverncraft:overvoltage": 2
+      }
+    }
+  ]
+}
