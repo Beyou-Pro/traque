@@ -8,8 +8,9 @@
     "PlayerRendererMixin"
   ],
   "mixins": [
-    "AbsorptionEffectMixin", "FoodDataMixin", "HealingEffectsMixin", "InventoryMenuMixin", "InventoryMixin", "ItemStackMixin", "LivingEntityAccessor",
-    "LivingEntityMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"
+    "AbsorptionEffectMixin", "FoodDataMixin", "HealingEffectsMixin", "InventoryMenuMixin", "InventoryMixin", "ItemStackMixin", "JigsawPlacerMixin", "LivingEntityAccessor",
+    "LivingEntityMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin",
+    "SinglePoolElementAccessor", "StructureTemplatePoolAccessor"
   ],
   "injectors": { "defaultRequire": 1 }
 }

@@ -18,3 +18,14 @@ An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, delibera
 - How to write an addon, in French: `docs/guide/15-addons.md`
 
 Requires Player Animation Library.
+
+## Making a release
+
+Releases publish themselves, never create a tag or a release by hand:
+
+1. In a pull request, increase `mod_version` in `gradle.properties`.
+2. Merge it into `main`.
+3. Once the tests have passed, GitHub publishes `vX.Y.Z` in the [releases](https://github.com/Beyou-Pro/traque/releases), with the mod, its sources and the example addon.
+
+A merge that leaves `mod_version` as it is publishes nothing. If the tests fail, nothing is published: merge a fix, with the same version.
+Merge one version at a time, and wait for its release: a version merged while another run is going may be skipped.

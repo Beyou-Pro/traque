@@ -1,4 +1,4 @@
-"""What can be checked about the hub without the game: nothing floats, no leak, everything within reach on foot, light everywhere."""
+"""What can be checked about the hub, or about one building, without the game: nothing floats, no leak, everything within reach on foot, light everywhere."""
 import math
 from collections import deque
 
@@ -15,7 +15,8 @@ def plus(p, d):
     return p[0] + d[0], p[1] + d[1], p[2] + d[2]
 
 
-def check(s, ground, arrival, lookout, jetty):
+def check(s, ground, arrival, lookout, jetty=None):
+    """Without a jetty, it is a building alone: neither a pond nor land around it."""
     cells, size = s.cells, s.size
     wrong = []
 
@@ -45,15 +46,18 @@ def check(s, ground, arrival, lookout, jetty):
     tell("things have a floor", [p for p in cells if is_a(p, NEEDS_FLOOR) and not solid(plus(p, (0, -1, 0)))])
     tell("banners and ladders have a wall", [p for p, b in cells.items() if ("_banner" in b or "ladder" in b)
                                              and any(f"facing={name}" in b and not solid(plus(p, tuple(-a for a in d))) for name, d in SIDES.items())])
-    tell("the edge is left alone", [p for p in cells if not (2 <= p[0] < size[0] - 2 and 2 <= p[2] < size[2] - 2)])
+    if jetty:
+        tell("the edge is left alone", [p for p in cells if not (2 <= p[0] < size[0] - 2 and 2 <= p[2] < size[2] - 2)])
 
     # Water
     water = {p for p, b in cells.items() if "water[" in b}
     holds = lambda p: p in water or p in cells and not is_a(p, PARTIAL) and "slab" not in cells[p] and "stairs" not in cells[p]
-    tell("the pond holds", [p for p in water if not all(holds(plus(p, d)) for d in AROUND if d[1] <= 0)])
+    if jetty:
+        tell("the pond holds", [p for p in water if not all(holds(plus(p, d)) for d in AROUND if d[1] <= 0)])
     clear = [(x, z) for x, y, z in water if y == ground
              and all((x + i, ground - d, z + k) in water and (x + i, ground + 1, z + k) not in cells for i in range(-2, 3) for k in range(-2, 3) for d in (0, 1))]
-    tell("5 x 5 of open water, 2 deep", [] if clear else ["none"])
+    if jetty:
+        tell("5 x 5 of open water, 2 deep", [] if clear else ["none"])
 
     # On foot, without a jump: up only by stairs in their direction, or by a slab
     def stands(p):
@@ -65,7 +69,8 @@ def check(s, ground, arrival, lookout, jetty):
         return (low or free(p) and solid(below) and not is_a(below, PARTIAL) and not is_a(below, ("type=bottom", "half=bottom"))) \
             and free(plus(p, (0, 1, 0))) and (not low or free(plus(p, (0, 2, 0))))
     start = (arrival[0], ground + 1, arrival[1])
-    tell("room to arrive, under the sky", [p for p in cells if abs(p[0] - start[0]) <= 2 and abs(p[2] - start[2]) <= 2 and p[1] > ground])
+    if jetty:
+        tell("room to arrive, under the sky", [p for p in cells if abs(p[0] - start[0]) <= 2 and abs(p[2] - start[2]) <= 2 and p[1] > ground])
     walked, todo = {start}, deque([start])
     while todo:
         p = todo.popleft()
@@ -105,7 +110,8 @@ def check(s, ground, arrival, lookout, jetty):
     far = min(math.dist(p, q) for p in forges for q in boards)
     tell(f"the Forge is {far:.1f} blocks from the board, 15 at most", [] if far <= 15 else [far])
     tell("the view point", [] if lookout in walked else [lookout])
-    tell("the end of the jetty", [] if jetty in walked else [jetty])
+    if jetty:
+        tell("the end of the jetty", [] if jetty in walked else [jetty])
 
     # Light of the blocks alone
     def source(p):
@@ -121,7 +127,7 @@ def check(s, ground, arrival, lookout, jetty):
                     if inside(q) and through and light.get(q, 0) < level - 1:
                         light[q] = level - 1
                         by_level[level - 1].append(q)
-    tell("light where one walks", [p for p in walked if light.get(p, 0) < 1 and all(2 <= a < 54 for a in (p[0], p[2])) and "stairs" not in cells.get(p, "") and "slab" not in cells.get(p, "")])
+    tell("light where one walks", [p for p in walked if light.get(p, 0) < 1 and (all(2 <= a < 54 for a in (p[0], p[2])) if jetty else plus(p, (0, -1, 0)) in cells) and "stairs" not in cells.get(p, "") and "slab" not in cells.get(p, "")])
 
     kinds = sorted({b.split("[")[0].removeprefix("minecraft:") for b in cells.values()})
     print(len(cells), "cells,", len(walked), "to walk on, height", max(p[1] for p in cells), "-", len(kinds), "kinds:", ", ".join(kinds))

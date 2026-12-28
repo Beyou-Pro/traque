@@ -82,3 +82,18 @@ pied, échelle de la tour, distance de la forge au panneau, lumière. Une ligne 
 - Les biomes refusés sont dans le tag `worldgen/biome/too_wild_for_a_hub`.
 - Un grand monstre n'est jamais effacé : s'il entre au hub, il rentre chez lui.
 - `HubGameTests` construit le hub très loin des autres tests, car sa paix les gênerait.
+
+## La Guilde des villages
+
+| Fichier | Rôle |
+|---|---|
+| `tools/hub/make_guild.py` | écrit les cinq bâtiments de `structure/village/` : un seul plan, et les blocs de chaque village dans `STYLES` |
+| [VillageGuild](../../src/main/java/dev/wyverncraft/hub/VillageGuild.java) | l'ajoute aux maisons du jeu au démarrage du serveur, et la fait essayer avant les autres |
+| [GuildOdds](../../src/main/java/dev/wyverncraft/hub/rules/GuildOdds.java) | **la fréquence**, pour chaque sorte de village |
+| [JigsawPlacerMixin](../../src/main/java/dev/wyverncraft/mixin/JigsawPlacerMixin.java) | l'endroit où un village choisit sa prochaine maison |
+
+- **Pourquoi l'essayer en premier** : tirée au sort parmi les maisons, elle ne trouvait de la place que dans 1 village sur 60.
+- **Sa taille compte** : 15 x 13 au sol. Avec 15 de profondeur, plus aucun village du désert ni de la neige n'a la place.
+- **Changer la fréquence ou la taille** : relancer `VillageGuildGameTests` avec `-Dwyverncraft.villages=100` (dans `gameTestServer` de `build.gradle`). Les lignes `GUILDS`
+  du journal donnent le compte et les positions, pour un monde de graine 42.
+- **Son raccord à la rue** est le bloc jigsaw de la rangée de devant, à y = 1. Le sol, à y = 0, remplace celui du monde.
