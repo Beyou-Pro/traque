@@ -65,8 +65,8 @@ public final class MenuScreen extends Screen {
     /** Lines on one page. */
     private static final int ROWS = (HEIGHT - HELP - ROWS_TOP) / ROW;
 
-    private static final Map<Category, Supplier<? extends ItemLike>> ICONS = Map.of(Category.HUNT, Board.ITEM, Category.EQUIPMENT, Greatswords.HUNTERS_GREATSWORD,
-            Category.SETTINGS, () -> Items.COMPARATOR);
+    private static final Map<Category, Supplier<? extends ItemLike>> ICONS = Map.of(Category.HUNT, Board.ITEM,
+            Category.EQUIPMENT, Greatswords.HUNTERS_GREATSWORD, Category.SETTINGS, () -> Items.COMPARATOR);
 
     /**
      * A category with more lines than there is room for goes on with the next page.
@@ -113,10 +113,12 @@ public final class MenuScreen extends Screen {
         ours(event, Category.EQUIPMENT, "inventory", Greatswords.HUNTERS_GREATSWORD, Minecraft.getInstance().options.keyInventory,
                 () -> Combat.get(Minecraft.getInstance().player).stance() == Stance.SHEATHED,
                 menu -> menu.getMinecraft().setScreen(new InventoryScreen(menu.getMinecraft().player)));
-        ours(event, Category.EQUIPMENT, "wishlist", () -> Items.NAME_TAG, null, () -> true, menu -> menu.getMinecraft().setScreen(new WishlistScreen(menu)));
+        ours(event, Category.EQUIPMENT, "wishlist", () -> Items.NAME_TAG, null, () -> true,
+                menu -> menu.getMinecraft().setScreen(new WishlistScreen(menu)));
         ours(event, Category.EQUIPMENT, "skills", () -> Items.NETHER_STAR, SkillsScreen.KEY, () -> true,
                 menu -> menu.getMinecraft().setScreen(new SkillsScreen(menu)));
-        ours(event, Category.SETTINGS, "camera", () -> Items.SPYGLASS, CameraScreen.KEY, () -> true, menu -> menu.getMinecraft().setScreen(new CameraScreen(menu)));
+        ours(event, Category.SETTINGS, "camera", () -> Items.SPYGLASS, CameraScreen.KEY, () -> true,
+                menu -> menu.getMinecraft().setScreen(new CameraScreen(menu)));
         ours(event, Category.SETTINGS, "keys", () -> Items.LEVER, null, () -> true,
                 menu -> menu.getMinecraft().setScreen(new KeyBindsScreen(menu, menu.getMinecraft().options)));
         ours(event, Category.SETTINGS, "options", () -> Items.COMPARATOR, null, () -> true,

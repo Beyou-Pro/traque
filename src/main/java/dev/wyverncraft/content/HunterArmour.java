@@ -36,9 +36,10 @@ public final class HunterArmour {
     public static final DeferredItem<Item> WAYFARER_HELMET = WAYFARER.helmet(), WAYFARER_CHESTPLATE = WAYFARER.chestplate(), WAYFARER_BELT = WAYFARER.belt(),
             WAYFARER_LEGGINGS = WAYFARER.leggings(), WAYFARER_BOOTS = WAYFARER.boots();
     /** Of 0.8.0 and 0.9.0, when the hands had a slot. Nobody makes them any more, but the old ones take the place of the boots. */
-    public static final DeferredItem<Item> WAYFARER_GLOVES = ITEMS.registerItem("wayfarer_gloves", properties -> new ArmourItem(ArmorItem.Type.BOOTS, "gloves",
-            WAYFARER_LOOK, properties.stacksTo(1).component(Armour.PIECE, new ArmourPiece(6, WAYFARER_RESISTANCES, Map.of(),
-            Optional.of(Wyverncraft.id("wayfarer").toString()))).component(Armour.REINFORCEMENT, new Reinforcement(1, List.of(10, 30, 60))).component(Armour.RARITY, 1)));
+    public static final DeferredItem<Item> WAYFARER_GLOVES = ITEMS.registerItem("wayfarer_gloves",
+            properties -> new ArmourItem(ArmorItem.Type.BOOTS, "gloves", WAYFARER_LOOK, properties.stacksTo(1).component(Armour.RARITY, 1)
+                    .component(Armour.PIECE, new ArmourPiece(6, WAYFARER_RESISTANCES, Map.of(), Optional.of(Wyverncraft.id("wayfarer").toString())))
+                    .component(Armour.REINFORCEMENT, new Reinforcement(1, List.of(10, 30, 60)))));
 
     /**
      * What people wear for their trade, made by tools/make_trade_armours.py. Worth as much as the first armour, without its skills: they only differ

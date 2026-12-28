@@ -23,10 +23,12 @@ import dev.wyverncraft.net.RollRequest;
 import dev.wyverncraft.net.RollStarted;
 import dev.wyverncraft.net.StaminaChanged;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -269,6 +271,29 @@ public final class SkillGameTests {
         }
         helper.assertValueEqual(totals.getLast().defence(), 37 - 6 + 2, "defence");
         near(helper, totals.getLast().value(SkillParameter.RAW), 5, "attack of the talisman and of the weapon");
+        hunter.succeed();
+    }
+
+    /** Whatever is done to an item where it is, also one that is not ours, and also when it is undone. */
+    @GameTest(template = "room")
+    public static void aChangeInPlaceIsNeverMissed(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, PLACE);
+        var player = hunter.player;
+        hunter.equip(ItemStack.EMPTY);
+        helper.assertValueEqual(Armour.worn(player).defence(), 0, "nothing");
+        var helmet = new ItemStack(Items.IRON_HELMET);
+        player.getInventory().armor.set(3, helmet);
+        helper.assertValueEqual(Armour.worn(player).defence(), 4, "iron helmet");
+        helmet.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        helper.assertValueEqual(Armour.worn(player).defence(), 0, "without its attributes");
+        helmet.remove(DataComponents.ATTRIBUTE_MODIFIERS);
+        helmet.set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemStack(Items.IRON_HELMET).get(DataComponents.ATTRIBUTE_MODIFIERS));
+        for (int defence : new int[] {9, 11, 9}) {
+            helmet.set(Armour.PIECE, new ArmourPiece(defence, Map.of(), Map.of(), Optional.empty()));
+            helper.assertValueEqual(Armour.worn(player).defence(), defence, "in place");
+        }
+        helmet.shrink(1);
+        helper.assertValueEqual(Armour.worn(player).defence(), 0, "used up");
         hunter.succeed();
     }
 }

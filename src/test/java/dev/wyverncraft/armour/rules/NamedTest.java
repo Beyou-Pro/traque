@@ -33,7 +33,8 @@ class NamedTest {
     @Test
     void ourConditionsKeepTheirPlace() {
         assertEquals(List.of("always", "full_health", "low_health", "red_health", "rested", "chain", "long_chain", "riposte", "counter", "polished", "dodge",
-                "draw_attack", "weak_zone", "hard_zone", "fire", "water", "thunder", "ice", "void"), Condition.all().subList(0, 19).stream().map(each -> each.id).toList());
+                "draw_attack", "weak_zone", "hard_zone", "fire", "water", "thunder", "ice", "void"),
+                Condition.all().subList(0, 19).stream().map(each -> each.id).toList());
     }
 
     @Test
