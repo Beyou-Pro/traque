@@ -40,3 +40,6 @@ repo/
 !**/src/**/repo/
 
 build.log
+
+### Python ###
+__pycache__/
