@@ -7,6 +7,7 @@ import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.BloodClawBody;
 import dev.wyverncraft.beast.CorvalithBody;
+import dev.wyverncraft.beast.GalevoltBody;
 import dev.wyverncraft.equipment.Place;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,7 +37,8 @@ class AssetsTest {
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
             "hunters_talisman", "hunters_talisman_ii",
             "corvalith_feather", "corvalith_talon", "corvalith_crest_shard", "corvalith_tail_crystal",
-            "bloodclaw_spawn_egg", "bloodclaw_hide", "bloodclaw_claw", "bloodclaw_fang", "bloodclaw_tail_spur"
+            "bloodclaw_spawn_egg", "bloodclaw_hide", "bloodclaw_claw", "bloodclaw_fang", "bloodclaw_tail_spur",
+            "galevolt_spawn_egg", "galevolt_plate", "galevolt_horn", "galevolt_talon", "galevolt_fulgurite"
     })
     void itemModelsOnlyUseFilesThatExist(String name) throws IOException {
         JsonObject model = json("models/item/" + name + ".json");
@@ -128,8 +130,8 @@ class AssetsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"arm_wrestling_barrel", "stool", "bench", "bench_seat", "bench_low", "bench_high"})
-    void theFurnitureHasItsTextures(String name) throws IOException {
+    @ValueSource(strings = {"arm_wrestling_barrel", "stool", "bench", "bench_seat", "bench_low", "bench_high", "fulgurite_1", "fulgurite_2", "fulgurite_3"})
+    void theBlocksHaveTheirTextures(String name) throws IOException {
         json("models/block/" + name + ".json").getAsJsonObject("textures").asMap().values()
                 .forEach(texture -> requireOurs(texture.getAsString(), "textures/", ".png"));
     }
@@ -143,7 +145,7 @@ class AssetsTest {
 
     @Test
     void everyPartOfABeastHasItsName() throws IOException {
-        for (var species : List.of(CorvalithBody.SPECIES, BloodClawBody.SPECIES)) {
+        for (var species : List.of(CorvalithBody.SPECIES, BloodClawBody.SPECIES, GalevoltBody.SPECIES)) {
             for (BeastPart part : species.parts()) {
                 assertTrue(json("lang/en_us.json").has("beast_part.wyverncraft." + part.name()));
             }

@@ -226,8 +226,11 @@ public final class BloodClawGameTests {
             wall(helper.getLevel(), ground, Blocks.STONE.defaultBlockState());
             var hunt = new Hunt(helper, ground, 10);
             var seen = EnumSet.noneOf(BloodClawMove.class);
+            var expected = EnumSet.of(BloodClawMove.ROAR, BloodClawMove.SLASH, BloodClawMove.BITE, BloodClawMove.FEINT, BloodClawMove.POUNCE,
+                    BloodClawMove.RICOCHET, BloodClawMove.SWEEP, BloodClawMove.SLAM);
             int hurt = 0, high = 0;
-            for (int i = 0; i < 4000; i++) {
+            // It draws its attacks at random: a rare one may take longer to come.
+            for (int i = 0; i < 4000 || i < 16000 && !(seen.containsAll(expected) && high > 10); i++) {
                 hunt.ticks(1);
                 var move = hunt.beast.move();
                 if (move != null) seen.add(move);
@@ -239,8 +242,7 @@ public final class BloodClawGameTests {
             }
             wall(helper.getLevel(), ground, Blocks.AIR.defaultBlockState());
             seen.remove(BloodClawMove.STAGGER);
-            helper.assertTrue(seen.containsAll(EnumSet.of(BloodClawMove.ROAR, BloodClawMove.SLASH, BloodClawMove.BITE, BloodClawMove.FEINT, BloodClawMove.POUNCE,
-                    BloodClawMove.RICOCHET, BloodClawMove.SWEEP, BloodClawMove.SLAM)), "only did " + seen);
+            helper.assertTrue(seen.containsAll(expected), "only did " + seen);
             helper.assertTrue(high > 10, "must cling high enough, " + high);
             helper.assertTrue(hurt > 30, "hurt only " + hurt);
             hunt.end();

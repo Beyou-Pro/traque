@@ -15,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -62,8 +61,6 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
     static final double JUMPS_TO_WALL = 5;
 
     private static final float TIRED_TURN = 4, DIVE_TURN = 45;
-    /** Ticks to go from one pose to another that does not begin like it ends. */
-    private static final float EASE = 5;
     /** An attack that follows another begins this long after the blow. */
     private static final int CHAINS_AFTER = 4;
     /** Of its middle when it clings to a wall: above the ground, and away from the wall. */
@@ -80,9 +77,7 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
     /** A place where it can cling, and the way out of the wall. */
     record Wall(Vec3 at, Vec3 out) {}
 
-    /** The pose that it leaves, and for how long. */
-    private final float[] left = new float[BloodClawPoses.SIZE];
-    private int easing = (int) EASE;
+    private final PoseEasing easing = new PoseEasing(BloodClawPoses.SIZE);
 
     // Server only
     private final BloodClawHunt hunt = new BloodClawHunt(this);
@@ -161,8 +156,7 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
 
     @Override
     protected void leaves(float[] held) {
-        easing = 0;
-        System.arraycopy(held, 0, left, 0, left.length);
+        easing.leaves(held);
     }
 
     @Override
@@ -185,7 +179,7 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
     @Override
     public void tick() {
         super.tick();
-        easing++;
+        easing.tick();
         if (level().isClientSide) {
             breath();
         }
@@ -329,10 +323,6 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         entityData.set(MOOD, temper.mood().ordinal());
     }
 
-    private static boolean passes(double tick, float before, float now) {
-        return before < tick && now >= tick;
-    }
-
     /** What the move does besides hurting. Collisions and gravity stay the game's own, except along a wall. */
     private void play(BloodClawMove move, float before, float now, @Nullable LivingEntity target) {
         double since = now - move.strikesFrom();
@@ -390,12 +380,6 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
             }
             case SWEEP, STAGGER -> {}
         }
-    }
-
-    /** One tick straight ahead, at this many blocks a tick. */
-    private void carry(double step) {
-        Vec3 way = Vec3.directionFromRotation(0, getYRot()).scale(step * getScale());
-        setDeltaMovement(way.x, getDeltaMovement().y, way.z);
     }
 
     private void rush(float now) {
@@ -476,9 +460,7 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         int tick = (int) now;
         if (passes(blow.from(), before, now)) {
             if (blow.fresh()) {
-                // The game protects whoever has just been hurt: only from the others here.
-                level().players().stream().filter(player -> reached.hurt().contains(player.getId())).forEach(player -> player.invulnerableTime = 0);
-                reached.clear();
+                BeastBlows.again(this, reached);
             }
             playSound(blow.claws() || blow.zone().from() != 0 ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.EVOKER_FANGS_ATTACK, 1.5f, 0.7f);
         }
@@ -490,23 +472,15 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
                 * (!blow.claws() && !tail && move != BloodClawMove.SLAM && isBroken(BloodClawBody.HEAD) ? BloodClawMove.DULL_JAWS : 1);
         var rules = blow.rules(getScale(), tail && isBroken(BloodClawBody.TAIL) ? BloodClawMove.SHORT_TAIL : 1, strength);
         trail(blow, tick);
-        // The game does not say whether a guard stopped the blow: the health does.
-        List<? extends Player> players = level().players().stream().filter(player -> !reached.hurt().contains(player.getId())).toList();
-        float[] health = new float[players.size()];
-        for (int i = 0; i < health.length; i++) {
-            health[i] = players.get(i).getHealth() + players.get(i).getAbsorptionAmount();
-        }
-        BeastBlows.strike(this, rules, tick, species().shoulder() * getScale(), reached,
+        List<ServerPlayer> hurt = BeastBlows.strike(this, rules, tick, species().shoulder() * getScale(), reached,
                 (blow.heavy() ? damageSources().source(BeastBlows.CRUSHING) : damageSources().mobAttack(this)).typeHolder());
-        for (int i = 0; i < health.length; i++) {
-            if (players.get(i) instanceof ServerPlayer player && player.isAlive() && player.getHealth() + player.getAbsorptionAmount() < health[i]) {
-                if (blow.claws()) {
-                    Bleeding.claw(player, mood() == Mood.FURY, brokenForelegs());
-                }
-                if (!blow.heavy()) {
-                    player.knockback(blow.push(), getX() - player.getX(), getZ() - player.getZ());
-                    player.hurtMarked = true;
-                }
+        for (ServerPlayer player : hurt) {
+            if (blow.claws()) {
+                Bleeding.claw(player, mood() == Mood.FURY, brokenForelegs());
+            }
+            if (!blow.heavy()) {
+                player.knockback(blow.push(), getX() - player.getX(), getZ() - player.getZ());
+                player.hurtMarked = true;
             }
         }
     }
@@ -528,21 +502,6 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
                 }
             }
         }
-    }
-
-    private void thud(int count, float pitch) {
-        playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, pitch);
-        dust(getX(), getZ(), count);
-    }
-
-    private ParticleOptions crumbs(BlockPos ground) {
-        BlockState state = level().getBlockState(ground);
-        return new BlockParticleOption(ParticleTypes.BLOCK, state.isAir() ? Blocks.DIRT.defaultBlockState() : state);
-    }
-
-    private void burst(ParticleOptions what, Vec3 at, int count) {
-        double wide = 0.6 * getScale();
-        ((ServerLevel) level()).sendParticles(what, at.x, at.y, at.z, count, wide, 0.2, wide, 0.15);
     }
 
     /** The closest wall that it can leap from towards this target, or null. */
@@ -699,10 +658,6 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
 
     // Body
 
-    double distanceOnGround(Vec3 at) {
-        return at.subtract(position()).horizontalDistance() / getScale();
-    }
-
     @Override
     public int getMaxHeadYRot() {
         return 60;
@@ -724,12 +679,7 @@ public final class BloodClaw extends GreatBeast<BloodClawMove, BeastThought> {
         if (!isDeadOrDying() && mood() == Mood.TIRED && (move == null || !move.isAttack())) {
             BloodClawPoses.pant(age, 1, out);
         }
-        float eased = BloodClawPoses.smooth((easing + partialTick) / EASE);
-        if (eased < 1) {
-            for (int i = 0; i < out.length; i++) {
-                out[i] = Mth.lerp(eased, left[i], out[i]);
-            }
-        }
+        easing.apply(partialTick, out);
     }
 
     @Override

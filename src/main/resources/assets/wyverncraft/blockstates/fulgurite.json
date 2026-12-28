@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "size=1": {
+      "model": "wyverncraft:block/fulgurite_1"
+    },
+    "size=2": {
+      "model": "wyverncraft:block/fulgurite_2"
+    },
+    "size=3": {
+      "model": "wyverncraft:block/fulgurite_3"
+    }
+  }
+}

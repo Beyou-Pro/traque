@@ -70,6 +70,11 @@ public class BeastModel<B extends GreatBeast<?, ?>> extends HierarchicalModel<B>
      */
     protected void walk(float[] pose, float swing, float amount) {}
 
+    /** Shows or hides a bone that is no part, with all that hangs on it. */
+    protected final void show(String bone, boolean shown) {
+        bone(bone).visible = shown;
+    }
+
     float drawn() {
         return species.drawn();
     }

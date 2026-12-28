@@ -157,6 +157,31 @@ Il passe par le même `GreatBeast` que le Corvalith. Comme il ne se bat pas de l
 
 Pour voir ses parties brisées : `/summon wyverncraft:bloodclaw ~ ~ ~ {PartDamage:{head:110f,left_foreleg:80f,tail:110f}}`.
 
+## Le Galevolt
+
+Le troisième monstre, et le premier qui vole : œuf ou `/summon wyverncraft:galevolt`. Il apparaît aussi dans le monde, surtout pendant un orage, dans les
+déserts, les badlands et les savanes. Tous les chiffres sont dans [galevolt-contract.md](../galevolt-contract.md).
+
+| Fichier | Rôle |
+|---|---|
+| [GalevoltBody](../../src/main/java/dev/wyverncraft/beast/GalevoltBody.java) | ses parties, ses boîtes, sa taille |
+| [GalevoltMove](../../src/main/java/dev/wyverncraft/beast/rules/GalevoltMove.java) | ses attaques et leur rythme, au sol et en vol |
+| [Galevolt](../../src/main/java/dev/wyverncraft/beast/Galevolt.java) | l'entité : état, vol, charge, coups |
+| [GalevoltPoses](../../src/main/java/dev/wyverncraft/beast/GalevoltPoses.java) | ses poses |
+| [Fulgurite](../../src/main/java/dev/wyverncraft/beast/Fulgurite.java) | le verre bleu qu'il laisse sur le sable |
+| [make_galevolt.py](../../tools/make_galevolt.py) | sa forme et ses textures |
+| [make_fulgurite.py](../../tools/make_fulgurite.py) | les textures et les modèles de la fulgurite |
+
+Trois choses le distinguent des autres :
+
+- **Le vol.** Il décolle, reste une douzaine de secondes en l'air, attaque deux ou trois fois, puis se pose. Une partie brisée ou assez de dégâts en vol le
+  font tomber : il reste alors 6 secondes au sol.
+- **La charge**, de 0 à 100. Plus elle monte, plus il brille et plus ses attaques sont fortes. À 100, il prépare son grand rayon, qui la vide et l'épuise.
+- **La fulgurite.** Ses ailes et sa queue en laissent sur le sable. La briser à la main, ou courir dedans l'arme sortie, lui retire de la charge. Elle
+  disparaît seule après une minute, et `mobGriefing` à `false` l'interdit.
+
+Pour voir ses parties brisées : `/summon wyverncraft:galevolt ~ ~ ~ {PartDamage:{head:150f,left_wing:130f,right_wing:130f,tail:150f}}`.
+
 ## Le corps et le dépeçage
 
 | Fichier | Rôle |

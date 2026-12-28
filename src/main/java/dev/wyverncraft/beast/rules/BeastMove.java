@@ -36,6 +36,11 @@ public record BeastMove(int ticks, int lockFrom, int hitsFrom, int hitsTo, float
                 new Zone(zone.reach * scale, zone.height * scale, zone.halfWidth, zone.from, zone.to));
     }
 
+    /** The same attack that hurts this many times as much. */
+    public BeastMove stronger(double times) {
+        return new BeastMove(ticks, lockFrom, hitsFrom, hitsTo, (float) (damage * times), harm, heavy, zone);
+    }
+
     public boolean isHitting(int ticks) {
         return ticks >= hitsFrom && ticks <= hitsTo;
     }

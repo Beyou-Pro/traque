@@ -31,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -487,6 +488,22 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         }
     }
 
+    /** One tick straight ahead, at this many blocks a tick for an ordinary one. Gravity stays the game's own. */
+    protected final void carry(double step) {
+        Vec3 way = Vec3.directionFromRotation(0, getYRot()).scale(step * getScale());
+        setDeltaMovement(way.x, getDeltaMovement().y, way.z);
+    }
+
+    /** Whether a move that went from one moment to the next has just come to this tick. */
+    protected static boolean passes(double tick, float before, float now) {
+        return before < tick && now >= tick;
+    }
+
+    /** In blocks of an ordinary one. */
+    protected final double distanceOnGround(Vec3 at) {
+        return at.subtract(position()).horizontalDistance() / getScale();
+    }
+
     protected float turnPerTick() {
         return species.turn(isFleeing());
     }
@@ -507,8 +524,25 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
 
     /** Crumbs of the ground it stands on, that jump up there. Server side. */
     protected final void dust(double x, double z, int count) {
-        BlockState ground = level().getBlockState(BlockPos.containing(getX(), getY() - 0.2, getZ()));
-        burst(new BlockParticleOption(ParticleTypes.BLOCK, ground.isAir() ? Blocks.DIRT.defaultBlockState() : ground), x, z, count);
+        burst(crumbs(BlockPos.containing(getX(), getY() - 0.2, getZ())), x, z, count);
+    }
+
+    /** Those of this block, of earth when there is none. */
+    protected final ParticleOptions crumbs(BlockPos of) {
+        BlockState block = level().getBlockState(of);
+        return new BlockParticleOption(ParticleTypes.BLOCK, block.isAir() ? Blocks.DIRT.defaultBlockState() : block);
+    }
+
+    /** Something very heavy falls on the ground. Server side. */
+    protected final void thud(int count, float pitch) {
+        playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, pitch);
+        dust(getX(), getZ(), count);
+    }
+
+    /** Particles around a place of its body. Server side. */
+    protected final void burst(ParticleOptions what, Vec3 at, int count) {
+        double wide = 0.6 * getScale();
+        ((ServerLevel) level()).sendParticles(what, at.x, at.y, at.z, count, wide, 0.2, wide, 0.15);
     }
 
     /** The same with something else. */

@@ -13,6 +13,10 @@
     "wyverncraft:bloodclaw_hide": 8,
     "wyverncraft:bloodclaw_claw": 10,
     "wyverncraft:bloodclaw_fang": 20,
-    "wyverncraft:bloodclaw_tail_spur": 20
+    "wyverncraft:bloodclaw_tail_spur": 20,
+    "wyverncraft:galevolt_plate": 8,
+    "wyverncraft:galevolt_talon": 10,
+    "wyverncraft:galevolt_horn": 20,
+    "wyverncraft:galevolt_fulgurite": 20
   }
 }

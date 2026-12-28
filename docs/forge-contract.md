@@ -215,5 +215,9 @@ Reinforcing a piece of armour, whatever its set: +1 of defence at 10, 30 and 60 
 |---|---|---|---|
 | 8 | 10 | 20 | 20 |
 
+| Galevolt plate | Galevolt talon | Galevolt horn | Galevolt fulgurite |
+|---|---|---|---|
+| 8 | 10 | 20 | 20 |
+
 The dummies are made at the crafting table: training dummy ` H ` / `SHS` / ` S ` with 2 hay bales and 3 sticks; sparring dummy with a training dummy,
 2 iron ingots and 1 redstone, without a shape.
