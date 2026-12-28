@@ -56,6 +56,13 @@ java {
     withSourcesJar()
 }
 
+// The example addon as a mod file, to try it in a real game: ./gradlew exampleJar
+tasks.register('exampleJar', Jar) {
+    archiveBaseName = 'huntaddon'
+    archiveVersion = '1.0.0'
+    from sourceSets.example.output
+}
+
 base {
     archivesName = mod_id
 }

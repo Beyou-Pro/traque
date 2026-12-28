@@ -72,7 +72,7 @@ Avant de commencer un gros projet, lis [ce qui n'est pas possible](#ce-qui-nest-
 Dans la suite, `ITEMS` est ce registre, et `huntaddon` est à remplacer par le nom de ton mod. Une classe qui déclare des objets dans des champs `static` doit être
 chargée pendant ce constructeur : appelle une de ses méthodes, comme le fait [HuntAddon](../../src/example/java/com/example/huntaddon/HuntAddon.java).
 
-Pour voir l'exemple tourner, dans le projet Wyverncraft : `./gradlew runExampleClient`. Ses tests en jeu passent avec ceux du mod, dans `./gradlew runGameTestServer`.
+Pour voir l'exemple tourner, dans le projet Wyverncraft : `./gradlew runExampleClient`. `./gradlew exampleJar` en fait un jar à mettre dans `mods/`. Ses tests en jeu passent avec ceux du mod, dans `./gradlew runGameTestServer`.
 
 ## Ce qui est stable
 
