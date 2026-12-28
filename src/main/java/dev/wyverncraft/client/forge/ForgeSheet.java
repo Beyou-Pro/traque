@@ -5,6 +5,7 @@ import dev.wyverncraft.armour.rules.Jewel;
 import dev.wyverncraft.armour.rules.Socket;
 import dev.wyverncraft.client.EquipmentTooltip;
 import dev.wyverncraft.client.Panel;
+import dev.wyverncraft.client.PanelLine;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.equipment.Place;
 import dev.wyverncraft.forge.Forge;
@@ -43,7 +44,7 @@ final class ForgeSheet {
     private static final long SHOWN_FOR = 1200;
 
     private final ForgeScreen screen;
-    private final List<ForgeLine> lines = new ArrayList<>();
+    private final List<PanelLine> lines = new ArrayList<>();
     private ItemStack titleIcon = ItemStack.EMPTY;
     private Component title = Component.empty();
     private String verb = "craft";
@@ -60,7 +61,7 @@ final class ForgeSheet {
         this.screen = screen;
     }
 
-    List<ForgeLine> lines() {
+    List<PanelLine> lines() {
         return lines;
     }
 
@@ -284,16 +285,16 @@ final class ForgeSheet {
     }
 
     private void text(Component text, int color) {
-        lines.add(new ForgeLine.Text(ItemStack.EMPTY, split(text, 2), 2, color, false, null));
+        lines.add(new PanelLine.Text(ItemStack.EMPTY, split(text, 2), 2, color, false, null));
     }
 
     private void item(ItemStack icon, Component text, int color, boolean chosen, Runnable click) {
-        lines.add(new ForgeLine.Text(icon, split(text, ICON + 2), ICON + 2, color, chosen, click));
+        lines.add(new PanelLine.Text(icon, split(text, ICON + 2), ICON + 2, color, chosen, click));
     }
 
     private static List<FormattedCharSequence> split(Component text, int indent) {
         Font font = Minecraft.getInstance().font;
-        return font.split(text, WIDTH - ForgeLine.MARGIN - indent);
+        return font.split(text, WIDTH - PanelLine.MARGIN - indent);
     }
 
     /** Where it is worn, then what its tooltip says. */

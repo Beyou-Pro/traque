@@ -3,6 +3,7 @@ package dev.wyverncraft.client;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
+import dev.wyverncraft.armour.rules.ArmourGroup;
 import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.ArmourSet;
 import dev.wyverncraft.armour.rules.Carrier;
@@ -139,14 +140,7 @@ public final class EquipmentTooltip {
         }
         if (carrier == Carrier.ARMOUR) {
             piece.set().ifPresent(id -> set(lines, id, known.set(id), worn));
-            for (String id : piece.groups()) {
-                int count = worn.groups().getOrDefault(id, 0);
-                lines.add(Component.translatable("tooltip.wyverncraft.set", Armour.groupName(id), count).withStyle(ChatFormatting.GRAY));
-                var group = known.group(id);
-                if (group != null) {
-                    lines.add(bonus(group.pieces(), group.skills(), count >= group.pieces()));
-                }
-            }
+            piece.groups().forEach(id -> group(lines, id, known.group(id), worn));
         }
     }
 
@@ -185,6 +179,22 @@ public final class EquipmentTooltip {
                         .forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
             }
         });
+    }
+
+    /** What the sets and the groups that are worn count for. */
+    static List<Component> sets(Worn worn, Worn.Catalogue known) {
+        List<Component> lines = new ArrayList<>();
+        worn.sets().keySet().forEach(id -> set(lines, id, known.set(id), worn));
+        worn.groups().keySet().forEach(id -> group(lines, id, known.group(id), worn));
+        return lines;
+    }
+
+    private static void group(List<Component> lines, String id, ArmourGroup group, Worn worn) {
+        int count = worn.groups().getOrDefault(id, 0);
+        lines.add(Component.translatable("tooltip.wyverncraft.set", Armour.groupName(id), count).withStyle(ChatFormatting.GRAY));
+        if (group != null) {
+            lines.add(bonus(group.pieces(), group.skills(), count >= group.pieces()));
+        }
     }
 
     private static void set(List<Component> lines, String id, ArmourSet set, Worn worn) {

@@ -14,9 +14,9 @@ Ce que le joueur doit constater, et tous les coûts, sont dans [forge-contract.m
 | [ForgeCatalogue](../../src/main/java/dev/wyverncraft/client/forge/ForgeCatalogue.java) | la liste de gauche : onglets, recherche, « Fabricables », ensembles |
 | [SetGrid](../../src/main/java/dev/wyverncraft/client/rules/SetGrid.java) | une ligne par ensemble, une colonne par emplacement ; Java pur |
 | [ForgeSheet](../../src/main/java/dev/wyverncraft/client/forge/ForgeSheet.java) | la fiche de droite |
-| [ForgeEffects](../../src/main/java/dev/wyverncraft/client/forge/ForgeEffects.java) | les pages « Talents » et « Statut » : avant et après |
+| [HunterStatus](../../src/main/java/dev/wyverncraft/client/HunterStatus.java) | les pages « Talents » et « Statut » : avant et après ; l'inventaire s'en sert aussi |
 | [Mannequin](../../src/main/java/dev/wyverncraft/client/forge/Mannequin.java) | **le chasseur qui essaie** : un joueur que seul cet écran connaît, habillé autrement |
-| [ForgeLine](../../src/main/java/dev/wyverncraft/client/forge/ForgeLine.java) | une ligne de la partie droite, et comment elle se dessine |
+| [PanelLine](../../src/main/java/dev/wyverncraft/client/PanelLine.java) | une ligne de la partie droite, et comment elle se dessine |
 | [ForgeScreen](../../src/main/java/dev/wyverncraft/client/forge/ForgeScreen.java) | dessine le tout, la wishlist et les boutons |
 | [Wishlist](../../src/main/java/dev/wyverncraft/forge/Wishlist.java) | les recettes que le joueur veut retenir, côté serveur : sauvegarde et messages |
 | [ClientWishes](../../src/main/java/dev/wyverncraft/client/forge/ClientWishes.java), [WishlistScreen](../../src/main/java/dev/wyverncraft/client/forge/WishlistScreen.java) | sa copie chez le joueur, et sa page dans le menu G |
@@ -40,7 +40,7 @@ Le `Mannequin` copie ce que porte le joueur, puis met l'objet choisi à sa place
 talents et sa défense avec les règles du jeu : rien n'est recalculé à part pour l'écran. Il n'est dans aucun monde, et le serveur ne le connaît pas.
 
 Une nouvelle pièce apparaît seule dans la grille, à la ligne de son ensemble (`set`) et à la colonne de son emplacement, dès que sa recette existe.
-Une ligne de plus dans « Statut » s'ajoute dans `ForgeEffects.status`.
+Une ligne de plus dans « Statut » s'ajoute dans `HunterStatus.status` : elle apparaît à la Forge et dans l'inventaire.
 
 ## Écrire une recette
 

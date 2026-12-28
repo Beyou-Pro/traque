@@ -1,6 +1,8 @@
 package dev.wyverncraft.client.forge;
 
+import dev.wyverncraft.client.HunterStatus;
 import dev.wyverncraft.client.Panel;
+import dev.wyverncraft.client.PanelLine;
 import dev.wyverncraft.client.rules.SetGrid;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.forge.ForgeAnswer;
@@ -72,7 +74,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     private int left, more;
     private Set<ResourceLocation> readyWishes = Set.of();
     private Page page = Page.SHEET;
-    private List<ForgeLine> lines = List.of();
+    private List<PanelLine> lines = List.of();
     private Mannequin mannequin;
     /** Whether the hunter tries on all the set of what is chosen. */
     private boolean wholeSet;
@@ -184,8 +186,8 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         tryOn();
         lines = switch (page) {
             case SHEET -> sheet.lines();
-            case SKILLS -> compared(ForgeEffects.skills(minecraft.player, mannequin));
-            case STATUS -> compared(ForgeEffects.status(minecraft.player, mannequin));
+            case SKILLS -> compared(HunterStatus.skills(minecraft.player, mannequin));
+            case STATUS -> compared(HunterStatus.status(minecraft.player, mannequin));
             case LOOK -> List.of();
         };
         listScroll = Mth.clamp(listScroll, 0, Math.max(0, listHeight() - (listBottom() - LIST_TOP)));
@@ -245,15 +247,15 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     }
 
     /** Under a line that says with what. */
-    private List<ForgeLine> compared(List<ForgeLine> effects) {
+    private List<PanelLine> compared(List<PanelLine> effects) {
         String set = wearableSet();
         Component with = !Mannequin.canWear(sheet.made(), minecraft.player) ? Component.translatable("forge.wyverncraft.without")
                 : Component.translatable("forge.wyverncraft.with", set != null && wholeSet ? ForgeCatalogue.setName(set) : sheet.made().getHoverName());
-        List<ForgeLine> all = new ArrayList<>();
-        all.add(new ForgeLine.Text(ItemStack.EMPTY, font.split(with, SHEET_WIDTH - ForgeLine.MARGIN - 2), 2, Panel.HEADING, false, null));
+        List<PanelLine> all = new ArrayList<>();
+        all.add(new PanelLine.Text(ItemStack.EMPTY, font.split(with, SHEET_WIDTH - PanelLine.MARGIN - 2), 2, Panel.HEADING, false, null));
         all.addAll(effects);
         if (effects.isEmpty()) {
-            all.add(new ForgeLine.Text(ItemStack.EMPTY, font.split(Component.translatable("skills.wyverncraft.none"), SHEET_WIDTH - ForgeLine.MARGIN - 2), 2,
+            all.add(new PanelLine.Text(ItemStack.EMPTY, font.split(Component.translatable("skills.wyverncraft.none"), SHEET_WIDTH - PanelLine.MARGIN - 2), 2,
                     Panel.FAINT, false, null));
         }
         return all;
@@ -277,7 +279,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             }
         }
         ForgeCatalogue.Row row = rowAt(mouseX, mouseY);
-        ForgeLine line = lineAt(mouseX, mouseY);
+        PanelLine line = lineAt(mouseX, mouseY);
         var wished = wishAt(mouseX, mouseY);
         ItemStack under = wished != null ? wished.value().icon() : row != null && (catalogue.isGrid() || mouseX < left + BORDER + ROW) ? row.icon()
                 : line != null && mouseX < left + SHEET_X + ROW ? line.icon()
@@ -482,7 +484,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         graphics.fill(x, top, x + SHEET_WIDTH, bottom, Panel.WELL);
         graphics.enableScissor(x, top, x + SHEET_WIDTH, bottom);
         int y = top - sheetScroll;
-        for (ForgeLine line : lines) {
+        for (PanelLine line : lines) {
             if (y + line.height() > top && y < bottom) {
                 boolean hovered = line.click() != null && line == lineAt(mouseX, mouseY);
                 if (line.chosen() || hovered) {
@@ -557,7 +559,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     }
 
     private int linesHeight() {
-        return lines.stream().mapToInt(ForgeLine::height).sum();
+        return lines.stream().mapToInt(PanelLine::height).sum();
     }
 
     private boolean isOverList(double mouseX, double mouseY) {
@@ -569,10 +571,10 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     }
 
     /** Null when the pointer is elsewhere. */
-    private ForgeLine lineAt(double mouseX, double mouseY) {
+    private PanelLine lineAt(double mouseX, double mouseY) {
         int y = (int) mouseY - topPos - LINES_TOP + sheetScroll;
         if (isOverLines(mouseX, mouseY)) {
-            for (ForgeLine line : lines) {
+            for (PanelLine line : lines) {
                 if (y < line.height()) {
                     return line;
                 }
@@ -636,7 +638,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             page = clicked;
             sheetScroll = 0;
         }
-        ForgeLine line = lineAt(mouseX, mouseY);
+        PanelLine line = lineAt(mouseX, mouseY);
         if (line != null && line.click() != null) {
             line.click().run();
         }

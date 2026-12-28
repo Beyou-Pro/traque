@@ -180,6 +180,11 @@ They are lost at death, when the player leaves, and as soon as no skill waits fo
   highest level; what it does now, each condition in green while it is true; what gives it. It also says which levels are lost, over the highest.
 - **The marks:** 13 x 13 under the bars, top left, only for the skills whose condition is true now. A line tells the time left; a gold frame, the
   strong part of the chain. What depends on the part that is struck is only in the list.
+- **Beside the inventory**, survival and creative: on the left what is worn in the seven places, with a square for each socket, and the sets; or the
+  skills and their levels. On the right the status: health, stamina, attack, defence, resistances. The pointer shows the tooltip of an item, or what
+  a skill does. The recipe book takes the left side: everything is then in one panel on the right. The effects of the player keep their icons, and
+  the status becomes a page of the left panel when there is no room for both. A window with less than 116 free pixels on both sides has no panel.
+- A resistance is written as a plain number, without %, though a point is one percent of the damage of its element.
 - **The tooltip** of a jewel and of a talisman says what its skills do at the level it gives.
 
 ## Sets and groups

@@ -1,8 +1,5 @@
-package dev.wyverncraft.client.forge;
+package dev.wyverncraft.client;
 
-import dev.wyverncraft.client.Panel;
-import dev.wyverncraft.client.RarityFrame;
-import dev.wyverncraft.client.SkillsScreen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -12,8 +9,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** One line of what the right side says. */
-interface ForgeLine {
+/** One line of a panel that says what equipment is worth, at the Forge or beside the inventory. */
+public interface PanelLine {
     int STEP = 10;
     /** Kept free for the scroll bar. */
     int MARGIN = 5;
@@ -41,7 +38,7 @@ interface ForgeLine {
         return List.of();
     }
 
-    record Text(ItemStack icon, List<FormattedCharSequence> text, int indent, int color, boolean chosen, @Nullable Runnable click) implements ForgeLine {
+    record Text(ItemStack icon, List<FormattedCharSequence> text, int indent, int color, boolean chosen, @Nullable Runnable click) implements PanelLine {
         @Override
         public int height() {
             return icon.isEmpty() ? STEP * text.size() : Math.max(18, 6 + STEP * text.size());
@@ -73,7 +70,7 @@ interface ForgeLine {
     }
 
     /** @param better positive when what comes is better, negative when it is worse */
-    record Value(Component name, Component before, Component after, int better) implements ForgeLine {
+    record Value(Component name, Component before, Component after, int better) implements PanelLine {
         @Override
         public int height() {
             return STEP + 1;
@@ -87,7 +84,7 @@ interface ForgeLine {
     }
 
     /** A skill, with a square for each of its levels. */
-    record Level(String skill, Component name, int before, int after, int most, List<Component> help) implements ForgeLine {
+    record Level(String skill, Component name, int before, int after, int most, List<Component> help) implements PanelLine {
         private static final int SQUARE = 5, EMPTY = 0xFF3A322B, FULL = 0xFFD9862E;
 
         @Override
@@ -98,13 +95,19 @@ interface ForgeLine {
         @Override
         public void draw(GuiGraphics graphics, Font font, int x, int y, int width) {
             SkillsScreen.icon(graphics, skill, x + 3, y + 2);
-            graphics.drawString(font, name, x + 16, y + 3, after > before ? Panel.GOOD : after < before ? Panel.BAD : Panel.TEXT);
+            graphics.drawString(font, cut(font, width - 16 - MARGIN), x + 16, y + 3, after > before ? Panel.GOOD : after < before ? Panel.BAD : Panel.TEXT);
             for (int i = 0; i < most; i++) {
                 int from = x + 16 + i * (SQUARE + 2);
                 graphics.fill(from, y + 14, from + SQUARE, y + 14 + SQUARE, i < Math.min(before, after) ? FULL
                         : i < after ? 0xFF000000 | Panel.GOOD : i < before ? 0xFF000000 | Panel.BAD : EMPTY);
             }
             values(graphics, font, Component.literal(String.valueOf(before)), Component.literal(String.valueOf(after)), after - before, x + width - MARGIN, y + 13);
+        }
+
+        /** The help says the whole name. */
+        private String cut(Font font, int width) {
+            String text = name.getString();
+            return font.width(text) <= width ? text : font.plainSubstrByWidth(text, width - font.width("...")) + "...";
         }
     }
 }
