@@ -40,7 +40,7 @@ Avant de commencer un gros projet, lis [ce qui n'est pas possible](#ce-qui-nest-
    ```
 
    Au lieu de copier le jar, `./gradlew publishToMavenLocal` dans Wyverncraft le dépose dans le Maven de ton ordinateur. Ajoute alors `mavenLocal()` aux
-   `repositories`, et dépends de `dev.wyverncraft:<nom>:0.25.0`, où `<nom>` est le nom du dossier du projet Wyverncraft.
+   `repositories`, et dépends de `dev.wyverncraft:wyverncraft:0.25.0`.
 4. Dans ton `neoforge.mods.toml`, pour que le jeu réclame Wyverncraft et le charge avant toi :
 
    ```toml

@@ -5,13 +5,20 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.combat.Combat;
+import dev.wyverncraft.combat.Swings;
+import dev.wyverncraft.combat.rules.CombatAction;
+import dev.wyverncraft.equipment.Equipment;
 import dev.wyverncraft.hub.social.ArmWrestling;
+import dev.wyverncraft.net.AttackRequest;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +33,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static net.minecraft.commands.Commands.argument;
@@ -34,12 +43,14 @@ import static net.minecraft.commands.Commands.literal;
 
 /**
  * Other players on the pictures of {@link Photos}, moved by its commands: {@code photo hunter <name> <x y z> <yaw>} brings one,
+ * {@code photo arm <player> <item>} and {@code photo act <player> <COMBAT ACTION>} make them fight,
  * {@code photo use <player> <x y z>} clicks a block, {@code photo challenge <player> <entity>} and {@code photo pull <player> <ticks>} wrestle.
  */
 @EventBusSubscriber(modid = Wyverncraft.ID)
 final class PhotoHunters {
     /** Ticks between two presses of each one. */
     private static final Map<ServerPlayer, Integer> PULLING = new HashMap<>();
+    private static final List<ServerPlayer> HUNTERS = new ArrayList<>();
 
     private PhotoHunters() {}
 
@@ -61,6 +72,7 @@ final class PhotoHunters {
                             NetworkRegistry.configureMockConnection(connection);
                             server.getPlayerList().placeNewPlayer(connection, player, cookie);
                             player.setGameMode(GameType.SURVIVAL);
+                            HUNTERS.add(player);
                             player.teleportTo(command.getSource().getLevel(), at.x, at.y, at.z, FloatArgumentType.getFloat(command, "yaw"), 0);
                             return 1;
                         })))))
@@ -69,6 +81,19 @@ final class PhotoHunters {
                     var pos = BlockPosArgument.getBlockPos(command, "block");
                     player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                             new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+                    return 1;
+                }))))
+                .then(literal("arm").then(argument("player", EntityArgument.player()).then(argument("weapon", ResourceLocationArgument.id()).executes(command -> {
+                    Equipment.setWeapon(EntityArgument.getPlayer(command, "player"),
+                            BuiltInRegistries.ITEM.get(ResourceLocationArgument.getId(command, "weapon")).getDefaultInstance());
+                    return 1;
+                }))))
+                .then(literal("act").then(argument("player", EntityArgument.player()).then(argument("action", StringArgumentType.word()).executes(command -> {
+                    ServerPlayer player = EntityArgument.getPlayer(command, "player");
+                    var action = CombatAction.valueOf(StringArgumentType.getString(command, "action"));
+                    if (!Combat.tryStart(player, action)) {
+                        Swings.answer(player, new AttackRequest(action, player.getYRot()));
+                    }
                     return 1;
                 }))))
                 .then(literal("challenge").then(argument("player", EntityArgument.player()).then(argument("opponent", EntityArgument.entity()).executes(command ->
@@ -81,6 +106,8 @@ final class PhotoHunters {
 
     @SubscribeEvent
     static void onTick(ServerTickEvent.Post event) {
+        // Nobody is at the other end of their connection to do it.
+        HUNTERS.forEach(ServerPlayer::doTick);
         PULLING.forEach((player, every) -> {
             if (player.tickCount % every == 0) {
                 ArmWrestling.pull(player);

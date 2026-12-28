@@ -7,3 +7,6 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+// Whatever the folder is called: addons ask for this name, see docs/guide/15-addons.md.
+rootProject.name = 'wyverncraft'

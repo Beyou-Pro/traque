@@ -126,6 +126,10 @@ neoForge {
             gameDirectory = project.file('run/photos')
             systemProperty 'wyverncraft.photos', project.findProperty('photos') ?: ''
             programArguments.addAll '--width', "${project.findProperty('photosWidth') ?: 1280}", '--height', "${project.findProperty('photosHeight') ?: 720}"
+            // With what the example addon adds: -PphotosExample
+            if (project.hasProperty('photosExample')) {
+                loadedMods = [mods.named(project.mod_id), mods.named('huntaddon')]*.get()
+            }
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
