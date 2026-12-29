@@ -67,7 +67,8 @@ final class WeaponLooks {
                 look.shake(attack, 1.6f).stop(attack, 3);
             }
         }
-        return look.shake("big_bang_4", 1.3f).stop("big_bang_4", 1).shake("big_bang_finisher", 2.4f);
+        return look.shake("big_bang_4", 1.3f).stop("big_bang_4", 1).shake("big_bang_finisher", 2.4f)
+                .shake("focus_turn_1", 1.2f).stop("focus_turn_1", 2).shake("focus_finish", 2.4f).stop("focus_finish", 4);
     }
 
     /** Seen by everybody, in any view. */

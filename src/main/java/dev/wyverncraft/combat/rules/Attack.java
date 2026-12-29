@@ -46,10 +46,16 @@ public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List
 
     /**
      * SEIZES: takes hold of an open wound within reach, and of its creature. Only then does {@link Flow#then} follow, from the tick on which another
-     * action could; otherwise it goes to its own end. BURSTS: the attack that follows, which cuts at each of its rounds and
-     * tears the wound open at the last one.
+     * action could; otherwise it goes to its own end. BURSTS: the big attack that follows, which cuts at each of its rounds and
+     * tears the wound open at the last one. HOLDS: a blow between the two, on the wound if it meets the creature.
      */
-    public enum Focus { NONE, SEIZES, BURSTS }
+    public enum Focus { NONE, SEIZES, HOLDS, BURSTS;
+
+        /** Whether a wound is already taken when it begins. */
+        public boolean goesOn() {
+            return this == HOLDS || this == BURSTS;
+        }
+    }
 
     /** Part of the elemental value that every blow of the blade uses, besides its motion. */
     private static final float BLADE_ELEMENT = 0.4f;

@@ -44,6 +44,7 @@ class HammerMovesTest {
             "overhead_smash_1, overhead_smash_2, big_bang_1, charge",
             "overhead_smash_2, upswing, big_bang_1, charge",
             "upswing, -, big_bang_1, charge",
+            "focus_strike, backswing, big_bang_1, charge",
             "big_bang_1, -, big_bang_2, -",
             "big_bang_2, -, big_bang_3, -",
             "big_bang_3, -, big_bang_4, -",
@@ -174,6 +175,33 @@ class HammerMovesTest {
         }
         assertEquals(5, rounds);
         assertEquals("spinning_swing", spin.move());
+    }
+
+    /** Two turns, then the blow on the ground: nothing but a roll leaves them. */
+    @Test
+    void theFocusAttackGoesOnOnlyFromAWound() {
+        CombatState small = press(DRAWN, FOCUS);
+        for (int tick = 0; tick < 38; tick++) {
+            assertEquals("focus_strike", small.move());
+            small = CombatRules.tick(small);
+        }
+        assertEquals(Stance.DRAWN, small.stance(), "without a wound it is over");
+        CombatState state = press(DRAWN, FOCUS).at(21).withLanded();
+        StringBuilder moves = new StringBuilder();
+        for (int tick = 21; tick < 110; tick++) {
+            if (state.ticks() == 0) {
+                moves.append(tick).append(' ').append(state.move()).append(", ");
+            }
+            if (tick >= 26) {
+                for (CombatAction action : new CombatAction[] {PRIMARY, SECONDARY, SPECIAL, FOCUS}) {
+                    assertSame(state, press(state, action));
+                }
+                assertEquals(Stance.ROLLING, press(state, ROLL).stance());
+            }
+            state = CombatRules.tick(state);
+        }
+        assertEquals("26 focus_turn_1, 42 focus_turn_2, 56 focus_finish, ", moves.toString());
+        assertEquals(Stance.DRAWN, state.stance());
     }
 
     @Test

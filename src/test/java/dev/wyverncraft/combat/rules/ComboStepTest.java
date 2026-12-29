@@ -27,8 +27,8 @@ class ComboStepTest {
     void whatBeginsWithEachWeapon() {
         assertEquals("PRIMARY HOLD charge, SECONDARY PRESS sweep, BOTH HOLD upswing_charge, GUARD HOLD guard, FOCUS PRESS focus_strike",
                 tell(drawn(GreatswordMoves.MOVES)));
-        assertEquals("PRIMARY HOLD charge, SECONDARY PRESS overhead_smash_1, SPECIAL PRESS big_bang_1", tell(drawn(HammerMoves.MOVES)));
-        assertEquals("PRIMARY HOLD charge, SECONDARY PRESS side_smash, SPECIAL PRESS big_bang_1", tell(drawn(HammerMoves.MOVES), Footing.MOVING));
+        assertEquals("PRIMARY HOLD charge, SECONDARY PRESS overhead_smash_1, SPECIAL PRESS big_bang_1, FOCUS PRESS focus_strike", tell(drawn(HammerMoves.MOVES)));
+        assertEquals("PRIMARY HOLD charge, SECONDARY PRESS side_smash, SPECIAL PRESS big_bang_1, FOCUS PRESS focus_strike", tell(drawn(HammerMoves.MOVES), Footing.MOVING));
         assertEquals("", tell(CombatState.INITIAL));
     }
 
@@ -59,7 +59,7 @@ class ComboStepTest {
     @Test
     void nothingFollowsSoItTellsWhatComesAfter() {
         List<ComboStep> steps = ComboStep.next(drawn(HammerMoves.MOVES).begin("charged_big_bang").at(20), Footing.STANDING);
-        assertEquals(3, steps.size());
+        assertEquals(4, steps.size());
         assertTrue(steps.stream().noneMatch(ComboStep::ready));
     }
 

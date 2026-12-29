@@ -9,7 +9,8 @@
       {"move": "side_smash", "footing": "moving"},
       "overhead_smash_1"
     ],
-    "special": "big_bang_1"
+    "special": "big_bang_1",
+    "focus": "focus_strike"
   },
   "charges": {
     "charge": {
@@ -162,6 +163,20 @@
       "ticks": 32, "hits": [2, 25], "follow": 22, "path": ["rolling", 3], "damage": 0.6, "stun": 6, "exhaust": 6, "every": 8, "leap": 0.6, "steer": 4,
       "advance": [0, 24, 0.26],
       "after": {"secondary": "overhead_smash_2"}
+    },
+
+    "focus_strike": {
+      "ticks": 38, "hits": [19, 23], "follow": 26, "path": ["level", 90], "damage": 1.0, "exhaust": 10, "focus": "seizes", "then": "focus_turn_1",
+      "after": {"primary": "charge", "secondary": "backswing", "special": "big_bang_1"}
+    },
+    "focus_turn_1": {
+      "ticks": 16, "hits": [7, 9], "follow": 0, "path": ["level", 50], "damage": 1.5, "exhaust": 10, "focus": "holds", "then": "focus_turn_2"
+    },
+    "focus_turn_2": {
+      "ticks": 14, "hits": [3, 5], "follow": 0, "path": ["level", 50], "damage": 2.2, "exhaust": 15, "focus": "holds", "then": "focus_finish"
+    },
+    "focus_finish": {
+      "ticks": 54, "hits": [11, 13], "follow": 0, "path": "falling", "damage": 3.6, "exhaust": 35, "shock": 3, "push": 0.5, "focus": "bursts"
     }
   }
 }

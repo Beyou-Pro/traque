@@ -6,7 +6,9 @@ import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.CorvalithBody;
+import dev.wyverncraft.combat.Combat;
 import dev.wyverncraft.combat.rules.CombatAction;
+import dev.wyverncraft.content.Hammers;
 import dev.wyverncraft.dummy.TrainingDummies;
 import dev.wyverncraft.dummy.TrainingDummy;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,9 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.Arrays;
+import java.util.List;
 
 /** Wounds, and the focus attack that bursts them. A blow without skill nor critical: 100 of raw strength. */
 @GameTestHolder(Wyverncraft.ID)
@@ -92,6 +97,39 @@ public final class WoundGameTests {
         helper.assertTrue(hits >= 5 && hits <= 7 && Math.abs(cuts - hits * last / 5) < 0.5, hits + " cuts, " + cuts + " then " + last);
         helper.assertTrue(Math.abs(last - 6 * small) < 0.5, "from " + small + " to " + last);
         helper.assertFalse(dummy.isWounded() || Ailments.isStunned(dummy), "burst, but not stunned before the end");
+        hunter.succeed();
+    }
+
+    /** Each turn hits harder than the one before, and nobody is stunned before the end. */
+    @GameTest(template = "room")
+    public static void aHammerHitsAWoundAtEachTurnThenBurstsIt(GameTestHelper helper) {
+        var hunter = new TestHunter(helper, PLAYER);
+        hunter.equip(TestHunter.yellow(Hammers.HUNTERS_HAMMER));
+        Combat.tryStart(hunter.player, CombatAction.DRAW);
+        hunter.ticks(30);
+        var dummy = dummy(helper, true);
+        helper.assertTrue(hunter.asks(CombatAction.FOCUS), "begins");
+        double[] dealt = new double[4];
+        List<String> moves = List.of("focus_strike", "focus_turn_1", "focus_turn_2", "focus_finish");
+        int[] ticks = {26, 16, 14, 54};
+        for (int i = 0; i < 4; i++) {
+            double before = dummy.series().total();
+            for (int tick = 0; tick < ticks[i]; tick++) {
+                helper.assertValueEqual(hunter.move(), moves.get(i), "at " + tick);
+                helper.assertFalse(Ailments.isStunned(dummy), "stunned too early");
+                hunter.fight(1);
+                EventHooks.fireEntityTickPost(dummy);
+            }
+            dealt[i] = dummy.series().total() - before;
+        }
+        helper.assertValueEqual(dummy.series().hits(), 4, "blows");
+        helper.assertTrue(dealt[0] > 0 && Math.abs(dealt[1] - 3 * dealt[0]) < 0.5 && Math.abs(dealt[2] - 4.4 * dealt[0]) < 0.5
+                && Math.abs(dealt[3] - 7.2 * dealt[0]) < 0.5, Arrays.toString(dealt));
+        helper.assertFalse(dummy.isWounded(), "burst");
+        for (int i = 0; i < 4; i++) {
+            EventHooks.fireEntityTickPost(dummy);
+        }
+        helper.assertTrue(Ailments.isStunned(dummy), "stunned once it is over");
         hunter.succeed();
     }
 

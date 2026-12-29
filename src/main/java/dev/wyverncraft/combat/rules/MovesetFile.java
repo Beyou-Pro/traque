@@ -29,7 +29,7 @@ public final class MovesetFile {
     private static final Set<String> FILE = Set.of("base_damage", "power", "charges", "attacks", "start"),
             CHARGE = Set.of("button", "ticks_per_level", "levels", "longest", "speed", "stamina", "slide", "landing", "releases", "after"),
             ATTACK = Set.of("ticks", "hits", "follow", "path", "damage", "stun", "exhaust", "lift", "shock", "push", "advance", "every", "steer", "leap",
-                    "then", "after"),
+                    "then", "focus", "after"),
             OPTION = Set.of("move", "level", "footing", "landed", "fresh", "power", "from", "to");
 
     private MovesetFile() {}
@@ -96,6 +96,9 @@ public final class MovesetFile {
         Attack attack = Attack.blade(move, path(from.get("path")), motion).push(number(from, "push", 0))
                 .heft(new Attack.Heft((float) number(from, "stun", 0), (float) number(from, "exhaust", 0), number(from, "lift", 0), number(from, "shock", 0)))
                 .flow(new Attack.Flow(integer(from, "every", 0), number(from, "steer", 0), number(from, "leap", 0), text(from, "then")));
+        if (from.has("focus")) {
+            attack = attack.focus(Attack.Focus.valueOf(upper(from.get("focus").getAsString())));
+        }
         if (from.has("advance")) {
             JsonArray advance = from.getAsJsonArray("advance");
             attack = attack.advance(advance.get(0).getAsInt(), advance.get(1).getAsInt(), advance.get(2).getAsDouble());

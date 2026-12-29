@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The focus attack, server side. The key only gives a small blow. When that one meets an open wound, the big attack follows: the creature cannot
- * move, the blade cuts it whenever it touches it, the last blow bursts the wound, and the creature is stunned once the hunter is done.
+ * The focus attack, server side. The key only gives a small blow. When that one meets an open wound, the big attack follows, in one move or several: the creature
+ * cannot move, the weapon hurts it whenever it touches it, the last blow bursts the wound, and the creature is stunned once the hunter is done.
  */
 final class Focus {
     /** From the chest. More than the blade: many wounds are higher than a low sweep. */
@@ -46,14 +46,15 @@ final class Focus {
         return switch (state.attack().focus()) {
             case NONE -> null;
             case SEIZES -> swing.seized() == null ? find(player, swing) : null;
-            case BURSTS -> {
+            case HOLDS, BURSTS -> {
                 Swing.Seized wound = swing.seized();
                 if (wound == null || !wound.creature().isAlive() || wound.creature().level() != player.level() || !Swings.canHurt(player, wound.box())
                         || Swings.nearest(wound.box().getBoundingBox(), player.position()).distanceTo(player.position()) > KEEPS_WITHIN) {
                     yield null;
                 }
                 met.remove(wound.creature());
-                boolean hits = state.attack().isLastRound(state.ticks()) ? state.ticks() == state.attack().move().hitsTo() : isTouched(wound, path);
+                boolean last = state.attack().focus() == Attack.Focus.BURSTS && state.attack().isLastRound(state.ticks());
+                boolean hits = last ? state.ticks() == state.attack().move().hitsTo() : isTouched(wound, path);
                 yield hits ? wound : null;
             }
         };

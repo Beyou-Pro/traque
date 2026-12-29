@@ -28,7 +28,7 @@ public final class Hammers {
 
     /** What sounds, and shakes, more than the rest. */
     public static final Set<String> HEAVY = Set.of("upswing", "big_bang_finisher", "charged_upswing", "charged_brutal_upswing", "charged_big_bang",
-            "charged_brutal_big_bang", "spinning_strong_upswing", "jumping_charge_3");
+            "charged_brutal_big_bang", "spinning_strong_upswing", "jumping_charge_3", "focus_turn_2", "focus_finish");
 
     /** Anything in the tag {@code wyverncraft:hammers} is one, whoever made it. */
     public static final DeferredHolder<WeaponFamily, WeaponFamily> FAMILY = FAMILIES.register("hammer", Hammers::family);

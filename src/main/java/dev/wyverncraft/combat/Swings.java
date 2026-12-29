@@ -119,7 +119,7 @@ public final class Swings {
      * @param next the state that begins
      */
     public static void aim(Player player, CombatState next, float look) {
-        if (next.attack() != null && next.attack().focus() == Attack.Focus.BURSTS) {
+        if (next.attack() != null && next.attack().focus().goesOn()) {
             player.setData(HunterData.SWING, player.getData(HunterData.SWING).next());
             return;
         }
@@ -272,14 +272,15 @@ public final class Swings {
             }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
             swing.touched().add(whole.getId());
-            boolean onHeld = wound != null && whole == wound.creature() && !seizes, bursts = onHeld && !cuts;
+            boolean onHeld = wound != null && whole == wound.creature() && !seizes, bursts = onHeld && !cuts && state.attack().focus() == Attack.Focus.BURSTS;
             boolean onWound = state.attack().focus() == Attack.Focus.NONE && whole instanceof Woundable creature && creature.isWoundedAt(target);
             float factor = onHeld ? WoundConfig.focusDamage() : onWound ? WoundConfig.damage() : 1;
             Strike strike = Strike.of(player, stats, sharpness, factor == 1 ? blow : blow.scaled(factor), target, contact);
             if (hurt(player, target, whole, swing.yaw(), state, strike)) {
-                if (cuts) {
+                if (onHeld && !bursts) {
                     SwingEffects.cut(player, target.getBoundingBox(), contact);
-                } else {
+                }
+                if (!cuts) {
                     SwingEffects.impact(player, contact, family, state);
                 }
                 impact |= !cuts;

@@ -20,6 +20,7 @@ La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queu
 | Clic gauche maintenu | charge : on marche, l'endurance baisse. Un clic bref donne un petit coup de côté |
 | Clic droit | attaque de base et ses suites. Sur une porte ou un coffre, il l'ouvre comme avant |
 | R | Big Bang. Pendant une charge : charge puissante |
+| X | [attaque focus](19-blessures.md#au-marteau) : un petit coup, puis deux tours et un coup au sol s'il touche une blessure |
 | Sprint, pendant une charge et sur une pente | glissade |
 | Alt gauche, E | rouler, rengainer, comme avec la grande épée |
 
@@ -47,6 +48,7 @@ chaque bouton quand rien n'est en cours.
 | `advance` | `[du tick, au tick, blocs par tick]` |
 | `every`, `steer` | attaque à plusieurs coups : ticks entre deux ; degrés par tick dont on peut la tourner |
 | `leap`, `then` | quitte le sol au départ ; attaque qui suit toute seule |
+| `focus` | `seizes`, `holds` ou `bursts` : ce que l'attaque fait à une [blessure](19-blessures.md) |
 | `after` | par bouton, l'attaque suivante. **Un bouton absent ne fait rien** jusqu'à la fin de l'attaque ; la roulade reste possible |
 
 **Une charge** : `button`, `ticks_per_level`, `levels`, `longest`, `speed` (part de la marche), `stamina` (par tick), `slide` (blocs par tick sur une pente), `landing` (la charge
@@ -86,7 +88,7 @@ Les suites valent la grande épée ; les **charges rapportent deux à trois fois
 ## Ce qui est provisoire
 
 - Dégainer, rengainer, tenir, marcher et tomber : les animations de la grande épée.
-- La plupart des coups reprennent des poses de la grande épée à un autre rythme. Seuls le revers, les rotations, la roue, la charge, la glissade et les coups en l'air ont les leurs.
+- La plupart des coups reprennent des poses de la grande épée à un autre rythme. Seuls le revers, les rotations, la roue, la charge, la glissade, les coups en l'air et l'attaque focus ont les leurs.
 - Les bruits sont ceux de Minecraft.
 
 ## Liste d'essais en jeu
