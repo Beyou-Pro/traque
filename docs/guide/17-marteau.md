@@ -9,11 +9,11 @@ Chaque marteau vaut la grande épée du même nom : mêmes chiffres, mêmes tale
 | `hunters_hammer` | ardoise et cuivre |
 | `ember_hammer` | un fourneau qui brûle derrière ses barreaux |
 | `tide_hammer` | une pieuvre de corail, ses bras autour d'un bloc de pierre |
-| `storm_hammer` | deux enclumes, l'orage entre elles |
+| `storm_hammer` | une grosse bobine de cuivre, des éclairs autour de sa tige |
 | `frost_hammer` | un bloc de glace tenu par des griffes de métal |
 | `void_hammer` | un bloc brisé, tenu par la faille |
 | `keen_hammer` | une masse polie, et un bec courbe derrière |
-| `bloodclaw_hammer` | le crâne de la bête, qui frappe du museau |
+| `bloodclaw_hammer` | un bloc d'os serré par la chair rouge de la bête |
 | `galevolt_hammer` | deux faces violettes dans des écailles dorées |
 
 Pour en ajouter un : une ligne dans `Hammers`, son nom dans le tag `hammers.json`, sa recette, ses deux noms et son script `make_<nom>_hammer.py`. Il doit avoir un modèle `<nom>_power`, que

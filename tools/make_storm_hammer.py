@@ -1,4 +1,4 @@
-"""Builds the storm hammer: two anvils that face away from each other, and the storm caught between them. Needs Pillow and numpy.
+"""Builds the storm hammer: a great copper coil between two plates of dark steel, and arcs around the rod on its top. Needs Pillow and numpy.
 
 Usage: python tools/make_storm_hammer.py [assets/wyverncraft folder]
 """
@@ -7,21 +7,21 @@ from make_greatsword import assets_folder, uv
 from make_storm_greatsword import ARCS, CAP, COIL, EDGE, STEEL, WRAP, paint
 
 
-def arcs(z):
-    """Seen from the front and from the back only: the whole drawing, over the whole gap."""
-    sheet = part("arcs", (4.4, 9.6, z - .05), (11.6, 20.6, z + .05), ARCS, light=15, only=FLANKS)
-    left, top, right, bottom = uv(ARCS, 0, 0, 8, 30)
-    sheet["faces"]["south"]["uv"], sheet["faces"]["north"]["uv"] = [left, top, right, bottom], [right, top, left, bottom]
+def arcs(left, right):
+    """From the top of a plate to the rod. Seen from the front and from the back only."""
+    sheet = part("arcs", (left, 18.6, 7.95), (right, 24.6, 8.05), ARCS, light=15, only=FLANKS)
+    x0, y0, x1, y1 = uv(ARCS, 0, 2, 8, 16)
+    sheet["faces"]["south"]["uv"], sheet["faces"]["north"]["uv"] = [x0, y0, x1, y1], [x1, y0, x0, y1]
     return sheet
 
 
 def hammer():
-    out = shaft(CAP, WRAP, 6) + [part("socket", (5, 5.4, 5.6), (11, 7, 10.4), CAP), part("yoke", (2, 7, 5.4), (14, 10, 10.6), STEEL)]
-    out += both("anvil", (-1, 8, 3.4), (4.4, 19, 12.6), STEEL) + both("face", (-2.4, 9, 4.2), (-1, 18, 11.8), EDGE)
-    for y in (10.4, 15.4):
-        out += both("coil", (-1.3, y, 3), (4.8, y + 1.6, 13), COIL)
-    out += both("prong", (1, 19, 6.4), (3.6, 21, 9.6), STEEL) + both("prong tip", (1.6, 21, 7.2), (3, 23, 8.8), CAP)
-    return out + [arcs(z) for z in (6, 8, 10)]
+    out = shaft(CAP, WRAP, 7) + [part("socket", (5.8, 6.6, 5.8), (10.2, 9, 10.2), CAP), part("core", (1, 10, 5), (15, 17, 11), STEEL)]
+    out += [part("coil", (x - .9, 8.8, 3.8), (x + .9, 18.2, 12.2), COIL) for x in (3.2, 5.6, 8, 10.4, 12.8)]
+    out += both("plate", (-1.4, 8.2, 3.2), (1.4, 18.8, 12.8), STEEL) + both("face", (-2.4, 9.4, 4.4), (-1.4, 17.6, 11.6), EDGE)
+    out += both("contact", (-.6, 18.8, 7), (1.4, 20.6, 9), CAP)
+    out += [part("rod end", (7.2, 17, 7.2), (8.8, 23, 8.8), STEEL), part("rod coil", (6.4, 19.4, 6.4), (9.6, 20.4, 9.6), COIL), part("rod cap", (6.8, 23, 6.8), (9.2, 25.2, 9.2), CAP)]
+    return out + [arcs(1.4, 7.2), arcs(8.8, 14.6)]
 
 
 def main():
