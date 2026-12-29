@@ -1,7 +1,6 @@
 # Talents
 
-**52 talents fonctionnent dans la 0.26.0.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres attendent un système qui n'existe
-pas encore : voir [Plus tard](#plus-tard).
+**52 talents fonctionnent.** Ils suivent le cahier des charges, étape « Talents d'action ». Les autres restent à faire : voir [Plus tard](#plus-tard).
 
 Un talent a des niveaux. Ceux de l'arme, des pièces, des joyaux, du talisman et des bonus de set s'additionnent, jusqu'au maximum du talent.
 
@@ -18,7 +17,7 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 
 | Talent | Max | Effet par niveau | Où le trouver |
 |---|---|---|---|
-| Attaque | 5 | puissance +3 / +5 / +7 / x1.02 puis +8 / x1.04 puis +9 | toutes les grandes épées : 1 ; joyau II |
+| Attaque | 5 | puissance +3 / +5 / +7 / x1.02 puis +8 / x1.04 puis +9 | toutes les grandes épées et le marteau du chasseur : 1 ; joyau II |
 | Œil vif | 5 | affinité +4 / 8 / 12 / 16 / 20 % | joyau I ; joyau II : 2 niveaux |
 | Coup de maître | 5 | un critique fait x1.28 / 1.31 / 1.34 / 1.37 / 1.40 au lieu de x1.25 | grande épée du BloodClaw : 1 ; joyau II |
 | Dégaine vive | 3 | affinité +50 / 75 / 100 % sur la première attaque après avoir dégainé, lancée dans la demi-seconde | joyau II |
@@ -87,28 +86,37 @@ Les prix sont dans [forge-contract.md](forge-contract.md), et à la Forge.
 
 ## Combien on peut en porter
 
-L'équipement livré a **deux emplacements d'arme et cinq d'armure** : une grande épée, I et I pour celle du chasseur, II et I pour les autres ; plastron
+L'équipement livré a **deux emplacements d'arme et cinq d'armure** : I et I sur la grande épée et le marteau du chasseur, II et I sur les autres grandes épées ; plastron
 II ; casque, ceinture, jambières et bottes I. Plus un talisman. Un joyau donne un ou deux niveaux : on choisit quelques talents, on ne monte
-pas tout au maximum. Les niveaux hauts attendent les ensembles de monstres.
+pas tout au maximum.
 
 L'ensemble le plus fort que l'on puisse fabriquer frappe **18 % plus fort** que celui de la 0.10.0 une fois lancé, 5 % sans aucune condition : grande
 épée effilée, joyau d'attaque II et joyau d'œil vif I, joyau d'enchaînement II sur le plastron, talisman de sérénité II.
 
 ## Plus tard
 
-| Talent | Ce qui manque |
-|---|---|
-| Résistance aux fléaux | les fléaux élémentaires |
-| Résistance à l'étourdissement, à la paralysie, au sommeil | ces altérations |
-| Altérations d'arme (poison, paralysie, sommeil, explosion) | des armes qui empoisonnent, paralysent, etc. |
-| Sang-froid | les cris des monstres |
-| Ancrage | le vent et les secousses du sol |
-| Fureur partagée | la colère des monstres |
-| Marathonien | une action qui vide l'endurance en continu |
-| Dépeceur | des matériaux propres aux monstres |
-| Second souffle | la réserve d'endurance derrière la barre : aucun ensemble ne la donne encore |
-| Part « blessure » de Point sensible et de Briseur | les blessures des monstres |
-| Part « rebond » de Lame obstinée | les rebonds de la lame : la nôtre ne rebondit jamais |
+Les numéros `MHC-…` sont ceux des tickets Jira de l'équipe : c'est là que se suit le travail. Ce tableau dit seulement ce que le code permet déjà.
+
+**Prêts à faire : ce qu'ils attendaient existe**
+
+| Talent | Ce qui existe | Ticket |
+|---|---|---|
+| Sang-froid | les cris du BloodClaw et du Galevolt, qui ralentissent le joueur (`roar` dans chaque classe). Le Corvalith ne crie pas | MHC-16 |
+| Fureur partagée | la colère du BloodClaw (`mood`) et du Galevolt (`isEnraged`). Le Corvalith n'en a pas, et rien ne la donne encore pour un monstre quelconque | MHC-16 |
+| Dépeceur | le dépeçage et les matériaux des trois monstres (`loot_table/beast`) | MHC-16 |
+| Marathonien | la charge du marteau, qui vide l'endurance à chaque tick (`stamina` dans `moveset/hammer.json`) | |
+
+**En attente d'un système**
+
+| Talent | Ce qui manque | Ticket |
+|---|---|---|
+| Résistance aux fléaux | les fléaux élémentaires : aucun effet n'est propre à un élément. Seule la décharge du Galevolt ralentit, quelle que soit la résistance | MHC-17 |
+| Résistance à l'étourdissement, à la paralysie, au sommeil | ces altérations chez le joueur : seules les créatures ont une jauge de KO | MHC-18 |
+| Altérations d'arme (poison, paralysie, sommeil, explosion) | des armes qui empoisonnent, paralysent, etc. Les jauges de KO et d'épuisement du marteau montrent comment | MHC-18 |
+| Ancrage | le vent et les secousses du sol : le Galevolt repousse le joueur, mais avec un recul ordinaire | |
+| Second souffle | la réserve d'endurance derrière la barre | |
+| Part « blessure » de Point sensible et de Briseur | les blessures des monstres : leurs parties se brisent, mais ne se blessent pas | MHC-19 |
+| Part « rebond » de Lame obstinée | les rebonds de la lame : la nôtre ne rebondit jamais | |
 
 ## Bonus de set : idées
 
@@ -119,17 +127,16 @@ pour un groupe.
 |---|---|---|---|
 | Arpenteur (existe) | rien | rien | voulu : ses talents sont sur ses pièces |
 | Corvalith (existe) | éviter un coup en roulant rend 10 d'endurance | en plus, affinité +15 % pendant 8 secondes | Fait dans la 0.23.0 : Sillage |
-| BloodClaw (existe) | tant qu'il reste de la vie rouge, affinité +10 % | affinité +20 % et puissance +8 à la place | Fait dans la 0.25.1 : Fureur écarlate |
+| BloodClaw (existe) | tant qu'il reste de la vie rouge, affinité +10 % | affinité +20 % et puissance +8 à la place | Fait dans la 0.26.0 : Fureur écarlate |
 | Galevolt (existe) | les coups qui se suivent chargent l'élément, puis l'affinité | la même chose, plus fort, et puissance +6 | Fait dans la 0.26.0 : Survoltage |
 | Forge (feu) | dégâts de feu reçus -10 % | en plus, 15 % de chances qu'un coup enflamme la cible 3 secondes | Petit ajout |
 | Rempart (garde) | une garde parfaite rend 5 points de vie, une fois toutes les 10 secondes | en plus, le prochain coup fait +15 % | Petit ajout : Riposte montre comment |
 | Marée (endurance) | sous 30 % d'endurance, elle remonte 25 % plus vite | en plus, puissance +5 % quand elle est pleine | Petit ajout |
 | Veilleur (défense) | vie pleine : dégâts reçus -5 % | vie pleine : dégâts reçus -10 % | Petit ajout |
 
-## La suite proposée
-
-Les premiers ensembles de monstres, avec leur bonus à 2 et 4 pièces : c'est ce qui donnera les niveaux hauts et de vraies raisons de choisir une
-armure plutôt qu'une autre.
+Les quatre derniers restent à faire (MHC-15). Quatre armures de métier existent déjà avec leur forme, leurs recettes et leurs résistances, mais sans talent ni
+bonus : Arpenteur des lisières, Garde des crues, Tuilier des braises et Veilleur des spores. Leur donner ces bonus éviterait de dessiner de nouvelles
+pièces ; la correspondance reste à choisir.
 
 ## Ce qui vient de Monster Hunter Wilds
 

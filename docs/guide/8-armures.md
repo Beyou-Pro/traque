@@ -7,10 +7,10 @@ Ce que le joueur doit constater est dans [armour-contract.md](../armour-contract
 
 | En place | Pas encore |
 |---|---|
-| casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres, trois ensembles de monstres : le Corvalith, le BloodClaw et le Galevolt | les ensembles des autres monstres |
-| défense et résistances, positives ou négatives | des coups élémentaires chez les monstres |
+| casque, plastron, jambières et bottes dans les cases de Minecraft ; ceinture et talisman dans les nôtres, trois ensembles de monstres : le Corvalith, le BloodClaw et le Galevolt | des talents et des bonus pour les quatre [armures de métier](#les-armures-de-métier) (MHC-15) |
+| défense et résistances, positives ou négatives ; des coups élémentaires chez le Corvalith (néant) et le Galevolt (foudre) | les fléaux que laisserait un élément (MHC-17) |
 | talents d'arme et d'armure, conditions, ensembles à paliers, groupes | un groupe livré qui donne un bonus |
-| 52 talents, tous faisables à la Forge : 49 en joyaux, Sillage avec l'ensemble du Corvalith, Fureur écarlate avec celui du BloodClaw, Survoltage avec celui du Galevolt | ceux qui attendent un système : voir [talents.md](../talents.md) |
+| 52 talents, tous faisables à la Forge : 49 en joyaux, Sillage avec l'ensemble du Corvalith, Fureur écarlate avec celui du BloodClaw, Survoltage avec celui du Galevolt | les suivants, prêts à faire ou en attente d'un système : voir [talents.md](../talents.md#plus-tard) |
 | emplacements et joyaux de rang I et II, huit talismans, renforcement | des joyaux et des emplacements de rang III |
 
 ## Qui fait quoi

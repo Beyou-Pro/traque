@@ -237,5 +237,10 @@ habitants du hub ne reçoivent qu'un coup d'épée ordinaire. Tout est dans [Adm
 
 ## Ce qu'il reste à construire
 
-Meute, fatigue et colère. Les chiffres de dégâts ne
-s'affichent que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.
+- **Les meutes** (MHC-20) : chaque monstre chasse seul.
+- **Les blessures** (MHC-19) : une partie se brise, mais ne se blesse pas.
+- **La colère et la fatigue pour tous.** Le BloodClaw a les deux et le Galevolt a la colère, chacun dans son propre code. Le Corvalith n'a ni l'une ni l'autre, et
+  `GreatBeast` n'offre rien de commun. L'épuisement dû au [marteau](17-marteau.md#ko-et-épuisement), lui, marche sur toutes les créatures.
+- **Les chiffres de dégâts** ne s'affichent que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.
+
+Les numéros `MHC-…` sont ceux des tickets Jira de l'équipe.
