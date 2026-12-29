@@ -107,7 +107,7 @@ duquel on peut enchaîner. Avec sa puissance, son trajet et son avancée, il for
 | Balayage en avançant | 26 | 7–11 | 17 |
 | Attaque montante | 24 | 6–10 | 15 |
 | Coup de pied | 14 | 4–6 | 9 |
-| [Attaque focus](19-blessures.md), balayage puis coup final | 23, 57 | 12–16, 39–43 | seulement une roulade, une fois le balayage fini |
+| [Attaque focus](19-blessures.md), petit coup, puis grande attaque s'il touche une blessure | 34, 57 | 12–16, 4–43 | 23, seulement une roulade |
 
 **Charge :** niveaux 1, 2 et 3 après 12, 24 et 36 ticks. Au-delà de 48, elle retombe au niveau 2. Concentration
 raccourcit chaque niveau (`Handling.chargeTime`) ; il reste toujours 12 ticks pour profiter du dernier. Ces durées sont un `Hold`.

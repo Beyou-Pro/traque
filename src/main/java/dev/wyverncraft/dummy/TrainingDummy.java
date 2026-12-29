@@ -197,8 +197,10 @@ public class TrainingDummy extends LivingEntity implements Woundable {
 
     @Override
     public void seizeWound(String part, int ticks) {
-        seized = true;
-        woundTicks = ticks;
+        if (isWounded()) {
+            seized = true;
+            woundTicks = ticks;
+        }
     }
 
     @Override

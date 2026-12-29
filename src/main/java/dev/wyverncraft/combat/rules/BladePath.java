@@ -50,6 +50,29 @@ public interface BladePath {
         return progress -> Arm.upright(Arm.BEHIND - 2 * Math.PI * turns * progress);
     }
 
+    /** A moment of a path given by some of its moments: the time counts in any unit. */
+    record Key(double time, Blade blade) {}
+
+    /** Straight from each of these moments to the next one, in their order. */
+    static BladePath through(Key... keys) {
+        double first = keys[0].time, whole = keys[keys.length - 1].time - first;
+        return progress -> {
+            double time = first + whole * progress;
+            int next = 1;
+            while (next < keys.length - 1 && keys[next].time < time) {
+                next++;
+            }
+            Blade a = keys[next - 1].blade, b = keys[next].blade;
+            double part = Math.clamp((time - keys[next - 1].time) / (keys[next].time - keys[next - 1].time), 0.0, 1.0);
+            return new Blade(mix(a.hiltX, b.hiltX, part), mix(a.hiltY, b.hiltY, part), mix(a.hiltZ, b.hiltZ, part),
+                    mix(a.tipX, b.tipX, part), mix(a.tipY, b.tipY, part), mix(a.tipZ, b.tipZ, part));
+        };
+    }
+
+    private static double mix(double a, double b, double part) {
+        return a + (b - a) * part;
+    }
+
     /** A short bar across the body, pushed forward: a shoulder, a foot. */
     static BladePath pushed(double halfWidth, double height, double from, double to) {
         return progress -> {

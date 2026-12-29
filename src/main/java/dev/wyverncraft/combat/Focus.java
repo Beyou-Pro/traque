@@ -14,11 +14,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Set;
 
 /**
- * The focus attack, server side. Its first blow takes hold of an open wound and of its creature, which stays there until the last one bursts the
- * wound. Without a wound both are ordinary blows.
+ * The focus attack, server side. The key only gives a small blow. When that one meets an open wound, the big attack follows: the creature cannot
+ * move, the blade cuts it whenever it touches it, the last blow bursts the wound, and the creature is stunned once the hunter is done.
  */
 final class Focus {
     /** From the chest. More than the blade: many wounds are higher than a low sweep. */
@@ -27,21 +28,24 @@ final class Focus {
     private static final double AHEAD = Math.cos(Math.toRadians(80));
     /** Farther than this from the creature, the last blow bursts nothing. */
     private static final double KEEPS_WITHIN = 12;
-    /** The creature is held a little longer than the attack needs. */
-    private static final int MARGIN = 10;
+    /** A blade that passes this near the creature cuts it: its boxes are not exactly its body. */
+    private static final double TOUCHES_WITHIN = 1;
+    /** What the attack holds is free this soon after it. */
+    private static final int LETS_GO = 3;
 
     private Focus() {}
 
     /**
-     * @param met the creatures that this tick would hurt. One whose wound is held only takes the last blow, at the end of it.
+     * @param met  the creatures that this tick would hurt. One whose wound is held is hurt there and nowhere else.
+     * @param path of the blade during this tick
      * @return the wound to strike now, whatever the blade meets, or null
      */
     @Nullable
-    static Swing.Seized follow(ServerPlayer player, CombatState state, Set<Entity> met) {
+    static Swing.Seized follow(ServerPlayer player, CombatState state, Set<Entity> met, Vec3[] path) {
         Swing swing = player.getData(HunterData.SWING);
         return switch (state.attack().focus()) {
             case NONE -> null;
-            case SEIZES -> swing.seized() == null ? seize(player, state, swing) : null;
+            case SEIZES -> swing.seized() == null ? find(player, swing) : null;
             case BURSTS -> {
                 Swing.Seized wound = swing.seized();
                 if (wound == null || !wound.creature().isAlive() || wound.creature().level() != player.level() || !Swings.canHurt(player, wound.box())
@@ -49,14 +53,20 @@ final class Focus {
                     yield null;
                 }
                 met.remove(wound.creature());
-                yield state.ticks() == state.attack().move().hitsTo() ? wound : null;
+                boolean hits = state.attack().isLastRound(state.ticks()) ? state.ticks() == state.attack().move().hitsTo() : isTouched(wound, path);
+                yield hits ? wound : null;
             }
         };
     }
 
+    private static boolean isTouched(Swing.Seized wound, Vec3[] path) {
+        List<? extends Entity> body = wound.creature().isMultipartEntity() ? List.of(wound.creature().getParts()) : List.of(wound.creature());
+        return body.stream().anyMatch(box -> Swings.meets(path, box.getBoundingBox().inflate(TOUCHES_WITHIN)) < path.length);
+    }
+
     /** The wound aimed at, or else the nearest one. */
     @Nullable
-    private static Swing.Seized seize(ServerPlayer player, CombatState state, Swing swing) {
+    private static Swing.Seized find(ServerPlayer player, Swing swing) {
         Vec3 chest = Swings.chest(player, player.position()), ahead = Vec3.directionFromRotation(0, swing.yaw());
         Aims.Target aimed = Aims.find(player, swing.aim());
         Swing.Seized best = null;
@@ -76,21 +86,33 @@ final class Focus {
                 }
             }
         }
-        if (best != null) {
-            Attack last = state.moves().attack(state.attack().flow().then());
-            int held = state.attack().move().ticks() - state.ticks() + last.move().hitsTo() + MARGIN;
-            ((Woundable) best.creature()).seizeWound(best.part(), held);
-            Ailments.stunFor(best.creature(), held);
-            player.setData(HunterData.SWING, swing.withSeized(best));
-            SwingEffects.seized(player, best.box().getBoundingBox());
-        }
         return best;
+    }
+
+    /** The small blow hurt the wound. */
+    static void seize(ServerPlayer player, Swing.Seized wound) {
+        player.setData(HunterData.SWING, player.getData(HunterData.SWING).withSeized(wound));
+        hold(wound);
+        SwingEffects.seized(player, wound.box().getBoundingBox());
+    }
+
+    /** At each tick of the attack. Once the hunter does anything else, the creature is free and the wound is lost. */
+    static void hold(ServerPlayer player, CombatState state) {
+        Swing.Seized wound = player.getData(HunterData.SWING).seized();
+        if (wound != null && state.attack() != null && state.attack().focus() != Attack.Focus.NONE && wound.creature().isAlive()) {
+            hold(wound);
+        }
+    }
+
+    private static void hold(Swing.Seized wound) {
+        ((Woundable) wound.creature()).seizeWound(wound.part(), LETS_GO);
+        Ailments.pin(wound.creature(), LETS_GO);
     }
 
     /** After the last blow, whether it killed the creature or not. */
     static void burst(ServerPlayer player, Swing.Seized wound, Vec3 where) {
         ((Woundable) wound.creature()).burstWound(wound.part());
-        Ailments.stunFor(wound.creature(), WoundConfig.focusStunTicks());
+        Ailments.stunAfterPin(wound.creature(), WoundConfig.focusStunTicks());
         SwingEffects.burst(player, where);
     }
 }

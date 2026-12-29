@@ -461,6 +461,13 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         }
     }
 
+    /** Something holds it: it strikes nobody. What it does without hurting, such as falling, still goes to its end. Server side, at each tick. */
+    public void pinned() {
+        if (move() != null && dazedTicks == 0 && onGround() && move().move().damage() > 0) {
+            rest();
+        }
+    }
+
     /** For a species that has further to fall. */
     protected void fallDazed(M move) {
         begin(move);

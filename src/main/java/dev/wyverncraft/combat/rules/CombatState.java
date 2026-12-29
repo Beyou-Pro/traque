@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
  * @param opening  ticks left to answer a perfect guard; only while GUARDING or DRAWN
  * @param fresh    whether the weapon has just been drawn, or this attack is the first one since
  * @param handling how the skills change the current stance
- * @param landed   whether the current attack has hurt somebody
+ * @param landed   whether the current attack has hurt somebody, or taken hold of a wound if it is there for that
  * @param power    whether the hunter carries the {@link Moveset.Power} of the weapon
  */
 public record CombatState(Stance stance, int ticks, Stamina stamina, boolean armed, Moveset moves, String move, int charge, int opening, boolean fresh,

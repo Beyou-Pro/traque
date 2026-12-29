@@ -44,7 +44,11 @@ public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List
         public static final Flow NONE = new Flow(0, 0, 0, "");
     }
 
-    /** SEIZES: takes hold of an open wound within reach, and of its creature. BURSTS: the attack after that one, which tears the wound open. */
+    /**
+     * SEIZES: takes hold of an open wound within reach, and of its creature. Only then does {@link Flow#then} follow, from the tick on which another
+     * action could; otherwise it goes to its own end. BURSTS: the attack that follows, which cuts at each of its rounds and
+     * tears the wound open at the last one.
+     */
     public enum Focus { NONE, SEIZES, BURSTS }
 
     /** Part of the elemental value that every blow of the blade uses, besides its motion. */
@@ -102,6 +106,11 @@ public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List
     /** Whether it begins one more round at this tick: from then on it can hurt again those that it already hurt. */
     public boolean isRound(int ticks) {
         return flow.every > 0 && hits(ticks) && (ticks - move.hitsFrom()) % flow.every == 0;
+    }
+
+    /** Whether this tick belongs to the last round, the only one of most attacks. */
+    public boolean isLastRound(int ticks) {
+        return flow.every <= 0 || ticks > move.hitsTo() - 1 - (move.hitsTo() - move.hitsFrom()) % flow.every;
     }
 
     public boolean usesBlade() {

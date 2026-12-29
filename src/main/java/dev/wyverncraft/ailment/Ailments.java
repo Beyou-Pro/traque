@@ -48,8 +48,16 @@ public final class Ailments {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Wyverncraft.ID);
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, Wyverncraft.ID);
 
-    private record State(Gauge stun, Gauge exhaustion) {
-        private static final State NONE = new State(Gauge.EMPTY, Gauge.EMPTY);
+    /**
+     * @param pinned ticks during which it cannot move, without being stunned
+     * @param then   ticks it is stunned for once that is over
+     */
+    private record State(Gauge stun, Gauge exhaustion, int pinned, int then) {
+        private static final State NONE = new State(Gauge.EMPTY, Gauge.EMPTY, 0, 0);
+
+        private State withStun(Gauge stun) {
+            return new State(stun, exhaustion, pinned, then);
+        }
     }
 
     private static final Supplier<AttachmentType<State>> STATE =
@@ -93,8 +101,8 @@ public final class Ailments {
         }
         State state = creature.getData(STATE);
         boolean pausing = state.exhaustion.isActive() && state.exhaustion.left() % PAUSES_EVERY < PAUSE_TICKS;
-        return creature instanceof GreatBeast<?, ?> beast ? beast.move() == null && beast.onGround() && (pausing || state.stun.isActive())
-                : pausing || state.stun.isActive();
+        return creature instanceof GreatBeast<?, ?> beast ? beast.move() == null && beast.onGround() && (pausing || state.pinned > 0 || state.stun.isActive())
+                : pausing || state.pinned > 0 || state.stun.isActive();
     }
 
     /** A blow on the head. */
@@ -104,7 +112,7 @@ public final class Ailments {
         }
         State state = creature.getData(STATE);
         Gauge next = state.stun.add(amount, AilmentConfig.stun(isBoss(creature)));
-        creature.setData(STATE, new State(next, state.exhaustion));
+        creature.setData(STATE, state.withStun(next));
         if (next.isActive() && !state.stun.isActive()) {
             creature.level().playSound(null, creature.getX(), creature.getEyeY(), creature.getZ(), SoundEvents.BELL_BLOCK, creature.getSoundSource(), 1.5f, 0.6f);
             if (creature instanceof GreatBeast<?, ?> beast) {
@@ -120,13 +128,31 @@ public final class Ailments {
         }
         State state = creature.getData(STATE);
         int left = Math.max(state.stun.left(), ticks);
-        creature.setData(STATE, new State(new Gauge(state.stun.value(), state.stun.times(), left), state.exhaustion));
+        creature.setData(STATE, state.withStun(new Gauge(state.stun.value(), state.stun.times(), left)));
         if (!state.stun.isActive()) {
             creature.level().playSound(null, creature.getX(), creature.getEyeY(), creature.getZ(), SoundEvents.BELL_BLOCK, creature.getSoundSource(), 1.5f, 0.6f);
         }
         if (creature instanceof GreatBeast<?, ?> beast) {
             beast.stun(left);
         }
+    }
+
+    /** It cannot move for this long, but nothing shows that it is stunned. To call again as long as something holds it. */
+    public static void pin(LivingEntity creature, int ticks) {
+        if (!canFeel(creature)) {
+            return;
+        }
+        State state = creature.getData(STATE);
+        creature.setData(STATE, new State(state.stun, state.exhaustion, ticks, state.then));
+        if (creature instanceof GreatBeast<?, ?> beast) {
+            beast.pinned();
+        }
+    }
+
+    /** Stunned for this long as soon as nothing pins it any more. */
+    public static void stunAfterPin(LivingEntity creature, int ticks) {
+        State state = creature.getData(STATE);
+        creature.setData(STATE, new State(state.stun, state.exhaustion, state.pinned, ticks));
     }
 
     /** Any blow. */
@@ -136,7 +162,7 @@ public final class Ailments {
         }
         State state = creature.getData(STATE);
         Gauge next = state.exhaustion.add(amount, AilmentConfig.exhaustion(isBoss(creature)));
-        creature.setData(STATE, new State(state.stun, next));
+        creature.setData(STATE, new State(state.stun, next, state.pinned, state.then));
         if (next.isActive() && !state.exhaustion.isActive()) {
             slow(creature, true);
         }
@@ -169,7 +195,8 @@ public final class Ailments {
         }
         State state = creature.getData(STATE);
         boolean boss = isBoss(creature);
-        State next = new State(state.stun.tick(AilmentConfig.stun(boss)), state.exhaustion.tick(AilmentConfig.exhaustion(boss)));
+        State next = new State(state.stun.tick(AilmentConfig.stun(boss)), state.exhaustion.tick(AilmentConfig.exhaustion(boss)),
+                Math.max(0, state.pinned - 1), state.pinned > 1 ? state.then : 0);
         if (!next.equals(state)) {
             creature.setData(STATE, next);
         }
@@ -178,6 +205,9 @@ public final class Ailments {
         }
         if (!creature.isAlive()) {
             return;
+        }
+        if (state.pinned == 1 && state.then > 0) {
+            stunFor(creature, state.then);
         }
         if (next.stun.isActive() && creature.tickCount % STARS_EVERY == 0) {
             stars(level, creature);

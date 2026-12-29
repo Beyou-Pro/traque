@@ -446,6 +446,15 @@ public final class Galevolt extends GreatBeast<GalevoltMove, BeastThought> {
     }
 
     /** What begins in the sky takes it there first, and what begins on the ground brings it down. */
+    /** Nothing holds it up there. */
+    @Override
+    public void pinned() {
+        if (isAirborne() && move() != GalevoltMove.FALL) {
+            begin(GalevoltMove.FALL);
+        }
+        super.pinned();
+    }
+
     @Override
     protected void obey(GalevoltMove move) {
         double high = GalevoltHunt.HIGH * getScale(), altitude = altitude();

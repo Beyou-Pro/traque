@@ -23,7 +23,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class WoundGameTests {
     private static final BlockPos PLAYER = new BlockPos(4, 2, 2);
-    private static final int SWEEP = TestHunter.move("focus_strike").ticks(), LAST_BLOW = SWEEP + TestHunter.move("focus_finish").hitsTo();
+    private static final int SWEEP = TestHunter.move("focus_strike").cancelFrom();
 
     private static TrainingDummy dummy(GameTestHelper helper, boolean wounds) {
         var dummy = helper.spawn(TrainingDummies.ENTITY.get(), new BlockPos(4, 2, 4));
@@ -60,23 +60,38 @@ public final class WoundGameTests {
     }
 
     @GameTest(template = "room")
-    public static void theFocusAttackBurstsTheWoundOfADummy(GameTestHelper helper) {
+    public static void withoutAWoundTheKeyOnlyGivesASmallBlow(GameTestHelper helper) {
         var hunter = TestHunter.drawn(helper, PLAYER);
         var dummy = dummy(helper, false);
-        double[] damage = new double[2];
-        for (int wounded = 0; wounded < 2; wounded++) {
-            dummy.setWounds(wounded == 1);
-            helper.assertTrue(hunter.asks(CombatAction.FOCUS), "begins");
-            hunter.ticks(SWEEP);
-            helper.assertValueEqual(hunter.move(), "focus_finish", "goes on by itself");
-            helper.assertTrue(Ailments.isStunned(dummy) == (wounded == 1), "held only by its wound");
-            double before = dummy.series().total();
-            hunter.ticks(LAST_BLOW - SWEEP + 1);
-            damage[wounded] = dummy.series().total() - before;
-            helper.assertFalse(dummy.isWounded(), "no wound left");
-            hunter.ticks(80);
+        helper.assertTrue(hunter.asks(CombatAction.FOCUS), "begins");
+        for (int i = 0; i < 34; i++) {
+            helper.assertValueEqual(hunter.move(), "focus_strike", "tick " + i);
+            hunter.ticks(1);
         }
-        helper.assertTrue(damage[0] > 0 && Math.abs(damage[1] - 2 * damage[0]) < 0.15f, "the last blow, " + damage[0] + " then " + damage[1]);
+        helper.assertValueEqual(hunter.move(), "", "over");
+        helper.assertValueEqual(dummy.series().hits(), 1, "blows");
+        hunter.ticks(80);
+        helper.assertFalse(Ailments.isStunned(dummy), "not stunned");
+        hunter.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void fromAWoundItCutsAllAlongThenBurstsIt(GameTestHelper helper) {
+        var hunter = TestHunter.drawn(helper, PLAYER);
+        var dummy = dummy(helper, true);
+        helper.assertTrue(hunter.asks(CombatAction.FOCUS), "begins");
+        hunter.fight(SWEEP);
+        helper.assertValueEqual(hunter.move(), "focus_finish", "goes on by itself");
+        double small = dummy.series().total();
+        hunter.fight(38);
+        helper.assertTrue(dummy.isWounded() && Ailments.isStill(dummy) && !Ailments.isStunned(dummy), "held, but not stunned yet");
+        double cuts = dummy.series().total() - small;
+        int hits = dummy.series().hits() - 1;
+        hunter.fight(6);
+        double last = dummy.series().total() - small - cuts;
+        helper.assertTrue(hits >= 5 && hits <= 7 && Math.abs(cuts - hits * last / 5) < 0.5, hits + " cuts, " + cuts + " then " + last);
+        helper.assertTrue(Math.abs(last - 6 * small) < 0.5, "from " + small + " to " + last);
+        helper.assertFalse(dummy.isWounded() || Ailments.isStunned(dummy), "burst, but not stunned before the end");
         hunter.succeed();
     }
 
@@ -129,19 +144,22 @@ public final class WoundGameTests {
             hunter.ticks(2);
             helper.assertTrue(hunter.asks(CombatAction.FOCUS), "begins");
             play(beast, hunter, SWEEP);
-            helper.assertTrue(Ailments.isStunned(beast) && beast.isWounded(part), "held");
             float before = beast.getHealth();
-            for (int i = 0; i < 60 && beast.isWounded(); i++) {
-                helper.assertTrue(Ailments.isStunned(beast) && beast.getHealth() == before, "held until the last blow");
+            for (int i = 0; i < TestHunter.move("focus_finish").ticks(); i++) {
+                helper.assertValueEqual(hunter.move(), "focus_finish", "tick " + i);
+                helper.assertTrue(Ailments.isStill(beast) && !Ailments.isStunned(beast), "held, not stunned, at " + i);
                 play(beast, hunter, 1);
             }
-            helper.assertTrue(beast.getHealth() < before - 15, "a heavy blow, " + (before - beast.getHealth()));
+            helper.assertFalse(beast.isWounded(), "burst");
+            helper.assertTrue(beast.getHealth() < before - 20, "heavy damage, " + (before - beast.getHealth()));
+            play(beast, hunter, 4);
+            helper.assertTrue(Ailments.isStunned(beast), "stunned once the attack is over");
             int stunned = 0;
             while (Ailments.isStunned(beast) && stunned < 200) {
                 play(beast, hunter, 1);
                 stunned++;
             }
-            helper.assertTrue(Math.abs(stunned - 60) <= 2, "for 3 seconds, " + stunned);
+            helper.assertTrue(Math.abs(stunned - 60) <= 5, "for 3 seconds, " + stunned);
             beast.discard();
             hunter.leave();
         });

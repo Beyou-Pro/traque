@@ -80,7 +80,7 @@ public final class Moveset {
 
     private void addSingles(Map<CombatAction, List<Option>> buttons) {
         buttons.forEach((button, options) -> {
-            if (button != CombatAction.BOTH) {
+            if (button != CombatAction.BOTH && button != CombatAction.FOCUS) {
                 for (Option option : options) {
                     singles.add(option.move());
                     if (charges.containsKey(option.move())) {

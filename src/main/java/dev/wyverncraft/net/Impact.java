@@ -6,7 +6,11 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to the attacker: this attack of yours hit something, with this charge. */
+/**
+ * Server to the attacker: this attack of yours hit something, with this charge.
+ *
+ * @param move the attack that landed. Empty for one that was looking for a wound and only met something else.
+ */
 public record Impact(int charge, String move) implements CustomPacketPayload {
     public Impact(int charge) {
         this(charge, "");

@@ -64,6 +64,12 @@ public final class SwingEffects {
         Woundable.bleed(player.serverLevel(), wound, 15);
     }
 
+    /** The blade goes through the wound that the attack holds, before the last blow. */
+    static void cut(ServerPlayer player, AABB wound, Vec3 where) {
+        player.serverLevel().playSound(null, where.x, where.y, where.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.6f, 0.7f);
+        Woundable.bleed(player.serverLevel(), wound, 10);
+    }
+
     /** The wound bursts under the last blow. */
     static void burst(ServerPlayer player, Vec3 where) {
         var level = player.serverLevel();

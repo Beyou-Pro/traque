@@ -674,7 +674,7 @@ def wrestling(lead):
 
 
 # ---- Focus attack ----
-# One movement of 80 ticks, in two animations: the sweep that seizes a wound, then the blow that bursts it.
+# A small sweep that looks for a wound, then the big attack that bursts it: together, one movement of 80 ticks.
 
 def seen(p, **hands_to):
     """Arms that point where they should as seen from the ground, whatever the body does."""
@@ -727,8 +727,9 @@ FOCUS = [(0, STAND, None), (4, FOCUS_AIM, "both"), (11, FOCUS_TENSE, "both"), (1
          (45, FOCUS_PUSH, "both"), (59, strike(FOCUS_PUSH, lean=13, tilt=20, shift=np.array([1, -1.4]), tip=(-.62, -.72, .32), edge=(-.35, -.1, -.93)), "both"),
          (62, FOCUS_GATHER, "both"), (64, FOCUS_OVER, "in"), (65.5, FOCUS_BLOW, "linear"), (66.5, FOCUS_CRUSH, "out"), (69, FOCUS_REST, "both"),
          (74, FOCUS_REST, "linear"), (77, FOCUS_LIFT, "both"), (80, STAND, "both")]
-# The first one stops here.
-FOCUS_CUT = 23
+# The big attack begins here, only when the sweep met a wound. Without one the weapon goes back to the shoulder.
+FOCUS_CUT, FOCUS_SMALL = 23, 34
+FOCUS_ALONE = [*(key for key in FOCUS if key[0] <= FOCUS_CUT), (28, LIFT, "both"), (31, SHOULDER_DIP, "both"), (FOCUS_SMALL, STAND, "both")]
 
 
 def focus(start):
@@ -763,7 +764,7 @@ ANIMATIONS = {
     "great_sword_tackle": (TACKLE, 18, .25, "hold_on_last_frame"),
     "great_sword_bound": (BOUND, 26, .25, "hold_on_last_frame"),
     "great_sword_upswing": (UPSWING, 24, .25, "hold_on_last_frame"),
-    "great_sword_focus_strike": (focus(0), FOCUS_CUT, .25, "hold_on_last_frame"),
+    "great_sword_focus_strike": (FOCUS_ALONE, FOCUS_SMALL, .25, "hold_on_last_frame"),
     "great_sword_focus_finish": (focus(FOCUS_CUT), 80 - FOCUS_CUT, .25, "hold_on_last_frame"),
     "great_sword_guard": (guard, 44, 1, 4),
     "great_sword_guard_hit": (GUARD_HIT, 8, .25, "hold_on_last_frame"),
