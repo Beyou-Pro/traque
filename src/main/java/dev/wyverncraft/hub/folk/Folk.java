@@ -57,8 +57,9 @@ public final class Folk {
         modBus.addListener(Dish::register);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(TOWNSFOLK.get(), Mob.createMobAttributes().build()));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == HunterTabs.ITEMS) {
+            if (event.getTabKey() == HunterTabs.EGGS) {
                 TownsfolkEgg.all().forEach(event::accept);
+            } else if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(FISH_SOUP);
             }
         });

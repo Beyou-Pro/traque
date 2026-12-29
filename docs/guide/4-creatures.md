@@ -71,7 +71,7 @@ constantes `SLAM_LANDS` et `CRUSH_LANDS` de [SparringMotion](../../src/main/java
 
 ## Le Corvalith
 
-Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet « Items ») ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
+Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet « Œufs ») ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
 
 | Fichier | Rôle |
 |---|---|

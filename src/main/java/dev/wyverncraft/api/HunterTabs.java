@@ -27,11 +27,13 @@ public final class HunterTabs {
     public static final ResourceKey<CreativeModeTab> WEAPONS = tab("weapons", CreativeModeTabs.SPAWN_EGGS, () -> Greatswords.HUNTERS_GREATSWORD);
     /** The talismans too: they are worn. */
     public static final ResourceKey<CreativeModeTab> ARMOUR = tab("armour", WEAPONS, () -> HunterArmour.WAYFARER_CHESTPLATE);
-    /** Everything that has no tab of its own: supplies, tools, blocks and eggs. */
+    /** Everything that has no tab of its own: supplies, tools and blocks. */
     public static final ResourceKey<CreativeModeTab> ITEMS = tab("items", ARMOUR, () -> Bestiary.BOOK);
     /** What the beasts leave. */
     public static final ResourceKey<CreativeModeTab> LOOT = tab("loot", ITEMS, () -> Beasts.TALON);
     public static final ResourceKey<CreativeModeTab> JEWELS = tab("jewels", LOOT, () -> Jewels.JEWELS.getFirst());
+    /** Those of the beasts, then those of the people of the hub. */
+    public static final ResourceKey<CreativeModeTab> EGGS = tab("eggs", JEWELS, () -> Beasts.CORVALITH_EGG);
 
     private HunterTabs() {}
 

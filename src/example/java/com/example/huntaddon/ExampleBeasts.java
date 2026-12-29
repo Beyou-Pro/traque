@@ -42,7 +42,7 @@ public final class ExampleBeasts {
         ITEMS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(CAIRNHORN.get(), GreatBeast.attributes(300, 0.25).build()));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == HunterTabs.ITEMS) {
+            if (event.getTabKey() == HunterTabs.EGGS) {
                 event.accept(EGG);
             } else if (event.getTabKey() == HunterTabs.LOOT) {
                 event.accept(SHARD);

@@ -81,7 +81,7 @@ public final class Beasts {
         });
         modBus.addListener(BeastSpawning::register);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == HunterTabs.ITEMS) {
+            if (event.getTabKey() == HunterTabs.EGGS) {
                 event.accept(CORVALITH_EGG);
                 event.accept(BLOODCLAW_EGG);
                 event.accept(GALEVOLT_EGG);
