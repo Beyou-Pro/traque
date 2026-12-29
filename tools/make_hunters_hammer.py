@@ -6,10 +6,10 @@ Usage: python tools/make_hunters_hammer.py [assets/wyverncraft folder]
 import json
 import math
 
-import numpy as np
 from PIL import Image
 
-from make_greatsword import COPPER, FACE, HONED, ROPE, assets_folder, box, paint, write_models
+from hammer_parts import write_hammer
+from make_greatsword import COPPER, FACE, HONED, ROPE, assets_folder, box, paint
 
 SLATE = FACE
 # name, from, to, the zone of the front, the zone of the sides. Both ends of the head strike, along x.
@@ -26,17 +26,6 @@ PARTS = [
     ("right band", (11, 8.6, 3.2), (12.6, 18.4, 12.8), COPPER, None),
     ("cap", (6, 18, 6), (10, 20, 10), COPPER, None),
 ]
-
-
-def elements(light=0):
-    return [box(name, lo, hi, front, side, light=light, x0=-.6) for name, lo, hi, front, side in PARTS]
-
-
-def shining(texture):
-    """The same with the power of the hunter in it: nearly white."""
-    pixels = np.array(texture).astype(float)
-    pixels[..., :3] += (255 - pixels[..., :3]) * .72
-    return Image.fromarray(pixels.round().astype(np.uint8))
 
 
 def star():
@@ -56,13 +45,7 @@ def star():
 
 def main():
     assets = assets_folder()
-    texture = paint()
-    write_models(assets, "hunters_hammer_power", shining(texture), elements(light=15))
-    write_models(assets, "hunters_hammer", texture, elements())
-    model = assets / "models/item/hunters_hammer.json"
-    shown = json.loads(model.read_text())
-    shown["overrides"] = [{"predicate": {"wyverncraft:power": 1}, "model": "wyverncraft:item/hunters_hammer_power"}]
-    model.write_text(json.dumps(shown, indent=2) + "\n", newline="\n")
+    write_hammer(assets, "hunters_hammer", paint(), [box(name, lo, hi, front, side, x0=-.6) for name, lo, hi, front, side in PARTS])
 
     for folder in ("particles", "textures/particle"):
         (assets / folder).mkdir(parents=True, exist_ok=True)

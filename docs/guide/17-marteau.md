@@ -1,17 +1,34 @@
 # 17. Le marteau
 
-La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queues, étourdit et épuise. Il n'y a pour l'instant qu'un marteau, `wyverncraft:hunters_hammer`.
+La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queues, étourdit et épuise.
+
+Chaque marteau vaut la grande épée du même nom : mêmes chiffres, mêmes talents, même prix à la Forge à partir du marteau du chasseur. Seul le type de dégâts change.
+
+| Marteau | Allure |
+|---|---|
+| `hunters_hammer` | ardoise et cuivre |
+| `ember_hammer` | un fourneau qui brûle derrière ses barreaux |
+| `tide_hammer` | une pieuvre de corail, ses bras autour d'un bloc de pierre |
+| `storm_hammer` | une grosse bobine de cuivre, des éclairs autour de sa tige |
+| `frost_hammer` | un bloc de glace tenu par des griffes de métal |
+| `void_hammer` | un bloc brisé, tenu par la faille |
+| `keen_hammer` | une masse polie, et un bec courbe derrière |
+| `bloodclaw_hammer` | un bloc d'os serré par la chair rouge de la bête |
+| `galevolt_hammer` | deux faces violettes dans des écailles dorées |
+
+Pour en ajouter un : une ligne dans `Hammers`, son nom dans le tag `hammers.json`, sa recette, ses deux noms et son script `make_<nom>_hammer.py`. Il doit avoir un modèle `<nom>_power`, que
+montre la charge puissante ; `write_hammer` l'écrit.
 
 | Fichier | Rôle |
 |---|---|
 | [hammer.json](../../src/main/resources/data/wyverncraft/moveset/hammer.json) | **tous les chiffres et toutes les suites** du marteau |
 | [HammerMoves](../../src/main/java/dev/wyverncraft/combat/rules/HammerMoves.java), [MovesetFile](../../src/main/java/dev/wyverncraft/combat/rules/MovesetFile.java) | lisent ce fichier et en font un `Moveset` ; Java pur |
 | [When](../../src/main/java/dev/wyverncraft/combat/rules/When.java), [Footing](../../src/main/java/dev/wyverncraft/combat/rules/Footing.java) | les conditions d'une suite ; Java pur |
-| [Hammers](../../src/main/java/dev/wyverncraft/content/Hammers.java) | la famille, ses bruits et l'objet |
+| [Hammers](../../src/main/java/dev/wyverncraft/content/Hammers.java) | la famille, ses bruits et les objets |
 | [Slopes](../../src/main/java/dev/wyverncraft/combat/Slopes.java) | où descend le sol, pour la glissade |
 | [Ailments](../../src/main/java/dev/wyverncraft/ailment/Ailments.java), [Gauge](../../src/main/java/dev/wyverncraft/ailment/rules/Gauge.java), [AilmentConfig](../../src/main/java/dev/wyverncraft/ailment/AilmentConfig.java) | KO et épuisement : l'effet, la jauge, les réglages |
 | [EffectsConfig](../../src/main/java/dev/wyverncraft/client/EffectsConfig.java) | couper l'arrêt sur impact ou la secousse de la caméra |
-| [make_hunters_hammer.py](../../tools/make_hunters_hammer.py), [make_hammer_animations.py](../../tools/make_hammer_animations.py) | le modèle et la texture ; les animations |
+| `tools/make_<nom>_hammer.py` et [hammer_parts.py](../../tools/hammer_parts.py), [make_hammer_animations.py](../../tools/make_hammer_animations.py) | les modèles et les textures ; les animations |
 
 ## Les touches
 
@@ -20,6 +37,7 @@ La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queu
 | Clic gauche maintenu | charge : on marche, l'endurance baisse. Un clic bref donne un petit coup de côté |
 | Clic droit | attaque de base et ses suites. Sur une porte ou un coffre, il l'ouvre comme avant |
 | R | Big Bang. Pendant une charge : charge puissante |
+| X | [attaque focus](19-blessures.md#au-marteau) : un petit coup, puis deux tours et un coup au sol s'il touche une blessure |
 | Sprint, pendant une charge et sur une pente | glissade |
 | Alt gauche, E | rouler, rengainer, comme avec la grande épée |
 
@@ -47,6 +65,7 @@ chaque bouton quand rien n'est en cours.
 | `advance` | `[du tick, au tick, blocs par tick]` |
 | `every`, `steer` | attaque à plusieurs coups : ticks entre deux ; degrés par tick dont on peut la tourner |
 | `leap`, `then` | quitte le sol au départ ; attaque qui suit toute seule |
+| `focus` | `seizes`, `holds` ou `bursts` : ce que l'attaque fait à une [blessure](19-blessures.md) |
 | `after` | par bouton, l'attaque suivante. **Un bouton absent ne fait rien** jusqu'à la fin de l'attaque ; la roulade reste possible |
 
 **Une charge** : `button`, `ticks_per_level`, `levels`, `longest`, `speed` (part de la marche), `stamina` (par tick), `slide` (blocs par tick sur une pente), `landing` (la charge
@@ -86,7 +105,7 @@ Les suites valent la grande épée ; les **charges rapportent deux à trois fois
 ## Ce qui est provisoire
 
 - Dégainer, rengainer, tenir, marcher et tomber : les animations de la grande épée.
-- La plupart des coups reprennent des poses de la grande épée à un autre rythme. Seuls le revers, les rotations, la roue, la charge, la glissade et les coups en l'air ont les leurs.
+- La plupart des coups reprennent des poses de la grande épée à un autre rythme. Seuls le revers, les rotations, la roue, la charge, la glissade, les coups en l'air et l'attaque focus ont les leurs.
 - Les bruits sont ceux de Minecraft.
 
 ## Liste d'essais en jeu

@@ -2,6 +2,7 @@ package dev.wyverncraft.probe;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.ailment.Ailments;
+import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
 import dev.wyverncraft.beast.Corvalith;
 import dev.wyverncraft.beast.CreaturePart;
@@ -17,7 +18,10 @@ import dev.wyverncraft.content.Greatswords;
 import dev.wyverncraft.content.Hammers;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Weapons;
+import dev.wyverncraft.damage.rules.PhysicalType;
 import dev.wyverncraft.damage.rules.Sharpness;
+import dev.wyverncraft.damage.rules.WeaponStats;
+import dev.wyverncraft.equipment.Rarity;
 import dev.wyverncraft.net.AttackRequest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -325,6 +329,29 @@ public final class HammerGameTests {
             helper.assertValueEqual(beast.isBroken(tail), !hammer, "tail cut, hammer " + hammer);
             beast.discard();
             hunter.leave();
+        }
+        helper.succeed();
+    }
+
+    /** Each one fights, and is worth the greatsword of the same name. */
+    @GameTest(template = "room")
+    public static void everyHammerFightsAndIsWorthItsGreatsword(GameTestHelper helper) {
+        for (var hammer : Hammers.HAMMERS) {
+            String who = hammer.getId().getPath();
+            var hunter = new TestHunter(helper, CENTER, "test-hunter");
+            hunter.equip(hammer.toStack());
+            helper.assertTrue(Combat.tryStart(hunter.player, DRAW), "draw, " + who);
+            hunter.ticks(30);
+            start(helper, hunter, SECONDARY, "overhead_smash_1");
+            hunter.leave();
+
+            var sword = Greatswords.GREATSWORDS.stream().filter(item -> item.getId().getPath().equals(who.replace("hammer", "greatsword"))).findFirst().orElseThrow().toStack();
+            var stats = Weapons.stats(hammer.toStack());
+            helper.assertValueEqual(stats.type(), PhysicalType.CRUSHING, who);
+            helper.assertValueEqual(new WeaponStats(stats.raw(), PhysicalType.SEVERING, stats.element(), stats.affinity()), Weapons.stats(sword), "stats, " + who);
+            helper.assertValueEqual(Weapons.edge(hammer.toStack()), Weapons.edge(sword), "edge, " + who);
+            helper.assertValueEqual(hammer.toStack().get(Armour.PIECE), sword.get(Armour.PIECE), "skills and sockets, " + who);
+            helper.assertValueEqual(Rarity.of(hammer.toStack()), Rarity.of(sword), "rarity, " + who);
         }
         helper.succeed();
     }

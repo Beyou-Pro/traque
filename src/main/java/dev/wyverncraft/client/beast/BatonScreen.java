@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
- * On the left all the moves of one beast: a click makes it do one. On the right its parts, its states, and what to see of all the beasts. The game goes
+ * On the left all the moves of one beast: a click makes it do one. On the right its parts, to break or to wound, its states, and what to see of all the beasts. The game goes
  * on between them, and the menu stays to try the next one.
  */
 public final class BatonScreen extends Screen {
@@ -35,6 +35,8 @@ public final class BatonScreen extends Screen {
 
     private final GreatBeast<?, ?> beast;
     private boolean held, repeats;
+    /** On the right, whether a click on a part wounds it, or else breaks it. */
+    private boolean wounding;
     private Watched watched;
     /** Rows of moves that are shown, and those above them. */
     private int rows, scroll;
@@ -89,19 +91,24 @@ public final class BatonScreen extends Screen {
     }
 
     private void side() {
-        List<BeastPart> parts = beast.species().parts().stream().filter(BeastPart::canBreak).toList();
+        // Every part can have a wound, but not every part breaks.
+        List<BeastPart> parts = beast.species().parts().stream().filter(part -> wounding || part.canBreak()).toList();
         List<BeastCondition> conditions = beast.conditions();
         titles.clear();
-        sideTall = 3 * TITLE + (parts.size() + conditions.size() + 2) * ROW + 2 * BORDER;
+        sideTall = 2 * TITLE + (parts.size() + conditions.size() + 3) * ROW + 2 * BORDER;
         sideTop = Math.max(0, (height - sideTall) / 2);
-        int y = title("breaks", sideTop + BORDER);
+        int y = sideTop + BORDER, half = (SIDE - 2 * BORDER - GAP) / 2;
+        addRenderableWidget(new Choice(sideLeft() + BORDER, y, half, Component.translatable("baton.wyverncraft.breaks"), true, () -> !wounding, () -> turnTo(false)));
+        addRenderableWidget(new Choice(sideLeft() + BORDER + half + GAP, y, half, Component.translatable("baton.wyverncraft.wounds"), true, () -> wounding, () -> turnTo(true)));
+        y += ROW;
         for (BeastPart part : parts) {
-            y = choice(y, beast.title(part), () -> beast.isBroken(part), () -> change(true, beast.species().parts().indexOf(part)));
+            y = choice(y, beast.title(part), () -> wounding ? beast.isWounded(part) : beast.isBroken(part),
+                    () -> change(wounding ? BatonChange.Kind.WOUND : BatonChange.Kind.BREAK, beast.species().parts().indexOf(part)));
         }
         y = title("puts", y);
         for (int i = 0; i < conditions.size(); i++) {
             int chosen = i;
-            y = choice(y, beast.title(conditions.get(i).name()), conditions.get(i).now(), () -> change(false, chosen));
+            y = choice(y, beast.title(conditions.get(i).name()), conditions.get(i).now(), () -> change(BatonChange.Kind.CONDITION, chosen));
         }
         y = title("shows", y);
         y = choice(y, Component.translatable("baton.wyverncraft.reports"), () -> watched.reports(), () -> watch(new Watched(!watched.reports(), watched.blows())));
@@ -123,8 +130,13 @@ public final class BatonScreen extends Screen {
         return width - LEFT - SIDE;
     }
 
-    private void change(boolean part, int chosen) {
-        PacketDistributor.sendToServer(new BatonChange(beast.getId(), part, chosen));
+    private void turnTo(boolean wounding) {
+        this.wounding = wounding;
+        rebuildWidgets();
+    }
+
+    private void change(BatonChange.Kind kind, int chosen) {
+        PacketDistributor.sendToServer(new BatonChange(beast.getId(), kind, chosen));
     }
 
     private void watch(Watched what) {

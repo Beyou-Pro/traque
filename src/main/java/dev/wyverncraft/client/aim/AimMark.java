@@ -1,5 +1,6 @@
 package dev.wyverncraft.client.aim;
 
+import dev.wyverncraft.beast.CreaturePart;
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.client.ClientSwings;
 import dev.wyverncraft.client.camera.CameraScreen;
@@ -18,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The yellow frame on the part aimed at, its name in the corner, and the point that the eyes look at in third person. */
 public final class AimMark {
-    private static final int FRAME = 0xF5BD4F, SHADOW = 0x20160A, BACK = 0xD010161D, TEXT = 0xFFF4F1EA;
+    private static final int FRAME = 0xF5BD4F, WOUNDED = 0xFF3B2F, SHADOW = 0x20160A, BACK = 0xD010161D, TEXT = 0xFFF4F1EA;
     /** Half of its size in pixels: this at 5 blocks, a little less far away. */
     private static final float NEAR = 13, FAR = 8, USUAL_HEIGHT = 450;
     private static final float HIDDEN = 0.35f;
@@ -53,15 +54,16 @@ public final class AimMark {
         if (point != null) {
             // As large in a window with tiny pixels.
             float size = Mth.clamp(graphics.guiHeight() / USUAL_HEIGHT, 1, 2);
-            frame(graphics, point, Mth.clampedLerp(NEAR, FAR, (float) (camera.distanceTo(at) - 5) / 20) * size, size, (int) (255 * seen));
+            frame(graphics, point, Mth.clampedLerp(NEAR, FAR, (float) (camera.distanceTo(at) - 5) / 20) * size, size,
+                    target.creature() instanceof CreaturePart.Owner owner && owner.isWounded(target.part()) ? WOUNDED : FRAME, (int) (255 * seen));
         }
     }
 
     /** Four corners and a point, small enough to leave the monster in sight. */
-    private static void frame(GuiGraphics graphics, ScreenPoint at, float half, float size, int alpha) {
+    private static void frame(GuiGraphics graphics, ScreenPoint at, float half, float size, int rgb, int alpha) {
         for (int pass = 0; pass < 2; pass++) {
             float more = pass == 0 ? 0.6f * size : 0, thick = 1.6f * size, arm = half * 0.6f;
-            int color = (pass == 0 ? alpha * 2 / 3 : alpha) << 24 | (pass == 0 ? SHADOW : FRAME);
+            int color = (pass == 0 ? alpha * 2 / 3 : alpha) << 24 | (pass == 0 ? SHADOW : rgb);
             for (int i = 0; i < 4; i++) {
                 int right = (i & 1) * 2 - 1, down = (i >> 1) * 2 - 1;
                 float x = at.x() + right * half, y = at.y() + down * half;

@@ -15,7 +15,7 @@ public record ComboStep(CombatAction button, Way way, CombatState leads, boolean
     public enum Way { PRESS, HOLD, KEEP, RELEASE }
 
     private static final List<CombatAction> BUTTONS = List.of(CombatAction.PRIMARY, CombatAction.SECONDARY, CombatAction.BOTH, CombatAction.SPECIAL,
-            CombatAction.GUARD, CombatAction.SLIDE);
+            CombatAction.GUARD, CombatAction.SLIDE, CombatAction.FOCUS);
     /** After the last tick of an attack that hurts, the server may still have to tell that it did. */
     private static final int NEWS_TICKS = 3;
 

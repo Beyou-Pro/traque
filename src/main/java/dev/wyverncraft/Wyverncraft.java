@@ -3,8 +3,10 @@ package dev.wyverncraft;
 import com.mojang.logging.LogUtils;
 import dev.wyverncraft.admin.AdminSword;
 import dev.wyverncraft.ailment.Ailments;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.beast.WoundConfig;
 import dev.wyverncraft.beast.baton.BeastBaton;
 import dev.wyverncraft.beast.GalevoltConfig;
 import dev.wyverncraft.bestiary.Bestiary;
@@ -40,7 +42,8 @@ public final class Wyverncraft {
     public Wyverncraft(IEventBus modBus, ModContainer mod) {
         Weapons.register(modBus);
         Armour.register(modBus);
-        // The creative tab shows them in this order.
+        HunterTabs.register(modBus);
+        // The creative tabs show them in this order.
         Greatswords.register(modBus);
         Hammers.register(modBus);
         Supplies.register(modBus);
@@ -56,6 +59,7 @@ public final class Wyverncraft {
         GalevoltConfig.install(mod);
         Bleeding.register(modBus);
         Ailments.register(modBus, mod);
+        WoundConfig.install(mod);
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);

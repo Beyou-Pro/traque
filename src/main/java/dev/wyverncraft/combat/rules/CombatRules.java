@@ -64,9 +64,9 @@ public final class CombatRules {
                     && (free || stance == SHEATHED || stance == SHEATHING || stance == GUARDING || stance == CHARGING)
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
                     ? state.enter(ROLLING, stance != SHEATHED).withStamina(state.stamina().spend(rollCost)) : state;
-            case PRIMARY, SECONDARY, BOTH, SPECIAL, SLIDE -> press(state, action, free, footing);
+            case PRIMARY, SECONDARY, BOTH, SPECIAL, SLIDE, FOCUS -> press(state, action, free, footing);
             case RELEASE -> stance == CHARGING ? strike(state, state.ticks(), footing) : state;
-            case GUARD -> free && state.moves().guards() ? state.enter(GUARDING, true).withOpening(state.opening()) : state;
+            case GUARD -> free && state.moves().guards() && !state.moves().isClosed(state.move()) ? state.enter(GUARDING, true).withOpening(state.opening()) : state;
             case LOWER -> stance == GUARDING && state.ticks() >= GUARD_MIN_TICKS ? state.enter(DRAWN, true).withOpening(state.opening()) : state;
         };
     }
@@ -136,8 +136,12 @@ public final class CombatRules {
         CombatState later = state.withStamina(tiring > 0 ? state.stamina().spend(tiring)
                 : state.stamina().tick(state.stance() == GUARDING || state.isCharging(), refill));
         int ticks = state.ticks() + 1;
+        boolean seizes = state.attack() != null && state.attack().focus() == Attack.Focus.SEIZES;
+        if (seizes && state.landed() && ticks >= state.attack().move().cancelFrom()) {
+            return later.begin(state.attack().flow().then());
+        }
         if (ticks >= duration(state) || tiring > 0 && later.stamina().current() <= 0) {
-            String then = state.attack() == null ? "" : state.attack().flow().then();
+            String then = state.attack() == null || seizes ? "" : state.attack().flow().then();
             return state.isCharging() ? strike(later, ticks, footing) : !then.isEmpty() ? later.begin(then)
                     : later.enter(state.armed() ? DRAWN : SHEATHED, state.armed()).withFresh(state.stance() == DRAWING);
         }

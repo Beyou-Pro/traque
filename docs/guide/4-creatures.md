@@ -1,9 +1,12 @@
 # 4. Créatures
 
+Toutes les valeurs des monstres sont dans [Les monstres en chiffres](18-monstres.md).
+
 ## Les deux mannequins
 
 [TrainingDummy](../../src/main/java/dev/wyverncraft/dummy/TrainingDummy.java) ne bouge pas, ne meurt pas et affiche les dégâts. Il se soigne à
 chaque coup dans `onDamageTaken`. [HitSeries](../../src/main/java/dev/wyverncraft/dummy/HitSeries.java) fait le résumé après 60 ticks sans coup.
+Un clic droit, main vide, lui donne une [blessure](19-blessures.md) qui revient toujours.
 
 [SparringDummy](../../src/main/java/dev/wyverncraft/dummy/SparringDummy.java) en hérite, a quatre parties et rend les coups.
 
@@ -68,7 +71,7 @@ constantes `SLAM_LANDS` et `CRUSH_LANDS` de [SparringMotion](../../src/main/java
 
 ## Le Corvalith
 
-Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet des œufs) ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
+Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet « Œufs ») ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
 
 | Fichier | Rôle |
 |---|---|
@@ -203,13 +206,14 @@ datapack et `/reload`.
 
 ## Le bâton de dressage
 
-`wyverncraft:beast_baton`, dans l'onglet des œufs, pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
+`wyverncraft:beast_baton`, dans l'onglet « Items », pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
 `GreatBeast`, jusqu'à 64 blocs, ouvre à gauche de l'écran la liste de ses mouvements ; un clic en lance un tout de suite, sans pause. « N'agit que sur ordre »
 le garde sur place entre deux, « Répète la dernière attaque » la rejoue en boucle.
 
 À droite de l'écran :
 
-- **Casse une partie** : brise ou tranche la partie tout de suite, comme un coup.
+- **Casse** : brise ou tranche la partie tout de suite, comme un coup.
+- **Blesse** : ouvre ou referme une [blessure](19-blessures.md) sur la partie choisie.
 - **Change son état** : comme neuf, 10 % de vie, et ce que l'espèce ajoute (Fureur, fatigue, foudre au maximum). Une espèce surcharge `conditions()`.
 - **Infos au-dessus** : la vie, l'état, le mouvement en cours, la cible et les dégâts de chaque partie, au-dessus de tous les monstres. Une espèce ajoute ses
   lignes dans `describe()`.
@@ -231,14 +235,13 @@ Un monstre d'addon marche sans rien faire. Le nom d'un mouvement est le texte `b
 
 ## L'épée d'admin
 
-`wyverncraft:admin_sword`, dans l'onglet des œufs : une épée du jeu, qui tue en un coup n'importe quel mob, monstres compris. Il faut être opérateur, comme
+`wyverncraft:admin_sword`, à la fin de l'onglet « Armes » : une épée du jeu, qui tue en un coup n'importe quel mob, monstres compris. Il faut être opérateur, comme
 pour le bâton. Le joueur compte comme le tueur : le butin, le dépeçage et le contrat se testent donc sans se battre. Les joueurs, les mannequins et les
 habitants du hub ne reçoivent qu'un coup d'épée ordinaire. Tout est dans [AdminSword](../../src/main/java/dev/wyverncraft/admin/AdminSword.java).
 
 ## Ce qu'il reste à construire
 
 - **Les meutes** (MHC-20) : chaque monstre chasse seul.
-- **Les blessures** (MHC-19) : une partie se brise, mais ne se blesse pas.
 - **La colère et la fatigue pour tous.** Le BloodClaw a les deux et le Galevolt a la colère, chacun dans son propre code. Le Corvalith n'a ni l'une ni l'autre, et
   `GreatBeast` n'offre rien de commun. L'épuisement dû au [marteau](17-marteau.md#ko-et-épuisement), lui, marche sur toutes les créatures.
 - **Les chiffres de dégâts** ne s'affichent que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.

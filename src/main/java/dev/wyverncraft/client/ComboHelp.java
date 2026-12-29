@@ -87,6 +87,7 @@ final class ComboHelp {
             case PRIMARY -> options.keyAttack.getTranslatedKeyMessage();
             case SECONDARY -> options.keyUse.getTranslatedKeyMessage();
             case BOTH -> Component.empty().append(options.keyAttack.getTranslatedKeyMessage()).append(" + ").append(options.keyUse.getTranslatedKeyMessage());
+            case FOCUS -> ClientCombat.FOCUS_KEY.getTranslatedKeyMessage();
             case SLIDE -> options.keySprint.getTranslatedKeyMessage();
             default -> ClientCombat.GUARD_KEY.getTranslatedKeyMessage();
         };

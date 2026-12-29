@@ -1,6 +1,7 @@
 package dev.wyverncraft.beast.baton;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.beast.GreatBeast;
 import dev.wyverncraft.beast.Sight;
 import dev.wyverncraft.client.beast.BatonScreen;
@@ -12,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -28,10 +28,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** For those who run the server: a right click on a great beast, even far away, opens a menu that makes it do any of its moves, breaks it and
+/** For those who run the server: a right click on a great beast, even far away, opens a menu that makes it do any of its moves, breaks it, wounds it and
  * changes its state. It also shows how the beasts work, see {@link BeastWatch}. */
 public final class BeastBaton extends Item {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Wyverncraft.ID);
     public static final DeferredItem<Item> ITEM = ITEMS.registerItem("beast_baton", BeastBaton::new, new Properties().stacksTo(1).rarity(Rarity.EPIC));
 
@@ -45,7 +45,7 @@ public final class BeastBaton extends Item {
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(ITEM);
             }
         });
@@ -91,12 +91,14 @@ public final class BeastBaton extends Item {
         if (beast == null || change.chosen() < 0) {
             return;
         }
-        if (change.part()) {
-            if (change.chosen() < beast.species().parts().size()) {
-                beast.breakNow(beast.species().parts().get(change.chosen()));
-            }
-        } else if (change.chosen() < beast.conditions().size()) {
-            beast.conditions().get(change.chosen()).put().run();
+        int chosen = change.chosen();
+        if (chosen >= (change.kind() == BatonChange.Kind.CONDITION ? beast.conditions().size() : beast.species().parts().size())) {
+            return;
+        }
+        switch (change.kind()) {
+            case BREAK -> beast.breakNow(beast.species().parts().get(chosen));
+            case WOUND -> beast.switchWound(beast.species().parts().get(chosen));
+            case CONDITION -> beast.conditions().get(chosen).put().run();
         }
     }
 

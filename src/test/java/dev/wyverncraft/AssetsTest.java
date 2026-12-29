@@ -39,7 +39,9 @@ class AssetsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "hunters_greatsword", "hunters_hammer", "hunters_hammer_power", "bloodclaw_greatsword", "galevolt_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
+            "hunters_greatsword", "hunters_hammer", "hunters_hammer_power", "ember_hammer", "ember_hammer_power", "tide_hammer", "tide_hammer_power", "storm_hammer", "storm_hammer_power", "frost_hammer", "frost_hammer_power", "void_hammer", "void_hammer_power",
+            "keen_hammer", "keen_hammer_power", "bloodclaw_hammer", "bloodclaw_hammer_power", "galevolt_hammer", "galevolt_hammer_power",
+            "bloodclaw_greatsword", "galevolt_greatsword", "ember_greatsword", "keen_greatsword", "tide_greatsword", "storm_greatsword", "frost_greatsword",
             "void_greatsword", "whetstone", "hunting_ration", "hunting_potion", "camp_meal", "hearty_meal", "fish_soup", "training_dummy", "sparring_dummy", "beast_baton", "admin_sword", "corvalith_spawn_egg",
             "wayfarer_helmet", "wayfarer_chestplate", "wayfarer_gloves", "wayfarer_belt", "wayfarer_leggings", "wayfarer_boots",
             "hunters_talisman", "hunters_talisman_ii", "bestiary", "binoculars",

@@ -1,6 +1,7 @@
 package dev.wyverncraft.admin;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.hub.folk.Townsfolk;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
@@ -12,7 +13,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -43,7 +43,7 @@ public final class AdminSword extends SwordItem {
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            if (event.getTabKey() == HunterTabs.WEAPONS) {
                 event.accept(ITEM);
             }
         });

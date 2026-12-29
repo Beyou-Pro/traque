@@ -108,7 +108,7 @@ python3 tools/make_tide_greatsword.py
 | `make_animations.py` | toutes les animations du joueur |
 | `make_greatsword.py` | l'épée du chasseur, et les fonctions communes aux autres |
 | `make_<nom>_greatsword.py` | une épée : un modèle et une texture |
-| `make_hunters_hammer.py` | le marteau, et le même avec la charge puissante |
+| `make_<nom>_hammer.py`, avec les fonctions de `hammer_parts.py` | un marteau, et le même avec la charge puissante ; ses couleurs viennent de l'épée du même nom |
 | `make_hammer_animations.py` | les animations du marteau, aux durées de `hammer.json` |
 | `make_empty_slot.py` | les contours affichés dans nos emplacements vides |
 | `make_armour.py` | la forme de l'armure portée, la texture et les icônes de chaque ensemble |

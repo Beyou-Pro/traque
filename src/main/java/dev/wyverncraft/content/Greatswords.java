@@ -1,6 +1,7 @@
 package dev.wyverncraft.content;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.api.Noise;
 import dev.wyverncraft.api.WeaponBuilder;
 import dev.wyverncraft.api.WeaponFamilies;
@@ -10,7 +11,6 @@ import dev.wyverncraft.damage.rules.Element;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -37,6 +37,10 @@ public final class Greatswords {
                     .swing("upswing", Noise.of(SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.1f).perCharge(0, -0.1f))
                     .swing("tackle", Noise.of(SoundEvents.ARMOR_EQUIP_IRON, 0.9f, 0.7f))
                     .swing("late_tackle", Noise.of(SoundEvents.ARMOR_EQUIP_IRON, 0.9f, 0.7f))
+                    .swing("focus_strike", flap(1))
+                    .impact("focus_strike", Noise.of(SoundEvents.PLAYER_ATTACK_CRIT, 0.6f, 0.7f))
+                    .swing("focus_finish", flap(1.2f), Noise.of(SoundEvents.MACE_SMASH_AIR, 0.8f, 0.6f))
+                    .impact("focus_finish", Noise.of(SoundEvents.PLAYER_ATTACK_CRIT, 0.9f, 0.6f), Noise.of(SoundEvents.MACE_SMASH_GROUND, 0.7f, 0.7f))
                     .swing("kick", Noise.of(SoundEvents.PLAYER_ATTACK_WEAK, 0.8f, 0.8f))
                     .impact("kick", Noise.of(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, 1.1f)));
 
@@ -67,7 +71,7 @@ public final class Greatswords {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.WEAPONS) {
             GREATSWORDS.forEach(event::accept);
         }
     }

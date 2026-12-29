@@ -90,7 +90,7 @@ import java.util.function.Consumer;
  * {@code message.<namespace>.broken_<kind of part>}. The body is carved with {@code beast/<species>_body}.
  */
 @AddonApi
-public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> extends Monster implements CreaturePart.Owner, Carcass, Quarry {
+public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> extends Monster implements CreaturePart.Owner, Woundable, Carcass, Quarry {
     /** How long a body takes to fade away, in ticks. */
     public static final int FADE_TICKS = 40;
 
@@ -103,17 +103,20 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private static final float DYING = 0.0999f;
     /** Between two times the same order. */
     private static final int REPEATS_AFTER = 20;
+    /** An open wound bleeds this often. */
+    private static final int BLEEDS_EVERY = 6;
 
     private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     /** The thought and its length, see {@link #think}. */
     private static final EntityDataAccessor<Integer> THOUGHT = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> WOUNDED = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CORPSE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DAZED = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
     private static final int THOUGHT_LENGTH_SHIFT = 8;
 
     /** Then one for each severed part: {@code SeveredTail}. */
-    private static final String HEIGHT_TAG = "Height", PARTS_TAG = "PartDamage", FLED_TAG = "Fled", CORPSE_TAG = "CorpseTicks", SEVERED_TAG = "Severed";
+    private static final String HEIGHT_TAG = "Height", PARTS_TAG = "PartDamage", WOUNDS_TAG = "Wounds", FLED_TAG = "Fled", CORPSE_TAG = "CorpseTicks", SEVERED_TAG = "Severed";
 
     private final BeastSpecies<M, T> species;
     private final MultipartBody body;
@@ -133,6 +136,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     private final BeastHunt<M, T> hunt = new BeastHunt<>(this);
     private final BeastTerritory territory = new BeastTerritory(this);
     private final BeastBreaks breaks;
+    private final BeastWounds wounds;
     private float healthBefore;
     @Nullable
     private M last;
@@ -156,6 +160,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         pose = new float[species.poses().size()];
         carvings = new Carvings(species.carvings());
         breaks = new BeastBreaks(species.parts());
+        wounds = new BeastWounds(species.parts());
         moveControl = new BeastSteering(this);
         lookControl = new LookControl(this) {
             /** The game only does it on the way. Here the body does not follow the head. */
@@ -330,6 +335,17 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         return breaks.isBroken(entityData.get(BROKEN), part);
     }
 
+    /** Whether a wound is open there, on both sides: every hunter sees the same ones. */
+    public boolean isWounded(BeastPart part) {
+        int place = species.parts().indexOf(part);
+        return place >= 0 && (entityData.get(WOUNDED) >> place & 1) != 0;
+    }
+
+    /** Whether any wound is open, on both sides. */
+    public boolean isWounded() {
+        return entityData.get(WOUNDED) != 0;
+    }
+
     public boolean isFleeing() {
         return hunt.isFleeing();
     }
@@ -344,6 +360,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
 
     /** Its hunters are gone. */
     protected void recover() {
+        wounds.mend();
+        entityData.set(WOUNDED, 0);
         setHealth(getMaxHealth());
         fled = false;
     }
@@ -351,7 +369,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(MOVE, 0).define(THOUGHT, 0).define(BROKEN, 0).define(CORPSE, 0).define(DAZED, false);
+        builder.define(MOVE, 0).define(THOUGHT, 0).define(BROKEN, 0).define(WOUNDED, 0).define(CORPSE, 0).define(DAZED, false);
     }
 
     /** Clients count the ticks from the moment they learn about the move. */
@@ -377,6 +395,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         super.addAdditionalSaveData(tag);
         tag.putFloat(HEIGHT_TAG, getHeight());
         tag.put(PARTS_TAG, breaks.save());
+        tag.put(WOUNDS_TAG, wounds.save());
         tag.putBoolean(FLED_TAG, fled);
         tag.putInt(CORPSE_TAG, corpseTicks);
         carvings.save(tag);
@@ -395,6 +414,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         setHeight(tag.contains(HEIGHT_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(HEIGHT_TAG) : species.size().random(random::nextDouble));
         breaks.load(tag.getCompound(PARTS_TAG));
         entityData.set(BROKEN, breaks.mask());
+        wounds.load(tag.getCompound(WOUNDS_TAG));
+        entityData.set(WOUNDED, wounds.mask());
         fled = tag.getBoolean(FLED_TAG);
         corpseTicks = tag.getInt(CORPSE_TAG);
         entityData.set(CORPSE, corpseTicks);
@@ -426,13 +447,24 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         placeParts();
     }
 
-    /** Heavy blows on the head: it falls, and stays there this long before it gets up. Server side. */
+    /** It falls, and stays there this long before it gets up. One that is already there only stays longer. Server side. */
     public final void stun(int ticks) {
+        boolean lies = dazedTicks > 0;
         dazedTicks = ticks;
+        if (lies) {
+            return;
+        }
         entityData.set(DAZED, true);
         hunt.stopFleeing();
         if (daze() != null) {
             fallDazed(daze().move());
+        }
+    }
+
+    /** Something holds it: it strikes nobody. What it does without hurting, such as falling, still goes to its end. Server side, at each tick. */
+    public void pinned() {
+        if (move() != null && dazedTicks == 0 && onGround() && move().move().damage() > 0) {
+            rest();
         }
     }
 
@@ -531,6 +563,17 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         }
     }
 
+    /** Opens a wound there at once, or closes the one there is. Server side. */
+    public final void switchWound(BeastPart part) {
+        if (wounds.isOpen(part)) {
+            wounds.close(part);
+            entityData.set(WOUNDED, wounds.mask());
+        } else if (isAlive() && !isCutOff(part)) {
+            wounds.open(part, woundLimits().ticks());
+            woundOpened(part);
+        }
+    }
+
     /** What the baton can put it in. Add those of a species to these. */
     public List<BeastCondition> conditions() {
         return List.of(new BeastCondition("whole", () -> getHealth() == getMaxHealth() && entityData.get(BROKEN) == 0, this::mend),
@@ -564,6 +607,12 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
                 : Component.translatable("baton.wyverncraft.target", getTarget().getDisplayName()));
         Ailments.report(this).forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.AQUA)));
         for (BeastPart part : species.parts()) {
+            if (wounds.isOpen(part) || wounds.damage(part) > 0) {
+                var limits = woundLimits();
+                boolean open = wounds.isOpen(part);
+                lines.add(Component.translatable("baton.wyverncraft." + (open ? "wound_open" : "wound"), title(part), (int) wounds.damage(part),
+                        (int) (open ? limits.holds() : wounds.threshold(part, limits))).withStyle(open ? ChatFormatting.RED : ChatFormatting.GOLD));
+            }
             if (part.canBreak()) {
                 lines.add(breaks.isBroken(part) ? Component.translatable("baton.wyverncraft.part_broken", title(part)).withStyle(ChatFormatting.YELLOW)
                         : Component.translatable("baton.wyverncraft.part", title(part), (int) breaks.damage(part), (int) part.strength())
@@ -632,6 +681,7 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
             }
         }
         goRound();
+        tickWounds();
         territory.live();
         if (isRemoved()) {
             return;
@@ -784,6 +834,88 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         if (struck != null && !isDeadOrDying() && !dull && breaks.hurt(struck, hit.getNewDamage() * breaking(hit.getSource()))) {
             breakPart(struck);
         }
+        if (struck != null && !isDeadOrDying() && !isCutOff(struck) && hit.getSource().getEntity() instanceof ServerPlayer) {
+            switch (wounds.hurt(struck, hit.getNewDamage(), woundLimits())) {
+                case OPENED -> woundOpened(struck);
+                case CLOSED -> woundClosed(struck);
+                case NONE -> {}
+            }
+        }
+    }
+
+    // Wounds
+
+    private boolean isCutOff(BeastPart part) {
+        return part.severed() != null && isBroken(part);
+    }
+
+    private BeastWounds.Limits woundLimits() {
+        return WoundConfig.limits(getMaxHealth());
+    }
+
+    private void woundOpened(BeastPart part) {
+        entityData.set(WOUNDED, wounds.mask());
+        playSound(SoundEvents.TURTLE_EGG_CRACK, 2, 0.5f);
+        playSound(SoundEvents.PLAYER_ATTACK_CRIT, 1.5f, 0.6f);
+        tellHunters(Component.translatable("message.wyverncraft.wound_opened", title(part), Component.keybind("key.wyverncraft.focus"))
+                .withStyle(ChatFormatting.RED));
+        boxesOf(part).forEach(box -> Woundable.bleed((ServerLevel) level(), box.getBoundingBox(), 25));
+    }
+
+    /** Too many ordinary blows: nobody can burst it any more. */
+    private void woundClosed(BeastPart part) {
+        entityData.set(WOUNDED, wounds.mask());
+        playSound(SoundEvents.SLIME_BLOCK_BREAK, 1.5f, 0.6f);
+        tellHunters(Component.translatable("message.wyverncraft.wound_closed", title(part)));
+    }
+
+    private void tellHunters(Component news) {
+        for (ServerPlayer hunter : ((ServerLevel) level()).players()) {
+            if (wasStruckBy(hunter.getUUID()) && hunter.distanceToSqr(this) < SHARES_WITHIN * SHARES_WITHIN) {
+                hunter.displayClientMessage(news, true);
+            }
+        }
+    }
+
+    private void tickWounds() {
+        if (!isWounded()) {
+            return;
+        }
+        wounds.tick();
+        entityData.set(WOUNDED, wounds.mask());
+        if (tickCount % BLEEDS_EVERY == 0) {
+            for (BeastPart part : species.parts()) {
+                if (isWounded(part)) {
+                    Woundable.bleed((ServerLevel) level(), boxesOf(part).getFirst().getBoundingBox(), 2);
+                }
+            }
+        }
+    }
+
+    private List<CreaturePart<?>> boxesOf(BeastPart part) {
+        return Arrays.stream(body.boxes()).filter(box -> box.name().equals(part.name())).toList();
+    }
+
+    @Override
+    public List<Wound> wounds() {
+        return Arrays.stream(body.boxes()).filter(box -> wounds.isFree(species.part(box.name()))).map(box -> new Wound(box.name(), box)).toList();
+    }
+
+    @Override
+    public boolean isWoundedAt(Entity box) {
+        return box instanceof CreaturePart<?> part && isAlive() && wounds.isOpen(species.part(part.name()));
+    }
+
+    @Override
+    public void seizeWound(String part, int ticks) {
+        wounds.seize(species.part(part), ticks);
+    }
+
+    @Override
+    public void burstWound(String part) {
+        wounds.close(species.part(part));
+        entityData.set(WOUNDED, wounds.mask());
+        boxesOf(species.part(part)).forEach(box -> Woundable.bleed((ServerLevel) level(), box.getBoundingBox(), 40));
     }
 
     /** Only for the parts: a hunter with the skill for it does not hurt the beast more. */
@@ -796,6 +928,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         entityData.set(BROKEN, breaks.mask());
         onBroken(part, at);
         if (part.severed() != null) {
+            wounds.close(part);
+            entityData.set(WOUNDED, wounds.mask());
             SeveredPart fallen = SeveredPart.fall(this, part.severed().type().get(), at);
             severed.put(part, fallen.getUUID());
             Hunt reservedTo = Hunts.of(this);
@@ -932,6 +1066,8 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
         if (dead && level() instanceof ServerLevel level) {
             entityData.set(MOVE, 0);
             entityData.set(THOUGHT, 0);
+            wounds.mend();
+            entityData.set(WOUNDED, 0);
             Dwellers.of(level).gone(this);
             Hunts.onKilled(this);
             for (BeastPart part : severed.keySet()) {
@@ -1079,6 +1215,12 @@ public abstract class GreatBeast<M extends BeastAction, T extends BeastThought> 
     public boolean isBroken(WheelPart part) {
         BeastPart ours = species.part(part.name());
         return ours != null && isBroken(ours);
+    }
+
+    @Override
+    public boolean isWounded(WheelPart part) {
+        BeastPart ours = species.part(part.name());
+        return ours != null && isWounded(ours);
     }
 
     /** The middle of what to aim at to hit this part, on both sides, whatever the beast is doing. */

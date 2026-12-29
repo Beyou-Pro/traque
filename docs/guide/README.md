@@ -22,6 +22,8 @@ Les fichiers `docs/*-contract.md` (en anglais) disent ce que le joueur doit obte
 | [15. Écrire un addon](15-addons.md) | Ajouter armes, armures, monstres, etc. **depuis un autre mod**, sujet par sujet |
 | [16. Bestiaire](16-bestiaire.md) | Les jumelles, ce que chaque joueur a observé, le livre et ses pages |
 | [17. Le marteau](17-marteau.md) | Ses attaques, le fichier qui les décrit, le KO et l'épuisement, la liste d'essais |
+| [18. Les monstres en chiffres](18-monstres.md) | Vie, taille, dégâts, multiplicateurs, parties, butin des trois monstres, et où changer chaque valeur |
+| [19. Les blessures et l'attaque focus](19-blessures.md) | Quand une partie se blesse, ce que fait l'attaque focus, les réglages, comment essayer |
 
 ## Démarrer
 

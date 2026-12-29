@@ -1,5 +1,13 @@
 {
   "values": [
-    "wyverncraft:hunters_hammer"
+    "wyverncraft:hunters_hammer",
+    "wyverncraft:ember_hammer",
+    "wyverncraft:tide_hammer",
+    "wyverncraft:storm_hammer",
+    "wyverncraft:frost_hammer",
+    "wyverncraft:void_hammer",
+    "wyverncraft:keen_hammer",
+    "wyverncraft:bloodclaw_hammer",
+    "wyverncraft:galevolt_hammer"
   ]
 }

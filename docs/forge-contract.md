@@ -143,6 +143,8 @@ Prices of the Galevolt armour, provisional as well. A broken head gives horns, b
 | `keen_greatsword` | the hunter's one, 3 diamonds, 4 flint, 4 iron ingots |
 | `bloodclaw_greatsword` | the hunter's one, 4 claws, 3 hides, 3 fangs, 2 tail spurs, 4 iron ingots |
 | `galevolt_greatsword` | the hunter's one, 4 talons, 3 plates, 3 horns, 2 fulgurites, 6 amethyst shards |
+| `hunters_hammer` | 7 iron ingots, 1 log of any wood, 2 leather |
+| `ember_hammer`, `tide_hammer`, `storm_hammer`, `frost_hammer`, `void_hammer`, `keen_hammer`, `bloodclaw_hammer`, `galevolt_hammer` | the hunter's hammer, and what the great sword of the same name asks |
 
 A new weapon has its whole edge.
 

@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** The sheathe and guard keys, the local copy of the state, and what the stance forbids. */
+/** The sheathe, guard and focus keys, the local copy of the state, and what the stance forbids. */
 @EventBusSubscriber(modid = Wyverncraft.ID, value = Dist.CLIENT)
 public final class ClientCombat {
     static final KeyMapping GUARD_KEY = new KeyMapping("key.wyverncraft.guard",
@@ -44,6 +44,10 @@ public final class ClientCombat {
     /** On the same key as the inventory: one works with the weapon out, the other with the weapon on the back. */
     static final KeyMapping SHEATHE_KEY = new KeyMapping("key.wyverncraft.sheathe",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, "key.categories.wyverncraft");
+
+    /** Strikes the open wounds, with a weapon that knows how. */
+    static final KeyMapping FOCUS_KEY = new KeyMapping("key.wyverncraft.focus",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.wyverncraft");
 
     private static final int LANDING_DUST = 26;
 
@@ -143,8 +147,9 @@ public final class ClientCombat {
         ComboHelp.tick();
         boolean sheathe = consumeAll(SHEATHE_KEY);
         boolean guard = consumeAll(GUARD_KEY);
+        boolean focus = consumeAll(FOCUS_KEY);
         var mc = Minecraft.getInstance();
-        if (!sheathe && !guard || mc.player == null) {
+        if (!sheathe && !guard && !focus || mc.player == null) {
             return;
         }
         if (guard && Combat.canFight(mc.player)) {
@@ -154,6 +159,9 @@ public final class ClientCombat {
             } else if (moves.usesSpecial()) {
                 ClientActions.want(CombatAction.SPECIAL);
             }
+        }
+        if (focus && ClientSwings.isWeaponOut(mc.player) && WeaponFamilies.moves(Equipment.weapon(mc.player)).usesFocus()) {
+            ClientActions.want(CombatAction.FOCUS);
         }
         if (sheathe && !isOnBack(mc.player)) {
             ClientActions.want(CombatAction.SHEATHE);

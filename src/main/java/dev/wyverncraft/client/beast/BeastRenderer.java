@@ -22,6 +22,7 @@ public class BeastRenderer<B extends GreatBeast<?, ?>, M extends BeastModel<B>> 
     public BeastRenderer(EntityRendererProvider.Context context, M model, ResourceLocation texture, float shadow) {
         super(context, model, shadow);
         this.texture = texture;
+        addLayer(new WoundGlow<>(this, GreatBeast::isWounded, (beast, shown) -> shown.bonesOf(beast::isWounded)));
     }
 
     @Override

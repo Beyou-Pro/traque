@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CameraMixin", "CapeLayerMixin",
-    "CreativeModeInventoryScreenMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "InventoryScreenMixin", "KeyMappingMixin", "LocalPlayerMixin",
+    "CreativeModeInventoryScreenMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "InventoryScreenMixin", "KeyMappingMixin", "LocalPlayerMixin", "ModelPartAccessor",
     "PlayerRendererMixin"
   ],
   "mixins": [

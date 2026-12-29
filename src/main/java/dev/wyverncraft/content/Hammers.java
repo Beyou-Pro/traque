@@ -1,16 +1,17 @@
 package dev.wyverncraft.content;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.api.Noise;
 import dev.wyverncraft.api.WeaponBuilder;
 import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.combat.rules.HammerMoves;
+import dev.wyverncraft.damage.rules.Element;
 import dev.wyverncraft.damage.rules.PhysicalType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -28,14 +29,28 @@ public final class Hammers {
 
     /** What sounds, and shakes, more than the rest. */
     public static final Set<String> HEAVY = Set.of("upswing", "big_bang_finisher", "charged_upswing", "charged_brutal_upswing", "charged_big_bang",
-            "charged_brutal_big_bang", "spinning_strong_upswing", "jumping_charge_3");
+            "charged_brutal_big_bang", "spinning_strong_upswing", "jumping_charge_3", "focus_turn_2", "focus_finish");
 
     /** Anything in the tag {@code wyverncraft:hammers} is one, whoever made it. */
     public static final DeferredHolder<WeaponFamily, WeaponFamily> FAMILY = FAMILIES.register("hammer", Hammers::family);
 
     public static final DeferredItem<Item> HUNTERS_HAMMER = new WeaponBuilder(100).type(PhysicalType.CRUSHING).hiddenEdge(0, 0, 0, 20, 30)
             .skill(OwnSkills.ATTACK, 1).sockets(1, 1).register(ITEMS, "hunters_hammer");
-    public static final List<DeferredItem<Item>> HAMMERS = List.of(HUNTERS_HAMMER);
+    // Worth the great sword of the same name.
+    public static final DeferredItem<Item> EMBER_HAMMER = elemental("ember_hammer", Element.FIRE);
+    public static final DeferredItem<Item> TIDE_HAMMER = elemental("tide_hammer", Element.WATER);
+    public static final DeferredItem<Item> STORM_HAMMER = elemental("storm_hammer", Element.THUNDER);
+    public static final DeferredItem<Item> FROST_HAMMER = elemental("frost_hammer", Element.ICE);
+    public static final DeferredItem<Item> VOID_HAMMER = elemental("void_hammer", Element.VOID);
+    public static final DeferredItem<Item> KEEN_HAMMER = new WeaponBuilder(90).type(PhysicalType.CRUSHING).affinity(40).edge(20, 20, 30, 30, 30, 30)
+            .skill(OwnSkills.ATTACK, 1).skill(OwnSkills.LASTING_EDGE, 1).sockets(2, 1).rarity(2).register(ITEMS, "keen_hammer");
+    public static final DeferredItem<Item> BLOODCLAW_HAMMER = new WeaponBuilder(100).type(PhysicalType.CRUSHING).affinity(15).edge(20, 30, 40, 30, 20)
+            .hiddenEdge(0, 0, 0, 20, 30).skill(OwnSkills.ATTACK, 1).skill(OwnSkills.MASTERS_BLOW, 1).sockets(2, 1).rarity(3).register(ITEMS, "bloodclaw_hammer");
+    public static final DeferredItem<Item> GALEVOLT_HAMMER = new WeaponBuilder(100).type(PhysicalType.CRUSHING).element(Element.THUNDER, 350)
+            .edge(20, 30, 40, 40, 20).hiddenEdge(0, 0, 0, 0, 20, 30).skill(OwnSkills.ATTACK, 1).skill(OwnSkills.ELEMENTAL_CRITICAL, 1).sockets(2, 1).rarity(4)
+            .register(ITEMS, "galevolt_hammer");
+    public static final List<DeferredItem<Item>> HAMMERS = List.of(HUNTERS_HAMMER, EMBER_HAMMER, TIDE_HAMMER, STORM_HAMMER, FROST_HAMMER, VOID_HAMMER,
+            KEEN_HAMMER, BLOODCLAW_HAMMER, GALEVOLT_HAMMER);
 
     private Hammers() {}
 
@@ -46,9 +61,15 @@ public final class Hammers {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.WEAPONS) {
             HAMMERS.forEach(event::accept);
         }
+    }
+
+    /** Gives up some strength for an element, and for a sharper edge. */
+    private static DeferredItem<Item> elemental(String name, Element element) {
+        return new WeaponBuilder(90).type(PhysicalType.CRUSHING).element(element, 300).edge(30, 30, 40, 40, 20).hiddenEdge(0, 0, 0, 0, 20, 30)
+                .skill(OwnSkills.ATTACK, 1).sockets(2, 1).rarity(2).register(ITEMS, name);
     }
 
     private static WeaponFamily family() {

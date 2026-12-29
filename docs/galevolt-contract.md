@@ -28,7 +28,7 @@ Prepares / strikes / recovers, in seconds. It follows its target only while it p
 | SWOOP | 0.9 / 1.2 / 0.9 | 40 | glides low through its target, both blades out, then climbs again |
 
 It also has moves that hurt nobody: ROAR 2.5 seconds, STAGGER 3 when a part breaks, TAKEOFF 1.8, LANDING 2, FALL as long as it takes, CRASH 6 on its side
-once it has been shot down, EXHAUSTED 4 on the ground after the ULTIMATE, once it has landed. The last two are the best moments to strike.
+once it has been shot down, EXHAUSTED 4 on the ground after the ULTIMATE, once it has landed. The last two are the best moments to strike: while EXHAUSTED, its head and its body take 30 % more damage.
 
 ## In the air
 
@@ -71,11 +71,11 @@ stops nobody.
 
 | Part | Breaks after | Then |
 |---|---|---|
-| head | 150 | its beams are weaker; gives horns |
+| head | 150 | gives horns |
 | each wing | 130 | it flies less; gives talons |
 | tail | 150 | its end falls and is carved on the ground, once by each hunter, for fulgurite |
 
-Its body and its legs do not break. Hit zones, in `entity_type/hit_zones.json`: the head then the wings are its weak spots. Thunder does nothing to it; ice
+Each broken part lowers what it can hold, so the ULTIMATE is weaker: 95 for a full 100. The other beams stay as strong. Its body and its legs do not break. Hit zones, in `entity_type/hit_zones.json`: the head then the wings are its weak spots. Thunder does nothing to it; ice
 is the best element, then water.
 
 `{PartDamage:{head:200f,tail:200f,left_wing:200f,right_wing:200f}}` shows them broken.

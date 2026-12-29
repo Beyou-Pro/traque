@@ -1,0 +1,28 @@
+{
+  "type": "wyverncraft:forge",
+  "category": "weapons",
+  "operation": "transform",
+  "base": {
+    "item": "wyverncraft:hunters_hammer"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "wyverncraft:storm_hammer"
+  },
+  "reset": [
+    "wyverncraft:edge_lost"
+  ]
+}

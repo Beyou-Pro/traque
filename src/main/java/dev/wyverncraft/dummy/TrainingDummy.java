@@ -1,13 +1,21 @@
 package dev.wyverncraft.dummy;
 
+import dev.wyverncraft.beast.WoundConfig;
+import dev.wyverncraft.beast.Woundable;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.damage.Names;
 import dev.wyverncraft.damage.Strike;
 import dev.wyverncraft.damage.Zones;
 import dev.wyverncraft.damage.rules.Critical;
 import dev.wyverncraft.damage.rules.PhysicalType;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -34,9 +42,24 @@ import java.util.List;
 import java.util.UUID;
 
 /** A target that never moves nor dies, and tells hunters how hard they hit. */
-public class TrainingDummy extends LivingEntity {
+public class TrainingDummy extends LivingEntity implements Woundable {
+    private static final EntityDataAccessor<Boolean> WOUNDED = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.BOOLEAN);
+    private static final String WOUNDS_TAG = "Wounds";
+    /** Once closed, its wound comes back this much later. */
+    private static final int WOUND_BACK = 5 * SharedConstants.TICKS_PER_SECOND, BLEEDS_EVERY = 6;
+
+    /** Its wound takes as many blows as one of a beast with this health. */
+    private static final float LIKE_A_BEAST = 500;
+
     private HitSeries series = new HitSeries();
     private UUID lastAttacker;
+    /** Whether a wound opens on it again and again, to try the focus attack. */
+    private boolean wounds;
+    private boolean seized;
+    /** Ordinary blows on the open wound. */
+    private float woundDamage;
+    /** Ticks before the seized wound closes, or before the next one opens. */
+    private int woundTicks;
 
     public TrainingDummy(EntityType<? extends TrainingDummy> type, Level level) {
         super(type, level);
@@ -77,6 +100,10 @@ public class TrainingDummy extends LivingEntity {
             player.displayClientMessage(describe(shown), true);
         }
         PacketDistributor.sendToPlayersTrackingEntity(this, shown);
+        if (isWounded() && !seized && (woundDamage += damage) >= WoundConfig.limits(LIKE_A_BEAST).holds()) {
+            closeWound();
+            playSound(SoundEvents.SLIME_BLOCK_BREAK, 1, 0.6f);
+        }
     }
 
     private DamageShown shown(DamageSource source, float dealt) {
@@ -116,6 +143,88 @@ public class TrainingDummy extends LivingEntity {
             series = new HitSeries();
             lastAttacker = null;
         }
+        if (!level().isClientSide && wounds) {
+            tickWound();
+        }
+    }
+
+    // Wounds
+
+    /** Whether its wound is open, on both sides. */
+    public boolean isWounded() {
+        return entityData.get(WOUNDED);
+    }
+
+    /** Turns on or off the wound that always comes back. */
+    public void setWounds(boolean wounds) {
+        this.wounds = wounds;
+        seized = false;
+        woundDamage = 0;
+        woundTicks = 0;
+        entityData.set(WOUNDED, wounds);
+    }
+
+    private void tickWound() {
+        if (woundTicks > 0 && --woundTicks == 0) {
+            if (seized) {
+                closeWound();
+            } else {
+                entityData.set(WOUNDED, true);
+                playSound(SoundEvents.TURTLE_EGG_CRACK, 1, 0.6f);
+            }
+        }
+        if (isWounded() && tickCount % BLEEDS_EVERY == 0) {
+            Woundable.bleed((ServerLevel) level(), getBoundingBox(), 1);
+        }
+    }
+
+    private void closeWound() {
+        seized = false;
+        woundDamage = 0;
+        woundTicks = WOUND_BACK;
+        entityData.set(WOUNDED, false);
+    }
+
+    @Override
+    public List<Wound> wounds() {
+        return isWounded() && !seized ? List.of(new Wound(BodyPart.BODY.name(), this)) : List.of();
+    }
+
+    @Override
+    public boolean isWoundedAt(Entity box) {
+        return isWounded();
+    }
+
+    @Override
+    public void seizeWound(String part, int ticks) {
+        if (isWounded()) {
+            seized = true;
+            woundTicks = ticks;
+        }
+    }
+
+    @Override
+    public void burstWound(String part) {
+        closeWound();
+        Woundable.bleed((ServerLevel) level(), getBoundingBox(), 40);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WOUNDED, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean(WOUNDS_TAG, wounds);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setWounds(tag.getBoolean(WOUNDS_TAG));
     }
 
     @Override
@@ -137,8 +246,19 @@ public class TrainingDummy extends LivingEntity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()
-                || !player.mayBuild() || isRemoved()) {
+        if (hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty() || isRemoved()) {
+            return InteractionResult.PASS;
+        }
+        if (!player.isSecondaryUseActive()) {
+            if (!level().isClientSide) {
+                setWounds(!wounds);
+                playSound(SoundEvents.LEVER_CLICK, 0.6f, 0.9f);
+                player.displayClientMessage(wounds ? Component.translatable("message.wyverncraft.dummy_wounds", Component.keybind("key.wyverncraft.focus"))
+                        : Component.translatable("message.wyverncraft.dummy_whole"), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (!player.mayBuild()) {
             return InteractionResult.PASS;
         }
         if (!level().isClientSide) {

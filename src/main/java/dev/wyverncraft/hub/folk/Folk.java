@@ -1,6 +1,7 @@
 package dev.wyverncraft.hub.folk;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.hub.folk.rules.Order;
 import dev.wyverncraft.vitals.SupplyItem;
 import net.minecraft.core.registries.Registries;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -57,9 +57,9 @@ public final class Folk {
         modBus.addListener(Dish::register);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(TOWNSFOLK.get(), Mob.createMobAttributes().build()));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            if (event.getTabKey() == HunterTabs.EGGS) {
                 TownsfolkEgg.all().forEach(event::accept);
-            } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            } else if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(FISH_SOUP);
             }
         });

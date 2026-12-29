@@ -1,5 +1,6 @@
 package com.example.huntaddon;
 
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.api.Noise;
 import dev.wyverncraft.api.WeaponBuilder;
 import dev.wyverncraft.api.WeaponFamilies;
@@ -13,7 +14,6 @@ import dev.wyverncraft.damage.rules.PhysicalType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -59,7 +59,7 @@ public final class ExampleWeapons {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.WEAPONS) {
             event.accept(QUARRY_MAUL);
             event.accept(QUARRY_GREATSWORD);
         }

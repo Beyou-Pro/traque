@@ -56,12 +56,16 @@ class CombatRulesTest {
         "kick,           -,       -,         -,       -,       -,       -,         -,              -,        -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
-        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER, SPECIAL, SLIDE),
+        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER, SPECIAL, SLIDE, FOCUS),
                 List.of(CombatAction.values()));
         String from = row.getString(0);
         for (CombatAction action : CombatAction.values()) {
-            // The last two are not for a greatsword.
-            check(enter(from), action, action == SPECIAL || action == SLIDE ? "-" : row.getString(action.ordinal() + 1));
+            check(enter(from), action, switch (action) {
+                // Not for a greatsword.
+                case SPECIAL, SLIDE -> "-";
+                case FOCUS -> from.equals("DRAWN") ? "focus_strike" : "-";
+                default -> row.getString(action.ordinal() + 1);
+            });
         }
     }
 
@@ -77,10 +81,11 @@ class CombatRulesTest {
         "bound, 17, 26, sweep, charge",
         "upswing, 15, 24, sweep, charge",
         "kick, 9, 14, sweep, charge",
+        "focus_strike, 23, 34, sweep, charge",
     })
     void attacksCanBeCutShortOnlyFromTheirCancelTick(
             String attack, int cancelFrom, int duration, String secondary, String charge) {
-        boolean startedByOneClick = !Set.of("upswing", "kick").contains(attack);
+        boolean startedByOneClick = !Set.of("upswing", "kick", "focus_strike").contains(attack);
         CombatState start = state(attack, 0);
         for (int tick = 0; tick < duration; tick++) {
             CombatState state = ticks(start, tick);
@@ -97,6 +102,27 @@ class CombatRulesTest {
             check(state, LOWER, "-");
         }
         assertEquals(state("DRAWN", 0), ticks(start, duration));
+    }
+
+    /** The big attack only follows the small one that met a wound. Then nothing but a roll leaves it. */
+    @Test
+    void theFocusAttackGoesOnOnlyFromAWound() {
+        CombatState state = tryStart(enter("DRAWN"), FOCUS);
+        assertEquals(state("DRAWN", 0), ticks(state, 34), "without a wound it is over");
+        state = ticks(state, 13).withLanded();
+        assertEquals("focus_strike", ticks(state, 9).move());
+        state = ticks(state, 10);
+        for (int tick = 0; tick < 57; tick++) {
+            assertEquals("focus_finish", state.move());
+            assertEquals(tick >= 4 && tick <= 43, state.isHitting(), "tick " + tick);
+            assertEquals(tick >= 4 && tick <= 39 && tick % 5 == 4, state.attack().isRound(tick), "tick " + tick);
+            assertEquals(tick >= 39, state.attack().isLastRound(tick), "tick " + tick);
+            for (CombatAction action : CombatAction.values()) {
+                check(state, action, action == ROLL ? "ROLLING" : "-");
+            }
+            state = ticks(state, 1);
+        }
+        assertEquals(state("DRAWN", 0), state);
     }
 
     @Test
@@ -558,6 +584,8 @@ class CombatRulesTest {
                 busyTicks = next == state ? busyTicks : 0;
             } else if (state.stance() == Stance.GUARDING && random.nextInt(8) == 0) {
                 next = CombatRules.block(state, random.nextInt(41)).state();
+            } else if (state.move().equals("focus_strike") && !state.landed() && random.nextInt(20) == 0) {
+                next = state.withLanded();
             } else if (random.nextInt(300) == 0) {
                 next = CombatRules.knockDown(state);
                 busyTicks = 0;
@@ -570,7 +598,7 @@ class CombatRulesTest {
             assertSound(state);
             assertTrue(state.ticks() >= 0, where);
             assertTrue(RESTING.contains(state.stance())
-                    || busyTicks < (state.isCharging() ? 70 : 48), where);
+                    || busyTicks < (state.isCharging() ? 70 : 57), where);
             assertTrue(state.charge() == 0 || state.move().equals("upswing") || CLEAVES.contains(state.move()), where);
             assertTrue(state.opening() == 0
                     || Set.of(Stance.GUARDING, Stance.DRAWN).contains(state.stance()), where);
@@ -600,6 +628,8 @@ class CombatRulesTest {
             case "upswing_charge" -> tryStart(enter("DRAWN"), BOTH);
             case "upswing" -> tryStart(enter("upswing_charge"), RELEASE);
             case "GUARDING" -> tryStart(enter("DRAWN"), GUARD);
+            case "focus_strike" -> tryStart(enter("DRAWN"), FOCUS);
+            case "focus_finish" -> ticks(enter("focus_strike").withLanded(), 23);
             case "kick" -> tryStart(enter("GUARDING"), PRIMARY);
             case "heavy_charge" -> tryStart(ticks(enter("cleave"), 14), PRIMARY);
             case "heavy_cleave" -> tryStart(enter("heavy_charge"), RELEASE);

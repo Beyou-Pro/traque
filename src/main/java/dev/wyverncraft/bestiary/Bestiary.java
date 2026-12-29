@@ -2,6 +2,7 @@ package dev.wyverncraft.bestiary;
 
 import com.mojang.serialization.Codec;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.bestiary.rules.Observation;
 import dev.wyverncraft.client.bestiary.ClientBestiary;
 import dev.wyverncraft.hunt.HuntBook;
@@ -12,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,7 +55,7 @@ public final class Bestiary {
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(BINOCULARS);
                 event.accept(BOOK);
             }

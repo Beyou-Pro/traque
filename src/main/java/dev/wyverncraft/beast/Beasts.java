@@ -1,10 +1,10 @@
 package dev.wyverncraft.beast;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -81,11 +81,11 @@ public final class Beasts {
         });
         modBus.addListener(BeastSpawning::register);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            if (event.getTabKey() == HunterTabs.EGGS) {
                 event.accept(CORVALITH_EGG);
                 event.accept(BLOODCLAW_EGG);
                 event.accept(GALEVOLT_EGG);
-            } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            } else if (event.getTabKey() == HunterTabs.LOOT) {
                 MATERIALS.forEach(event::accept);
             }
         });
