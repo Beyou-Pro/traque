@@ -124,7 +124,7 @@ What only counts at some moments is written under the name of its condition, whi
 - Only the weapon in its slot counts, never one in the inventory.
 - All the levels add up, then stop at the highest one of the skill. An unknown skill does nothing and is called so.
 - The client reads the same total as the server, so the moves and the stamina it foresees are right.
-- `talents.md` lists the 51 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
+- `talents.md` lists the 52 skills, their levels and what gives them. `data/wyverncraft/wyverncraft/skill` holds the numbers.
 
 A file of 0.8.0 (`{"max_level": 7}`) still loads, as an armour skill without effect.
 
