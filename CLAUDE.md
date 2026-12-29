@@ -15,6 +15,8 @@ Merging a new `mod_version` into `main` **publishes a public release**: `.github
 
 - To release: increase `mod_version` in `gradle.properties`, in the pull request, and nothing else. The version in the jar comes from there.
 - Never create a tag or a release by hand: a version that already has its tag is not published.
+- The `version` check of the pull request fails when the number is already taken, and says which one to take. It is not run again when another
+  pull request changes: run it again before merging.
 - Not meant to be released: leave `mod_version` as it is.
 - Tests failed on `main`: nothing was published. Merge a fix with the same `mod_version`.
 - One version at a time: wait for its release before merging the next one, or it may be skipped.
