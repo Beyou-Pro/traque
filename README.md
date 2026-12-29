@@ -23,7 +23,7 @@ Requires Player Animation Library.
 
 Releases publish themselves, never create a tag or a release by hand:
 
-1. In a pull request, increase `mod_version` in `gradle.properties`.
+1. In a pull request, increase `mod_version` in `gradle.properties`. The `version` check fails if the number is already taken, and says which one to take.
 2. Merge it into `main`.
 3. Once the tests have passed, GitHub publishes `vX.Y.Z` in the [releases](https://github.com/Beyou-Pro/traque/releases), with the mod, its sources and the example addon.
 

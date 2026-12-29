@@ -18,6 +18,8 @@ monde plat. Chaque client écrit des lignes `PROBE ... ok` puis `PROBE PASS`.
 L'essai à deux joueurs reste à faire à la main.
 
 - Les jars d'une pull request sont au même endroit pendant 7 jours (`jars`), pour l'essayer dans Prism sans rien compiler.
+- Le contrôle `version` échoue si la pull request prend une `mod_version` déjà prise par une release, par `main` ou par une autre pull request
+  ouverte ([check_version.sh](../../.github/scripts/check_version.sh)). Il ne se relance pas quand une autre pull request change : relance-le avant de fusionner.
 - Quand `main` reçoit une `mod_version` qui n'a pas encore son tag, et que les tests passent, la release `vX.Y.Z` est publiée avec ses jars.
 - Si `tools/`, les assets ou le hub changent, [assets.yml](../../.github/workflows/assets.yml) lance `python tools/check_assets.py` : ce que
   dessinent les scripts doit être ce qui est dans le dépôt. Il ne modifie aucun fichier, lance-le aussi chez toi.
