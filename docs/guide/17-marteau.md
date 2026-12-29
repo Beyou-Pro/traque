@@ -1,17 +1,34 @@
 # 17. Le marteau
 
-La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queues, étourdit et épuise. Il n'y a pour l'instant qu'un marteau, `wyverncraft:hunters_hammer`.
+La deuxième famille d'armes : elle écrase, ne garde pas, ne coupe pas les queues, étourdit et épuise.
+
+Chaque marteau vaut la grande épée du même nom : mêmes chiffres, mêmes talents, même prix à la Forge à partir du marteau du chasseur. Seul le type de dégâts change.
+
+| Marteau | Allure |
+|---|---|
+| `hunters_hammer` | ardoise et cuivre |
+| `ember_hammer` | un fourneau qui brûle derrière ses barreaux |
+| `tide_hammer` | une pieuvre de corail, ses bras autour d'un bloc de pierre |
+| `storm_hammer` | deux enclumes, l'orage entre elles |
+| `frost_hammer` | un bloc de glace tenu par des griffes de métal |
+| `void_hammer` | un bloc brisé, tenu par la faille |
+| `keen_hammer` | une masse polie, et un bec courbe derrière |
+| `bloodclaw_hammer` | le crâne de la bête, qui frappe du museau |
+| `galevolt_hammer` | deux faces violettes dans des écailles dorées |
+
+Pour en ajouter un : une ligne dans `Hammers`, son nom dans le tag `hammers.json`, sa recette, ses deux noms et son script `make_<nom>_hammer.py`. Il doit avoir un modèle `<nom>_power`, que
+montre la charge puissante ; `write_hammer` l'écrit.
 
 | Fichier | Rôle |
 |---|---|
 | [hammer.json](../../src/main/resources/data/wyverncraft/moveset/hammer.json) | **tous les chiffres et toutes les suites** du marteau |
 | [HammerMoves](../../src/main/java/dev/wyverncraft/combat/rules/HammerMoves.java), [MovesetFile](../../src/main/java/dev/wyverncraft/combat/rules/MovesetFile.java) | lisent ce fichier et en font un `Moveset` ; Java pur |
 | [When](../../src/main/java/dev/wyverncraft/combat/rules/When.java), [Footing](../../src/main/java/dev/wyverncraft/combat/rules/Footing.java) | les conditions d'une suite ; Java pur |
-| [Hammers](../../src/main/java/dev/wyverncraft/content/Hammers.java) | la famille, ses bruits et l'objet |
+| [Hammers](../../src/main/java/dev/wyverncraft/content/Hammers.java) | la famille, ses bruits et les objets |
 | [Slopes](../../src/main/java/dev/wyverncraft/combat/Slopes.java) | où descend le sol, pour la glissade |
 | [Ailments](../../src/main/java/dev/wyverncraft/ailment/Ailments.java), [Gauge](../../src/main/java/dev/wyverncraft/ailment/rules/Gauge.java), [AilmentConfig](../../src/main/java/dev/wyverncraft/ailment/AilmentConfig.java) | KO et épuisement : l'effet, la jauge, les réglages |
 | [EffectsConfig](../../src/main/java/dev/wyverncraft/client/EffectsConfig.java) | couper l'arrêt sur impact ou la secousse de la caméra |
-| [make_hunters_hammer.py](../../tools/make_hunters_hammer.py), [make_hammer_animations.py](../../tools/make_hammer_animations.py) | le modèle et la texture ; les animations |
+| `tools/make_<nom>_hammer.py` et [hammer_parts.py](../../tools/hammer_parts.py), [make_hammer_animations.py](../../tools/make_hammer_animations.py) | les modèles et les textures ; les animations |
 
 ## Les touches
 

@@ -11,6 +11,7 @@ import dev.wyverncraft.combat.rules.CombatAction;
 import dev.wyverncraft.combat.rules.CombatRules;
 import dev.wyverncraft.combat.rules.Stance;
 import dev.wyverncraft.content.Greatswords;
+import dev.wyverncraft.content.Hammers;
 import dev.wyverncraft.content.HunterArmour;
 import dev.wyverncraft.content.Jewels;
 import dev.wyverncraft.content.Talismans;
@@ -209,7 +210,7 @@ public final class ForgeGameTests {
             helper.assertValueEqual(content(player), Map.of(BuiltInRegistries.ITEM.getKey(expected.getItem()).getPath(), expected.getCount()), "after " + recipe.id());
             made.add(expected.getItem());
         }
-        for (var items : List.of(Greatswords.GREATSWORDS, HunterArmour.ARMOUR.subList(0, 5), HunterArmour.TRADE_ARMOUR, HunterArmour.CORVALITH_ARMOUR,
+        for (var items : List.of(Greatswords.GREATSWORDS, Hammers.HAMMERS, HunterArmour.ARMOUR.subList(0, 5), HunterArmour.TRADE_ARMOUR, HunterArmour.CORVALITH_ARMOUR,
                 HunterArmour.BLOODCLAW_ARMOUR, HunterArmour.GALEVOLT_ARMOUR, Talismans.TALISMANS, Jewels.JEWELS)) {
             items.forEach(item -> helper.assertTrue(made.contains(item.get()), "no recipe makes " + item));
         }
@@ -491,7 +492,7 @@ public final class ForgeGameTests {
     /** Weapons, armour and talismans, and nothing else. */
     @GameTest(template = "room")
     public static void everyPieceOfEquipmentHasARarity(GameTestHelper helper) {
-        for (var equipment : List.of(Greatswords.GREATSWORDS, HunterArmour.ARMOUR, Talismans.TALISMANS)) for (var item : equipment) {
+        for (var equipment : List.of(Greatswords.GREATSWORDS, Hammers.HAMMERS, HunterArmour.ARMOUR, Talismans.TALISMANS)) for (var item : equipment) {
             int rarity = Rarity.of(item.toStack());
             helper.assertTrue(rarity >= 1 && rarity <= Rarity.HIGHEST, item.getId() + ": R" + rarity);
         }

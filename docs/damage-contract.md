@@ -50,6 +50,8 @@ Putting another greatsword in the weapon slot while one is out puts it on the ba
 | `bloodclaw_greatsword` "Grande épée du BloodClaw" | 100 | none | +15 % |
 | `galevolt_greatsword` "Grande épée du Galevolt" | 100 | THUNDER 350 | 0 |
 
+The hammer of the same name (`ember_hammer`, `bloodclaw_hammer`...) has the same numbers, but it is CRUSHING.
+
 Every great sword carries Attack 1 and two weapon sockets, so a new one hits with 103 or 93 of raw.
 
 A critical hit multiplies the physical part by 1.25, more with Master's blow. It leaves the element as it is without Elemental critical.

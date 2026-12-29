@@ -1,0 +1,6037 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "blade": "wyverncraft:item/galevolt_hammer_power",
+    "particle": "wyverncraft:item/galevolt_hammer_power"
+  },
+  "elements": [
+    {
+      "name": "grip",
+      "from": [
+        7,
+        -13.4,
+        7
+      ],
+      "to": [
+        9,
+        -2.6,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.25,
+            12.0,
+            1.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            1.25,
+            12.0,
+            0.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            12.0,
+            1.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            12.0,
+            1.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            13.0,
+            1.25,
+            14.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            13.0,
+            1.25,
+            14.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "ring",
+      "from": [
+        6.6,
+        -13.9,
+        6.6
+      ],
+      "to": [
+        9.4,
+        -12.5,
+        9.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.1,
+            8.25,
+            10.5,
+            8.95
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            10.5,
+            8.25,
+            9.1,
+            8.95
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.1,
+            8.25,
+            10.5,
+            8.95
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.1,
+            8.25,
+            10.5,
+            8.95
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            9.1,
+            9.75,
+            10.5,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            9.1,
+            9.75,
+            10.5,
+            11.15
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "collar",
+      "from": [
+        6.4,
+        -3.4,
+        6.4
+      ],
+      "to": [
+        9.6,
+        -2,
+        9.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.0,
+            10.25,
+            8.6,
+            10.95
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.6,
+            10.25,
+            7.0,
+            10.95
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            10.25,
+            8.6,
+            10.95
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            10.25,
+            8.6,
+            10.95
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            8.5,
+            8.6,
+            10.1
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            8.5,
+            8.6,
+            10.1
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "pommel",
+      "from": [
+        7.1,
+        -15,
+        7.1
+      ],
+      "to": [
+        8.9,
+        -13.8,
+        8.9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.25,
+            1.25,
+            10.15,
+            1.85
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            10.15,
+            1.25,
+            9.25,
+            1.85
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            1.25,
+            10.15,
+            1.85
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            1.25,
+            10.15,
+            1.85
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            9.25,
+            2.25,
+            10.15,
+            3.15
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            9.25,
+            2.25,
+            10.15,
+            3.15
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "pommel end",
+      "from": [
+        7.5,
+        -16,
+        7.5
+      ],
+      "to": [
+        8.5,
+        -14.9,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.75,
+            1.75,
+            15.25,
+            2.3
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            15.25,
+            1.75,
+            14.75,
+            2.3
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            14.75,
+            1.75,
+            15.25,
+            2.3
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            14.75,
+            1.75,
+            15.25,
+            2.3
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            14.75,
+            1.5,
+            15.25,
+            2.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            14.75,
+            1.5,
+            15.25,
+            2.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "rod",
+      "from": [
+        7,
+        -2,
+        7
+      ],
+      "to": [
+        9,
+        7,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.25,
+            12.0,
+            1.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            1.25,
+            12.0,
+            0.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            12.0,
+            1.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            12.0,
+            1.25,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            14.75,
+            1.25,
+            15.75
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            14.75,
+            1.25,
+            15.75
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "socket",
+      "from": [
+        5.6,
+        5.6,
+        5.6
+      ],
+      "to": [
+        10.4,
+        8.4,
+        10.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.75,
+            5.25,
+            11.15,
+            6.65
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.15,
+            5.25,
+            8.75,
+            6.65
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.75,
+            5.25,
+            11.15,
+            6.65
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.75,
+            5.25,
+            11.15,
+            6.65
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            8.75,
+            1.0,
+            11.15,
+            3.4
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            8.75,
+            1.0,
+            11.15,
+            3.4
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "heart",
+      "from": [
+        5.4,
+        8.6,
+        4
+      ],
+      "to": [
+        10.6,
+        18,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            0.75,
+            9.1,
+            5.45
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            9.1,
+            0.75,
+            6.5,
+            5.45
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            0.75,
+            11.0,
+            5.45
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.75,
+            11.0,
+            5.45
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            3.25,
+            9.1,
+            7.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            3.25,
+            9.1,
+            7.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "block",
+      "from": [
+        -1.6,
+        9,
+        4
+      ],
+      "to": [
+        2.6,
+        17.8,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.75,
+            7.0,
+            2.85,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            2.85,
+            7.0,
+            0.75,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            0.75,
+            7.0,
+            4.75,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            0.75,
+            7.0,
+            4.75,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            7.0,
+            2.85,
+            11.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            0.75,
+            7.0,
+            2.85,
+            11.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "block",
+      "from": [
+        13.4,
+        9,
+        4
+      ],
+      "to": [
+        17.6,
+        17.8,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.0,
+            7.0,
+            4.1,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            4.1,
+            7.0,
+            2.0,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            0.75,
+            7.0,
+            4.75,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            0.75,
+            7.0,
+            4.75,
+            11.4
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            7.0,
+            4.1,
+            11.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            7.0,
+            4.1,
+            11.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "face",
+      "from": [
+        -2.6,
+        10,
+        5
+      ],
+      "to": [
+        -1.6,
+        16.8,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5.25,
+            7.5,
+            5.75,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            5.75,
+            7.5,
+            5.25,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            7.5,
+            6.5,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            7.5,
+            6.5,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            5.25,
+            7.5,
+            5.75,
+            10.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            5.25,
+            7.5,
+            5.75,
+            10.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "face",
+      "from": [
+        17.6,
+        10,
+        5
+      ],
+      "to": [
+        18.6,
+        16.8,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5.5,
+            7.5,
+            6.0,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            6.0,
+            7.5,
+            5.5,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            7.5,
+            6.5,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            7.5,
+            6.5,
+            10.9
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            7.5,
+            6.0,
+            10.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            7.5,
+            6.0,
+            10.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        4.0,
+        9.6,
+        4.6
+      ],
+      "to": [
+        5.6,
+        17.0,
+        11.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.5,
+            3.25,
+            8.3,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.3,
+            3.25,
+            7.5,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            3.25,
+            10.65,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            3.25,
+            10.65,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            3.0,
+            8.3,
+            6.4
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            3.0,
+            8.3,
+            6.4
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        4.1,
+        16.42,
+        7
+      ],
+      "to": [
+        5.5,
+        18.3,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            0.0,
+            7.95,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.95,
+            0.0,
+            7.25,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            9.0,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            9.0,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            0.0,
+            7.95,
+            1.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            0.0,
+            7.95,
+            1.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.8,
+          16.7,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        3.348,
+        17.592,
+        7.4
+      ],
+      "to": [
+        4.148,
+        19.252,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.65,
+            0.0,
+            12.25,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.748,
+          17.752,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        4.1,
+        8.3,
+        7
+      ],
+      "to": [
+        5.5,
+        10.18,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            4.0,
+            7.95,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.95,
+            4.0,
+            7.25,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            9.0,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            9.0,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            4.0,
+            7.95,
+            5.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            4.0,
+            7.95,
+            5.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.8,
+          9.9,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        3.348,
+        7.348,
+        7.4
+      ],
+      "to": [
+        4.148,
+        9.008,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.65,
+            0.0,
+            12.25,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.748,
+          8.848,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        2.9,
+        9.32,
+        4.32
+      ],
+      "to": [
+        4.5,
+        17.28,
+        11.68
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.0,
+            3.5,
+            7.8,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.8,
+            3.5,
+            7.0,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            3.5,
+            10.18,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            3.5,
+            10.18,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.25,
+            7.8,
+            6.93
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.25,
+            7.8,
+            6.93
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        3.0,
+        16.7,
+        7
+      ],
+      "to": [
+        4.4,
+        18.58,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.75,
+            6.5,
+            7.45,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.45,
+            6.5,
+            6.75,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            6.5,
+            8.5,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            6.5,
+            8.5,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.75,
+            6.5,
+            7.45,
+            7.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.75,
+            6.5,
+            7.45,
+            7.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.7,
+          16.98,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        2.248,
+        17.872,
+        7.4
+      ],
+      "to": [
+        3.048,
+        19.532,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.75,
+            0.0,
+            12.15,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.15,
+            0.0,
+            11.75,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.0,
+            12.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.0,
+            12.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            0.0,
+            12.15,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.75,
+            0.0,
+            12.15,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.648,
+          18.032,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        3.0,
+        8.02,
+        7
+      ],
+      "to": [
+        4.4,
+        9.9,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.75,
+            4.0,
+            7.45,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.45,
+            4.0,
+            6.75,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            4.0,
+            8.5,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            4.0,
+            8.5,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.75,
+            4.25,
+            7.45,
+            5.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.75,
+            4.25,
+            7.45,
+            5.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.7,
+          9.62,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        2.248,
+        7.068,
+        7.4
+      ],
+      "to": [
+        3.048,
+        8.728,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.75,
+            0.0,
+            12.15,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.15,
+            0.0,
+            11.75,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.0,
+            12.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.0,
+            12.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            0.0,
+            12.15,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.75,
+            0.0,
+            12.15,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.648,
+          8.568,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        1.8,
+        9.04,
+        4.04
+      ],
+      "to": [
+        3.4,
+        17.56,
+        11.96
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            0.0,
+            7.3,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.3,
+            0.0,
+            6.5,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0.0,
+            11.46,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0.0,
+            11.46,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            3.25,
+            7.3,
+            7.21
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            3.25,
+            7.3,
+            7.21
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        1.9,
+        16.98,
+        7
+      ],
+      "to": [
+        3.3,
+        18.86,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.75,
+            6.5,
+            11.45,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.45,
+            6.5,
+            10.75,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            6.5,
+            7.75,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            6.5,
+            7.75,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            6.5,
+            11.45,
+            7.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.75,
+            6.5,
+            11.45,
+            7.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.6,
+          17.26,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        1.148,
+        18.152,
+        7.4
+      ],
+      "to": [
+        1.948,
+        19.812,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.5,
+            0.0,
+            15.9,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            15.9,
+            0.0,
+            15.5,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.75,
+            0.0,
+            12.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.75,
+            0.0,
+            12.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            15.5,
+            0.0,
+            15.9,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            15.5,
+            0.0,
+            15.9,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          1.548,
+          18.312,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        1.9,
+        7.74,
+        7
+      ],
+      "to": [
+        3.3,
+        9.62,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.75,
+            4.25,
+            11.45,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.45,
+            4.25,
+            10.75,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            4.25,
+            7.75,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            4.25,
+            7.75,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            4.25,
+            11.45,
+            5.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.75,
+            4.25,
+            11.45,
+            5.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.6,
+          9.34,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        1.148,
+        6.788,
+        7.4
+      ],
+      "to": [
+        1.948,
+        8.448,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.5,
+            0.0,
+            15.9,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            15.9,
+            0.0,
+            15.5,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.75,
+            0.0,
+            12.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.75,
+            0.0,
+            12.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            15.5,
+            0.0,
+            15.9,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            15.5,
+            0.0,
+            15.9,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          1.548,
+          8.288,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        0.7,
+        8.76,
+        3.76
+      ],
+      "to": [
+        2.3,
+        17.84,
+        12.24
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.25,
+            0.5,
+            11.05,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.05,
+            0.5,
+            10.25,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            0.5,
+            10.99,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            0.5,
+            10.99,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            0.0,
+            11.05,
+            4.24
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            0.0,
+            11.05,
+            4.24
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        0.8,
+        17.26,
+        7
+      ],
+      "to": [
+        2.2,
+        19.14,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.25,
+            6.25,
+            10.95,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            10.95,
+            6.25,
+            10.25,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            6.25,
+            11.5,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            6.25,
+            11.5,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            6.25,
+            10.95,
+            7.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            6.25,
+            10.95,
+            7.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          1.5,
+          17.54,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        0.048,
+        18.432,
+        7.4
+      ],
+      "to": [
+        0.848,
+        20.092,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.0,
+            0.0,
+            15.4,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            15.4,
+            0.0,
+            15.0,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            0.0,
+            15.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            0.0,
+            15.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            15.0,
+            0.0,
+            15.4,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            15.4,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          0.448,
+          18.592,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        0.8,
+        7.46,
+        7
+      ],
+      "to": [
+        2.2,
+        9.34,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.25,
+            4.5,
+            10.95,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            10.95,
+            4.5,
+            10.25,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            4.5,
+            11.5,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            4.5,
+            11.5,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            4.5,
+            10.95,
+            5.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            4.5,
+            10.95,
+            5.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          1.5,
+          9.06,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        0.048,
+        6.508,
+        7.4
+      ],
+      "to": [
+        0.848,
+        8.168,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.0,
+            0.0,
+            15.4,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            15.4,
+            0.0,
+            15.0,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            0.0,
+            15.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            0.0,
+            15.85,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            15.0,
+            0.0,
+            15.4,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            15.4,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          0.448,
+          8.008,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        10.4,
+        9.6,
+        4.6
+      ],
+      "to": [
+        12.0,
+        17.0,
+        11.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.7,
+            3.25,
+            11.5,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.5,
+            3.25,
+            10.7,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            3.25,
+            10.15,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            3.25,
+            10.15,
+            6.95
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.7,
+            3.0,
+            11.5,
+            6.4
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.7,
+            3.0,
+            11.5,
+            6.4
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        10.5,
+        16.42,
+        7
+      ],
+      "to": [
+        11.9,
+        18.3,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.5,
+            0.0,
+            11.2,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.2,
+            0.0,
+            10.5,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            0.0,
+            8.0,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.0,
+            8.0,
+            0.94
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            0.0,
+            11.2,
+            1.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            0.0,
+            11.2,
+            1.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.2,
+          16.7,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        11.852,
+        17.592,
+        7.4
+      ],
+      "to": [
+        12.652,
+        19.252,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.65,
+            0.0,
+            12.25,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.252,
+          17.752,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        10.5,
+        8.3,
+        7
+      ],
+      "to": [
+        11.9,
+        10.18,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.5,
+            4.0,
+            11.2,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.2,
+            4.0,
+            10.5,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            4.0,
+            8.0,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            4.0,
+            8.0,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            4.0,
+            11.2,
+            5.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            4.0,
+            11.2,
+            5.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.2,
+          9.9,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        11.852,
+        7.348,
+        7.4
+      ],
+      "to": [
+        12.652,
+        9.008,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.65,
+            0.0,
+            12.25,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            0.0,
+            13.35,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.0,
+            12.65,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.252,
+          8.848,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        11.5,
+        9.32,
+        4.32
+      ],
+      "to": [
+        13.1,
+        17.28,
+        11.68
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.75,
+            3.5,
+            7.55,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.55,
+            3.5,
+            6.75,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            3.5,
+            11.18,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            3.5,
+            11.18,
+            7.48
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.75,
+            3.25,
+            7.55,
+            6.93
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.75,
+            3.25,
+            7.55,
+            6.93
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        11.6,
+        16.7,
+        7
+      ],
+      "to": [
+        13.0,
+        18.58,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            6.5,
+            7.2,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.2,
+            6.5,
+            6.5,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            6.5,
+            8.5,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            6.5,
+            8.5,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            6.5,
+            7.2,
+            7.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            6.5,
+            7.2,
+            7.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.3,
+          16.98,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        12.952,
+        17.872,
+        7.4
+      ],
+      "to": [
+        13.752,
+        19.532,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.75,
+            0.0,
+            13.15,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.15,
+            0.0,
+            12.75,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            14.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            0.0,
+            14.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            0.0,
+            13.15,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            0.0,
+            13.15,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.352,
+          18.032,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        11.6,
+        8.02,
+        7
+      ],
+      "to": [
+        13.0,
+        9.9,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            4.0,
+            7.2,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.2,
+            4.0,
+            6.5,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            4.0,
+            8.5,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            4.0,
+            8.5,
+            4.94
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            4.25,
+            7.2,
+            5.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            4.25,
+            7.2,
+            5.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.3,
+          9.62,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        12.952,
+        7.068,
+        7.4
+      ],
+      "to": [
+        13.752,
+        8.728,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.75,
+            0.0,
+            13.15,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.15,
+            0.0,
+            12.75,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            14.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            0.0,
+            14.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            0.0,
+            13.15,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            0.0,
+            13.15,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.352,
+          8.568,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        12.6,
+        9.04,
+        4.04
+      ],
+      "to": [
+        14.2,
+        17.56,
+        11.96
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            0.0,
+            8.05,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.05,
+            0.0,
+            7.25,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            0.0,
+            10.46,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            0.0,
+            10.46,
+            4.26
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            3.25,
+            8.05,
+            7.21
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            3.25,
+            8.05,
+            7.21
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        12.7,
+        16.98,
+        7
+      ],
+      "to": [
+        14.1,
+        18.86,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.0,
+            6.5,
+            7.7,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.7,
+            6.5,
+            7.0,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            6.5,
+            9.0,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            6.5,
+            9.0,
+            7.44
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            6.5,
+            7.7,
+            7.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            6.5,
+            7.7,
+            7.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.4,
+          17.26,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        14.052,
+        18.152,
+        7.4
+      ],
+      "to": [
+        14.852,
+        19.812,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.25,
+            0.0,
+            13.65,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.65,
+            0.0,
+            13.25,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            0.0,
+            14.6,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            14.0,
+            0.0,
+            14.6,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            13.25,
+            0.0,
+            13.65,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            0.0,
+            13.65,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.452,
+          18.312,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        12.7,
+        7.74,
+        7
+      ],
+      "to": [
+        14.1,
+        9.62,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.0,
+            4.25,
+            7.7,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            7.7,
+            4.25,
+            7.0,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.25,
+            9.0,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.25,
+            9.0,
+            5.19
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            4.25,
+            7.7,
+            5.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            4.25,
+            7.7,
+            5.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.4,
+          9.34,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        14.052,
+        6.788,
+        7.4
+      ],
+      "to": [
+        14.852,
+        8.448,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.25,
+            0.0,
+            13.65,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.65,
+            0.0,
+            13.25,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            0.0,
+            14.6,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            14.0,
+            0.0,
+            14.6,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            13.25,
+            0.0,
+            13.65,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            0.0,
+            13.65,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.452,
+          8.288,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "scale",
+      "from": [
+        13.7,
+        8.76,
+        3.76
+      ],
+      "to": [
+        15.3,
+        17.84,
+        12.24
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            0.5,
+            8.8,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.8,
+            0.5,
+            8.0,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            0.5,
+            11.24,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.5,
+            11.24,
+            5.04
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            8.8,
+            4.24
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            8.8,
+            4.24
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        13.8,
+        17.26,
+        7
+      ],
+      "to": [
+        15.2,
+        19.14,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.5,
+            6.25,
+            8.2,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.2,
+            6.25,
+            7.5,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            6.25,
+            9.5,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            6.25,
+            9.5,
+            7.19
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            6.25,
+            8.2,
+            7.25
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            6.25,
+            8.2,
+            7.25
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.5,
+          17.54,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        15.152,
+        18.432,
+        7.4
+      ],
+      "to": [
+        15.952,
+        20.092,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.0,
+            0.0,
+            14.4,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            14.4,
+            0.0,
+            14.0,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            0.0,
+            15.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            0.0,
+            15.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            14.4,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            14.0,
+            0.0,
+            14.4,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          15.552,
+          18.592,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        13.8,
+        7.46,
+        7
+      ],
+      "to": [
+        15.2,
+        9.34,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.5,
+            4.5,
+            8.2,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.2,
+            4.5,
+            7.5,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            4.5,
+            9.5,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            4.5,
+            9.5,
+            5.44
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            4.5,
+            8.2,
+            5.5
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            4.5,
+            8.2,
+            5.5
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.5,
+          9.06,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        15.152,
+        6.508,
+        7.4
+      ],
+      "to": [
+        15.952,
+        8.168,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.0,
+            0.0,
+            14.4,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            14.4,
+            0.0,
+            14.0,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            0.0,
+            15.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            0.0,
+            15.1,
+            0.83
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            14.4,
+            0.6
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            14.0,
+            0.0,
+            14.4,
+            0.6
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          15.552,
+          8.008,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "medal",
+      "from": [
+        5.4,
+        11.2,
+        2.9
+      ],
+      "to": [
+        10.6,
+        15.4,
+        3.7
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            9.25,
+            9.85,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            9.85,
+            9.25,
+            7.25,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            9.25,
+            9.9,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            9.25,
+            9.9,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            8.0,
+            9.85,
+            8.4
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            8.0,
+            9.85,
+            8.4
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "medal rim",
+      "from": [
+        5.9,
+        10.7,
+        2.95
+      ],
+      "to": [
+        10.1,
+        15.9,
+        3.65
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            8.75,
+            8.6,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.6,
+            8.75,
+            6.5,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            8.75,
+            9.85,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            8.75,
+            9.85,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            7.75,
+            8.6,
+            8.1
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            7.75,
+            8.6,
+            8.1
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "medal stone",
+      "from": [
+        6.8,
+        12.1,
+        2.6
+      ],
+      "to": [
+        9.2,
+        14.5,
+        4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.0,
+            10.0,
+            12.2,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.2,
+            10.0,
+            11.0,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            10.0,
+            12.2,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.5,
+            10.0,
+            12.2,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            9.0,
+            12.2,
+            9.7
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            9.0,
+            12.2,
+            9.7
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "medal",
+      "from": [
+        5.4,
+        11.2,
+        12.3
+      ],
+      "to": [
+        10.6,
+        15.4,
+        13.1
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            9.25,
+            9.85,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            9.85,
+            9.25,
+            7.25,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            9.25,
+            9.65,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            9.25,
+            9.65,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            8.0,
+            9.85,
+            8.4
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            8.0,
+            9.85,
+            8.4
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "medal rim",
+      "from": [
+        5.9,
+        10.7,
+        12.35
+      ],
+      "to": [
+        10.1,
+        15.9,
+        13.05
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            8.75,
+            8.6,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            8.6,
+            8.75,
+            6.5,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            8.75,
+            9.85,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            8.75,
+            9.85,
+            11.35
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            7.75,
+            8.6,
+            8.1
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            7.75,
+            8.6,
+            8.1
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "medal stone",
+      "from": [
+        6.8,
+        12.1,
+        12
+      ],
+      "to": [
+        9.2,
+        14.5,
+        13.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.0,
+            10.0,
+            12.2,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.2,
+            10.0,
+            11.0,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            10.0,
+            12.2,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.5,
+            10.0,
+            12.2,
+            11.2
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            9.0,
+            12.2,
+            9.7
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            9.0,
+            12.2,
+            9.7
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        5.25,
+        17.42,
+        6.6
+      ],
+      "to": [
+        7.15,
+        20.6,
+        9.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.5,
+            5.5,
+            9.45,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            9.45,
+            5.5,
+            8.5,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            5.5,
+            10.65,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            5.5,
+            10.65,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            5.5,
+            9.45,
+            6.9
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            5.5,
+            9.45,
+            6.9
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.2,
+          17.8,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        4.703,
+        20.006,
+        7.2
+      ],
+      "to": [
+        5.703,
+        22.606,
+        8.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.25,
+            0.0,
+            13.75,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.75,
+            0.0,
+            13.25,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            0.0,
+            14.55,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            0.0,
+            14.55,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            13.25,
+            0.0,
+            13.75,
+            0.8
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            0.0,
+            13.75,
+            0.8
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        7.05,
+        17.42,
+        6.6
+      ],
+      "to": [
+        8.95,
+        21.4,
+        9.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.25,
+            5.25,
+            10.2,
+            7.24
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            10.2,
+            5.25,
+            9.25,
+            7.24
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            10.1,
+            5.25,
+            11.5,
+            7.24
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            10.1,
+            5.25,
+            11.5,
+            7.24
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            9.25,
+            5.25,
+            10.2,
+            6.65
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            9.25,
+            5.25,
+            10.2,
+            6.65
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        7.5,
+        20.948,
+        7.2
+      ],
+      "to": [
+        8.5,
+        23.548,
+        8.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.75,
+            0.0,
+            15.25,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            15.25,
+            0.0,
+            14.75,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            15.2,
+            0.0,
+            16.0,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            15.2,
+            0.0,
+            16.0,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            14.75,
+            0.0,
+            15.25,
+            0.8
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            14.75,
+            0.0,
+            15.25,
+            0.8
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        8.85,
+        17.42,
+        6.6
+      ],
+      "to": [
+        10.75,
+        20.6,
+        9.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.25,
+            5.5,
+            11.2,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.2,
+            5.5,
+            10.25,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            5.5,
+            8.65,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            5.5,
+            8.65,
+            7.09
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            5.5,
+            11.2,
+            6.9
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            5.5,
+            11.2,
+            6.9
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.8,
+          17.8,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        10.297,
+        20.006,
+        7.2
+      ],
+      "to": [
+        11.297,
+        22.606,
+        8.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.75,
+            0.0,
+            12.25,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.25,
+            0.0,
+            11.75,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            0.0,
+            13.55,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            12.75,
+            0.0,
+            13.55,
+            1.3
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            0.0,
+            12.25,
+            0.8
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.75,
+            0.0,
+            12.25,
+            0.8
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        3.2,
+        5.9,
+        6.6
+      ],
+      "to": [
+        6.16,
+        7.7,
+        9.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.5,
+            5.25,
+            9.98,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            9.98,
+            5.25,
+            8.5,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            5.25,
+            9.65,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            5.25,
+            9.65,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            5.75,
+            9.98,
+            7.15
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            5.75,
+            9.98,
+            7.15
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.8,
+          6.8,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        3.066,
+        7.525,
+        7.2
+      ],
+      "to": [
+        4.066,
+        9.725,
+        8.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.5,
+            0.0,
+            13.0,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.0,
+            0.0,
+            12.5,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            13.0,
+            0.0,
+            13.8,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            0.0,
+            13.8,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            0.0,
+            13.0,
+            0.8
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            0.0,
+            13.0,
+            0.8
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.566,
+          7.725,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        9.84,
+        5.9,
+        6.6
+      ],
+      "to": [
+        12.8,
+        7.7,
+        9.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            5.25,
+            9.48,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            9.48,
+            5.25,
+            8.0,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            7.75,
+            5.25,
+            9.15,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            7.75,
+            5.25,
+            9.15,
+            6.15
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            5.75,
+            9.48,
+            7.15
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            5.75,
+            9.48,
+            7.15
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2,
+          6.8,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "thorn",
+      "from": [
+        11.934,
+        7.525,
+        7.2
+      ],
+      "to": [
+        12.934,
+        9.725,
+        8.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.5,
+            0.0,
+            13.0,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            13.0,
+            0.0,
+            12.5,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            14.3,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            0.0,
+            14.3,
+            1.1
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            0.0,
+            13.0,
+            0.8
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            0.0,
+            13.0,
+            0.8
+          ],
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.434,
+          7.725,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "cord",
+      "from": [
+        3.8,
+        4.4,
+        10.8
+      ],
+      "to": [
+        4.6,
+        9,
+        11.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.25,
+            13.5,
+            1.65,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            1.65,
+            13.5,
+            1.25,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            1.25,
+            13.5,
+            1.65,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            13.5,
+            1.65,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            1.25,
+            15.6,
+            1.65,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            1.25,
+            15.6,
+            1.65,
+            16.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "knot",
+      "from": [
+        3.4,
+        6.7,
+        10.6
+      ],
+      "to": [
+        5.0,
+        8.6,
+        11.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.2,
+            13.75,
+            3.0,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            3.0,
+            13.75,
+            2.2,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            1.75,
+            13.75,
+            2.35,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            1.75,
+            13.75,
+            2.35,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            2.2,
+            12.75,
+            3.0,
+            13.35
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            2.2,
+            12.75,
+            3.0,
+            13.35
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "stone",
+      "from": [
+        3.6,
+        2.4,
+        10.6
+      ],
+      "to": [
+        4.8,
+        4.4,
+        11.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.5,
+            8.25,
+            12.1,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.1,
+            8.25,
+            11.5,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            8.25,
+            12.1,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.5,
+            8.25,
+            12.1,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            10.25,
+            12.1,
+            10.85
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            10.25,
+            12.1,
+            10.85
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "stone end",
+      "from": [
+        3.9,
+        1.6,
+        10.9
+      ],
+      "to": [
+        4.5,
+        2.4,
+        11.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.5,
+            10.75,
+            10.8,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            10.8,
+            10.75,
+            10.5,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            10.75,
+            10.8,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            10.75,
+            10.8,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            10.25,
+            10.8,
+            10.55
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            10.25,
+            10.8,
+            10.55
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "cord",
+      "from": [
+        11.4,
+        4.4,
+        10.8
+      ],
+      "to": [
+        12.2,
+        9,
+        11.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.25,
+            13.5,
+            2.65,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            2.65,
+            13.5,
+            2.25,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            2.25,
+            13.5,
+            2.65,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            13.5,
+            2.65,
+            15.8
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            15.6,
+            2.65,
+            16.0
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            2.25,
+            15.6,
+            2.65,
+            16.0
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "knot",
+      "from": [
+        11.0,
+        6.7,
+        10.6
+      ],
+      "to": [
+        12.6,
+        8.6,
+        11.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.0,
+            13.75,
+            1.8,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            1.8,
+            13.75,
+            1.0,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            13.75,
+            0.85,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            13.75,
+            0.85,
+            14.7
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            12.75,
+            1.8,
+            13.35
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            12.75,
+            1.8,
+            13.35
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "stone",
+      "from": [
+        11.2,
+        2.4,
+        10.6
+      ],
+      "to": [
+        12.4,
+        4.4,
+        11.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.0,
+            8.25,
+            11.6,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            11.6,
+            8.25,
+            11.0,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            8.25,
+            11.6,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            8.25,
+            11.6,
+            9.25
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            10.25,
+            11.6,
+            10.85
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            10.25,
+            11.6,
+            10.85
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "stone end",
+      "from": [
+        11.5,
+        1.6,
+        10.9
+      ],
+      "to": [
+        12.1,
+        2.4,
+        11.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.75,
+            10.75,
+            12.05,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "north": {
+          "uv": [
+            12.05,
+            10.75,
+            11.75,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            11.75,
+            10.75,
+            12.05,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            11.75,
+            10.75,
+            12.05,
+            11.15
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            10.25,
+            12.05,
+            10.55
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            11.75,
+            10.25,
+            12.05,
+            10.55
+          ],
+          "texture": "#blade"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0.0,
+        18.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0.0,
+        18.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -24,
+        38,
+        10
+      ],
+      "translation": [
+        -1.03,
+        9.03,
+        -6.38
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -24,
+        38,
+        10
+      ],
+      "translation": [
+        -1.03,
+        9.03,
+        -6.38
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "gui": {
+      "rotation": [
+        20,
+        -28,
+        -45
+      ],
+      "translation": [
+        2.03,
+        1.79,
+        1.8
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ]
+    },
+    "ground": {
+      "rotation": [
+        90,
+        0,
+        40
+      ],
+      "translation": [
+        -2.05,
+        0.0,
+        2.44
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        -45
+      ],
+      "translation": [
+        -2.54,
+        2.54,
+        -0.0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.0,
+        19.8,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}
