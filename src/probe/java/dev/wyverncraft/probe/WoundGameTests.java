@@ -96,11 +96,11 @@ public final class WoundGameTests {
         double last = dummy.series().total() - small - cuts;
         helper.assertTrue(hits >= 5 && hits <= 7 && Math.abs(cuts - hits * last / 5) < 0.5, hits + " cuts, " + cuts + " then " + last);
         helper.assertTrue(Math.abs(last - 6 * small) < 0.5, "from " + small + " to " + last);
-        helper.assertFalse(dummy.isWounded() || Ailments.isStunned(dummy), "burst, but not stunned before the end");
+        helper.assertTrue(!dummy.isWounded() && Ailments.isStunned(dummy), "burst, and stunned at once");
         hunter.succeed();
     }
 
-    /** Each turn hits harder than the one before, and nobody is stunned before the end. */
+    /** Each turn hits harder than the one before, and the last blow stuns. */
     @GameTest(template = "room")
     public static void aHammerHitsAWoundAtEachTurnThenBurstsIt(GameTestHelper helper) {
         var hunter = new TestHunter(helper, PLAYER);
@@ -116,7 +116,7 @@ public final class WoundGameTests {
             double before = dummy.series().total();
             for (int tick = 0; tick < ticks[i]; tick++) {
                 helper.assertValueEqual(hunter.move(), moves.get(i), "at " + tick);
-                helper.assertFalse(Ailments.isStunned(dummy), "stunned too early");
+                helper.assertValueEqual(Ailments.isStunned(dummy), i == 3 && tick >= 13, "stunned, at " + tick);
                 hunter.fight(1);
                 EventHooks.fireEntityTickPost(dummy);
             }
@@ -126,10 +126,6 @@ public final class WoundGameTests {
         helper.assertTrue(dealt[0] > 0 && Math.abs(dealt[1] - 3 * dealt[0]) < 0.5 && Math.abs(dealt[2] - 4.4 * dealt[0]) < 0.5
                 && Math.abs(dealt[3] - 7.2 * dealt[0]) < 0.5, Arrays.toString(dealt));
         helper.assertFalse(dummy.isWounded(), "burst");
-        for (int i = 0; i < 4; i++) {
-            EventHooks.fireEntityTickPost(dummy);
-        }
-        helper.assertTrue(Ailments.isStunned(dummy), "stunned once it is over");
         hunter.succeed();
     }
 
@@ -185,19 +181,18 @@ public final class WoundGameTests {
             float before = beast.getHealth();
             for (int i = 0; i < TestHunter.move("focus_finish").ticks(); i++) {
                 helper.assertValueEqual(hunter.move(), "focus_finish", "tick " + i);
-                helper.assertTrue(Ailments.isStill(beast) && !Ailments.isStunned(beast), "held, not stunned, at " + i);
+                helper.assertValueEqual(Ailments.isStunned(beast), i >= TestHunter.move("focus_finish").hitsTo(), "stunned, at " + i);
+                helper.assertTrue(i >= TestHunter.move("focus_finish").hitsTo() || Ailments.isStill(beast), "held, at " + i);
                 play(beast, hunter, 1);
             }
             helper.assertFalse(beast.isWounded(), "burst");
             helper.assertTrue(beast.getHealth() < before - 20, "heavy damage, " + (before - beast.getHealth()));
-            play(beast, hunter, 4);
-            helper.assertTrue(Ailments.isStunned(beast), "stunned once the attack is over");
             int stunned = 0;
             while (Ailments.isStunned(beast) && stunned < 200) {
                 play(beast, hunter, 1);
                 stunned++;
             }
-            helper.assertTrue(Math.abs(stunned - 60) <= 5, "for 3 seconds, " + stunned);
+            helper.assertTrue(Math.abs(stunned - 60) <= 5, "for 3 seconds more, " + stunned);
             beast.discard();
             hunter.leave();
         });

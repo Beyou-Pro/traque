@@ -20,7 +20,7 @@ public final class WoundConfig {
         DAMAGE = builder.comment("Factor of the damage of an ordinary blow on an open wound").defineInRange("damage", 1.5, 1, 100.0);
         FOCUS_DAMAGE = builder.comment("Factor of the damage of a focus attack, once it holds a wound").defineInRange("focus_damage", 2, 1, 100.0);
         FOCUS_CUT = builder.comment("Damage of each time the blade touches during the attack, before that last blow, as a part of it").defineInRange("focus_cut", 0.2, 0, 1);
-        FOCUS_STUN = builder.comment("Seconds during which the beast is stunned once the attack is over").defineInRange("focus_stun_seconds", 3, 0, 60.0);
+        FOCUS_STUN = builder.comment("Seconds during which the beast stays stunned once the attack is over. It is stunned from the last blow on").defineInRange("focus_stun_seconds", 3, 0, 60.0);
         SPEC = builder.build();
     }
 

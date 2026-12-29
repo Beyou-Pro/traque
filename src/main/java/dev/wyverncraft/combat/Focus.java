@@ -19,7 +19,7 @@ import java.util.Set;
 
 /**
  * The focus attack, server side. The key only gives a small blow. When that one meets an open wound, the big attack follows, in one move or several: the creature
- * cannot move, the weapon hurts it whenever it touches it, the last blow bursts the wound, and the creature is stunned once the hunter is done.
+ * cannot move, the weapon hurts it whenever it touches it, the last blow bursts the wound, and stuns the creature.
  */
 final class Focus {
     /** From the chest. More than the blade: many wounds are higher than a low sweep. */
@@ -107,13 +107,18 @@ final class Focus {
 
     private static void hold(Swing.Seized wound) {
         ((Woundable) wound.creature()).seizeWound(wound.part(), LETS_GO);
-        Ailments.pin(wound.creature(), LETS_GO);
+        if (!Ailments.isStunned(wound.creature())) {
+            Ailments.pin(wound.creature(), LETS_GO);
+        }
     }
 
-    /** After the last blow, whether it killed the creature or not. */
-    static void burst(ServerPlayer player, Swing.Seized wound, Vec3 where) {
+    /** After the last blow, whether it killed the creature or not. The stun begins at once, and the time the hunter needs to get up does not count. */
+    static void burst(ServerPlayer player, CombatState state, Swing.Seized wound, Vec3 where) {
         ((Woundable) wound.creature()).burstWound(wound.part());
-        Ailments.stunAfterPin(wound.creature(), WoundConfig.focusStunTicks());
+        int stun = WoundConfig.focusStunTicks();
+        if (stun > 0) {
+            Ailments.stunFor(wound.creature(), stun + state.attack().move().ticks() - state.ticks());
+        }
         SwingEffects.burst(player, where);
     }
 }

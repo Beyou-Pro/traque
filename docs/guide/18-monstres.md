@@ -102,7 +102,7 @@ Une partie qui prend assez de dégâts se blesse et brille en rouge. Tout est ex
 | La deuxième, la troisième sur la même partie (×1,5 à chaque fois) | 90, 135 | 99, 148,5 | 144, 216 |
 | Dégâts d'attaques normales qui font disparaître la blessure | 60 | 66 | 96 |
 
-Une attaque normale sur une blessure fait **×1,5**. L'attaque focus fait **×2** et étourdit 3 s une fois finie. Une blessure se referme seule après 45 s.
+Une attaque normale sur une blessure fait **×1,5**. L'attaque focus fait **×2** et étourdit dès le coup final, jusqu'à 3 s après la fin de l'attaque. Une blessure se referme seule après 45 s.
 Ces valeurs se changent dans `serverconfig/wyverncraft-wounds.toml`.
 
 ## Le Corvalith

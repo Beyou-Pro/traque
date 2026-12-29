@@ -14,7 +14,7 @@ monstre reste étourdi. Une blessure n'est pas une partie cassée : elle peut re
 | Dégâts d'attaques normales qui font disparaître une blessure | 12 % de la vie du monstre | `holds` |
 | Dégâts de la grande attaque focus, qui tient une blessure | ×2 | `focus_damage` |
 | Une coupe de la lame, par rapport au coup final | 20 % | `focus_cut` |
-| Étourdissement, une fois l'attaque finie | 3 s | `focus_stun_seconds` |
+| Étourdissement après la fin de l'attaque, en plus de la récupération | 3 s | `focus_stun_seconds` |
 
 Avec leur vie ordinaire, une première blessure demande donc 60 dégâts au Corvalith, 66 au BloodClaw et 96 au Galevolt. Rien ne s'ajoute pendant qu'une blessure est
 ouverte, sauf ce qui la fait disparaître. Une partie tranchée ne se blesse plus. Un monstre abandonné qui récupère, ou remis « comme neuf » avec le bâton, n'a plus de blessure.
@@ -29,7 +29,8 @@ Touche **X** (réglable), arme en main. La grande épée et le marteau en ont un
 2. **La grande attaque** (`focus_finish`) : elle suit seule, au tick 23, quand le petit coup a saisi une blessure. 57 ticks. Tous ses dégâts vont à la blessure, ×2 :
    - la lame **coupe** toutes les 5 ticks (0,25 s), sept fois au plus, si elle passe à moins d'un bloc du monstre : 12 % de la puissance à chaque fois, soit 24 % ;
    - le **coup final**, au tick 43 : 60 %, soit 120 %. Il touche toujours, à 12 blocs au plus. La blessure disparaît.
-3. **L'étourdissement** : 3 s, quand l'animation est finie. Pendant l'attaque, le monstre est tenu : il ne bouge pas et n'attaque pas, mais n'est pas encore étourdi. Le Galevolt en vol tombe.
+3. **L'étourdissement** : dès le coup final, et encore 3 s quand l'animation est finie : le temps de se relever ne compte pas (0,7 s à la grande épée, 2 s au marteau).
+   Avant le coup final, le monstre est tenu : il ne bouge pas et n'attaque pas, mais n'est pas encore étourdi. Le Galevolt en vol tombe.
 
 Au total 284 % de la puissance de l'arme quand tout touche, et 20 % de plus pour le petit coup. Seule une roulade interrompt la grande attaque : le monstre est libre aussitôt et la blessure est
 perdue. Un seul chasseur saisit une blessure à la fois, et les coups des autres ne la font pas disparaître pendant ce temps.
@@ -64,7 +65,7 @@ blessure, et sa secousse fait la moitié des dégâts aux autres, à 3 blocs. Ce
 | [Woundable](../../src/main/java/dev/wyverncraft/beast/Woundable.java) | ce qui peut avoir une blessure : `GreatBeast` et `TrainingDummy` |
 | [Focus](../../src/main/java/dev/wyverncraft/combat/Focus.java) | saisir, tenir, éclater |
 | `Attack.Focus` | dit quelle attaque saisit (`SEIZES`) et laquelle éclate (`BURSTS`). Entre les deux, `HOLDS` : un coup sur la blessure tenue, s'il touche. `Flow.every` donne le temps entre deux coupes |
-| `Ailments.pin` et `stunAfterPin` | tenir le monstre, puis l'étourdir quand plus rien ne le tient |
+| `Ailments.pin` et `stunFor` | tenir le monstre, puis l'étourdir au coup final |
 | [WoundGlow](../../src/main/java/dev/wyverncraft/client/beast/WoundGlow.java) | la lueur : les os de la partie redessinés comme de la lumière |
 
 Une autre arme a besoin d'au moins deux attaques à la suite, la première avec `.focus(SEIZES)` et `flow(…then…)`, la dernière avec `.focus(BURSTS)`, et de `.start(FOCUS, …)`. Dans un fichier d'attaques : `"focus": "seizes"`, `"holds"` ou `"bursts"`. Les mouvements

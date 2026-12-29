@@ -291,7 +291,7 @@ public final class Swings {
                 cost = Math.max(cost, blow.usesBlade() ? Edge.cost(strike.zone) : 0);
             }
             if (bursts) {
-                Focus.burst(player, wound, contact);
+                Focus.burst(player, state, wound, contact);
             }
         }
         stun(player, state, swing, around, path);
