@@ -2,7 +2,7 @@ package dev.wyverncraft.content;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.api.HunterItems;
-import net.minecraft.world.item.CreativeModeTabs;
+import dev.wyverncraft.api.HunterTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -30,7 +30,7 @@ public final class Talismans {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.ARMOUR) {
             TALISMANS.forEach(event::accept);
         }
     }

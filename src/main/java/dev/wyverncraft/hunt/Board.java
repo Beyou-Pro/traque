@@ -1,11 +1,11 @@
 package dev.wyverncraft.hunt;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.client.hunt.HuntScreen;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -45,7 +45,7 @@ public final class Board {
         ITEMS.register(modBus);
         modBus.addListener(Contract::register);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(ITEM);
             }
         });

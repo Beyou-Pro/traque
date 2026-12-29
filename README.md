@@ -3,7 +3,7 @@
 An original hunting mod for Minecraft 1.21.1 (NeoForge): heavy weapons, deliberate attacks, readable beasts.
 
 - Build: `./gradlew build`
-- Play: `./gradlew runClient`, take the Hunter's Greatsword (combat tab), right click to equip it, then left click to draw, E to sheathe, Left Alt to roll.
+- Play: `./gradlew runClient`, take the Hunter's Greatsword (creative tab "Weapons"), right click to equip it, then left click to draw, E to sheathe, Left Alt to roll.
   Armour, weapons, talismans and jewels are made at the Forge: `docs/forge-contract.md`.
   Weapon out: left mouse to charge and cleave, right to sweep, both for the upswing, R to guard.
   V held: choose the part of a monster to strike. B: other shoulder, F6: camera, see `docs/aim-and-camera-contract.md`.

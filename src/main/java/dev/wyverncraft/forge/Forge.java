@@ -2,6 +2,7 @@ package dev.wyverncraft.forge;
 
 import com.mojang.serialization.Codec;
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.client.forge.ClientWishes;
 import dev.wyverncraft.client.forge.ForgeScreen;
 import net.minecraft.advancements.AdvancementHolder;
@@ -13,7 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -76,7 +76,7 @@ public final class Forge {
         }
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(POINTS));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(ITEM);
             }
         });

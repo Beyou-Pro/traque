@@ -4,6 +4,7 @@ import dev.wyverncraft.api.ArmourPieces;
 import dev.wyverncraft.api.ArmourSetBuilder;
 import dev.wyverncraft.api.ArmourSetBuilder.Piece;
 import dev.wyverncraft.api.HunterItems;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.Condition;
 import dev.wyverncraft.armour.rules.SkillFamily;
@@ -15,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.UseAnim;
 import net.neoforged.bus.api.IEventBus;
@@ -56,9 +56,13 @@ public final class ExampleArmour {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.ARMOUR) {
             SET.all().forEach(event::accept);
-            List.of(TALISMAN, JEWEL, TEA).forEach(event::accept);
+            event.accept(TALISMAN);
+        } else if (event.getTabKey() == HunterTabs.JEWELS) {
+            event.accept(JEWEL);
+        } else if (event.getTabKey() == HunterTabs.ITEMS) {
+            event.accept(TEA);
         }
     }
 

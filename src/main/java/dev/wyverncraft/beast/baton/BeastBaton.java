@@ -1,6 +1,7 @@
 package dev.wyverncraft.beast.baton;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.beast.GreatBeast;
 import dev.wyverncraft.beast.Sight;
 import dev.wyverncraft.client.beast.BatonScreen;
@@ -12,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -45,7 +45,7 @@ public final class BeastBaton extends Item {
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(ITEM);
             }
         });

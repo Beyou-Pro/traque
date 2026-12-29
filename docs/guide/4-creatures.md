@@ -71,7 +71,7 @@ constantes `SLAM_LANDS` et `CRUSH_LANDS` de [SparringMotion](../../src/main/java
 
 ## Le Corvalith
 
-Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet des œufs) ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
+Le premier monstre. Il [apparaît dans le monde](12-chasses.md) ; le joueur l'obtient aussi avec son œuf (onglet « Items ») ou `/summon wyverncraft:corvalith`. Ce que le joueur doit constater, avec tous les chiffres, est dans [corvalith-contract.md](../corvalith-contract.md).
 
 | Fichier | Rôle |
 |---|---|
@@ -206,7 +206,7 @@ datapack et `/reload`.
 
 ## Le bâton de dressage
 
-`wyverncraft:beast_baton`, dans l'onglet des œufs, pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
+`wyverncraft:beast_baton`, dans l'onglet « Items », pour vérifier les animations. Il faut être opérateur (ou avoir la triche en solo). Un clic droit sur un
 `GreatBeast`, jusqu'à 64 blocs, ouvre à gauche de l'écran la liste de ses mouvements ; un clic en lance un tout de suite, sans pause. « N'agit que sur ordre »
 le garde sur place entre deux, « Répète la dernière attaque » la rejoue en boucle.
 
@@ -235,7 +235,7 @@ Un monstre d'addon marche sans rien faire. Le nom d'un mouvement est le texte `b
 
 ## L'épée d'admin
 
-`wyverncraft:admin_sword`, dans l'onglet des œufs : une épée du jeu, qui tue en un coup n'importe quel mob, monstres compris. Il faut être opérateur, comme
+`wyverncraft:admin_sword`, à la fin de l'onglet « Armes » : une épée du jeu, qui tue en un coup n'importe quel mob, monstres compris. Il faut être opérateur, comme
 pour le bâton. Le joueur compte comme le tueur : le butin, le dépeçage et le contrat se testent donc sans se battre. Les joueurs, les mannequins et les
 habitants du hub ne reçoivent qu'un coup d'épée ordinaire. Tout est dans [AdminSword](../../src/main/java/dev/wyverncraft/admin/AdminSword.java).
 

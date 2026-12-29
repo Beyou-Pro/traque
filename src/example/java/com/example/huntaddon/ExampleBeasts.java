@@ -1,12 +1,12 @@
 package com.example.huntaddon;
 
 import com.example.huntaddon.beast.Cairnhorn;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.beast.GreatBeast;
 import dev.wyverncraft.beast.SeveredPart;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -42,9 +42,9 @@ public final class ExampleBeasts {
         ITEMS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(CAIRNHORN.get(), GreatBeast.attributes(300, 0.25).build()));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(EGG);
-            } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            } else if (event.getTabKey() == HunterTabs.LOOT) {
                 event.accept(SHARD);
             }
         });

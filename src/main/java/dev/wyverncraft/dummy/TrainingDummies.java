@@ -1,12 +1,12 @@
 package dev.wyverncraft.dummy;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.client.dummy.DamageNumbers;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -49,7 +49,7 @@ public final class TrainingDummies {
             event.put(SPARRING.get(), LivingEntity.createLivingAttributes().build());
         });
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            if (event.getTabKey() == HunterTabs.ITEMS) {
                 event.accept(ITEM);
                 event.accept(SPARRING_ITEM);
             }

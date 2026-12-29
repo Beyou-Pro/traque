@@ -2,8 +2,8 @@ package dev.wyverncraft.content;
 
 import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.api.HunterItems;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.armour.rules.SkillFamily;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -39,7 +39,7 @@ public final class Jewels {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.JEWELS) {
             JEWELS.forEach(event::accept);
         }
     }

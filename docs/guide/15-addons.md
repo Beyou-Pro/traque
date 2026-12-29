@@ -107,7 +107,7 @@ Deux règles expliquent presque toutes les erreurs :
 Les textes sont dans `assets/huntaddon/lang/en_us.json` et `fr_fr.json`. Une clé affichée telle quelle dans le jeu est un texte oublié.
 
 Tout objet a aussi besoin d'un modèle, `assets/huntaddon/models/item/<nom>.json`, d'une image si le modèle en demande une, et d'une place dans un onglet créatif
-(`BuildCreativeModeTabContentsEvent`). C'est du Minecraft ordinaire, la suite ne le répète pas.
+(`BuildCreativeModeTabContentsEvent`). Les nôtres sont dans `HunterTabs` : `WEAPONS`, `ARMOUR` (avec les talismans), `ITEMS`, `LOOT` et `JEWELS`. C'est du Minecraft ordinaire, la suite ne le répète pas.
 
 ## Un matériau
 
@@ -509,7 +509,7 @@ public static final DeferredItem<Item> HEALER_EGG = TownRole.egg(ITEMS, HEALER, 
 ```
 
 - Pour un marchand : `ROLES.register("...", TownRole::trader)`, puis ses [échanges](#un-échange).
-- L'œuf s'appelle `healer_spawn_egg` et va seul dans l'onglet des œufs. Son modèle : `{"parent": "minecraft:item/template_spawn_egg"}`.
+- L'œuf s'appelle `healer_spawn_egg` et va seul dans notre onglet « Items ». Son modèle : `{"parent": "minecraft:item/template_spawn_egg"}`.
 - Sa peau : `assets/huntaddon/textures/entity/townsfolk/healer.png`, 64 x 64, comme celle d'un joueur. Textes : `role.huntaddon.healer`, `item.huntaddon.healer_spawn_egg`.
 - Sans œuf : `/summon wyverncraft:townsfolk ~ ~ ~ {Role:"huntaddon:healer"}`.
 

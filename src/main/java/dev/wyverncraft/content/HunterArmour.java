@@ -4,6 +4,7 @@ import dev.wyverncraft.Wyverncraft;
 import dev.wyverncraft.api.ArmourPieces;
 import dev.wyverncraft.api.ArmourSetBuilder;
 import dev.wyverncraft.api.ArmourSetBuilder.Piece;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.ArmourItem;
 import dev.wyverncraft.armour.Look;
@@ -11,7 +12,6 @@ import dev.wyverncraft.armour.rules.ArmourPiece;
 import dev.wyverncraft.armour.rules.Reinforcement;
 import dev.wyverncraft.damage.rules.Element;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -80,7 +80,7 @@ public final class HunterArmour {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.ARMOUR) {
             ARMOUR.stream().filter(piece -> piece != WAYFARER_GLOVES).forEach(event::accept);
         }
     }

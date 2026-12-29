@@ -1,9 +1,9 @@
 package dev.wyverncraft.content;
 
 import dev.wyverncraft.Wyverncraft;
+import dev.wyverncraft.api.HunterTabs;
 import dev.wyverncraft.damage.WhetstoneItem;
 import dev.wyverncraft.vitals.SupplyItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -36,9 +36,8 @@ public final class Supplies {
     }
 
     private static void fillCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+        if (event.getTabKey() == HunterTabs.ITEMS) {
             event.accept(WHETSTONE);
-        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             SUPPLIES.forEach(event::accept);
         }
     }
