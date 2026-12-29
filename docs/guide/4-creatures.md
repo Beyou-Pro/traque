@@ -1,5 +1,7 @@
 # 4. Créatures
 
+Toutes les valeurs des monstres sont dans [Les monstres en chiffres](18-monstres.md).
+
 ## Les deux mannequins
 
 [TrainingDummy](../../src/main/java/dev/wyverncraft/dummy/TrainingDummy.java) ne bouge pas, ne meurt pas et affiche les dégâts. Il se soigne à
