@@ -108,8 +108,10 @@ public final class BatonGameTests {
             player.setItemInHand(InteractionHand.MAIN_HAND, BeastBaton.ITEM.toStack());
             helper.assertFalse(player.hasPermissions(2), "an ordinary player");
             BeastBaton.answer(player, new BatonOrder(beast.getId(), GalevoltMove.ROAR.ordinal(), true, false));
-            BeastBaton.change(player, new BatonChange(beast.getId(), true, 0));
-            BeastBaton.change(player, new BatonChange(beast.getId(), false, 1));
+            BeastBaton.change(player, new BatonChange(beast.getId(), BatonChange.Kind.BREAK, 0));
+            BeastBaton.change(player, new BatonChange(beast.getId(), BatonChange.Kind.WOUND, 0));
+            BeastBaton.change(player, new BatonChange(beast.getId(), BatonChange.Kind.CONDITION, 1));
+            helper.assertFalse(beast.isWounded(), "nor to wound it");
             helper.assertTrue(beast.move() == null && !beast.isHeld(), "not for them");
             helper.assertTrue(beast.getHealth() == beast.getMaxHealth() && beast.species().parts().stream().noneMatch(beast::isBroken), "nor to break it");
             beast.discard();
@@ -135,6 +137,24 @@ public final class BatonGameTests {
                 helper.assertTrue(on(beast, "whole") && beast.getHealth() == beast.getMaxHealth(), type + " is as new");
                 helper.assertTrue(beast.species().parts().stream().noneMatch(beast::isBroken), type + " is whole");
                 helper.assertTrue(helper.getLevel().getEntitiesOfClass(SeveredPart.class, beast.getBoundingBox().inflate(20)).isEmpty(), "its tail is on it");
+                beast.discard();
+            }
+        });
+    }
+
+    @GameTest(template = "room", timeoutTicks = 200)
+    public static void theBatonWoundsAnyPart(GameTestHelper helper) {
+        BeastSpawningGameTests.at(helper, 20000, 18400, ground -> {
+            for (var type : List.of(Beasts.CORVALITH.get(), Beasts.BLOODCLAW.get(), Beasts.GALEVOLT.get())) {
+                var beast = beast(helper, type, ground);
+                beast.direct(true, false, BatonOrder.NONE);
+                for (var part : beast.species().parts()) {
+                    beast.switchWound(part);
+                    helper.assertTrue(beast.isWounded(part) && beast.wounds().stream().anyMatch(wound -> wound.part().equals(part.name())), type + " " + part);
+                    play(beast, 3);
+                    beast.switchWound(part);
+                    helper.assertFalse(beast.isWounded(), type + " " + part + " closes");
+                }
                 beast.discard();
             }
         });

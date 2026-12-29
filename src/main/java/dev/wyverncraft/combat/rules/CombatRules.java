@@ -64,9 +64,9 @@ public final class CombatRules {
                     && (free || stance == SHEATHED || stance == SHEATHING || stance == GUARDING || stance == CHARGING)
                     // Rolling out of SHEATHING cancels it, so the weapon stays out.
                     ? state.enter(ROLLING, stance != SHEATHED).withStamina(state.stamina().spend(rollCost)) : state;
-            case PRIMARY, SECONDARY, BOTH, SPECIAL, SLIDE -> press(state, action, free, footing);
+            case PRIMARY, SECONDARY, BOTH, SPECIAL, SLIDE, FOCUS -> press(state, action, free, footing);
             case RELEASE -> stance == CHARGING ? strike(state, state.ticks(), footing) : state;
-            case GUARD -> free && state.moves().guards() ? state.enter(GUARDING, true).withOpening(state.opening()) : state;
+            case GUARD -> free && state.moves().guards() && !state.moves().isClosed(state.move()) ? state.enter(GUARDING, true).withOpening(state.opening()) : state;
             case LOWER -> stance == GUARDING && state.ticks() >= GUARD_MIN_TICKS ? state.enter(DRAWN, true).withOpening(state.opening()) : state;
         };
     }

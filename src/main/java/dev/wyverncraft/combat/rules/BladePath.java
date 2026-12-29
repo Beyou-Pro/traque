@@ -28,6 +28,12 @@ public interface BladePath {
         return progress -> Arm.flat(halfAngle * (2 * progress - 1));
     }
 
+    /** From right to left just above the ground, as far on both sides of straight ahead. */
+    static BladePath low(double halfAngleInDegrees) {
+        double halfAngle = Math.toRadians(halfAngleInDegrees);
+        return progress -> Arm.flat(halfAngle * (2 * progress - 1), Arm.ANKLE_HEIGHT);
+    }
+
     /** {@link #level}, from left to right. */
     static BladePath backhand(double halfAngleInDegrees) {
         BladePath forehand = level(halfAngleInDegrees);

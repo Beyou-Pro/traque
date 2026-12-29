@@ -7,14 +7,22 @@ import dev.wyverncraft.beast.BeastPart;
 import dev.wyverncraft.beast.BeastSpecies;
 import dev.wyverncraft.beast.GreatBeast;
 import dev.wyverncraft.beast.rules.BeastPoses;
+import dev.wyverncraft.mixin.ModelPartAccessor;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * Moves the boxes of a great beast by the poses of its species, and shows what is broken on it. Its layer is read by
@@ -27,6 +35,9 @@ public class BeastModel<B extends GreatBeast<?, ?>> extends HierarchicalModel<B>
     /** By name, with the root. */
     private final Map<String, ModelPart> bones = new HashMap<>();
     private final float[] pose;
+    /** Which part each bone belongs to, once it was asked. */
+    @Nullable
+    private Map<ModelPart, BeastPart> owners;
     private float opacity = 1;
 
     public BeastModel(ModelPart root, BeastSpecies<?, ?> species) {
@@ -73,6 +84,49 @@ public class BeastModel<B extends GreatBeast<?, ?>> extends HierarchicalModel<B>
     /** Shows or hides a bone that is no part, with all that hangs on it. */
     protected final void show(String bone, boolean shown) {
         bone(bone).visible = shown;
+    }
+
+    /** The bones of these parts: those that carry one of their boxes, and what hangs on them up to the next part. */
+    Set<ModelPart> bonesOf(Predicate<BeastPart> wanted) {
+        Set<ModelPart> found = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (var owned : owners().entrySet()) {
+            if (wanted.test(owned.getValue())) {
+                found.add(owned.getKey());
+            }
+        }
+        return found;
+    }
+
+    private Map<ModelPart, BeastPart> owners() {
+        if (owners == null) {
+            Map<ModelPart, BeastPart> carriers = new IdentityHashMap<>();
+            for (BeastPart part : species.parts()) {
+                for (BeastPart.Box box : part.boxes()) {
+                    Stream.of(box.at(), box.other(), box.broken()).filter(Objects::nonNull).forEach(at -> carriers.putIfAbsent(bone(at.bone()), part));
+                }
+            }
+            owners = new IdentityHashMap<>();
+            own(root, null, carriers);
+        }
+        return owners;
+    }
+
+    /** @return the only part that this bone and all that hangs on it carry, or null */
+    @Nullable
+    private BeastPart own(ModelPart bone, @Nullable BeastPart above, Map<ModelPart, BeastPart> carriers) {
+        BeastPart own = carriers.get(bone), passed = own != null ? own : above;
+        Set<BeastPart> below = new HashSet<>();
+        for (ModelPart child : ((ModelPartAccessor) (Object) bone).wyverncraft$children().values()) {
+            BeastPart only = own(child, passed, carriers);
+            if (only != null) {
+                below.add(only);
+            }
+        }
+        BeastPart owner = own != null ? own : below.size() == 1 ? below.iterator().next() : above;
+        if (owner != null) {
+            owners.put(bone, owner);
+        }
+        return own != null ? own : below.size() == 1 ? below.iterator().next() : null;
     }
 
     float drawn() {

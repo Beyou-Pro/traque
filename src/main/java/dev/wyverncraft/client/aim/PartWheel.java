@@ -54,7 +54,7 @@ public final class PartWheel {
     private static final double NO_TURN = -(double) 0.2F / 0.6F;
 
     private static final int BACK = 0x10161D, CHOSEN = 0xF5BD4F, LINE = 0xF2EEE4, TEXT = 0xF4F1EA, ON_CHOSEN = 0x1C1710;
-    private static final int TENDER = 0xFFB066, HARD = 0xAEB4BC, DONE = 0x8E949C;
+    private static final int WOUNDED = 0xFF4A3C, TENDER = 0xFFB066, HARD = 0xAEB4BC, DONE = 0x8E949C;
     private static final int LINE_HEIGHT = 10;
     /** Of the radius: the middle part ends, a gap, the sectors begin. */
     private static final float MIDDLE = 0.37f, RING = 0.41f;
@@ -254,15 +254,19 @@ public final class PartWheel {
         return Names.part(species, part);
     }
 
-    /** Broken or cut first, then what can be cut, then how much it lets the weapon of the player through. */
+    /** An open wound first, then broken or cut, then what can be cut, then how much it lets the weapon of the player through. */
     private static Component state(WheelPart part) {
         boolean cut = part.fate() == WheelPart.Fate.SEVERED, broken = isBroken(part);
-        String state = broken ? cut ? "severed" : "broken" : cut ? "can_be_severed" : zone(part) >= HitZones.WEAK_FROM ? "tender" : isHard(part) ? "hard" : "medium";
+        String state = isWounded(part) ? "wounded" : broken ? cut ? "severed" : "broken" : cut ? "can_be_severed" : zone(part) >= HitZones.WEAK_FROM ? "tender" : isHard(part) ? "hard" : "medium";
         return Component.translatable("hud.wyverncraft.part_" + state);
     }
 
     private static int stateColor(WheelPart part) {
-        return isBroken(part) ? DONE : zone(part) >= HitZones.WEAK_FROM ? TENDER : isHard(part) ? HARD : TEXT;
+        return isWounded(part) ? WOUNDED : isBroken(part) ? DONE : zone(part) >= HitZones.WEAK_FROM ? TENDER : isHard(part) ? HARD : TEXT;
+    }
+
+    private static boolean isWounded(WheelPart part) {
+        return ((CreaturePart.Owner) creature).isWounded(part);
     }
 
     private static boolean isBroken(WheelPart part) {

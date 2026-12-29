@@ -8,6 +8,8 @@ import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.armour.Skills;
 import dev.wyverncraft.armour.rules.SkillParameter;
 import dev.wyverncraft.beast.CreaturePart;
+import dev.wyverncraft.beast.WoundConfig;
+import dev.wyverncraft.beast.Woundable;
 import dev.wyverncraft.beast.rules.BodyPart;
 import dev.wyverncraft.combat.rules.Aiming;
 import dev.wyverncraft.combat.rules.Attack;
@@ -68,7 +70,7 @@ public final class Swings {
 
     private static boolean isAttack(CombatAction action) {
         return switch (action) {
-            case PRIMARY, RELEASE, SECONDARY, BOTH, SPECIAL, SLIDE, GUARD, LOWER -> true;
+            case PRIMARY, RELEASE, SECONDARY, BOTH, SPECIAL, SLIDE, GUARD, LOWER, FOCUS -> true;
             case DRAW, SHEATHE, ROLL -> false;
         };
     }
@@ -111,11 +113,16 @@ public final class Swings {
     }
 
     /**
-     * Begins a new swing: towards the part the player aims at, or where the player looks. A charge and a guard always follow the look.
+     * Begins a new swing: towards the part the player aims at, or where the player looks. A charge and a guard always follow the look,
+     * and the end of a focus attack goes on where it began.
      *
      * @param next the state that begins
      */
     public static void aim(Player player, CombatState next, float look) {
+        if (next.attack() != null && next.attack().focus() == Attack.Focus.BURSTS) {
+            player.setData(HunterData.SWING, player.getData(HunterData.SWING).next());
+            return;
+        }
         boolean aimed = next.attack() != null;
         player.setData(HunterData.SWING, new Swing(Mth.wrapDegrees(aimed ? Aims.yaw(player, look) : look), aimed ? Aims.get(player) : Aim.NONE));
     }
@@ -242,6 +249,10 @@ public final class Swings {
             }
         }
         preferAimed(player, state, swing, around, targets, path, chest);
+        Swing.Seized wound = Focus.follow(player, state, targets.keySet());
+        if (wound != null) {
+            targets.put(wound.creature(), wound.box());
+        }
         for (var found : targets.entrySet()) {
             Entity whole = found.getKey(), target = found.getValue();
             if (swing.touched().contains(whole.getId())) {
@@ -249,11 +260,17 @@ public final class Swings {
             }
             Vec3 contact = nearest(target.getBoundingBox(), chest);
             swing.touched().add(whole.getId());
-            Strike strike = Strike.of(player, stats, sharpness, blow, target, contact);
+            boolean bursts = wound != null && whole == wound.creature() && state.attack().focus() == Attack.Focus.BURSTS;
+            boolean onWound = state.attack().focus() == Attack.Focus.NONE && whole instanceof Woundable creature && creature.isWoundedAt(target);
+            float factor = bursts ? WoundConfig.focusDamage() : onWound ? WoundConfig.damage() : 1;
+            Strike strike = Strike.of(player, stats, sharpness, factor == 1 ? blow : blow.scaled(factor), target, contact);
             if (hurt(player, target, whole, swing.yaw(), state, strike)) {
                 SwingEffects.impact(player, contact, family, state);
                 impact = true;
                 cost = Math.max(cost, blow.usesBlade() ? Edge.cost(strike.zone) : 0);
+            }
+            if (bursts) {
+                Focus.burst(player, wound, contact);
             }
         }
         stun(player, state, swing, around, path);
@@ -373,7 +390,7 @@ public final class Swings {
     }
 
     /** Where the arms are: a wall between this and the target stops the blow. */
-    private static Vec3 chest(Player player, Vec3 feet) {
+    static Vec3 chest(Player player, Vec3 feet) {
         return feet.add(0, player.getBbHeight() * CHEST_HEIGHT, 0);
     }
 
@@ -447,12 +464,12 @@ public final class Swings {
         return path.length;
     }
 
-    private static Vec3 nearest(AABB body, Vec3 point) {
+    static Vec3 nearest(AABB body, Vec3 point) {
         return new Vec3(Mth.clamp(point.x, body.minX, body.maxX), Mth.clamp(point.y, body.minY, body.maxY),
                 Mth.clamp(point.z, body.minZ, body.maxZ));
     }
 
-    private static boolean isWallBetween(ServerPlayer player, Vec3 chest, Vec3 contact) {
+    static boolean isWallBetween(ServerPlayer player, Vec3 chest, Vec3 contact) {
         return player.level().clip(new ClipContext(chest, contact, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
                 .getType() != HitResult.Type.MISS;
     }
@@ -462,7 +479,7 @@ public final class Swings {
         return target instanceof PartEntity<?> part ? part.getParent() : target;
     }
 
-    private static boolean canHurt(ServerPlayer player, Entity target) {
+    static boolean canHurt(ServerPlayer player, Entity target) {
         Entity whole = whole(target);
         // A creature made of parts is hit on one of them, never on the box around it.
         if (target.isMultipartEntity() || !(whole instanceof LivingEntity) || !whole.isAlive() || !whole.isAttackable() || whole.isSpectator()

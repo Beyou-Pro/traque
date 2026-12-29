@@ -113,6 +113,22 @@ public final class Ailments {
         }
     }
 
+    /** Stunned at once, for this long: neither the blows before nor the next ones change. A longer stun goes on. */
+    public static void stunFor(LivingEntity creature, int ticks) {
+        if (ticks <= 0 || !canFeel(creature)) {
+            return;
+        }
+        State state = creature.getData(STATE);
+        int left = Math.max(state.stun.left(), ticks);
+        creature.setData(STATE, new State(new Gauge(state.stun.value(), state.stun.times(), left), state.exhaustion));
+        if (!state.stun.isActive()) {
+            creature.level().playSound(null, creature.getX(), creature.getEyeY(), creature.getZ(), SoundEvents.BELL_BLOCK, creature.getSoundSource(), 1.5f, 0.6f);
+        }
+        if (creature instanceof GreatBeast<?, ?> beast) {
+            beast.stun(left);
+        }
+    }
+
     /** Any blow. */
     public static void exhaust(LivingEntity creature, float amount) {
         if (amount <= 0 || !canFeel(creature)) {

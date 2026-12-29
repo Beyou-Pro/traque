@@ -48,6 +48,7 @@ final class WeaponLooks {
             // The blade is behind after a tackle.
             .linger("tackle", "heavy_charge", 8).linger("late_tackle", "last_charge", 8)
             .move("upswing_charge", ours("charge_upswing"), 4).move("upswing", ours("upswing"), 2)
+            .move("focus_strike", ours("focus_strike"), 3).move("focus_finish", ours("focus_finish"), 2).shake("focus_finish", 2).stop("focus_finish", 4)
             .move("kick", ours("kick"), 2);
 
     private static final WeaponLook HAMMER = hammer();

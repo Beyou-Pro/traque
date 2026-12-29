@@ -56,12 +56,16 @@ class CombatRulesTest {
         "kick,           -,       -,         -,       -,       -,       -,         -,              -,        -",
     })
     void everyStanceWithEveryAction(ArgumentsAccessor row) {
-        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER, SPECIAL, SLIDE),
+        assertEquals(List.of(DRAW, SHEATHE, ROLL, PRIMARY, RELEASE, SECONDARY, BOTH, GUARD, LOWER, SPECIAL, SLIDE, FOCUS),
                 List.of(CombatAction.values()));
         String from = row.getString(0);
         for (CombatAction action : CombatAction.values()) {
-            // The last two are not for a greatsword.
-            check(enter(from), action, action == SPECIAL || action == SLIDE ? "-" : row.getString(action.ordinal() + 1));
+            check(enter(from), action, switch (action) {
+                // Not for a greatsword.
+                case SPECIAL, SLIDE -> "-";
+                case FOCUS -> from.equals("DRAWN") ? "focus_strike" : "-";
+                default -> row.getString(action.ordinal() + 1);
+            });
         }
     }
 
@@ -97,6 +101,21 @@ class CombatRulesTest {
             check(state, LOWER, "-");
         }
         assertEquals(state("DRAWN", 0), ticks(start, duration));
+    }
+
+    /** 80 ticks in all. Before the end of the sweep nothing leaves it, after that only a roll does. */
+    @Test
+    void theFocusAttackIsOneLongMove() {
+        CombatState state = tryStart(enter("DRAWN"), FOCUS);
+        for (int tick = 0; tick < 80; tick++) {
+            assertEquals(tick < 23 ? "focus_strike" : "focus_finish", state.move());
+            assertEquals(tick >= 12 && tick <= 16 || tick >= 23 + 39 && tick <= 23 + 43, state.isHitting(), "tick " + tick);
+            for (CombatAction action : CombatAction.values()) {
+                check(state, action, action == ROLL && tick >= 23 ? "ROLLING" : "-");
+            }
+            state = ticks(state, 1);
+        }
+        assertEquals(state("DRAWN", 0), state);
     }
 
     @Test
@@ -570,7 +589,7 @@ class CombatRulesTest {
             assertSound(state);
             assertTrue(state.ticks() >= 0, where);
             assertTrue(RESTING.contains(state.stance())
-                    || busyTicks < (state.isCharging() ? 70 : 48), where);
+                    || busyTicks < (state.isCharging() ? 70 : 57), where);
             assertTrue(state.charge() == 0 || state.move().equals("upswing") || CLEAVES.contains(state.move()), where);
             assertTrue(state.opening() == 0
                     || Set.of(Stance.GUARDING, Stance.DRAWN).contains(state.stance()), where);
@@ -600,6 +619,8 @@ class CombatRulesTest {
             case "upswing_charge" -> tryStart(enter("DRAWN"), BOTH);
             case "upswing" -> tryStart(enter("upswing_charge"), RELEASE);
             case "GUARDING" -> tryStart(enter("DRAWN"), GUARD);
+            case "focus_strike" -> tryStart(enter("DRAWN"), FOCUS);
+            case "focus_finish" -> ticks(enter("focus_strike"), 23);
             case "kick" -> tryStart(enter("GUARDING"), PRIMARY);
             case "heavy_charge" -> tryStart(ticks(enter("cleave"), 14), PRIMARY);
             case "heavy_cleave" -> tryStart(enter("heavy_charge"), RELEASE);

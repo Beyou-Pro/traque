@@ -4,9 +4,11 @@ import dev.wyverncraft.damage.rules.PhysicalType;
 
 import static dev.wyverncraft.combat.rules.BladePath.falling;
 import static dev.wyverncraft.combat.rules.BladePath.level;
+import static dev.wyverncraft.combat.rules.BladePath.low;
 import static dev.wyverncraft.combat.rules.BladePath.pushed;
 import static dev.wyverncraft.combat.rules.BladePath.rising;
 import static dev.wyverncraft.combat.rules.CombatAction.BOTH;
+import static dev.wyverncraft.combat.rules.CombatAction.FOCUS;
 import static dev.wyverncraft.combat.rules.CombatAction.PRIMARY;
 import static dev.wyverncraft.combat.rules.CombatAction.SECONDARY;
 
@@ -48,6 +50,14 @@ public final class GreatswordMoves {
             .charge("upswing_charge", BOTH, HOLD, "upswing")
             .attack("upswing", Attack.blade(new Move(24, 6, 10, 15), rising(), 24, 38, 56, 84))
             .start(BOTH, "upswing_charge")
+
+            // One animation of 80 ticks: the low sweep seizes a wound, the last blow bursts it. Only a roll leaves it, once the sweep is over.
+            .attack("focus_strike", Attack.blade(new Move(23, 12, 16, 23), low(100), 20).flow(new Attack.Flow(0, 4, 0, "focus_finish"))
+                    .focus(Attack.Focus.SEIZES))
+            .attack("focus_finish", Attack.blade(new Move(57, 39, 43, 0), falling(), 100).advance(8, 21, 0.1).push(0.5)
+                    .focus(Attack.Focus.BURSTS))
+            .start(FOCUS, "focus_strike")
+            .closed("focus_strike").closed("focus_finish")
 
             .guard()
             .attack("kick", Attack.body(new Move(14, 4, 6, 9), pushed(0.3, 0.9, 0.4, 1.5), PhysicalType.CRUSHING, 4).push(0.4))

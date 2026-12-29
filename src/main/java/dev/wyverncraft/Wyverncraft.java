@@ -5,6 +5,7 @@ import dev.wyverncraft.admin.AdminSword;
 import dev.wyverncraft.ailment.Ailments;
 import dev.wyverncraft.armour.Armour;
 import dev.wyverncraft.beast.Beasts;
+import dev.wyverncraft.beast.WoundConfig;
 import dev.wyverncraft.beast.baton.BeastBaton;
 import dev.wyverncraft.beast.GalevoltConfig;
 import dev.wyverncraft.bestiary.Bestiary;
@@ -56,6 +57,7 @@ public final class Wyverncraft {
         GalevoltConfig.install(mod);
         Bleeding.register(modBus);
         Ailments.register(modBus, mod);
+        WoundConfig.install(mod);
         Board.register(modBus);
         Folk.register(modBus);
         Social.register(modBus);

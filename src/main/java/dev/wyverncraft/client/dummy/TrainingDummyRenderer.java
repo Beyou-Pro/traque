@@ -1,5 +1,6 @@
 package dev.wyverncraft.client.dummy;
 
+import dev.wyverncraft.client.beast.WoundGlow;
 import dev.wyverncraft.dummy.TrainingDummy;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -11,9 +12,9 @@ final class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, Tr
     private static final float HIT_LEAN = 0.3f;
     private static final int HIT_TICKS = 10;
 
-
     TrainingDummyRenderer(EntityRendererProvider.Context context) {
         super(context, new Wobbling(context.bakeLayer(TrainingDummyModel.LAYER)), 0.4f);
+        addLayer(new WoundGlow<>(this, TrainingDummy::isWounded, (dummy, model) -> model.stones()));
     }
 
     @Override

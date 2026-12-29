@@ -12,6 +12,9 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 /** River stones and driftwood lashed to a post. The boxes match tools/make_dummy.py, which paints them. */
 public class TrainingDummyModel<T extends Entity> extends HierarchicalModel<T> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Wyverncraft.id("training_dummy"), "main");
@@ -63,6 +66,11 @@ public class TrainingDummyModel<T extends Entity> extends HierarchicalModel<T> {
         arms.addOrReplaceChild("lashing", CubeListBuilder.create()
                 .texOffs(34, 16).addBox(-2, -2, -2.5F, 4, 4, 5), PartPose.offsetAndRotation(0, -15.4F, -0.4F, 0, 0, 0.1F));
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    /** What a wound shows on. */
+    Set<ModelPart> stones() {
+        return body.getAllParts().collect(Collectors.toSet());
     }
 
     /** Leans the stack, in radians. The branches lag behind and swing a little further. */

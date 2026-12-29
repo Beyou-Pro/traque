@@ -4,7 +4,8 @@ import java.util.List;
 
 /** States of somebody with a greatsword. They are named after the stance, or after the attack or charge being made. */
 final class States {
-    static final List<String> ATTACKS = List.of("cleave", "heavy_cleave", "mountainfall", "sweep", "tackle", "late_tackle", "bound", "upswing", "kick"),
+    static final List<String> ATTACKS = List.of("cleave", "heavy_cleave", "mountainfall", "sweep", "tackle", "late_tackle", "bound", "upswing", "kick",
+            "focus_strike", "focus_finish"),
             CHARGES = List.of("charge", "heavy_charge", "last_charge", "upswing_charge"),
             CLEAVES = ATTACKS.subList(0, 3);
 

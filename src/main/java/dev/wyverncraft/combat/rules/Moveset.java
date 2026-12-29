@@ -130,6 +130,11 @@ public final class Moveset {
         return starts.containsKey(CombatAction.SPECIAL);
     }
 
+    /** Whether it has an attack for the open wounds. */
+    public boolean usesFocus() {
+        return starts.containsKey(CombatAction.FOCUS);
+    }
+
     /** Null for a weapon without it. */
     @Nullable
     public Power power() {
@@ -192,8 +197,8 @@ public final class Moveset {
     }
 
     /**
-     * Names are your own; the buttons are {@link CombatAction#PRIMARY}, {@link CombatAction#SECONDARY}, {@link CombatAction#BOTH} and
-     * {@link CombatAction#SPECIAL}.
+     * Names are your own; the buttons are {@link CombatAction#PRIMARY}, {@link CombatAction#SECONDARY}, {@link CombatAction#BOTH},
+     * {@link CombatAction#SPECIAL} and {@link CombatAction#FOCUS}.
      */
     public static final class Builder {
         private final Map<String, Attack> attacks = new LinkedHashMap<>();
@@ -326,7 +331,7 @@ public final class Moveset {
 
         private static CombatAction isButton(CombatAction action) {
             return switch (action) {
-                case PRIMARY, SECONDARY, BOTH, SPECIAL -> action;
+                case PRIMARY, SECONDARY, BOTH, SPECIAL, FOCUS -> action;
                 default -> throw new IllegalArgumentException("Not a button: " + action);
             };
         }

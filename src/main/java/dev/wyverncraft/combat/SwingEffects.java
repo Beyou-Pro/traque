@@ -4,6 +4,7 @@ import dev.wyverncraft.api.Noise;
 import dev.wyverncraft.api.WeaponFamilies;
 import dev.wyverncraft.api.WeaponFamily;
 import dev.wyverncraft.combat.rules.CombatState;
+import dev.wyverncraft.beast.Woundable;
 import dev.wyverncraft.equipment.Equipment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Sounds and particles of the attacks, sent by the server so that everyone around notices them. */
@@ -53,6 +55,22 @@ public final class SwingEffects {
         }
         player.serverLevel().sendParticles(ParticleTypes.CLOUD, centre.x, centre.y + 0.2, centre.z, (int) (6 * reach), reach / 3, 0.05, reach / 3, 0.08);
         player.serverLevel().playSound(null, centre.x, centre.y, centre.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1, 0.8f);
+    }
+
+    /** A focus attack takes hold of a wound. */
+    static void seized(ServerPlayer player, AABB wound) {
+        Vec3 where = wound.getCenter();
+        player.serverLevel().playSound(null, where.x, where.y, where.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.2f, 0.6f);
+        Woundable.bleed(player.serverLevel(), wound, 15);
+    }
+
+    /** The wound bursts under the last blow. */
+    static void burst(ServerPlayer player, Vec3 where) {
+        var level = player.serverLevel();
+        level.sendParticles(ParticleTypes.EXPLOSION, where.x, where.y, where.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.CRIT, where.x, where.y, where.z, 60, 0.4, 0.4, 0.4, 0.9);
+        level.playSound(null, where.x, where.y, where.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.4f, 0.7f);
+        level.playSound(null, where.x, where.y, where.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6f, 1.4f);
     }
 
     /** A dull shock, or a clear ring over it when the guard is perfect. */

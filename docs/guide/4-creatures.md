@@ -4,6 +4,7 @@
 
 [TrainingDummy](../../src/main/java/dev/wyverncraft/dummy/TrainingDummy.java) ne bouge pas, ne meurt pas et affiche les dégâts. Il se soigne à
 chaque coup dans `onDamageTaken`. [HitSeries](../../src/main/java/dev/wyverncraft/dummy/HitSeries.java) fait le résumé après 60 ticks sans coup.
+Un clic droit, main vide, lui donne une [blessure](19-blessures.md) qui revient toujours.
 
 [SparringDummy](../../src/main/java/dev/wyverncraft/dummy/SparringDummy.java) en hérite, a quatre parties et rend les coups.
 
@@ -209,7 +210,8 @@ le garde sur place entre deux, « Répète la dernière attaque » la rejoue en 
 
 À droite de l'écran :
 
-- **Casse une partie** : brise ou tranche la partie tout de suite, comme un coup.
+- **Casse** : brise ou tranche la partie tout de suite, comme un coup.
+- **Blesse** : ouvre ou referme une [blessure](19-blessures.md) sur la partie choisie.
 - **Change son état** : comme neuf, 10 % de vie, et ce que l'espèce ajoute (Fureur, fatigue, foudre au maximum). Une espèce surcharge `conditions()`.
 - **Infos au-dessus** : la vie, l'état, le mouvement en cours, la cible et les dégâts de chaque partie, au-dessus de tous les monstres. Une espèce ajoute ses
   lignes dans `describe()`.
@@ -238,7 +240,6 @@ habitants du hub ne reçoivent qu'un coup d'épée ordinaire. Tout est dans [Adm
 ## Ce qu'il reste à construire
 
 - **Les meutes** (MHC-20) : chaque monstre chasse seul.
-- **Les blessures** (MHC-19) : une partie se brise, mais ne se blesse pas.
 - **La colère et la fatigue pour tous.** Le BloodClaw a les deux et le Galevolt a la colère, chacun dans son propre code. Le Corvalith n'a ni l'une ni l'autre, et
   `GreatBeast` n'offre rien de commun. L'épuisement dû au [marteau](17-marteau.md#ko-et-épuisement), lui, marche sur toutes les créatures.
 - **Les chiffres de dégâts** ne s'affichent que sur les mannequins : c'est `TrainingDummy` qui envoie `DamageShown`.

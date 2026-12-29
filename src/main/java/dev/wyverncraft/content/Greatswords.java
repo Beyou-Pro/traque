@@ -37,6 +37,10 @@ public final class Greatswords {
                     .swing("upswing", Noise.of(SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.1f).perCharge(0, -0.1f))
                     .swing("tackle", Noise.of(SoundEvents.ARMOR_EQUIP_IRON, 0.9f, 0.7f))
                     .swing("late_tackle", Noise.of(SoundEvents.ARMOR_EQUIP_IRON, 0.9f, 0.7f))
+                    .swing("focus_strike", flap(1))
+                    .impact("focus_strike", Noise.of(SoundEvents.PLAYER_ATTACK_CRIT, 0.6f, 0.7f))
+                    .swing("focus_finish", flap(1.2f), Noise.of(SoundEvents.MACE_SMASH_AIR, 0.8f, 0.6f))
+                    .impact("focus_finish", Noise.of(SoundEvents.PLAYER_ATTACK_CRIT, 0.9f, 0.6f), Noise.of(SoundEvents.MACE_SMASH_GROUND, 0.7f, 0.7f))
                     .swing("kick", Noise.of(SoundEvents.PLAYER_ATTACK_WEAK, 0.8f, 0.8f))
                     .impact("kick", Noise.of(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, 1.1f)));
 

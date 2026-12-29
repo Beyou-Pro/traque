@@ -115,7 +115,7 @@ Les numéros `MHC-…` sont ceux des tickets Jira de l'équipe : c'est là que s
 | Altérations d'arme (poison, paralysie, sommeil, explosion) | des armes qui empoisonnent, paralysent, etc. Les jauges de KO et d'épuisement du marteau montrent comment | MHC-18 |
 | Ancrage | le vent et les secousses du sol : le Galevolt repousse le joueur, mais avec un recul ordinaire | |
 | Second souffle | la réserve d'endurance derrière la barre | |
-| Part « blessure » de Point sensible et de Briseur | les blessures des monstres : leurs parties se brisent, mais ne se blessent pas | MHC-19 |
+| Part « blessure » de Point sensible et de Briseur | les [blessures](guide/19-blessures.md) existent, mais ces deux talents n'y changent encore rien | MHC-19 |
 | Part « rebond » de Lame obstinée | les rebonds de la lame : la nôtre ne rebondit jamais | |
 
 ## Bonus de set : idées

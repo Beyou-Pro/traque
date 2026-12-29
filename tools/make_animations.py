@@ -673,6 +673,74 @@ def wrestling(lead):
     return source
 
 
+# ---- Focus attack ----
+# One movement of 80 ticks, in two animations: the sweep that seizes a wound, then the blow that bursts it.
+
+def seen(p, **hands_to):
+    """Arms that point where they should as seen from the ground, whatever the body does."""
+    body = matrix(np.radians([p["lean"], p["twist"], p["tilt"]]))
+    return pose(p, **{hand: body.T @ np.array(to, float) for hand, to in hands_to.items()})
+
+
+# The left arm points at the wound, the weapon waits low behind the right hip.
+FOCUS_AIM = seen(strike(STAND, right_foot=np.array([-4, 6.4]), left_foot=np.array([3, -5.6]), lean=5, twist=30, gaze=.95, shift=np.array([-.4, 1.2]),
+                        hold=0, tip=(-.5, .2, .85), edge=(-.75, -.5, -.3)), left_hand=(-.6, .2, -10), right_hand=(-4.5, 8, 4.5))
+FOCUS_TENSE = strike(FOCUS_AIM, lean=7, twist=34, shift=np.array([-.6, 1.9]), tip=(-.52, .2, .85), edge=(-.75, -.5, -.3))
+# The torso wrings first, the arms follow.
+FOCUS_WRING = seen(strike(FOCUS_AIM, right_foot=np.array([-5, 5.6]), left_foot=np.array([4.2, -5]), **lunge(22, 50), gaze=.9, shift=np.array([-1, 1.4]),
+                          hold=.1, **flat(-112, .06)), right_hand=(-7.5, 5.5, 1), left_hand=(3.5, 5, -7))
+FOCUS_PLUNGE = seen(strike(STAND, right_foot=np.array([-5.8, 4.8]), left_foot=np.array([5, -5.4]), **lunge(58, 18), gaze=.7, shift=np.array([-.4, 1.6]),
+                           hold=.75, **flat(-52, .04)), right_hand=(-3.4, 8, -5.4), left_hand=(1, 8, -5))
+FOCUS_SWEPT = seen(strike(STAND, right_foot=np.array([-6, 4.6]), left_foot=np.array([5.2, -5.6]), **lunge(58, -30), gaze=.65, shift=np.array([.6, 1.4]),
+                          hold=1, **flat(62, .03)), right_hand=(4, 8, -5), left_hand=(3, 8, -5))
+FOCUS_DRAGGED = seen(strike(FOCUS_SWEPT, **lunge(54, -42), shift=np.array([1, 1.6]), **flat(92, .04)), right_hand=(6, 7, -3.4), left_hand=(5, 7, -4))
+FOCUS_HEAVY = seen(strike(FOCUS_SWEPT, **lunge(48, -44), gaze=.7, shift=np.array([.9, 1.7]), **flat(98, .08)), right_hand=(6, 7.4, -3), left_hand=(5, 7, -4))
+# It gets up with the blade still hanging on the left, then everything goes up at once.
+FOCUS_RISES = seen(strike(STAND, right_foot=np.array([-4.8, 4]), left_foot=np.array([4.2, -4.4]), **lunge(20, -28), gaze=.8, shift=np.array([.6, .8]),
+                          tip=(.8, .42, -.35), edge=(.2, .2, 1)), right_hand=(4.6, 8, -5.4), left_hand=(3, 8, -5))
+FOCUS_MAST = seen(strike(STAND, right_foot=np.array([-3.4, -3]), left_foot=np.array([3, 2.6]), right_up=5, lean=-9, twist=2, gaze=.8, shift=np.array([0, -.4]),
+                         reach=2.5, tip=(.03, -1, .04), edge=(0, -.04, -1)), right_hand=(3.8, -9, -3.4), left_hand=(-3, -9, -3.4))
+FOCUS_STEP = seen(strike(STAND, right_foot=np.array([-4, -6.4]), left_foot=np.array([3.4, 6.4]), lean=4, twist=6, tilt=1, gaze=.8, shift=np.array([0, -.8]),
+                         reach=2.5, tip=(-.12, -.96, .16), edge=(0, -.16, -.96)), right_hand=(3.8, -8.4, -4), left_hand=(-3, -8.4, -4))
+FOCUS_PASS = seen(strike(STAND, right_foot=np.array([-4, 1.4]), left_foot=np.array([3.8, -.6]), left_up=3.4, lean=6, twist=9, tilt=3, gaze=.8,
+                         shift=np.array([0, -.4]), reach=2.5, tip=(-.3, -.9, .26), edge=(-.1, -.26, -.96)), right_hand=(3.6, -7.6, -5), left_hand=(-3, -7.6, -5))
+# Wide legs, the torso leaning to the left, the blade over the right shoulder: all the weight pushes.
+FOCUS_PUSH = seen(strike(STAND, right_foot=np.array([-7.4, 6]), left_foot=np.array([6.8, -6.8]), lean=10, twist=16, tilt=18, gaze=.8, shift=np.array([.8, -.6]),
+                         reach=2.5, tip=(-.62, -.72, .32), edge=(-.35, -.1, -.93)), right_hand=(3.2, -7, -5.4), left_hand=(-3.6, -7, -5))
+FOCUS_GATHER = seen(strike(FOCUS_PUSH, lean=6, twist=22, tilt=19, shift=np.array([.6, .4]), tip=(-.6, -.62, .5), edge=(-.35, -.4, -.85)),
+                    right_hand=(3, -8, -4), left_hand=(-3.8, -8, -4))
+# Over the shoulder and down to the ground, in front of the left foot.
+FOCUS_OVER = seen(strike(STAND, right_foot=np.array([-6, 6.4]), left_foot=np.array([5.4, -7.6]), lean=14, twist=6, tilt=6, gaze=.6, shift=np.array([.4, -1.4]),
+                         reach=3, tip=(-.1, -.9, -.44), edge=(0, .44, -.9)), right_hand=(4, -5.4, -8), left_hand=(-2.6, -5.4, -8))
+FOCUS_BLOW = seen(strike(STAND, right_foot=np.array([-6.4, 6.4]), left_foot=np.array([5.8, -8]), **lunge(44, -14), gaze=.55, shift=np.array([.4, -2]),
+                         tip=(.24, .16, -1), edge=(0, 1, .16)), right_hand=(4, 6.4, -7.6), left_hand=(0, 6.4, -7))
+FOCUS_CRUSH = seen(strike(FOCUS_BLOW, right_foot=np.array([-7, 6.4]), left_foot=np.array([6.4, -8.4]), **lunge(52, -20), shift=np.array([.6, -1.6]),
+                          tip=(.4, .1, -1), edge=(0, 1, .1)), right_hand=(4.4, 6.6, -7), left_hand=(1, 6.6, -7))
+FOCUS_REST = seen(strike(FOCUS_CRUSH, **lunge(42, -20), gaze=.6, shift=np.array([.5, -1]), tip=(.88, .1, -.5), edge=(.2, 1, .2)),
+                  right_hand=(4, 7, -6.4), left_hand=(1.4, 7, -6))
+FOCUS_LIFT = strike(CARRY, lean=7, twist=-4, right_hand=(3, 5, -8.6), tip=(.02, -.85, -.55), edge=(-.5, .3, -.6))
+
+FOCUS = [(0, STAND, None), (4, FOCUS_AIM, "both"), (11, FOCUS_TENSE, "both"), (12, FOCUS_WRING, "in"), (14, FOCUS_PLUNGE, "in"), (16, FOCUS_SWEPT, "linear"),
+         (18, FOCUS_DRAGGED, "out"), (23, FOCUS_HEAVY, "both"), (27, FOCUS_RISES, "both"), (29, FOCUS_MAST, "in"), (31, FOCUS_STEP, "out"),
+         (35, FOCUS_PASS, "both"), (39, strike(FOCUS_STEP, right_foot=np.array([-4.4, 6]), left_foot=np.array([4.2, -6.6]), lean=8, twist=11, tilt=7,
+                                             tip=(-.45, -.83, .3), edge=(-.2, -.2, -.94)), "both"),
+         (45, FOCUS_PUSH, "both"), (59, strike(FOCUS_PUSH, lean=13, tilt=20, shift=np.array([1, -1.4]), tip=(-.62, -.72, .32), edge=(-.35, -.1, -.93)), "both"),
+         (62, FOCUS_GATHER, "both"), (64, FOCUS_OVER, "in"), (65.5, FOCUS_BLOW, "linear"), (66.5, FOCUS_CRUSH, "out"), (69, FOCUS_REST, "both"),
+         (74, FOCUS_REST, "linear"), (77, FOCUS_LIFT, "both"), (80, STAND, "both")]
+# The first one stops here.
+FOCUS_CUT = 23
+
+
+def focus(start):
+    def source(t):
+        p = at(FOCUS, start + t)
+        # All its strength against the weight of the blade: the torso and the arms tremble.
+        effort = max(0, 1 - abs(start + t - 53.5) / 9) ** .5
+        shake = effort * (wave(t, 5) + .5 * wave(t, 3, shift=.3))
+        return pose(p, lean=p["lean"] + 1.1 * shake, twist=p["twist"] + .7 * shake, blade=rx(math.radians(1.3 * shake)) @ p["blade"])
+    return source
+
+
 def sample(source, tick):
     return source(tick) if callable(source) else at(source, tick)
 
@@ -695,6 +763,8 @@ ANIMATIONS = {
     "great_sword_tackle": (TACKLE, 18, .25, "hold_on_last_frame"),
     "great_sword_bound": (BOUND, 26, .25, "hold_on_last_frame"),
     "great_sword_upswing": (UPSWING, 24, .25, "hold_on_last_frame"),
+    "great_sword_focus_strike": (focus(0), FOCUS_CUT, .25, "hold_on_last_frame"),
+    "great_sword_focus_finish": (focus(FOCUS_CUT), 80 - FOCUS_CUT, .25, "hold_on_last_frame"),
     "great_sword_guard": (guard, 44, 1, 4),
     "great_sword_guard_hit": (GUARD_HIT, 8, .25, "hold_on_last_frame"),
     "great_sword_kick": (KICK, 14, .25, "hold_on_last_frame"),

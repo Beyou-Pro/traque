@@ -19,10 +19,11 @@ import java.util.List;
  * @param bracedTo last tick during which the player takes half of a blow without flinching, or -1
  * @param heft     what it does to a creature besides its damage
  * @param flow     how it goes on by itself
+ * @param focus    what it does to an open wound
  */
 @AddonApi
 public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List<Integer> motion, int stepFrom, int stepTo, double step,
-                     double push, int bracedTo, Heft heft, Flow flow) {
+                     double push, int bracedTo, Heft heft, Flow flow, Focus focus) {
     /**
      * @param stun    what a blow on the head adds towards stunning a creature
      * @param exhaust what any blow adds towards exhausting it
@@ -43,6 +44,9 @@ public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List
         public static final Flow NONE = new Flow(0, 0, 0, "");
     }
 
+    /** SEIZES: takes hold of an open wound within reach, and of its creature. BURSTS: the attack after that one, which tears the wound open. */
+    public enum Focus { NONE, SEIZES, BURSTS }
+
     /** Part of the elemental value that every blow of the blade uses, besides its motion. */
     private static final float BLADE_ELEMENT = 0.4f;
     private static final double PUSH_PER_CHARGE = 0.25;
@@ -60,35 +64,39 @@ public record Attack(Move move, BladePath path, @Nullable PhysicalType own, List
      * @param motion percent of the raw strength of the weapon, at each charge level. One number for an attack without charge.
      */
     public static Attack blade(Move move, BladePath path, int... motion) {
-        return new Attack(move, path, null, Arrays.stream(motion).boxed().toList(), 0, -1, 0, 0, -1, Heft.NONE, Flow.NONE);
+        return new Attack(move, path, null, Arrays.stream(motion).boxed().toList(), 0, -1, 0, 0, -1, Heft.NONE, Flow.NONE, Focus.NONE);
     }
 
     /** A blow of the shoulder, the foot, the shaft: the edge and the element do not matter. */
     public static Attack body(Move move, BladePath path, PhysicalType type, int motion) {
-        return new Attack(move, path, type, List.of(motion), 0, -1, 0, 0, -1, Heft.NONE, Flow.NONE);
+        return new Attack(move, path, type, List.of(motion), 0, -1, 0, 0, -1, Heft.NONE, Flow.NONE, Focus.NONE);
     }
 
     /** Carries the player this many blocks forward during each of these ticks, both included. */
     public Attack advance(int from, int to, double blocksPerTick) {
-        return new Attack(move, path, own, motion, from, to, blocksPerTick, push, bracedTo, heft, flow);
+        return new Attack(move, path, own, motion, from, to, blocksPerTick, push, bracedTo, heft, flow, focus);
     }
 
     /** Pushes harder: 0.4 is about what the game does for any blow. */
     public Attack push(double strength) {
-        return new Attack(move, path, own, motion, stepFrom, stepTo, step, strength, bracedTo, heft, flow);
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, strength, bracedTo, heft, flow, focus);
     }
 
     /** Until this tick, half of a blow is taken without flinching. */
     public Attack bracedTo(int tick) {
-        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, tick, heft, flow);
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, tick, heft, flow, focus);
     }
 
     public Attack heft(Heft value) {
-        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, value, flow);
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, value, flow, focus);
     }
 
     public Attack flow(Flow value) {
-        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, heft, value);
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, heft, value, focus);
+    }
+
+    public Attack focus(Focus value) {
+        return new Attack(move, path, own, motion, stepFrom, stepTo, step, push, bracedTo, heft, flow, value);
     }
 
     /** Whether it begins one more round at this tick: from then on it can hurt again those that it already hurt. */

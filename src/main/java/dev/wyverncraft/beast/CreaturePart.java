@@ -36,6 +36,11 @@ public final class CreaturePart<T extends LivingEntity & CreaturePart.Owner> ext
             return false;
         }
 
+        /** Whether a wound is open on this part. Both sides. */
+        default boolean isWounded(WheelPart part) {
+            return false;
+        }
+
         /** The boxes that cover this part, the one to show first. */
         default List<CreaturePart<?>> boxes(WheelPart part) {
             List<CreaturePart<?>> boxes = new ArrayList<>();

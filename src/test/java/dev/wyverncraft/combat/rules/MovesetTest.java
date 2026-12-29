@@ -81,7 +81,7 @@ class MovesetTest {
     }
 
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"PRIMARY", "SECONDARY", "BOTH", "SPECIAL"})
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"PRIMARY", "SECONDARY", "BOTH", "SPECIAL", "FOCUS"})
     void onlyButtonsStartMoves(CombatAction action) {
         assertThrows(IllegalArgumentException.class, () -> Moveset.builder().attack("jab", JAB).start(action, "jab"));
     }

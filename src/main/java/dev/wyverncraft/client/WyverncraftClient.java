@@ -55,6 +55,7 @@ public final class WyverncraftClient {
     static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ClientCombat.GUARD_KEY);
         event.register(ClientCombat.SHEATHE_KEY);
+        event.register(ClientCombat.FOCUS_KEY);
         event.register(ClientRolls.ROLL_KEY);
         event.register(MenuScreen.KEY);
         event.register(SkillsScreen.KEY);
